@@ -90,7 +90,7 @@ export default function InternshipDetailPage({ params }) {
         <div className="max-w-6xl mx-auto">
           {/* Breadcrumb / Back */}
           <Link
-            href="/internships"
+            href="/user/lowongan"
             className="inline-flex items-center text-sm text-gray-500 hover:text-orange-600 mb-6 transition-colors"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />

@@ -1,64 +1,66 @@
-import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/app-sidebar"; 
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+
+import {
+  SidebarProvider,
+  SidebarTrigger,
+  SidebarInset,
+} from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 
-export default function UserLayout({ children }) {
+// 👉 Import navbar publik
+import Navbar from "@/components/Navbar";
+
+export default function DashboardLayout({ children }) {
+  const router = useRouter();
+  const [user, setUser] = useState(undefined); // undefined = loading state
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    } else {
+      setUser(null);
+      // Optional → redirect ke login
+      // router.push("/login");
+    }
+  }, []);
+
+  // Masih loading — hindari tampilan kedip
+  if (user === undefined) return null;
+
+  // ❌ Tidak ada user → tampilkan Navbar publik & konten biasa
+  if (!user) {
+    return (
+      <>
+        <Navbar /> {/* Navbar publik */}
+        <main className="min-h-screen bg-white pt-5">{children}</main>
+      </>
+    );
+  }
+
+  // ✔ User ada → tampilkan dashboard lengkap
   return (
     <SidebarProvider>
-      {/* 1. AppSidebar: Navigasi Kiri */}
       <AppSidebar />
-      
-      {/* 
-         2. SidebarInset: Container Utama Kanan.
-         PENTING: 'flex flex-col' dan 'flex-1' memastikan dia mengisi sisa ruang
-         secara otomatis ketika sidebar menyusut.
-      */}
-      <SidebarInset className="flex flex-col min-h-screen bg-[#F8F9FC] transition-all duration-300 ease-in-out">
-        
-        {/* HEADER: Sticky di dalam Inset */}
-        <header className="flex h-15 shrink-0 items-center justify-between gap-2 border-b px-4 sticky top-0 z-10">
-          
-          {/* BAGIAN KIRI: Trigger & Judul */}
+
+      <SidebarInset className="bg-[#F8F9FC] overflow-x-hidden">
+        {/* NAVBAR DASHBOARD */}
+        <header className="flex h-16 shrink-0 items-center gap-2 sticky top-0 bg-white/80 backdrop-blur-md z-10 border-b border-gray-200 px-4">
           <div className="flex items-center gap-2">
-            {/* SidebarTrigger otomatis menangani logika buka/tutup */}
             <SidebarTrigger className="-ml-1 text-gray-500 hover:text-[#F04E30]" />
-            
-            <Separator orientation="vertical" className="mr-2 h-4 bg-gray-300" />
-            
-            <h1 className="text-sm font-bold md:text-base text-gray-800 tracking-tight">
-              Dashboard
-            </h1>
-          </div>
-
-          {/* BAGIAN TENGAH: Search (Hidden di mobile) */}
-          <div className="hidden md:flex flex-1 max-w-md mx-4">
-             <div className="relative w-full">
-                <input
-                  type="text"
-                  placeholder="Cari..."
-                  className="w-full h-9 pl-9 pr-4 rounded-lg border border-gray-200 bg-gray-50 text-sm focus:bg-white focus:border-[#F04E30] focus:ring-1 focus:ring-[#F04E30] outline-none transition-all"
-                />
-                <svg className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-             </div>
-          </div>
-
-          {/* BAGIAN KANAN: User / Notif */}
-          <div className="flex items-center gap-2">
-            <button className="relative p-2 rounded-full hover:bg-gray-100 transition text-gray-600">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V4a2 2 0 10-4 0v1.341C8.67 6.165 8 7.388 8 9v5.159c0 .538-.214 1.055-.595 1.436L6 17h9z" />
-                </svg>
-                <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-red-600 ring-2 ring-white" />
-            </button>
+            <Separator orientation="vertical" className="mr-2 h-4" />
+            <h1 className="text-sm font-bold text-gray-800">Dashboard</h1>
           </div>
         </header>
 
-        {/* KONTEN UTAMA */}
-        <main className="flex-1 p-4 md:p-8 pt-6 w-full max-w-full overflow-hidden">
+        <div className="flex flex-1 flex-col gap-4 p-4 md:p-8 pt-0">
           {children}
-        </main>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );
