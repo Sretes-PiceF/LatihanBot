@@ -1,4 +1,4 @@
-import { users } from "../../../data/users";
+import { users } from "../../data/users";
 
 export default function handler(req, res) {
   if (req.method !== "POST") {
