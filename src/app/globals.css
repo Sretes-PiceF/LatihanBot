@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -14,6 +15,8 @@
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
+    --sidebar-width: 16rem;       /* Lebar saat terbuka (sekitar 256px) */
+  --sidebar-width-icon: 5rem;   /* Lebar saat tertutup. Ubah angka ini! (Default 3rem/48px) */
   --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
