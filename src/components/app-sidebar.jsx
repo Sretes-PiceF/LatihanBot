@@ -121,7 +121,7 @@ const PERSONAL_MENU = [
   {
     groupLabel: "Akun Saya",
     items: [
-      { title: "Pesan", url: "/dashboard/messages", icon: MessageSquare, badge: true },
+      { title: "Pesan", url: "/messages", icon: MessageSquare, badge: true },
       { title: "Notifikasi", url: "/dashboard/notifications", icon: Bell },
       { title: "Pengaturan", url: "/dashboard/settings", icon: Settings },
     ]
@@ -236,7 +236,12 @@ export function AppSidebar({ ...props }) {
             `}>
               <Avatar className="h-10 w-10 rounded-full border-2 border-white shadow-sm shrink-0 cursor-pointer">
                 {/* Fallback image */}
-                <AvatarImage src={user.avatar || "/images/avatar-placeholder.png"} alt={user.name} />
+                <AvatarImage
+  src={user.avatar || "/images/avatar-placeholder.png"}
+  alt={user.name}
+  className="w-16 h-16 rounded-full object-cover"
+/>
+
                 <AvatarFallback className="rounded-lg bg-gradient-to-br from-[#F04E30] to-[#F9A01B] text-white font-bold">
                   {user.name ? user.name.charAt(0) : "U"}
                 </AvatarFallback>

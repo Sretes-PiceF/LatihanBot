@@ -30,11 +30,11 @@ export const users = [
   },
   {
     id: 4,
-    name: "Ghafar Maulana",
-    email: "ghafar@gmail.com",
+    name: "Luqman Hakim",
+    email: "luqman@gmail.com",
     password: "password123",
     role: ["member"],
-    avatar: "/images/avatar-placeholder.png",
+    avatar: "/images/luqman.jpg",
     isActive: true,
   },
 ];
