@@ -103,9 +103,6 @@ export default function LoginPage() {
             <h1 className="text-3xl md:text-4xl font-extrabold text-center text-gray-900 tracking-tight">
               Selamat Datang Kembali
             </h1>
-            <p className="text-gray-500 text-sm text-center md:text-left">
-              Gunakan <span className="font-bold text-gray-800">daffa@gmail.com</span> (Admin) atau <span className="font-bold text-gray-800">ghafar@gmail.com</span> (Member). Pass: <span className="font-bold">password123</span>
-            </p>
           </div>
 
           {/* SOCIAL LOGIN */}
