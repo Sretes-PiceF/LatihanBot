@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { currentUser } from "@/data/users"; 
+import { auth } from "@/lib/auth"; // GANTI import currentUser dengan auth
 
 import {
   LayoutDashboard,
@@ -141,10 +141,23 @@ const DEV_MENU = {
 
 export function AppSidebar({ ...props }) {
   const pathname = usePathname();
-  const user = currentUser || {};
+  const router = useRouter();
+  
+  // STATE untuk User
+  const [user, setUser] = React.useState(null);
+  const [isMounted, setIsMounted] = React.useState(false);
 
-  // --- 1. LOGIKA EXTRAK ROLE ---
+  // 1. Ambil User dari LocalStorage saat component mount
+  React.useEffect(() => {
+    setIsMounted(true);
+    const storedUser = auth.getUser();
+    setUser(storedUser);
+  }, []);
+
+  // --- 1. LOGIKA EXTRAK ROLE (Diupdate menggunakan State) ---
   const userRoles = React.useMemo(() => {
+    if (!user) return []; // Handle jika belum load
+
     if (user.role && Array.isArray(user.role)) {
       return user.role;
     }
@@ -181,6 +194,13 @@ export function AppSidebar({ ...props }) {
     return finalMenus;
   }, [userRoles]);
 
+  // Handle Logout
+  const handleLogout = (e) => {
+    e.preventDefault();
+    auth.logout();
+    router.push("/");
+  };
+
   const menuButtonClass = `
     font-medium transition-all duration-200 rounded-xl
     text-gray-600 hover:bg-orange-50 hover:text-[#F04E30]
@@ -191,6 +211,12 @@ export function AppSidebar({ ...props }) {
     group-data-[collapsible=icon]:justify-center 
     group-data-[collapsible=icon]:mx-auto
   `;
+
+  // Cegah render sebelum client siap (Fix Hydration Error)
+  if (!isMounted) return null;
+
+  // Render dummy kosong atau skeleton jika user null (untuk menghindari crash)
+  if (!user) return <Sidebar collapsible="icon" {...props} className="border-r border-gray-100 bg-white" />;
 
   return (
     <Sidebar collapsible="icon" {...props} className="border-r border-gray-100 bg-white overflow-hidden">
@@ -209,7 +235,8 @@ export function AppSidebar({ ...props }) {
                 group-data-[collapsible=icon]:h-5
             `}>
               <Avatar className="h-10 w-10 rounded-full border-2 border-white shadow-sm shrink-0 cursor-pointer">
-                <AvatarImage src={user.avatar} alt={user.name} />
+                {/* Fallback image */}
+                <AvatarImage src={user.avatar || "/images/avatar-placeholder.png"} alt={user.name} />
                 <AvatarFallback className="rounded-lg bg-gradient-to-br from-[#F04E30] to-[#F9A01B] text-white font-bold">
                   {user.name ? user.name.charAt(0) : "U"}
                 </AvatarFallback>
@@ -325,7 +352,7 @@ export function AppSidebar({ ...props }) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              asChild
+              onClick={handleLogout} // Tambahkan Handler Logout
               size="lg"
               className={`
                 rounded-xl border border-red-100 bg-red-50/50 
@@ -335,14 +362,14 @@ export function AppSidebar({ ...props }) {
                 h-auto py-3 w-full
               `}
             >
-              <Link href="/logout" className="flex items-center gap-3">
+              <div className="flex items-center gap-3 w-full"> {/* Wrap in div to mimic Link behavior */}
                 <div className="flex items-center justify-center size-8 shrink-0 rounded-lg bg-white text-red-500 shadow-sm group-hover/logout:bg-white/20 group-hover/logout:text-white transition-colors">
                     <LogOut className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
                   <span className="truncate font-bold text-red-600 group-hover/logout:text-white transition-colors">Logout</span>
                 </div>
-              </Link>
+              </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
