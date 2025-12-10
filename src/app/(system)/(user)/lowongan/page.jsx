@@ -491,7 +491,7 @@ export default function InternshipsPage() {
                         <img
                           src={getLogoUrl(job)}
                           alt="logo"
-                          className="w-full h-full object-contain"
+                          className="w-full h-full object-contain "
                         />
                       </div>
                       <div className="flex flex-col min-w-0">

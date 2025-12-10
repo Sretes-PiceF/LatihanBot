@@ -1,4 +1,3 @@
-
 import { Geist, Geist_Mono } from "next/font/google";
 
 import "@/app/globals.css";
@@ -26,9 +25,7 @@ const geistMono = Geist_Mono({
 
 export default function LandingPageLayout({ children }) {
   return (
-    <div
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-    >
+    <div className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
       <Navbar />
       <ClientAuthRedirect />
       {children}
