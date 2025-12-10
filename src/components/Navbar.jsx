@@ -18,14 +18,17 @@ export default function Navbar() {
       <div className="container mx-auto max-w-screen-xl h-full flex items-center px-6">
         {/* Logo */}
         <div className="flex items-center gap-2">
-          <Link href="/">
+          <Link href="/" className="flex items-center gap-2">
             <Image
               src="/images/maganghub.png"
               alt="Logo"
-              width={95}
-              height={28}
+              width={30}
+              height={30}
               className="cursor-pointer"
             />
+            <h4 className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-500 font-extrabold">
+              MagangHub
+            </h4>
           </Link>
         </div>
 

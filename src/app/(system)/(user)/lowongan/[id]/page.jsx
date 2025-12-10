@@ -253,7 +253,7 @@ export default function InternshipDetailPage({ params }) {
     <div className="min-h-screen bg-gray-50 pb-24 md:pb-10 pt-6 px-4 font-sans">
       <div className="max-w-4xl mx-auto">
         <Link
-          href="/user/lowongan"
+          href="/lowongan"
           className="inline-flex items-center text-sm font-medium text-gray-500 hover:text-orange-600 mb-4 transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
@@ -463,39 +463,43 @@ export default function InternshipDetailPage({ params }) {
                 <h3 className="font-bold text-gray-900">Tentang Perusahaan</h3>
               </div>
 
-              <div className="bg-white border border-gray-200 rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gray-50 rounded-lg flex items-center justify-center border border-gray-100 p-1">
-                    <img
-                      src={getLogoUrl(job)}
-                      alt="Logo"
-                      className="w-full h-full object-contain"
-                    />
+              {/* BUNGKUS DENGAN LINK */}
+              {/* Note: Menggunakan job.company_id jika ada, atau fallback ke job.id untuk demo */}
+              <Link href={`/perusahaan/${job.company_id || job.id}`}>
+                <div className="bg-white border border-gray-200 rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm hover:shadow-md hover:border-orange-300 transition-all cursor-pointer group">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-gray-50 rounded-lg flex items-center justify-center border border-gray-100 p-1">
+                      <img
+                        src={getLogoUrl(job)}
+                        alt="Logo"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                    <div>
+                      {/* Tambahkan group-hover agar warna berubah saat card dihover */}
+                      <p className="font-bold text-gray-900 text-sm group-hover:text-orange-600 transition-colors">
+                        {job.company_name}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {job.industry || "Industri tidak tersedia"}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-bold text-gray-900 text-sm">
-                      {job.company_name}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {job.industry || "Industri tidak tersedia"}
-                    </p>
-                  </div>
-                </div>
 
-                <div className="flex flex-col sm:flex-row gap-4 text-sm text-gray-600 border-t sm:border-t-0 border-gray-100 pt-3 sm:pt-0">
-                  <div className="flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-gray-400" />
-                    <span>{job.company_size || "Ukuran tidak tersedia"}</span>
+                  <div className="flex flex-col sm:flex-row gap-4 text-sm text-gray-600 border-t sm:border-t-0 border-gray-100 pt-3 sm:pt-0">
+                    <div className="flex items-center gap-2">
+                      <Layers className="w-4 h-4 text-gray-400" />
+                      <span>{job.company_size || "Ukuran tidak tersedia"}</span>
+                    </div>
+
+                    {/* Ubah Link dalam menjadi div agar tidak error nested link */}
+                    <div className="flex items-center gap-2 text-blue-600 group-hover:underline">
+                      <Globe className="w-4 h-4" />
+                      <span>Lihat Profil</span>
+                    </div>
                   </div>
-                  <Link
-                    href="#"
-                    className="flex items-center gap-2 text-blue-600 hover:underline"
-                  >
-                    <Globe className="w-4 h-4" />
-                    <span>Website Perusahaan</span>
-                  </Link>
                 </div>
-              </div>
+              </Link>
             </div>
           </CardContent>
         </Card>

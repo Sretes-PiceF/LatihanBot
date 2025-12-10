@@ -37,80 +37,85 @@ export default function CompanyDetailPage({ params }) {
       setLoading(true);
       await new Promise((resolve) => setTimeout(resolve, 800)); // Fake delay
 
-      // Data Dummy yang kaya
+      // Data Mockup: Profil Perusahaan Glints
       setCompany({
         id: "1",
-        name: "Archestet Bali",
-        type: "Construction & Architecture",
+        name: "Glints",
+        type: "Teknologi & Rekrutmen",
         description:
-          "Archestet Bali adalah perusahaan arsitektur dan konstruksi terkemuka yang berbasis di Bali, Indonesia. Kami berfokus pada desain berkelanjutan yang menggabungkan estetika modern dengan sentuhan tradisional Bali. Sejak didirikan pada tahun 2015, kami telah menyelesaikan lebih dari 50 proyek residensial dan komersial mewah.\n\nVisi kami adalah menciptakan ruang yang tidak hanya indah dipandang tetapi juga fungsional dan ramah lingkungan. Kami percaya bahwa arsitektur yang baik dapat meningkatkan kualitas hidup penghuninya.",
-        logo_url: "https://via.placeholder.com/150/000000/FFFFFF/?text=ARCH",
+          "Glints adalah platform pengembangan karir dan rekrutmen terkemuka di Asia Tenggara. Misi kami adalah membantu 120 juta profesional di Asia Tenggara untuk mengembangkan karir mereka dan membantu organisasi menemukan talenta terbaik yang tepat.\n\nKami menyediakan ekosistem talenta yang komprehensif, mulai dari job marketplace, pengembangan keterampilan melalui Glints Academy, hingga solusi rekrutmen terkelola untuk perusahaan (Glints Recruitment). Saat ini kami beroperasi di Indonesia, Singapura, Vietnam, Malaysia, dan Taiwan.",
+        logo_url: "/images/glints.png", // Pastikan file ini ada di folder public/images
         banner_url:
-          "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2301&auto=format&fit=crop",
-        address: "Jl. Raya Canggu No. 88, Kuta Utara, Kab. Badung, Bali",
-        website: "https://archestet-bali.com",
-        email: "hr@archestet.com",
-        phone: "+62 812-3456-7890",
+          "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=2301&auto=format&fit=crop", // Gambar suasana kantor modern
+        address:
+          "Menara Standard Chartered, Jl. Prof. Dr. Satrio No.164, Jakarta Selatan",
+        website: "https://glints.com/id",
+        email: "hello@glints.com",
+        phone: "+62 21-5082-0000",
         is_verified: true,
-        founded_year: "2015",
-        company_size: "51-200 Karyawan",
+        founded_year: "2013",
+        company_size: "501-1000 Karyawan",
         socials: {
-          linkedin: "#",
-          instagram: "#",
+          linkedin: "https://www.linkedin.com/company/glints",
+          instagram: "https://www.instagram.com/glintsid",
         },
         members: [
           {
             id: 1,
-            name: "Budi Santoso",
-            role: "CEO & Founder",
-            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "Oswald Yeo",
+            role: "Co-Founder & CEO",
+            avatar:
+              "https://ui-avatars.com/api/?name=Oswald+Yeo&background=random",
           },
           {
             id: 2,
-            name: "Siti Aminah",
-            role: "Head of HR",
-            avatar: "https://i.pravatar.cc/150?u=2",
+            name: "Seah Ying Cong",
+            role: "Co-Founder & CTO",
+            avatar:
+              "https://ui-avatars.com/api/?name=Seah+Ying+Cong&background=random",
           },
           {
             id: 3,
-            name: "Andi Wijaya",
-            role: "Senior Architect",
-            avatar: "https://i.pravatar.cc/150?u=3",
+            name: "Puput Hidayat",
+            role: "Country Manager Indonesia",
+            avatar:
+              "https://ui-avatars.com/api/?name=Puput+Hidayat&background=random",
           },
           {
             id: 4,
-            name: "Rina Kartika",
-            role: "Project Manager",
-            avatar: "https://i.pravatar.cc/150?u=4",
+            name: "Steve Sutanto",
+            role: "VP of Operations",
+            avatar:
+              "https://ui-avatars.com/api/?name=Steve+Sutanto&background=random",
           },
         ],
         jobs: [
           {
             id: 101,
-            title: "Junior Architect",
+            title: "Senior Backend Engineer (GoLang)",
             type: "Full Time",
-            location: "Canggu, Bali",
-            salary: "Rp 5.000.000 - Rp 8.000.000",
-            posted_at: "2 hari yang lalu",
+            location: "Jakarta Selatan (Hybrid)",
+            salary: "Kompetitif",
+            posted_at: "Baru saja",
             is_hot: true,
           },
           {
             id: 102,
-            title: "Civil Engineering Intern",
-            type: "Magang",
-            location: "Badung, Bali",
-            salary: "Uang Saku Kompetitif",
-            posted_at: "5 jam yang lalu",
+            title: "Business Development Associate",
+            type: "Full Time",
+            location: "Batam",
+            salary: "Kompetitif",
+            posted_at: "1 hari yang lalu",
             is_hot: false,
           },
           {
             id: 103,
-            title: "Site Supervisor",
-            type: "Kontrak",
-            location: "Ubud, Bali",
-            salary: "Rp 6.000.000 - Rp 9.000.000",
-            posted_at: "1 minggu yang lalu",
-            is_hot: false,
+            title: "Talent Acquisition Intern",
+            type: "Magang",
+            location: "Remote",
+            salary: "Uang Saku",
+            posted_at: "3 hari yang lalu",
+            is_hot: true,
           },
         ],
       });
