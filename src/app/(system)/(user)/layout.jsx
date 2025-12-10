@@ -16,7 +16,7 @@ export default function UserLayout({ children }) {
       <SidebarInset className="flex flex-col min-h-screen bg-[#F8F9FC] transition-all duration-300 ease-in-out">
         
         {/* HEADER: Sticky di dalam Inset */}
-        <header className="flex h-15 shrink-0 items-center justify-between gap-2 border-b px-4 sticky top-0 z-10">
+        <header className="flex h-15 shrink-0 items-center justify-between gap-2 border-b px-4 top-0 z-10">
           
           {/* BAGIAN KIRI: Trigger & Judul */}
           <div className="flex items-center gap-2">
@@ -25,9 +25,7 @@ export default function UserLayout({ children }) {
             
             <Separator orientation="vertical" className="mr-2 h-4 bg-gray-300" />
             
-            <h1 className="text-sm font-bold md:text-base text-gray-800 tracking-tight">
-              Dashboard
-            </h1>
+        
           </div>
 
           {/* BAGIAN TENGAH: Search (Hidden di mobile) */}

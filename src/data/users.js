@@ -6,7 +6,7 @@ export let users = [
     name: "Alice Johnson",
     email: "alice@gmail.com",
     password: "alice123",
-    role: ["admin"], // Perhatikan ini array
+    role: ["member"], // Perhatikan ini array
     isActive: true,
   },
   {

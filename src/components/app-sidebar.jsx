@@ -208,7 +208,7 @@ export function AppSidebar({ ...props }) {
                 group-data-[collapsible=icon]:p-0
                 group-data-[collapsible=icon]:h-5
             `}>
-              <Avatar className="h-10 w-10 rounded-lg border-2 border-white shadow-sm shrink-0 cursor-pointer">
+              <Avatar className="h-10 w-10 rounded-full border-2 border-white shadow-sm shrink-0 cursor-pointer">
                 <AvatarImage src={user.avatar} alt={user.name} />
                 <AvatarFallback className="rounded-lg bg-gradient-to-br from-[#F04E30] to-[#F9A01B] text-white font-bold">
                   {user.name ? user.name.charAt(0) : "U"}
