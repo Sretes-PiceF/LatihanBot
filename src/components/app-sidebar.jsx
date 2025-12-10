@@ -71,7 +71,7 @@ const ROLE_BASED_MENUS = {
   member: {
     groupLabel: "Pencari Magang",
     items: [
-      { title: "Cari Lowongan", url: "/dashboard/jobs", icon: Search },
+      { title: "Cari Lowongan", url: "/lowongan", icon: Search },
       { title: "Lamaran Saya", url: "/dashboard/applications", icon: FileText },
       { title: "CV & Portofolio", url: "/dashboard/cv", icon: Briefcase },
     ]

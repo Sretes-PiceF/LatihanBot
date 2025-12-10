@@ -62,8 +62,6 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white font-sans flex flex-col">
-      <Navbar />
-
       <main className="flex-1">
         {/* --- HERO SECTION --- */}
         <section className="relative pt-20 pb-24 lg:pt-32 lg:pb-32 overflow-hidden">
@@ -91,12 +89,12 @@ export default function LandingPage() {
             </p> */}
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/lowongan">
+              <Link href="/signin"> 
                 <Button className="h-14 px-8 text-base font-bold bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white rounded-xl shadow-lg shadow-orange-200 w-full sm:w-auto">
                   Mulai Magang Sekarang
                 </Button>
               </Link>
-              <Link href="/register">
+              <Link href="/signup">
                 <Button
                   variant="outline"
                   className="h-14 px-8 text-base font-bold text-gray-700 border-gray-300 hover:bg-gray-50 rounded-xl w-full sm:w-auto"
@@ -274,7 +272,7 @@ export default function LandingPage() {
                           </span>
                         </div>
                         <p className="text-xs text-gray-600 mt-1">
-                          Menyelesaikan Project: "Redesign Landing Page" dan
+                          Menyelesaikan Project: Redesign Landing Page dan
                           mendapatkan sertifikat kompetensi.
                         </p>
                         <Badge

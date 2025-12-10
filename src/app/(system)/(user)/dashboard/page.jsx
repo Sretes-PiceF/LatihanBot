@@ -136,7 +136,7 @@ export default function UserDashboard() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Dashboard Overview</h1>
-          <p className="text-sm text-gray-500 mt-1">Selamat datang kembali, Luqman! Berikut aktivitas terbaru Anda.</p>
+          <p className="text-sm text-gray-500 mt-1">Selamat datang kembali, Berikut aktivitas terbaru Anda.</p>
         </div>
         <div className="flex gap-3">
           <button className="inline-flex items-center justify-center h-10 px-4 rounded-xl text-sm font-medium border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 transition-colors">
