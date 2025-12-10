@@ -1,364 +1,533 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, use, useRef } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"; // Pastikan komponen Dialog sudah ada
 import {
   ArrowLeft,
   MapPin,
-  Briefcase,
-  DollarSign,
-  Clock,
-  GraduationCap,
-  Building2,
   CheckCircle2,
-  Globe,
   Share2,
-  Calendar,
+  Building2,
+  Globe,
   Layers,
+  Clock,
+  Briefcase,
+  GraduationCap,
+  DollarSign,
+  Trash2,
+  UploadCloud,
+  FileText,
+  X,
 } from "lucide-react";
 
 export default function InternshipDetailPage({ params }) {
+  // 1. UNWRAP PARAMS
+  const { id } = use(params);
+
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Simulasi Fetch Data Detail
-  useEffect(() => {
-    // Di real app, gunakan params.id untuk fetch ke API
-    // const id = params.id;
+  // --- STATE UNTUK DIALOG PELAMAR ---
+  const [selectedFile, setSelectedFile] = useState(null);
+  const fileInputRef = useRef(null);
 
-    setTimeout(() => {
-      setJob({
-        id: 1,
-        title: "Sales Executive",
-        company_name: "PT Binajasa Sumber Sarana",
-        company_logo:
-          "https://upload.wikimedia.org/wikipedia/commons/5/53/Wikimedia-logo.png",
-        description:
-          "Kami mencari Sales Executive yang bersemangat untuk bergabung dengan tim kami. Anda akan bertanggung jawab untuk membangun hubungan dengan klien, mengidentifikasi peluang bisnis baru, dan mencapai target penjualan.",
-        responsibilities: [
-          "Mengidentifikasi dan menjangkau prospek potensial melalui berbagai saluran.",
-          "Mempresentasikan produk dan layanan perusahaan kepada klien potensial.",
-          "Menegosiasikan kontrak dan menutup kesepakatan penjualan.",
-          "Membangun hubungan jangka panjang dengan klien.",
-          "Membuat laporan penjualan mingguan dan bulanan.",
-        ],
-        requirements: [
-          "Pendidikan minimal SMA/SMK/D3/S1 semua jurusan.",
-          "Memiliki pengalaman minimal 1 tahun di bidang sales/marketing (Fresh graduate dipersilakan melamar).",
-          "Memiliki kemampuan komunikasi dan negosiasi yang baik.",
-          "Berorientasi pada target dan hasil.",
-          "Memiliki kendaraan pribadi dan SIM C.",
-        ],
-        benefits: [
-          "Gaji Pokok Kompetitif + Komisi Penjualan",
-          "Tunjangan Transportasi & Makan",
-          "BPJS Kesehatan & Ketenagakerjaan",
-          "Pelatihan dan Pengembangan Karir",
-          "Lingkungan kerja yang suportif",
-        ],
-        stipend: "Rp 2,6 jt - 5 jt",
-        type: "Penuh Waktu",
-        work_location: "Medan Perjuangan, Medan",
-        posted_at: "2023-10-25",
-        industry: "Outsourcing / Recruitment",
-        company_size: "50 - 100 Karyawan",
-        skills: ["Communication", "Sales Strategy", "Negosiasi", "CRM"],
-        is_premium: true,
-      });
-      setLoading(false);
-    }, 1000);
-  }, []);
+  // Handle File Upload
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Validasi ukuran (contoh max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        alert("Ukuran file terlalu besar! Maksimal 5MB.");
+        return;
+      }
+      setSelectedFile(file);
+    }
+  };
+
+  // Handle Hapus File
+  const handleRemoveFile = () => {
+    setSelectedFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  // Format ukuran file
+  const formatFileSize = (bytes) => {
+    if (bytes === 0) return "0 Bytes";
+    const k = 1024;
+    const sizes = ["Bytes", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+  };
+
+  // --- FETCH DATA ---
+  useEffect(() => {
+    const getJobDetail = async () => {
+      try {
+        setLoading(true);
+
+        // PANGGIL API
+        const res = await fetch("/api/interships");
+
+        if (!res.ok) {
+          throw new Error("Gagal mengambil data dari API");
+        }
+
+        const data = await res.json();
+
+        // 3. GUNAKAN VARIABLE 'id' YANG SUDAH DI-UNWRAP
+        // Pastikan tipe datanya cocok (biasanya API pakai number, url pakai string)
+        const foundJob = data.find((item) => item.id == id);
+
+        if (foundJob) {
+          const jobWithDetails = {
+            ...foundJob,
+            description:
+              foundJob.description ||
+              `Posisi ${foundJob.title} di ${foundJob.company_name}. Silakan hubungi perusahaan untuk detail lengkap mengenai job desk dan persyaratan spesifik.`,
+            responsibilities: foundJob.responsibilities || [
+              "Bertanggung jawab atas tugas yang diberikan mentor.",
+              "Bekerja sama dengan tim untuk mencapai target.",
+              "Melakukan dokumentasi pekerjaan harian.",
+            ],
+            requirements: foundJob.requirements || [
+              foundJob.min_education || "Pendidikan sesuai jurusan terkait",
+              foundJob.years_experience || "Pengalaman menyesuaikan",
+              "Memiliki semangat belajar yang tinggi.",
+            ],
+            benefits: foundJob.benefits || [
+              foundJob.stipend ? "Mendapatkan Uang Saku" : "Sertifikat Magang",
+              "Pengalaman kerja nyata",
+              "Mentoring profesional",
+            ],
+          };
+
+          setJob(jobWithDetails);
+        } else {
+          setJob(null);
+        }
+      } catch (err) {
+        console.error("Error fetching detail:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    // 4. Ubah dependency useEffect menjadi [id]
+    if (id) {
+      getJobDetail();
+    }
+  }, [id]);
+
+  // Helper Helper
+  const getLogoUrl = (item) => {
+    if (item?.company_logo) return item.company_logo;
+    const initial = item?.company_name ? item.company_name.charAt(0) : "C";
+    return `https://ui-avatars.com/api/?name=${initial}&background=random&color=fff&size=128`;
+  };
+
+  const getTimeAgo = (dateString) => {
+    if (!dateString) return "";
+    return new Date(dateString).toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  };
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <p className="text-gray-500 animate-pulse">Memuat detail lowongan...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 gap-3">
+        <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+        <p className="text-gray-500 text-sm animate-pulse">Memuat detail...</p>
       </div>
     );
   }
 
-  if (!job) return <p>Data tidak ditemukan.</p>;
+  if (!job) return <p className="text-center p-10">Lowongan tidak ditemukan</p>;
 
-  return (
-    <div className="min-h-screen bg-gray-50/50 pb-20">
-      {/* --- HEADER SECTION --- */}
-      <div className="bg-white border-b border-gray-200 pt-8 pb-8 px-6">
-        <div className="max-w-6xl mx-auto">
-          {/* Breadcrumb / Back */}
-          <Link
-            href="/user/lowongan"
-            className="inline-flex items-center text-sm text-gray-500 hover:text-orange-600 mb-6 transition-colors"
+  // --- KOMPONEN KONTEN DIALOG (Dipisahkan agar bisa dipakai di Desktop & Mobile) ---
+  // --- KOMPONEN KONTEN DIALOG ---
+  const ApplicationFormContent = () => (
+    <div className="space-y-6 pt-4">
+      {/* Label Input */}
+      <div>
+        <label className="block text-sm font-semibold text-gray-700 mb-3">
+          Resume / CV Anda
+        </label>
+
+        {/* LOGIKA TAMPILAN: Belum Upload vs Sudah Upload */}
+        {!selectedFile ? (
+          // STATE 1: BELUM UPLOAD (Kotak Abu-abu Putus-putus)
+          <div
+            onClick={() => fileInputRef.current?.click()}
+            className="border-2 border-dashed border-gray-300 rounded-lg p-6 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors group"
           >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Kembali ke Daftar Lowongan
-          </Link>
-
-          <div className="flex flex-col md:flex-row justify-between items-start gap-6">
-            <div className="flex items-start gap-4">
-              {/* Logo Besar */}
-              <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl border border-gray-100 bg-white shadow-sm p-1 flex items-center justify-center">
-                <img
-                  src={
-                    job.company_logo ||
-                    "https://ui-avatars.com/api/?name=" + job.company_name
-                  }
-                  alt="Logo"
-                  className="w-full h-full object-contain rounded-xl"
-                />
+            <UploadCloud className="w-10 h-10 text-gray-400 group-hover:text-orange-500 mb-2 transition-colors" />
+            <p className="text-sm font-medium text-gray-600">
+              Klik untuk upload CV / Resume
+            </p>
+            <p className="text-xs text-gray-400 mt-1">PDF, DOCX (Max 5MB)</p>
+          </div>
+        ) : (
+          // STATE 2: SUDAH UPLOAD (Style Biru Muda Tetap Sama)
+          // Class bg-[#f0f9ff] dan border-[#bae6fd] menjaga warna tetap biru
+          <div className="bg-[#fff9f0] border border-[#fde0ba] border-dashed rounded-lg p-4 relative transition-all duration-300">
+            <div className="flex items-start gap-3">
+              {/* Ikon File (Opsional, agar lebih manis) */}
+              <div className="bg-white p-2 rounded-md border border-orange-100 hidden sm:block">
+                <FileText className="w-6 h-6 text-[#c76b02]" />
               </div>
 
-              <div>
-                <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
-                  {job.title}
-                </h1>
-                <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
-                  <span className="font-semibold text-orange-600 hover:underline cursor-pointer">
-                    {job.company_name}
-                  </span>
-                  {job.is_premium && (
-                    <CheckCircle2 className="w-4 h-4 text-blue-500" />
-                  )}
-                  <span className="text-gray-300">|</span>
-                  <div className="flex items-center gap-1">
-                    <MapPin className="w-4 h-4 text-gray-400" />
-                    {job.work_location}
-                  </div>
-                  <span className="text-gray-300 hidden md:inline">|</span>
-                  <div className="flex items-center gap-1 text-gray-500">
-                    <Clock className="w-4 h-4 text-gray-400" />
-                    Tayang {new Date(job.posted_at).toLocaleDateString()}
-                  </div>
-                </div>
-              </div>
-            </div>
+              {/* File details */}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-[#c76b02] truncate hover:underline cursor-pointer">
+                  {selectedFile.name}
+                </p>
+                <p className="text-xs text-gray-500 mt-1">
+                  {formatFileSize(selectedFile.size)} • Diupload pada{" "}
+                  {new Date().toLocaleDateString("id-ID", {
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                  ,{" "}
+                  {new Date().toLocaleTimeString("id-ID", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </p>
 
-            {/* Tombol Aksi Header (Desktop) */}
-            <div className="hidden md:flex gap-3">
-              <Button
-                variant="outline"
-                className="border-gray-300 text-gray-600 hover:text-orange-600 hover:bg-orange-50"
-              >
-                <Share2 className="w-4 h-4 mr-2" />
-                Bagikan
-              </Button>
-              <Button className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white shadow-md border-0">
-                Lamar Sekarang
-              </Button>
+                {/* Tombol Hapus */}
+                <button
+                  onClick={handleRemoveFile}
+                  className="flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-red-600 mt-3 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Hapus file
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
+
+        <p className="text-xs text-gray-400 mt-2">
+          Ukuran maksimum dokumen: 5 MB
+        </p>
+
+        {/* Hidden Input (Wajib ada agar fungsi upload berjalan) */}
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileChange}
+          accept=".pdf,.doc,.docx"
+          className="hidden"
+        />
       </div>
 
-      {/* --- CONTENT GRID --- */}
-      <div className="max-w-6xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* KOLOM KIRI: Detail Pekerjaan */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Card Deskripsi */}
-          <Card className="border-none shadow-sm rounded-xl overflow-hidden">
-            {/* Aksen atas */}
-            <div className="h-1 w-full bg-gradient-to-r from-orange-500 to-amber-400"></div>
-            <CardContent className="p-6 md:p-8">
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
-                Deskripsi Pekerjaan
-              </h3>
-              <p className="text-gray-600 leading-relaxed mb-6">
-                {job.description}
-              </p>
+      {/* Tombol Submit */}
+      <div className="pt-2 flex justify-end">
+        <Button
+          className="w-full md:w-auto bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold px-6 shadow-md"
+          disabled={!selectedFile} // Optional: Disable jika belum ada file
+          onClick={() => alert("Lamaran dikirim! (Logika submit disini)")}
+        >
+          Lamar
+        </Button>
+      </div>
+    </div>
+  );
 
-              <h4 className="text-lg font-bold text-gray-900 mb-3">
-                Tanggung Jawab:
-              </h4>
-              <ul className="list-disc list-outside ml-5 space-y-2 text-gray-600 mb-6">
-                {job.responsibilities.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
+  return (
+    <div className="min-h-screen bg-gray-50 pb-24 md:pb-10 pt-6 px-4 font-sans">
+      <div className="max-w-4xl mx-auto">
+        <Link
+          href="/user/lowongan"
+          className="inline-flex items-center text-sm font-medium text-gray-500 hover:text-orange-600 mb-4 transition-colors group"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
+          Kembali ke Pencarian
+        </Link>
 
-              <h4 className="text-lg font-bold text-gray-900 mb-3">
-                Kualifikasi:
-              </h4>
-              <ul className="list-disc list-outside ml-5 space-y-2 text-gray-600 mb-6">
-                {job.requirements.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
+        {/* --- SINGLE CARD WRAPPER --- */}
+        <Card className="border-0 shadow-lg rounded-xl overflow-hidden bg-white">
+          <div className="h-1.5 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0"></div>
 
-              <h4 className="text-lg font-bold text-gray-900 mb-3">
-                Skill yang dibutuhkan:
-              </h4>
-              <div className="flex flex-wrap gap-2 mb-6">
-                {job.skills.map((skill, idx) => (
-                  <Badge
-                    key={idx}
-                    variant="secondary"
-                    className="bg-orange-50 text-orange-700 hover:bg-orange-100 border-orange-100"
-                  >
-                    {skill}
-                  </Badge>
-                ))}
-              </div>
-
-              <Separator className="my-6" />
-
-              <h4 className="text-lg font-bold text-gray-900 mb-3">Benefit:</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {job.benefits.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-start gap-2 text-gray-700"
-                  >
-                    <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Card Tentang Perusahaan (Mobile only - optional, atau biar di sidebar aja) */}
-        </div>
-
-        {/* KOLOM KANAN: Sidebar Info */}
-        <div className="space-y-6">
-          {/* Ringkasan Job */}
-          <Card className="rounded-xl shadow-sm border-gray-200">
-            <CardContent className="p-6 space-y-5">
-              <h3 className="font-bold text-gray-900">Ringkasan</h3>
-
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
-                    <DollarSign className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500 font-medium uppercase">
-                      Gaji / Stipend
-                    </p>
-                    <p className="text-sm font-bold text-gray-900">
-                      {job.stipend}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="p-2 bg-purple-50 rounded-lg text-purple-600">
-                    <Briefcase className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500 font-medium uppercase">
-                      Tipe Pekerjaan
-                    </p>
-                    <p className="text-sm font-bold text-gray-900">
-                      {job.type}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="p-2 bg-orange-50 rounded-lg text-orange-600">
-                    <GraduationCap className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500 font-medium uppercase">
-                      Pendidikan
-                    </p>
-                    <p className="text-sm font-bold text-gray-900">
-                      Minimal SMA/SMK
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="p-2 bg-pink-50 rounded-lg text-pink-600">
-                    <Calendar className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500 font-medium uppercase">
-                      Pengalaman
-                    </p>
-                    <p className="text-sm font-bold text-gray-900">
-                      1 - 3 Tahun
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <Button className="w-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold shadow-lg shadow-orange-200 hover:shadow-xl transition-all">
-                Lamar Sekarang
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* Info Perusahaan */}
-          <Card className="rounded-xl shadow-sm border-gray-200">
-            <CardContent className="p-6">
-              <h3 className="font-bold text-gray-900 mb-4">
-                Tentang Perusahaan
-              </h3>
-
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-lg border border-gray-100 p-1">
+          <CardContent className="p-0">
+            {/* 1. HEADER SECTION */}
+            <div className="p-6 md:p-8 border-b border-gray-100">
+              <div className="flex flex-col md:flex-row gap-5 items-start">
+                {/* Logo */}
+                <div className="w-16 h-16 md:w-20 md:h-20 flex-shrink-0 rounded-xl border border-gray-100 bg-white shadow-sm p-1 flex items-center justify-center">
                   <img
-                    src={
-                      job.company_logo ||
-                      "https://ui-avatars.com/api/?name=" + job.company_name
-                    }
-                    className="w-full h-full object-contain"
+                    src={getLogoUrl(job)}
+                    alt="Logo"
+                    className="w-full h-full object-contain rounded-lg"
                   />
                 </div>
-                <div>
-                  <p className="font-bold text-sm text-gray-900">
-                    {job.company_name}
-                  </p>
-                  <p className="text-xs text-orange-600 font-medium">
-                    Lihat Profil
-                  </p>
+
+                {/* Info Utama */}
+                <div className="flex-grow w-full">
+                  <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2 leading-tight">
+                    {job.title}
+                  </h1>
+
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4">
+                    <span className="font-semibold text-orange-600 hover:underline cursor-pointer text-sm md:text-base">
+                      {job.company_name}
+                    </span>
+                    {job.is_premium && (
+                      <CheckCircle2 className="w-4 h-4 text-blue-500" />
+                    )}
+                    <span className="text-gray-300 hidden sm:inline">|</span>
+                    <span className="text-xs md:text-sm text-gray-500 flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5" />
+                      Tayang {getTimeAgo(job.posted_at)}
+                    </span>
+                  </div>
+
+                  {/* Desktop Buttons */}
+                  <div className="hidden md:flex items-center gap-3 mt-4">
+                    {/* --- DIALOG TRIGGER DESKTOP --- */}
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold px-8 shadow-md transition-all">
+                          Lamar Sekarang
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[600px] bg-white">
+                        <DialogHeader>
+                          <DialogTitle className="text-xl font-bold">
+                            Lamar posisi {job.title}
+                          </DialogTitle>
+                        </DialogHeader>
+                        <ApplicationFormContent />
+                      </DialogContent>
+                    </Dialog>
+                    {/* --- END DIALOG TRIGGER --- */}
+
+                    {/* <Button
+                      variant="outline"
+                      className="border-gray-300 text-gray-600 hover:text-orange-600 hover:bg-orange-50"
+                    >
+                      <Share2 className="w-4 h-4 mr-2" />
+                      Bagikan
+                    </Button> */}
+                  </div>
                 </div>
               </div>
 
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between py-2 border-b border-gray-100">
-                  <span className="text-gray-500 flex items-center gap-2">
-                    <Layers className="w-4 h-4" /> Industri
-                  </span>
-                  <span className="font-medium text-gray-900">
-                    {job.industry}
-                  </span>
+              {/* 2. HIGHLIGHTS BAR */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-6 border-t border-dashed border-gray-200">
+                <div className="space-y-1">
+                  <p className="text-xs text-gray-500 uppercase font-bold tracking-wide flex items-center gap-1">
+                    <DollarSign className="w-3 h-3 md:hidden" /> Gaji / Stipend
+                  </p>
+                  <p className="text-sm font-semibold text-[#0086b3]">
+                    {job.stipend || "Dirahasiakan"}
+                  </p>
                 </div>
-                <div className="flex justify-between py-2 border-b border-gray-100">
-                  <span className="text-gray-500 flex items-center gap-2">
-                    <Building2 className="w-4 h-4" /> Ukuran
-                  </span>
-                  <span className="font-medium text-gray-900 text-right">
-                    {job.company_size}
-                  </span>
+                <div className="space-y-1">
+                  <p className="text-xs text-gray-500 uppercase font-bold tracking-wide flex items-center gap-1">
+                    <MapPin className="w-3 h-3 md:hidden" /> Lokasi
+                  </p>
+                  <p
+                    className="text-sm font-semibold text-gray-800 "
+                    title={job.work_location}
+                  >
+                    {job.work_location}
+                  </p>
                 </div>
-                <div className="flex justify-between py-2">
-                  <span className="text-gray-500 flex items-center gap-2">
-                    <Globe className="w-4 h-4" /> Website
-                  </span>
-                  <span className="font-medium text-blue-600 cursor-pointer hover:underline">
-                    Kunjungi
-                  </span>
+                {/* <div className="space-y-1">
+                  <p className="text-xs text-gray-500 uppercase font-bold tracking-wide flex items-center gap-1">
+                    <Briefcase className="w-3 h-3 md:hidden" /> Pengalaman
+                  </p>
+                  <p className="text-sm font-semibold text-gray-800">
+                    {job.years_experience || "-"}
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs text-gray-500 uppercase font-bold tracking-wide flex items-center gap-1">
+                    <GraduationCap className="w-3 h-3 md:hidden" /> Pendidikan
+                  </p>
+                  <p
+                    className="text-sm font-semibold text-gray-800 truncate"
+                    title={job.min_education}
+                  >
+                    {job.min_education}
+                  </p>
+                </div> */}
+              </div>
+            </div>
+
+            {/* 3. CONTENT BODY */}
+            <div className="p-6 md:p-8 space-y-8">
+              {/* Deskripsi */}
+              <section>
+                <h3 className="text-lg font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
+                  Deskripsi Pekerjaan
+                </h3>
+                <p className="text-gray-600 leading-relaxed text-sm md:text-base whitespace-pre-line">
+                  {job.description}
+                </p>
+              </section>
+
+              {/* Tanggung Jawab */}
+              {job.responsibilities && (
+                <section>
+                  <h3 className="text-lg font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
+                    Tanggung Jawab
+                  </h3>
+                  <ul className="list-disc list-outside ml-5 space-y-2 text-gray-600 text-sm md:text-base">
+                    {job.responsibilities.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {/* Kualifikasi */}
+              {job.requirements && (
+                <section>
+                  <h3 className="text-lg font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
+                    Kualifikasi
+                  </h3>
+                  <ul className="list-disc list-outside ml-5 space-y-2 text-gray-600 text-sm md:text-base">
+                    {job.requirements.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {/* Skills */}
+              <section>
+                <h3 className="text-lg font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
+                  Skill yang Dibutuhkan
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {job.skills_required?.map((skill, idx) => (
+                    <Badge
+                      key={idx}
+                      variant="secondary"
+                      className="bg-gray-100 text-gray-700 hover:bg-gray-200 border-0 px-3 py-1 font-normal text-sm uppercase"
+                    >
+                      {skill}
+                    </Badge>
+                  ))}
+                  {(!job.skills_required ||
+                    job.skills_required.length === 0) && (
+                    <p className="text-gray-500 text-sm italic">
+                      Tidak ada skill spesifik yang dicantumkan.
+                    </p>
+                  )}
+                </div>
+              </section>
+
+              {/* Benefit */}
+              {job.benefits && (
+                <section>
+                  <h3 className="text-lg font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
+                    Keuntungan
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {job.benefits.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-start gap-2 text-gray-700 text-sm md:text-base bg-orange-50/50 p-2.5 rounded-lg border border-orange-100/50"
+                      >
+                        <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+
+            {/* 4. FOOTER CARD */}
+            <div className="bg-gray-50 border-t border-gray-100 p-6 md:p-8">
+              <div className="flex items-center gap-2 mb-4">
+                <Building2 className="w-5 h-5 text-gray-400" />
+                <h3 className="font-bold text-gray-900">Tentang Perusahaan</h3>
+              </div>
+
+              <div className="bg-white border border-gray-200 rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-gray-50 rounded-lg flex items-center justify-center border border-gray-100 p-1">
+                    <img
+                      src={getLogoUrl(job)}
+                      alt="Logo"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <div>
+                    <p className="font-bold text-gray-900 text-sm">
+                      {job.company_name}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {job.industry || "Industri tidak tersedia"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-4 text-sm text-gray-600 border-t sm:border-t-0 border-gray-100 pt-3 sm:pt-0">
+                  <div className="flex items-center gap-2">
+                    <Layers className="w-4 h-4 text-gray-400" />
+                    <span>{job.company_size || "Ukuran tidak tersedia"}</span>
+                  </div>
+                  <Link
+                    href="#"
+                    className="flex items-center gap-2 text-blue-600 hover:underline"
+                  >
+                    <Globe className="w-4 h-4" />
+                    <span>Website Perusahaan</span>
+                  </Link>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* --- STICKY BOTTOM BAR (Mobile Only) --- */}
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200 md:hidden z-50 flex items-center gap-3 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
-        <Button variant="outline" size="icon" className="border-gray-300">
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200 md:hidden z-50 flex items-center gap-3 shadow-[0_-4px_10px_-1px_rgba(0,0,0,0.1)]">
+        <Button
+          variant="outline"
+          size="icon"
+          className="border-gray-300 w-12 h-12 flex-shrink-0"
+        >
           <Share2 className="w-5 h-5 text-gray-600" />
         </Button>
-        <Button className="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold h-12 rounded-lg">
-          Lamar Sekarang
-        </Button>
+
+        {/* --- DIALOG TRIGGER MOBILE --- */}
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button className="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold h-12 rounded-lg shadow-lg shadow-orange-100">
+              Lamar Sekarang
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[600px] bg-white rounded-t-xl sm:rounded-xl">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-bold">
+                Lamar posisi {job.title}
+              </DialogTitle>
+            </DialogHeader>
+            <ApplicationFormContent />
+          </DialogContent>
+        </Dialog>
+        {/* --- END DIALOG TRIGGER MOBILE --- */}
       </div>
     </div>
   );

@@ -33,7 +33,7 @@ export default function Navbar() {
         <ul className="flex items-center gap-8 ml-10">
           <li>
             <Link
-              href="/interships"
+              href="/lowongan"
               className="text-sm font-medium text-gray-700 hover:text-[#F04E30] transition"
             >
               LOWONGAN
@@ -41,7 +41,7 @@ export default function Navbar() {
           </li>
           <li>
             <Link
-              href="/companies"
+              href="/perusahaan"
               className="text-sm font-medium text-gray-700 hover:text-[#F04E30] transition"
             >
               PERUSAHAAN

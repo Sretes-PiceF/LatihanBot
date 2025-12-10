@@ -9,7 +9,7 @@ export const auth = {
     if (typeof window !== "undefined") {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
       // Trigger event agar komponen lain tahu ada perubahan storage (opsional tapi bagus)
-      window.dispatchEvent(new Event("storage")); 
+      window.dispatchEvent(new Event("storage"));
     }
   },
 
