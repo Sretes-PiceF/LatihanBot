@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { auth } from "@/lib/auth"; 
+import { users } from "@/data/users"; // IMPORT DATA DUMMY
 
 // UI Components
 import { Input } from "@/components/ui/input";
@@ -20,14 +21,14 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false); // State untuk toggle password
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   // Cek status login saat mount
   useEffect(() => {
-    if (typeof auth !== "undefined" && auth.isLoggedIn && auth.isLoggedIn()) {
-      router.push("/");
+    if (auth.isLoggedIn()) {
+      router.push("/dashboard");
     }
   }, [router]);
 
@@ -36,30 +37,38 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
 
-    // Simulasi delay kecil untuk UX (opsional)
-    // await new Promise((resolve) => setTimeout(resolve, 800));
+    // Simulasi delay
+    await new Promise((resolve) => setTimeout(resolve, 800));
 
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+      // LOGIKA BARU: Cari user di array local
+      const foundUser = users.find(
+        (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
+      );
 
-      const data = await res.json();
-      setLoading(false);
-
-      if (!res.ok) {
-        setError(data.message || "Email atau password salah.");
+      if (!foundUser) {
+        setLoading(false);
+        setError("Email atau password salah.");
         return;
       }
 
-      auth.save(data.user);
-      const redirectTo = params.get("redirect") || "/";
+      if (!foundUser.isActive) {
+        setLoading(false);
+        setError("Akun Anda sedang dinonaktifkan.");
+        return;
+      }
+
+      // Simpan ke Auth Helper
+      auth.save(foundUser);
+      
+      setLoading(false);
+      
+      const redirectTo = params.get("redirect") || "/dashboard";
       router.push(redirectTo);
+      
     } catch (err) {
       setLoading(false);
-      setError("Gagal terhubung ke server. Periksa koneksi internet Anda.");
+      setError("Terjadi kesalahan sistem.");
     }
   };
 
@@ -75,10 +84,7 @@ export default function LoginPage() {
           className="object-cover transition-transform duration-1000 hover:scale-105"
           priority
         />
-        {/* Gradient Overlay agar teks/konten lebih pop jika ada, dan memberikan kesan elegan */}
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-black/20 mix-blend-multiply"></div>
-        
-        {/* Dekorasi text opsional di atas gambar (Bisa dihapus jika tidak perlu) */}
         <div className="absolute bottom-10 left-10 text-white z-20 max-w-lg hidden lg:block animate-in fade-in slide-in-from-bottom-4 duration-1000">
           <h2 className="text-4xl font-bold mb-2">Maganghub.com</h2>
           <p className="text-white/80 text-lg">Kelola manajemen magang dengan lebih mudah, cepat, dan efisien.</p>
@@ -87,21 +93,19 @@ export default function LoginPage() {
 
       {/* --- KANAN: FORM --- */}
       <div className="flex w-full md:w-[50%] flex-col justify-center items-center bg-white px-8 md:px-12 lg:px-20 py-12 md:rounded-l-[60px] md:-ml-28 z-10 h-screen overflow-y-auto relative">
-        
         <div className="w-full max-w-[480px] space-y-7 animate-in fade-in slide-in-from-right-8 duration-700">
           
           {/* HEADER */}
           <div className="space-y-2 text-center md:text-left">
             <div className="inline-block p-2 bg-orange-50 rounded-lg mb-2 md:hidden">
-                {/* Tempat Logo Mobile jika ada */}
                 <div className="w-8 h-8 bg-gradient-to-r from-[#F04E30] to-[#F9A01B] rounded-md"></div>
             </div>
             <h1 className="text-3xl md:text-4xl font-extrabold text-center text-gray-900 tracking-tight">
               Selamat Datang Kembali
             </h1>
-            {/* <p className="text-gray-500 text-base">
-              Masukkan kredensial Anda untuk mengakses dashboard.
-            </p> */}
+            <p className="text-gray-500 text-sm text-center md:text-left">
+              Gunakan <span className="font-bold text-gray-800">daffa@gmail.com</span> (Admin) atau <span className="font-bold text-gray-800">ghafar@gmail.com</span> (Member). Pass: <span className="font-bold">password123</span>
+            </p>
           </div>
 
           {/* SOCIAL LOGIN */}
@@ -163,17 +167,12 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
-                {/* Toggle Password Visibility */}
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600 transition-colors focus:outline-none"
                 >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
             </div>
