@@ -1,12 +1,15 @@
 import { applications } from "../../../data/applications";
-import { organization_members, getNewOrgMemberId } from "../../../data/organizationMembers";
+import {
+  organization_members,
+  getNewOrgMemberId,
+} from "../../../data/organizationMembers";
 import { internships } from "../../../data/internships";
 
 export default function handler(req, res) {
   const { id } = req.query;
   const appId = parseInt(id);
 
-  const app = applications.find(a => a.id === appId);
+  const app = applications.find((a) => a.id === appId);
 
   if (!app) {
     return res.status(404).json({ message: "Application tidak ditemukan!" });
@@ -34,11 +37,11 @@ export default function handler(req, res) {
     // === AUTO JOIN ORGANIZATION ===
     if (status === "accepted") {
       // Ambil internship untuk mencari organization_id
-      const internship = internships.find(i => i.id === app.internship_id);
+      const internship = internships.find((i) => i.id === app.internship_id);
 
       if (!internship) {
         return res.status(500).json({
-          message: "Internship tidak ditemukan, tidak bisa join organisasi."
+          message: "Internship tidak ditemukan, tidak bisa join organisasi.",
         });
       }
 
@@ -47,7 +50,7 @@ export default function handler(req, res) {
 
       // Cek apakah user sudah menjadi member
       const alreadyMember = organization_members.find(
-        m => m.organization_id === organization_id && m.user_id === user_id
+        (m) => m.organization_id === organization_id && m.user_id === user_id
       );
 
       if (!alreadyMember) {
@@ -55,14 +58,14 @@ export default function handler(req, res) {
           id: getNewOrgMemberId(),
           organization_id,
           user_id,
-          role: "member"
+          role: "member",
         });
       }
     }
 
     return res.status(200).json({
-      message: "Status lamaran diperbarui",
-      data: app
+      message: "Status Pendaftaran diperbarui",
+      data: app,
     });
   }
 
@@ -70,11 +73,11 @@ export default function handler(req, res) {
   // DELETE
   // =======================
   if (req.method === "DELETE") {
-    const index = applications.findIndex(a => a.id === appId);
+    const index = applications.findIndex((a) => a.id === appId);
     applications.splice(index, 1);
 
     return res.status(200).json({
-      message: "Lamaran dihapus"
+      message: "Pendaftaran dihapus",
     });
   }
 

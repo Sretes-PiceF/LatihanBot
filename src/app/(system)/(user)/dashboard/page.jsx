@@ -28,7 +28,7 @@ import {
 
 const statsData = [
   {
-    title: "Lamaran Terkirim",
+    title: "Pendaftaran Terkirim",
     value: "12",
     change: "+2 bulan ini",
     icon: FileText,
@@ -183,8 +183,8 @@ export default function UserDashboard() {
           <div className="p-6 bg-white border border-gray-100 rounded-2xl shadow-sm">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Statistik Lamaran</h3>
-                <p className="text-sm text-gray-500">Grafik aktivitas lamaran Anda dalam 6 bulan terakhir.</p>
+                <h3 className="text-lg font-bold text-gray-900">Statistik Pendaftaran</h3>
+                <p className="text-sm text-gray-500">Grafik aktivitas Pendaftaran Anda dalam 6 bulan terakhir.</p>
               </div>
               <button className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
                 <MoreHorizontal className="w-5 h-5 text-gray-400" />
@@ -233,7 +233,7 @@ export default function UserDashboard() {
           {/* RECENT APPLICATIONS TABLE */}
           <div className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
             <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gray-900">Lamaran Terbaru</h3>
+              <h3 className="text-lg font-bold text-gray-900">Pendaftaran Terbaru</h3>
               <a href="#" className="text-sm font-medium text-[#F04E30] hover:underline flex items-center">
                 Lihat Semua <ArrowUpRight className="w-4 h-4 ml-1" />
               </a>

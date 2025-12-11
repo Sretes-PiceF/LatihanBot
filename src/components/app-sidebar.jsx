@@ -70,7 +70,11 @@ const ROLE_BASED_MENUS = {
     items: [
       { title: "Lowongan", url: "/lowongan", icon: Search },
       { title: "Perusahaan", url: "/perusahaan", icon: Briefcase },
-      { title: "Lamaran Saya", url: "/dashboard/applications", icon: FileText },
+      {
+        title: "Pendaftaran Saya",
+        url: "/dashboard/applications",
+        icon: FileText,
+      },
     ],
   },
   industri: {
@@ -82,7 +86,7 @@ const ROLE_BASED_MENUS = {
         icon: Briefcase,
       },
       {
-        title: "Kandidat Pelamar",
+        title: "Kandidat Pendaftar",
         url: "/dashboard/company/candidates",
         icon: Users,
       },

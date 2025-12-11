@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
@@ -32,19 +32,23 @@ import {
   ClipboardList,
   Check,
   ChevronsUpDown,
-  X, // Icon close untuk mobile filter
+  X,
 } from "lucide-react";
 
-// --- KOMPONEN FILTER (Dipisahkan agar bisa dipakai di Mobile & Desktop) ---
+// --- IMPORT DATA LOKASI ---
+import { indonesiaLocations } from "@/data/indonesia-locations";
+
+// --- KOMPONEN FILTER (Updated) ---
 const FilterContent = ({
   openSections,
   toggleSection,
-  districts,
+  districts, // Array kecamatan yang aktif
+  selectedCityName, // Nama kota yang sedang dipilih
   lastUpdatedOptions,
 }) => {
   return (
     <div className="space-y-4">
-      {/* Prioritaskan */}
+      {/* 1. Prioritaskan (Tetap Sama) */}
       <div className="border-b border-gray-200">
         <button
           onClick={() => toggleSection("priority")}
@@ -79,7 +83,65 @@ const FilterContent = ({
         )}
       </div>
 
-      {/* Last Updated & Work Policy */}
+      {/* 2. Filter Kecamatan (DINAMIS) */}
+      <div className="border-b border-gray-200">
+        <button
+          onClick={() => toggleSection("district")}
+          className="w-full flex justify-between items-center py-4 hover:bg-gray-50 transition-colors"
+        >
+          <div className="text-left">
+            <span className="font-semibold text-gray-700 text-[15px] block">
+              Kecamatan
+            </span>
+            {/* Indikator Kota yang dipilih */}
+          </div>
+          {openSections.district ? (
+            <ChevronUp className="w-4 h-4 text-gray-400" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-gray-400" />
+          )}
+        </button>
+
+        {openSections.district && (
+          <div className="pb-4">
+            {/* LOGIKA TAMPILAN KECAMATAN */}
+            {selectedCityName && districts.length > 0 ? (
+              <div className="space-y-3 max-h-[250px] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent pr-2">
+                {districts.map((district, idx) => (
+                  <label
+                    key={idx}
+                    className="flex items-center space-x-3 cursor-pointer group"
+                  >
+                    <input
+                      type="checkbox"
+                      className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 cursor-pointer"
+                    />
+                    <span className="text-sm text-gray-600 group-hover:text-gray-900">
+                      {district}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              // Tampilan jika belum pilih kota atau data kosong
+              <div className="text-center py-4 bg-gray-50 rounded-lg border border-dashed border-gray-200">
+                {!selectedCityName ? (
+                  <p className="text-xs text-gray-500 px-4">
+                    Pilih <strong>Kota/Kabupaten</strong> di pencarian atas
+                    untuk melihat kecamatan.
+                  </p>
+                ) : (
+                  <p className="text-xs text-gray-500">
+                    Data kecamatan tidak ditemukan.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* 3. Last Updated & Work Policy (Tetap Sama) */}
       {[
         {
           id: "lastUpdated",
@@ -94,7 +156,10 @@ const FilterContent = ({
           type: "checkbox",
         },
       ].map((section) => (
-        <div key={section.id} className="border-b border-gray-200">
+        <div
+          key={section.id}
+          className="border-b border-gray-200 lg:last:border-none"
+        >
           <button
             onClick={() => toggleSection(section.id)}
             className="w-full flex justify-between items-center py-4 hover:bg-gray-50 transition-colors"
@@ -129,43 +194,6 @@ const FilterContent = ({
           )}
         </div>
       ))}
-
-      {/* Kecamatan Filter */}
-      <div className="border-b border-gray-200 lg:border-none">
-        <button
-          onClick={() => toggleSection("district")}
-          className="w-full flex justify-between items-center py-4 hover:bg-gray-50 transition-colors"
-        >
-          <span className="font-semibold text-gray-700 text-[15px]">
-            Kecamatan
-          </span>
-          {openSections.district ? (
-            <ChevronUp className="w-4 h-4 text-gray-400" />
-          ) : (
-            <ChevronDown className="w-4 h-4 text-gray-400" />
-          )}
-        </button>
-        {openSections.district && (
-          <div className="pb-4">
-            <div className="space-y-3 max-h-[250px] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent pr-2">
-              {districts.map((district, idx) => (
-                <label
-                  key={idx}
-                  className="flex items-center space-x-3 cursor-pointer group"
-                >
-                  <input
-                    type="checkbox"
-                    className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 cursor-pointer"
-                  />
-                  <span className="text-sm text-gray-600 group-hover:text-gray-900">
-                    {district}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
     </div>
   );
 };
@@ -174,67 +202,70 @@ export default function InternshipsPage() {
   const [internships, setInternships] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // State untuk Combobox Lokasi
+  // --- STATE LOKASI & KECAMATAN ---
   const [openLocation, setOpenLocation] = useState(false);
-  const [locationValue, setLocationValue] = useState("");
+  const [locationValue, setLocationValue] = useState(""); // Menyimpan Nama Kota
+  const [activeDistricts, setActiveDistricts] = useState([]); // Menyimpan List Kecamatan
 
-  // State Mobile Filter
+  // Transform data untuk Combobox Options (Memakai useMemo agar tidak render ulang terus)
+  const locationOptions = useMemo(() => {
+    return indonesiaLocations
+      .map((loc) => ({
+        value: loc.city, // Value untuk state
+        label: `${loc.city}`, // Tampilan di dropdown
+        fullLabel: `${loc.type} ${loc.city}, ${loc.province}`, // Info tambahan
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, []);
+
+  // --- LOGIKA UTAMA: UPDATE KECAMATAN ---
+  useEffect(() => {
+    if (locationValue) {
+      // 1. Cari data kota yang dipilih dari file JSON
+      const selectedCityData = indonesiaLocations.find(
+        (loc) => loc.city.toLowerCase() === locationValue.toLowerCase()
+      );
+
+      // 2. Jika ketemu, update state activeDistricts
+      if (selectedCityData) {
+        setActiveDistricts(selectedCityData.districts.sort());
+      } else {
+        setActiveDistricts([]);
+      }
+    } else {
+      // 3. Jika input lokasi dikosongkan, kosongkan juga kecamatan
+      setActiveDistricts([]);
+    }
+  }, [locationValue]);
+
+  // State Mobile Filter & Accordion
   const [showMobileFilter, setShowMobileFilter] = useState(false);
-
-  // Data Lokasi
-  const locations = [
-    { value: "jakarta selatan", label: "Jakarta Selatan" },
-    { value: "jakarta pusat", label: "Jakarta Pusat" },
-    { value: "jakarta barat", label: "Jakarta Barat" },
-    { value: "bandung", label: "Bandung" },
-    { value: "surabaya", label: "Surabaya" },
-    { value: "yogyakarta", label: "Yogyakarta" },
-    { value: "tangerang", label: "Tangerang" },
-    { value: "tangerang selatan", label: "Tangerang Selatan" },
-    { value: "bali", label: "Bali" },
-    { value: "medan", label: "Medan" },
-  ];
-
-  // State Accordion Filter
   const [openSections, setOpenSections] = useState({
     priority: true,
     education: true,
     lastUpdated: true,
     workPolicy: true,
-    district: true,
+    district: true, // Default terbuka agar user langsung lihat instruksi
   });
 
   const toggleSection = (section) => {
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
-  const districts = [
-    "Kebayoran Lama",
-    "Kebon Jeruk",
-    "Kelapa Dua",
-    "Kelapa Gading",
-    "Kembangan",
-    "Setiabudi",
-    "Tanah Abang",
-    "Tebet",
-    "Cilandak",
-    "Jagakarsa",
-    "Mampang Prapatan",
-    "Pancoran",
-  ];
   const lastUpdatedOptions = [
     "24 Jam Terakhir",
-    "Kapan pun",
-    "Sebulan Terakhir",
     "Seminggu Terakhir",
+    "Sebulan Terakhir",
+    "Kapan pun",
   ];
 
   useEffect(() => {
     const getLowongan = async () => {
       try {
+        // Simulasi Fetch
         const res = await fetch("/api/interships");
         if (!res.ok) {
-          // MOCK DATA
+          // MOCK DATA (Dipendekkan untuk contoh)
           const mockData = [
             {
               id: 1,
@@ -243,58 +274,14 @@ export default function InternshipsPage() {
               company_logo:
                 "https://upload.wikimedia.org/wikipedia/commons/4/4d/Glints_Logo.png",
               stipend: null,
-              type: "Magang",
-              years_experience: "Kurang dari setahun",
-              min_education: "Minimal Sarjana (S1)",
-              skills_required: [
-                "REST API",
-                "React",
-                "Node.js",
-                "SQL",
-                "Git",
-                "Docker",
-                "AWS",
-              ],
               work_location: "Setiabudi, Jakarta Selatan, DKI Jakarta",
-              posted_at: new Date(
-                Date.now() - 1000 * 60 * 60 * 10
-              ).toISOString(),
+              posted_at: new Date().toISOString(),
               is_premium: true,
               is_hot: true,
               is_hiring: true,
+              skills_required: ["React", "Node.js"],
             },
-            {
-              id: 2,
-              title: "Junior Technical Coordinator (Full-Stack)",
-              company_name: "Pt Yipu Teknologi Alami",
-              company_logo: null,
-              stipend: "Rp 4 jt - 6 jt",
-              type: "Penuh Waktu",
-              years_experience: "Kurang dari setahun",
-              min_education: "Minimal SMA/SMK",
-              skills_required: ["Mobile App Development", "Laravel", "Flutter"],
-              work_location: "Kapanewon Banguntapan, Kab. Bantul",
-              posted_at: new Date(Date.now() - 86400000 * 3).toISOString(),
-              is_premium: true,
-              is_hot: true,
-              is_hiring: true,
-            },
-            {
-              id: 3,
-              title: "Frontend Developer",
-              company_name: "PT Istana Group Indonesia",
-              company_logo: null,
-              stipend: "Rp 5 jt - 10 jt",
-              type: "Penuh Waktu",
-              years_experience: "1-3 tahun",
-              min_education: "Minimal Diploma (D3)",
-              skills_required: ["JavaScript", "React", "CSS"],
-              work_location: "Serpong, Tangerang Selatan, Banten",
-              posted_at: new Date(Date.now() - 86400000 * 5).toISOString(),
-              is_premium: true,
-              is_hot: true,
-              is_hiring: true,
-            },
+            // ... data lain
           ];
           setInternships(mockData);
         } else {
@@ -310,21 +297,22 @@ export default function InternshipsPage() {
     getLowongan();
   }, []);
 
+  // Helper UI
   const getTimeAgo = (dateString) => {
     if (!dateString) return "";
     const date = new Date(dateString);
     const now = new Date();
-    const diffTime = Math.abs(now - date);
-    const diffHours = Math.ceil(diffTime / (1000 * 60 * 60));
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    if (diffHours < 24) return `${diffHours} jam yang lalu`;
-    return `${diffDays} hari yang lalu`;
+    const diffHours = Math.ceil(Math.abs(now - date) / (1000 * 60 * 60));
+    return diffHours < 24
+      ? `${diffHours} jam yang lalu`
+      : `${Math.ceil(diffHours / 24)} hari yang lalu`;
   };
 
   const getLogoUrl = (job) => {
-    if (job.company_logo) return job.company_logo;
-    const initial = job.company_name ? job.company_name.charAt(0) : "C";
-    return `https://ui-avatars.com/api/?name=${initial}&background=random&color=fff&size=128`;
+    if (job?.company_logo) return job.company_logo;
+    return `https://ui-avatars.com/api/?name=${
+      job?.company_name?.charAt(0) || "C"
+    }&background=random&color=fff&size=128`;
   };
 
   return (
@@ -342,7 +330,7 @@ export default function InternshipsPage() {
               />
             </div>
 
-            {/* Combobox Location */}
+            {/* --- COMBOBOX LOCATION (UPDATED) --- */}
             <div className="relative md:w-1/3 group">
               <Popover open={openLocation} onOpenChange={setOpenLocation}>
                 <PopoverTrigger asChild>
@@ -359,10 +347,14 @@ export default function InternshipsPage() {
                         }`}
                       />
                       <span className="truncate">
+                        {/* Menampilkan label yang dipilih atau placeholder */}
                         {locationValue
-                          ? locations.find((loc) => loc.value === locationValue)
-                              ?.label
-                          : "Kota atau Provinsi"}
+                          ? locationOptions.find(
+                              (loc) =>
+                                loc.value.toLowerCase() ===
+                                locationValue.toLowerCase()
+                            )?.label
+                          : "Pilih Kota / Kabupaten"}
                       </span>
                     </div>
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -376,29 +368,38 @@ export default function InternshipsPage() {
                     <CommandInput placeholder="Cari kota..." />
                     <CommandList>
                       <CommandEmpty>Kota tidak ditemukan.</CommandEmpty>
-                      <CommandGroup>
-                        {locations.map((loc) => (
+                      <CommandGroup className="max-h-[200px] overflow-y-auto">
+                        {locationOptions.map((loc) => (
                           <CommandItem
                             key={loc.value}
-                            value={loc.value}
+                            value={loc.value} // Penting: value pencarian
                             onSelect={(currentValue) => {
-                              setLocationValue(
-                                currentValue === locationValue
+                              // Shadcn Command kadang mengembalikan lowercase.
+                              // Kita atur logic toggle (pilih/batal pilih)
+                              const newValue =
+                                currentValue.toLowerCase() ===
+                                locationValue.toLowerCase()
                                   ? ""
-                                  : currentValue
-                              );
+                                  : currentValue;
+                              setLocationValue(newValue);
                               setOpenLocation(false);
                             }}
                           >
                             <Check
                               className={cn(
                                 "mr-2 h-4 w-4",
-                                locationValue === loc.value
+                                locationValue.toLowerCase() ===
+                                  loc.value.toLowerCase()
                                   ? "opacity-100"
                                   : "opacity-0"
                               )}
                             />
-                            {loc.label}
+                            <div className="flex flex-col text-left">
+                              <span className="font-medium">{loc.label}</span>
+                              <span className="text-[10px] text-gray-400">
+                                {loc.fullLabel}
+                              </span>
+                            </div>
                           </CommandItem>
                         ))}
                       </CommandGroup>
@@ -422,13 +423,14 @@ export default function InternshipsPage() {
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
-          {/* --- SIDEBAR DESKTOP (STICKY) --- */}
+          {/* --- SIDEBAR DESKTOP --- */}
           <aside className="hidden lg:block lg:col-span-1 space-y-4 sticky top-4 h-fit z-10">
             <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm px-4">
               <FilterContent
                 openSections={openSections}
                 toggleSection={toggleSection}
-                districts={districts}
+                districts={activeDistricts} // Pass data kecamatan dinamis
+                selectedCityName={locationValue} // Pass nama kota terpilih
                 lastUpdatedOptions={lastUpdatedOptions}
               />
             </div>
@@ -451,7 +453,6 @@ export default function InternshipsPage() {
               <p className="text-center text-gray-500 py-10">Memuat data...</p>
             )}
 
-            {/* Grid Kartu Lowongan */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {internships.map((job) => (
                 <Card
@@ -574,20 +575,13 @@ export default function InternshipsPage() {
         </div>
       </div>
 
-      {/* --- MOBILE FILTER DRAWER (MANUAL OVERLAY) --- */}
-      {/* 
-         Jika Anda menggunakan Shadcn Sheet, Anda bisa mengganti ini dengan <Sheet>.
-         Implementasi ini menggunakan manual fixed div agar bekerja tanpa instalasi tambahan.
-      */}
+      {/* --- MOBILE FILTER --- */}
       {showMobileFilter && (
         <div className="fixed inset-0 z-50 lg:hidden flex justify-end">
-          {/* Backdrop */}
           <div
             className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
             onClick={() => setShowMobileFilter(false)}
           />
-
-          {/* Drawer Content */}
           <div className="relative w-[85%] max-w-[320px] bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
             <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
               <h2 className="font-bold text-gray-800 text-lg">
@@ -601,16 +595,15 @@ export default function InternshipsPage() {
                 <X className="w-5 h-5 text-gray-500" />
               </Button>
             </div>
-
             <div className="flex-1 overflow-y-auto p-4">
               <FilterContent
                 openSections={openSections}
                 toggleSection={toggleSection}
-                districts={districts}
+                districts={activeDistricts} // Pass data yang sama ke mobile
+                selectedCityName={locationValue}
                 lastUpdatedOptions={lastUpdatedOptions}
               />
             </div>
-
             <div className="p-4 border-t border-gray-200">
               <Button
                 className="w-full bg-orange-600 hover:bg-orange-700 text-white"

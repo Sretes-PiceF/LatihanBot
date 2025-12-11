@@ -48,7 +48,7 @@ export default function InternshipDetailPage({ params }) {
         ],
         requirements: [
           "Pendidikan minimal SMA/SMK/D3/S1 semua jurusan.",
-          "Memiliki pengalaman minimal 1 tahun di bidang sales/marketing (Fresh graduate dipersilakan melamar).",
+          "Memiliki pengalaman minimal 1 tahun di bidang sales/marketing (Fresh graduate dipersilakan mendaftar).",
           "Memiliki kemampuan komunikasi dan negosiasi yang baik.",
           "Berorientasi pada target dan hasil.",
           "Memiliki kendaraan pribadi dan SIM C.",
@@ -146,7 +146,7 @@ export default function InternshipDetailPage({ params }) {
                 Bagikan
               </Button>
               <Button className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white shadow-md border-0">
-                Lamar Sekarang
+                Daftar Sekarang
               </Button>
             </div>
           </div>
@@ -288,7 +288,7 @@ export default function InternshipDetailPage({ params }) {
               </div>
 
               <Button className="w-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold shadow-lg shadow-orange-200 hover:shadow-xl transition-all">
-                Lamar Sekarang
+                Daftar Sekarang
               </Button>
             </CardContent>
           </Card>
@@ -357,7 +357,7 @@ export default function InternshipDetailPage({ params }) {
           <Share2 className="w-5 h-5 text-gray-600" />
         </Button>
         <Button className="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold h-12 rounded-lg">
-          Lamar Sekarang
+          Daftar Sekarang
         </Button>
       </div>
     </div>

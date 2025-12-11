@@ -337,7 +337,7 @@ export default function CompanyDetailPage({ params }) {
 
                       <div className="flex flex-col items-end gap-2 min-w-max">
                         <Button className="bg-white border border-orange-500 text-orange-600 hover:bg-orange-50 font-medium text-sm h-9">
-                          Lamar Sekarang
+                          Daftar Sekarang
                         </Button>
                         <span className="text-xs text-gray-400 flex items-center gap-1">
                           <Clock className="w-3 h-3" /> {job.posted_at}

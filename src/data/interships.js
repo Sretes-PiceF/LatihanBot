@@ -17,7 +17,8 @@ let internships = [
       "Docker",
       "AWS",
     ],
-    work_location: "Setiabudi, Jakarta Selatan, DKI Jakarta",
+    work_location:
+      "Kopi Studio 24 Bromo, Jl. Bromo No.4, Kauman, Kec. Klojen, Kota Malang, Jawa Timur 65119",
     posted_at: new Date(Date.now() - 1000 * 60 * 60 * 10).toISOString(),
     is_premium: true,
     is_hot: true,
@@ -41,7 +42,8 @@ let internships = [
   },
   {
     id: 3,
-    title: "Backend Developer Intern",
+    title:
+      "Backend Developer Intern untuk Pengembangan Sistem Microservices di Lingkungan High-Traffic",
     company_name: "Gojek",
     company_logo: "/images/gojek.png",
     stipend: "Rp3.000.000",
@@ -73,7 +75,8 @@ let internships = [
   },
   {
     id: 5,
-    title: "Mobile Developer Intern",
+    title:
+      "Mobile Developer Intern – Pengembangan Aplikasi Edukasi Berbasis Flutter dengan Integrasi Firebase",
     company_name: "Ruangguru",
     company_logo: "/images/ruangguru.png",
     stipend: "Rp2.000.000",
@@ -85,7 +88,7 @@ let internships = [
     posted_at: new Date(Date.now() - 86400000 * 4).toISOString(),
     is_premium: false,
     is_hot: false,
-    is_hiring: true,
+    is_h_hiring: true,
   },
   {
     id: 6,
@@ -105,7 +108,8 @@ let internships = [
   },
   {
     id: 7,
-    title: "DevOps Intern",
+    title:
+      "DevOps Intern dengan Fokus pada Automasi CI/CD, Monitoring Infrastruktur, dan Deployment Pipeline",
     company_name: "Bukalapak",
     company_logo: "/images/bukalapak.png",
     stipend: null,
@@ -169,7 +173,8 @@ let internships = [
   },
   {
     id: 11,
-    title: "IT Support Intern",
+    title:
+      "IT Support Intern untuk Operasional Harian, Troubleshooting, dan Pemeliharaan Sistem Perusahaan",
     company_name: "Indosat Ooredoo",
     company_logo: "/images/indosat.png",
     stipend: null,
@@ -201,7 +206,8 @@ let internships = [
   },
   {
     id: 13,
-    title: "Teaching Assistant Intern",
+    title:
+      "Teaching Assistant Intern – Mendampingi Peserta Didik dalam Pembelajaran Dasar Pemrograman",
     company_name: "Dicoding Indonesia",
     company_logo: "/images/dicoding.png",
     stipend: "Unpaid",
@@ -281,7 +287,8 @@ let internships = [
   },
   {
     id: 18,
-    title: "Product Manager Intern",
+    title:
+      "Product Manager Intern untuk Riset Pengguna Mendalam dan Penyusunan Dokumentasi Pengembangan Produk",
     company_name: "Xendit",
     company_logo: "/images/xendit.png",
     stipend: null,

@@ -71,14 +71,6 @@ export default function Navbar() {
               BLOG
             </Link>
           </li>
-          {/* <li>
-            <Link
-              href="/blog"
-              className="text-sm font-medium text-gray-700 hover:text-[#F04E30] transition"
-            >
-              BLOG
-            </Link>
-          </li> */}
         </ul>
 
         {/* Spacer */}
@@ -99,14 +91,18 @@ export default function Navbar() {
         </Select>
         <div className="flex items-center gap-4 text-sm font-medium px-6">
           <Link href="/signup">
-            <span className="cursor-pointer hover:opacity-70">DAFTAR</span>
+            <span className="cursor-pointer text-gray-700 hover:text-[#F04E30] transition">
+              DAFTAR
+            </span>
           </Link>
 
           {/* Garis vertikal */}
           <div className="w-px h-5 bg-gray-400"></div>
 
           <Link href="/signin">
-            <span className="cursor-pointer hover:opacity-70">MASUK</span>
+            <span className="cursor-pointer text-gray-700 hover:text-[#F04E30] transition">
+              MASUK
+            </span>
           </Link>
         </div>
       </div>

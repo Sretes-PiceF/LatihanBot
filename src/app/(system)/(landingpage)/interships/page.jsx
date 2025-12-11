@@ -44,18 +44,7 @@ export default function InternshipsPage() {
   const [locationValue, setLocationValue] = useState("");
 
   // Data Lokasi Mock untuk Searchable Select
-  const locations = [
-    { value: "jakarta selatan", label: "Jakarta Selatan" },
-    { value: "jakarta pusat", label: "Jakarta Pusat" },
-    { value: "jakarta barat", label: "Jakarta Barat" },
-    { value: "bandung", label: "Bandung" },
-    { value: "surabaya", label: "Surabaya" },
-    { value: "yogyakarta", label: "Yogyakarta" },
-    { value: "tangerang", label: "Tangerang" },
-    { value: "tangerang selatan", label: "Tangerang Selatan" },
-    { value: "bali", label: "Bali" },
-    { value: "medan", label: "Medan" },
-  ];
+
 
   // State Accordion
   const [openSections, setOpenSections] = useState({
