@@ -250,7 +250,7 @@ export default function InternshipDetailPage({ params }) {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-24 md:pb-10 pt-6 px-4 font-sans">
+    <div className="min-h-screen bg-gray-50 pb-24 md:pb-10 pt-4 font-sans">
       <div className="max-w-4xl mx-auto">
         <Link
           href="/lowongan"
