@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import {
   SidebarProvider,
@@ -12,6 +13,10 @@ import { Separator } from "@/components/ui/separator";
 
 export default function ClientGate({ children }) {
   const [isLoggedIn, setIsLoggedIn] = useState(null);
+  const pathname = usePathname();
+
+  const isHomePage = pathname === "/";
+  const isAuthPage = pathname === "/signin" || pathname === "/signup";
 
   useEffect(() => {
     setIsLoggedIn(!!localStorage.getItem("session_user"));
@@ -19,10 +24,18 @@ export default function ClientGate({ children }) {
 
   if (isLoggedIn === null) return null;
 
-  if (!isLoggedIn) {
+  /**
+   * ❌ Kondisi TANPA SIDEBAR
+   * - Belum login
+   * - Halaman "/"
+   * - Halaman auth (/signin, /signup)
+   */
+  if (!isLoggedIn || isHomePage || isAuthPage) {
     return (
       <div>
-        <Navbar />
+        {/* Navbar hanya tampil jika BUKAN halaman auth */}
+        {!isAuthPage && <Navbar />}
+
         <main className="flex-1 w-full max-w-full overflow-hidden">
           {children}
         </main>
@@ -30,6 +43,9 @@ export default function ClientGate({ children }) {
     );
   }
 
+  /**
+   * ✅ Login & bukan halaman "/" & bukan auth
+   */
   return (
     <SidebarProvider>
       <AppSidebar />

@@ -1,5 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import "@/app/globals.css";
 import ClientGate from "@/components/ClientGate";
 import Footer from "@/components/Footer";
 
@@ -14,9 +14,5 @@ const geistMono = Geist_Mono({
 });
 
 export default function RootLayout({ children }) {
-  return (
-    <html>
-      <body>{children}</body>
-    </html>
-  );
+  return <main>{children}</main>;
 }
