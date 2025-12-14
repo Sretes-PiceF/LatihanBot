@@ -239,7 +239,7 @@ export default function CompanyDetailPage({ params }) {
                   value="jobs"
                   className="data-[state=active]:bg-orange-50 data-[state=active]:text-orange-600 data-[state=active]:shadow-none rounded-md px-6 py-2"
                 >
-                  Lowongan Pekerjaan{" "}
+                  Lowongan Magang{" "}
                   <Badge className="ml-2 bg-orange-500 hover:bg-orange-600 text-white text-[10px] px-1.5 h-4">
                     {company.jobs.length}
                   </Badge>
@@ -433,7 +433,7 @@ export default function CompanyDetailPage({ params }) {
                   Mengapa bergabung dengan kami?
                 </h4>
                 <ul className="text-sm text-gray-600 space-y-2 list-disc pl-4">
-                  <li>Lingkungan kerja kolaboratif</li>
+                  <li>Lingkungan magang kolaboratif</li>
                   <li>Proyek skala internasional</li>
                   <li>Asuransi kesehatan & bonus</li>
                 </ul>

@@ -163,7 +163,7 @@ export default function InternshipDetailPage({ params }) {
             <div className="h-1 w-full bg-gradient-to-r from-orange-500 to-amber-400"></div>
             <CardContent className="p-6 md:p-8">
               <h3 className="text-xl font-bold text-gray-900 mb-4">
-                Deskripsi Pekerjaan
+                Deskripsi Magang
               </h3>
               <p className="text-gray-600 leading-relaxed mb-6">
                 {job.description}
@@ -250,7 +250,7 @@ export default function InternshipDetailPage({ params }) {
                   </div>
                   <div>
                     <p className="text-xs text-gray-500 font-medium uppercase">
-                      Tipe Pekerjaan
+                      Tipe Magang
                     </p>
                     <p className="text-sm font-bold text-gray-900">
                       {job.type}

@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 export default function LandingPage() {
   // --- DATA KATEGORI ---
@@ -42,19 +43,19 @@ export default function LandingPage() {
     },
     {
       title: "Jurnal Harian & Portofolio",
-      desc: "Catat aktivitas harianmu dan konversi menjadi portofolio pengalaman kerja yang terverifikasi.",
+      desc: "Catat aktivitas harianmu dan konversi menjadi portofolio pengalaman magang yang terverifikasi.",
       icon: <ScrollText className="w-8 h-8 text-orange-600" />,
       bg: "bg-orange-50",
     },
     {
       title: "Manajemen Task Real-time",
-      desc: "Rasakan pengalaman kerja sesungguhnya dengan sistem manajemen tugas (To-Do) dari mentor industri.",
+      desc: "Rasakan pengalaman magang sesungguhnya dengan sistem manajemen tugas (To-Do) dari mentor industri.",
       icon: <ClipboardCheck className="w-8 h-8 text-green-600" />,
       bg: "bg-green-50",
     },
     {
       title: "Sertifikat Digital Valid",
-      desc: "Dapatkan bukti pengalaman kerja resmi yang diakui industri untuk melamar kerja di masa depan.",
+      desc: "Dapatkan bukti pengalaman magang resmi yang diakui industri untuk melamar magang di masa depan.",
       icon: <Award className="w-8 h-8 text-purple-600" />,
       bg: "bg-purple-50",
     },
@@ -89,7 +90,7 @@ export default function LandingPage() {
             </p> */}
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/signin"> 
+              <Link href="/signin">
                 <Button className="h-14 px-8 text-base font-bold bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white rounded-xl shadow-lg shadow-orange-200 w-full sm:w-auto">
                   Mulai Magang Sekarang
                 </Button>
@@ -198,7 +199,7 @@ export default function LandingPage() {
                       <p className="text-sm text-gray-500 mt-1">
                         Daftar tanpa sekolah. Cari pengalaman riil, bangun
                         portofolio terverifikasi, dan dapatkan sertifikat untuk
-                        melamar kerja.
+                        melamar magang.
                       </p>
                     </div>
                   </div>
@@ -365,100 +366,6 @@ export default function LandingPage() {
           </div>
         </section>
       </main>
-
-      {/* --- FOOTER --- */}
-      <footer className="bg-white border-t border-gray-200 pt-16 pb-8">
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 mb-12">
-            <div className="col-span-2 lg:col-span-2 pr-8">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center text-white font-bold">
-                  M
-                </div>
-                <span className="text-xl font-bold text-gray-900">
-                  Magang Hub
-                </span>
-              </div>
-              <p className="text-sm text-gray-500 mb-6">
-                Platform manajemen magang terintegrasi. Menghubungkan talenta
-                muda (Siswa, Mahasiswa, Umum) dengan industri untuk pengalaman
-                kerja yang nyata dan terverifikasi.
-              </p>
-            </div>
-
-            <div>
-              <h4 className="font-bold text-gray-900 mb-4">Produk</h4>
-              <ul className="space-y-3 text-sm text-gray-600">
-                <li>
-                  <Link href="#" className="hover:text-orange-600">
-                    Sistem Manajemen Magang
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-orange-600">
-                    Jurnal & Absensi Online
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-orange-600">
-                    Cari Lowongan
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-bold text-gray-900 mb-4">Pengguna</h4>
-              <ul className="space-y-3 text-sm text-gray-600">
-                <li>
-                  <Link href="#" className="hover:text-orange-600">
-                    Siswa & Mahasiswa
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-orange-600">
-                    Umum & Career Switcher
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-orange-600">
-                    Sekolah & Kampus
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-orange-600">
-                    Perusahaan
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-bold text-gray-900 mb-4">Dukungan</h4>
-              <ul className="space-y-3 text-sm text-gray-600">
-                <li>
-                  <Link href="#" className="hover:text-orange-600">
-                    Pusat Bantuan
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-orange-600">
-                    Syarat & Ketentuan
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-orange-600">
-                    Kontak Kami
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="border-t border-gray-100 pt-8 text-center text-sm text-gray-400">
-            &copy; 2024 Magang Hub Indonesia. All rights reserved.
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

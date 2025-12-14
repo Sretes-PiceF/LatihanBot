@@ -151,8 +151,8 @@ const FilterContent = ({
         },
         {
           id: "workPolicy",
-          title: "Kebijakan Kerja",
-          items: ["Kerja di kantor", "Hybrid", "Kerja dari rumah"],
+          title: "Kebijakan Magang",
+          items: ["Magang di kantor", "Hybrid", "Magang dari rumah"],
           type: "checkbox",
         },
       ].map((section) => (
@@ -325,7 +325,7 @@ export default function InternshipsPage() {
             <div className="relative flex-grow group">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-orange-500 transition-colors" />
               <Input
-                placeholder="Cari Pekerjaan, Skill, atau Perusahaan"
+                placeholder="Cari PeMagangan, Skill, atau Perusahaan"
                 className="pl-10 h-11 bg-gray-50 border-gray-200 focus-visible:ring-orange-500 hover:bg-white transition-all w-full"
               />
             </div>
