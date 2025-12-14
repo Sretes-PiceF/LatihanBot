@@ -12,28 +12,35 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 
 export default function ClientGate({ children }) {
-  const [isLoggedIn, setIsLoggedIn] = useState(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const pathname = usePathname();
 
   const isHomePage = pathname === "/";
   const isAuthPage = pathname === "/signin" || pathname === "/signup";
 
-  useEffect(() => {
+  const checkLogin = () => {
     setIsLoggedIn(!!localStorage.getItem("session_user"));
-  }, []);
+  };
 
-  if (isLoggedIn === null) return null;
+  useEffect(() => {
+    // cek saat pertama mount & saat route berubah
+    checkLogin();
+
+    // dengarkan perubahan localStorage (tab lain / trigger manual)
+    const onStorageChange = () => checkLogin();
+    window.addEventListener("storage", onStorageChange);
+
+    return () => {
+      window.removeEventListener("storage", onStorageChange);
+    };
+  }, [pathname]);
 
   /**
-   * ❌ Kondisi TANPA SIDEBAR
-   * - Belum login
-   * - Halaman "/"
-   * - Halaman auth (/signin, /signup)
+   * ❌ Tanpa sidebar
    */
   if (!isLoggedIn || isHomePage || isAuthPage) {
     return (
       <div>
-        {/* Navbar hanya tampil jika BUKAN halaman auth */}
         {!isAuthPage && <Navbar />}
 
         <main className="flex-1 w-full max-w-full overflow-hidden">
@@ -44,7 +51,7 @@ export default function ClientGate({ children }) {
   }
 
   /**
-   * ✅ Login & bukan halaman "/" & bukan auth
+   * ✅ Login & halaman protected
    */
   return (
     <SidebarProvider>
