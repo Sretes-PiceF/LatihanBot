@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, use } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation"; // IMPORT ROUTER
+import { useRouter } from "next/navigation";
 import {
   MapPin,
   Globe,
@@ -10,7 +10,6 @@ import {
   Briefcase,
   Users,
   Building2,
-  Calendar,
   Share2,
   Clock,
   Star,
@@ -32,7 +31,6 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-  CardFooter,
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
@@ -41,8 +39,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 
+// Import Component Dialog Login
+import { LoginDialog } from "@/components/LoginDialog";
+
 export default function CompanyDetailPage({ params }) {
-  const router = useRouter(); // INISIALISASI ROUTER
+  const { id } = use(params);
+
+  const router = useRouter();
   const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -57,42 +60,43 @@ export default function CompanyDetailPage({ params }) {
     rating: 0,
   });
 
+  // STATE UNTUK DIALOG LOGIN
+  const [isLoginDialogOpen, setIsLoginDialogOpen] = useState(false);
+
   // --- LOGIKA AUTENTIKASI ---
   const checkAuth = () => {
-    // Cek apakah ada data user di localStorage
-    const user = localStorage.getItem("user");
-
-    if (!user) {
-      // Jika tidak ada, redirect ke halaman login
-      // Opsional: Anda bisa mengirim parameter returnUrl agar user kembali ke sini setelah login
-      // router.push(`/login?returnUrl=/company/${params.id}`);
-      router.push("/signin");
-      return false;
+    if (typeof window !== "undefined") {
+      const user = localStorage.getItem("user");
+      if (!user) {
+        setIsLoginDialogOpen(true);
+        return false;
+      }
+      return true;
     }
-    return true;
+    return false;
+  };
+
+  // HANDLER: SAAT KLIK BINTANG (RATING)
+  // Perubahan disini: Cek login langsung saat klik bintang
+  const handleRate = (star) => {
+    if (!checkAuth()) return; // Munculkan dialog jika belum login
+    setReviewForm({ ...reviewForm, rating: star });
   };
 
   // HANDLER: FOLLOW PERUSAHAAN
   const handleFollow = () => {
     if (!checkAuth()) return;
-
-    // Logika Follow (Mock)
     setIsFollowing(!isFollowing);
   };
 
-  // HANDLER: LAMAR PEKERJAAN
-  const handleApply = (jobTitle) => {
-    if (!checkAuth()) return;
-
-    // Logika Melamar (Mock)
-    alert(`Berhasil melamar untuk posisi: ${jobTitle}`);
+  // HANDLER: LIHAT DETAIL LOWONGAN (Tidak butuh login)
+  const handleViewJob = (jobId) => {
+    router.push(`/lowongan/${jobId}`);
   };
 
-  // HANDLER: KIRIM PESAN (SIDEBAR)
+  // HANDLER: KIRIM PESAN (Butuh Login)
   const handleSendMessage = () => {
     if (!checkAuth()) return;
-
-    // Logika Kirim Pesan (Mock)
     alert("Pesan berhasil dikirim ke perusahaan!");
   };
 
@@ -100,7 +104,7 @@ export default function CompanyDetailPage({ params }) {
   const handleSubmitReview = async (e) => {
     e.preventDefault();
 
-    // CEK AUTH SEBELUM PROSES
+    // Double check auth saat submit (untuk keamanan)
     if (!checkAuth()) return;
 
     if (reviewForm.rating === 0) {
@@ -109,16 +113,12 @@ export default function CompanyDetailPage({ params }) {
     }
 
     setIsSubmitting(true);
-
-    // Simulasi delay server
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    // Ambil nama dari localStorage user (opsional, jika ingin otomatis)
     const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
 
     const newReview = {
       id: Date.now(),
-      // Gunakan nama dari form atau nama user login
       name: reviewForm.name || storedUser.name || "Pengguna",
       role: reviewForm.role || "Magang",
       rating: reviewForm.rating,
@@ -129,12 +129,9 @@ export default function CompanyDetailPage({ params }) {
       comment: reviewForm.comment,
     };
 
-    // Update State Company
     setCompany((prev) => {
       const updatedReviews = [newReview, ...prev.reviews];
       const newTotalReviews = prev.total_reviews + 1;
-
-      // Hitung rata-rata rating baru
       const totalRating = updatedReviews.reduce((sum, r) => sum + r.rating, 0);
       const newAvgRating = (totalRating / newTotalReviews).toFixed(1);
 
@@ -146,134 +143,126 @@ export default function CompanyDetailPage({ params }) {
       };
     });
 
-    // Reset Form
     setReviewForm({ name: "", role: "", comment: "", rating: 0 });
     setHoverRating(0);
     setIsSubmitting(false);
   };
 
-  // MOCK DATA FETCHING
+  // --- FETCH DATA ---
   useEffect(() => {
     const fetchData = async () => {
-      setLoading(true);
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      try {
+        setLoading(true);
 
-      setCompany({
-        id: "1",
-        name: "Glints",
-        type: "Teknologi & Rekrutmen",
-        description:
-          "Glints adalah platform pengembangan karir dan rekrutmen terkemuka di Asia Tenggara. Misi kami adalah membantu 120 juta profesional di Asia Tenggara untuk mengembangkan karir mereka dan membantu organisasi menemukan talenta terbaik yang tepat.\n\nKami menyediakan ekosistem talenta yang komprehensif, mulai dari job marketplace, pengembangan keterampilan melalui Glints Academy, hingga solusi rekrutmen terkelola untuk perusahaan (Glints Recruitment).",
-        logo_url: "/images/glints.png",
-        banner_url:
-          "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=2301&auto=format&fit=crop",
-        address:
-          "Menara Standard Chartered, Jl. Prof. Dr. Satrio No.164, Jakarta Selatan",
-        website: "https://glints.com/id",
-        is_verified: true,
-        founded_year: "2013",
-        company_size: "501-1000 Karyawan",
-        locations: [
-          {
-            id: 1,
-            name: "Kantor Pusat (HQ)",
-            address:
-              "Menara Standard Chartered Lt. 16, Jl. Prof. Dr. Satrio No.164, Jakarta Selatan, DKI Jakarta",
-            map_image:
-              "https://assets.website-files.com/5e832e12eb7ca02ee9064d42/5f7db426b676b95755fb2844_Google-Maps-Platform.jpg",
-          },
-          {
-            id: 2,
-            name: "Glints Academy Bandung",
-            address: "Jl. Dago No. 12, Coblong, Bandung, Jawa Barat",
-            map_image:
-              "https://assets.website-files.com/5e832e12eb7ca02ee9064d42/5f7db426b676b95755fb2844_Google-Maps-Platform.jpg",
-          },
-          {
-            id: 3,
-            name: "Hub Surabaya",
-            address:
-              "Spazio Tower, Jl. Mayjend Yono Soewoyo, Surabaya, Jawa Timur",
-            map_image:
-              "https://assets.website-files.com/5e832e12eb7ca02ee9064d42/5f7db426b676b95755fb2844_Google-Maps-Platform.jpg",
-          },
-        ],
-        internship_stats: {
-          total_alumni: 450,
-          active_interns: 24,
-          hiring_rate: "85%",
-          avg_duration: "3 - 6 Bulan",
-        },
-        rating: 4.8,
-        total_reviews: 128,
-        reviews: [
-          {
-            id: 1,
-            name: "Andi Pratama",
-            role: "Magang Frontend Dev",
-            rating: 5,
-            date: "2 minggu lalu",
-            avatar:
-              "https://ui-avatars.com/api/?name=Andi+Pratama&background=random",
-            comment:
-              "Lingkungan kerjanya sangat suportif untuk pemula. Mentor selalu siap membantu dan tech stack yang digunakan sangat modern.",
-          },
-          {
-            id: 2,
-            name: "Siti Rahma",
-            role: "Magang HR",
-            rating: 4,
-            date: "1 bulan lalu",
-            avatar:
-              "https://ui-avatars.com/api/?name=Siti+Rahma&background=random",
-            comment:
-              "Budaya kerjanya asik, fast-paced tapi menyenangkan. Hanya saja uang sakunya standar.",
-          },
-          {
-            id: 3,
-            name: "Budi Santoso",
-            role: "Magang Data Analyst",
-            rating: 5,
-            date: "3 bulan lalu",
-            avatar:
-              "https://ui-avatars.com/api/?name=Budi+Santoso&background=random",
-            comment:
-              "Sangat direkomendasikan! Banyak ilmu baru dan kesempatan untuk handle real project.",
-          },
-        ],
-        jobs: [
-          {
-            id: 101,
-            title: "Senior Backend Engineer (GoLang)",
-            type: "Full Time",
-            location: "Jakarta Selatan (Hybrid)",
-            salary: "Kompetitif",
-            posted_at: "Baru saja",
-            is_hot: true,
-          },
-          {
-            id: 103,
-            title: "Talent Acquisition Intern",
-            type: "Magang",
-            location: "Remote",
-            salary: "Uang Saku",
-            posted_at: "3 hari yang lalu",
-            is_hot: true,
-          },
-        ],
-        intern_policy: {
-          work_system: "Hybrid (3 Hari WFO)",
-          work_hours: "Fleksibel (8 Jam/hari)",
-          dress_code: "Casual / Bebas Rapi",
-          certificate: "Ya, Sertifikat Industri",
-          min_duration: "3 - 6 Bulan",
-        },
-      });
-      setLoading(false);
+        const [orgRes, jobRes] = await Promise.all([
+          fetch("/api/organization"),
+          fetch(`/api/interships?organization_id=${id}`),
+        ]);
+
+        let foundOrg = null;
+        let relatedJobs = [];
+
+        if (orgRes.ok) {
+          const allOrgs = await orgRes.json();
+          foundOrg = allOrgs.find((o) => o.id === parseInt(id));
+        }
+
+        if (jobRes.ok) {
+          relatedJobs = await jobRes.json();
+        }
+
+        if (foundOrg) {
+          const mappedCompany = {
+            id: foundOrg.id,
+            name: foundOrg.name,
+            type: foundOrg.type,
+            description:
+              foundOrg.description ||
+              `Deskripsi lengkap mengenai ${foundOrg.name} belum tersedia saat ini.`,
+            logo_url:
+              foundOrg.logo ||
+              `https://ui-avatars.com/api/?name=${foundOrg.name}&background=random`,
+            banner_url:
+              foundOrg.banner ||
+              "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2301&auto=format&fit=crop",
+            address: foundOrg.addresses?.[0]?.detail || "Alamat belum tersedia",
+            website: foundOrg.website || "#",
+            is_verified: true,
+
+            locations:
+              foundOrg.addresses?.map((addr, idx) => ({
+                id: idx + 1,
+                name: addr.label || `Kantor ${idx + 1}`,
+                address: addr.detail,
+              })) || [],
+
+            internship_stats: {
+              total_alumni: foundOrg.total_alumni || 0,
+              active_interns: foundOrg.total_active_interns || 0,
+              hiring_rate: "Tinggi",
+            },
+
+            jobs: relatedJobs.map((job) => ({
+              id: job.id,
+              title: job.title,
+              type: job.location_type || "Onsite",
+              location: job.work_location,
+              salary: job.stipend || "Tidak ditampilkan",
+              posted_at: new Date(job.posted_at).toLocaleDateString("id-ID"),
+              is_hot: job.is_hot,
+            })),
+
+            intern_policy: {
+              work_system:
+                foundOrg.internship_policies?.join(" / ") || "Onsite",
+              work_hours: "Fleksibel (8 Jam/hari)",
+              dress_code: "Casual / Bebas Rapi",
+              certificate: "Ya, Sertifikat Industri",
+              min_duration: "3 - 6 Bulan",
+            },
+
+            rating: 4.8,
+            total_reviews: 12,
+            reviews: [
+              {
+                id: 1,
+                name: "Alumni Magang 1",
+                role: "Bekas Magang",
+                rating: 5,
+                date: "1 bulan lalu",
+                avatar:
+                  "https://ui-avatars.com/api/?name=Alumni+1&background=random",
+                comment:
+                  "Pengalaman yang sangat berharga magang di sini. Mentor sangat membantu.",
+              },
+              {
+                id: 2,
+                name: "Peserta Magang",
+                role: "Intern",
+                rating: 4,
+                date: "2 bulan lalu",
+                avatar:
+                  "https://ui-avatars.com/api/?name=Peserta+M&background=random",
+                comment: "Lingkungan kerja positif, fasilitas lengkap.",
+              },
+            ],
+          };
+
+          setCompany(mappedCompany);
+        } else {
+          setCompany(null);
+        }
+      } catch (err) {
+        console.error("Error fetching company details:", err);
+      } finally {
+        setLoading(false);
+      }
     };
 
-    fetchData();
-  }, []);
+    if (id) {
+      fetchData();
+    }
+  }, [id]);
 
   if (loading) {
     return (
@@ -286,7 +275,19 @@ export default function CompanyDetailPage({ params }) {
     );
   }
 
-  if (!company) return <div>Data tidak ditemukan</div>;
+  if (!company)
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-gray-800">
+            Organisasi Tidak Ditemukan
+          </h2>
+          <Button onClick={() => router.back()} className="mt-4">
+            Kembali
+          </Button>
+        </div>
+      </div>
+    );
 
   const mainMapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     company.address
@@ -301,6 +302,10 @@ export default function CompanyDetailPage({ params }) {
             src={company.banner_url}
             alt="Office Banner"
             className="w-full h-full object-cover opacity-90"
+            onError={(e) => {
+              e.target.src =
+                "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2301&auto=format&fit=crop";
+            }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
         </div>
@@ -313,6 +318,10 @@ export default function CompanyDetailPage({ params }) {
                   src={company.logo_url}
                   alt={company.name}
                   className="w-full h-full object-contain p-2"
+                  onError={(e) => {
+                    e.target.src = "/images/company.png";
+                    e.target.onerror = null; // Mencegah loop
+                  }}
                 />
               </div>
             </div>
@@ -347,7 +356,6 @@ export default function CompanyDetailPage({ params }) {
                     <Share2 className="w-4 h-4" /> Share
                   </Button>
 
-                  {/* TOMBOL FOLLOW dengan AUTH CHECK */}
                   <Button
                     onClick={handleFollow}
                     className={`border-0 text-white font-semibold px-6 transition-all duration-300 ${
@@ -441,78 +449,92 @@ export default function CompanyDetailPage({ params }) {
                   </CardContent>
                 </Card>
 
-                <Card className="border-gray-200 shadow-sm">
-                  <CardHeader>
-                    <CardTitle className="text-xl text-gray-800 flex items-center gap-2">
-                      Lokasi Kantor
-                      <Badge variant="outline" className="font-normal text-xs">
-                        {company.locations.length} Cabang
-                      </Badge>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {company.locations.map((loc, index) => {
-                      const locationMapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                        loc.address
-                      )}`;
-                      return (
-                        <div
-                          key={loc.id}
-                          className={`flex flex-col md:flex-row gap-4 ${
-                            index !== company.locations.length - 1
-                              ? "pb-4 border-b border-gray-100"
-                              : ""
-                          }`}
+                {/* Locations with Google Maps Iframe */}
+                {company.locations.length > 0 && (
+                  <Card className="border-gray-200 shadow-sm">
+                    <CardHeader>
+                      <CardTitle className="text-xl text-gray-800 flex items-center gap-2">
+                        Lokasi Kantor
+                        <Badge
+                          variant="outline"
+                          className="font-normal text-xs"
                         >
-                          <div className="w-full md:w-48 h-32 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0 relative group cursor-pointer">
-                            <img
-                              src={loc.map_image}
-                              alt="Map Preview"
-                              className="w-full h-full object-cover"
-                            />
-                            <a
-                              href={locationMapLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="absolute inset-0 bg-black/10 group-hover:bg-black/20 flex items-center justify-center transition-all"
-                            >
-                              <MapPin className="text-red-500 w-8 h-8 drop-shadow-md group-hover:scale-110 transition-transform" />
-                            </a>
-                          </div>
-
-                          <div className="flex-1 space-y-2">
-                            <h4 className="font-bold text-gray-800 text-base flex items-center justify-between">
-                              {loc.name}
-                              {index === 0 && (
-                                <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-200 border-0 text-[10px]">
-                                  HQ
-                                </Badge>
-                              )}
-                            </h4>
-                            <p className="text-sm text-gray-600 leading-relaxed">
-                              {loc.address}
-                            </p>
-                            <Button
-                              asChild
-                              variant="outline"
-                              size="sm"
-                              className="text-orange-600 border-orange-200 hover:bg-orange-50 h-8 text-xs mt-2"
-                            >
+                          {company.locations.length} Cabang
+                        </Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      {company.locations.map((loc, index) => {
+                        const locationMapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                          loc.address
+                        )}`;
+                        return (
+                          <div
+                            key={loc.id}
+                            className={`flex flex-col md:flex-row gap-4 ${
+                              index !== company.locations.length - 1
+                                ? "pb-4 border-b border-gray-100"
+                                : ""
+                            }`}
+                          >
+                            <div className="w-full md:w-48 h-32 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0 relative group">
+                              <iframe
+                                width="100%"
+                                height="100%"
+                                style={{ border: 0 }}
+                                loading="lazy"
+                                allowFullScreen
+                                referrerPolicy="no-referrer-when-downgrade"
+                                src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                                  loc.address
+                                )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                                className="w-full h-full"
+                              ></iframe>
                               <a
                                 href={locationMapLink}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                className="absolute top-2 right-2 bg-white/90 p-1.5 rounded-full shadow-sm hover:bg-white transition-colors z-10"
+                                title="Buka di Google Maps"
                               >
-                                <ExternalLink className="w-3 h-3 mr-2" />
-                                Lihat di Google Maps
+                                <ExternalLink className="w-3 h-3 text-gray-600" />
                               </a>
-                            </Button>
+                            </div>
+
+                            <div className="flex-1 space-y-2">
+                              <h4 className="font-bold text-gray-800 text-base flex items-center justify-between">
+                                {loc.name}
+                                {index === 0 && (
+                                  <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-200 border-0 text-[10px]">
+                                    Utama
+                                  </Badge>
+                                )}
+                              </h4>
+                              <p className="text-sm text-gray-600 leading-relaxed">
+                                {loc.address}
+                              </p>
+                              <Button
+                                asChild
+                                variant="outline"
+                                size="sm"
+                                className="text-orange-600 border-orange-200 hover:bg-orange-50 h-8 text-xs mt-2"
+                              >
+                                <a
+                                  href={locationMapLink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  <MapPin className="w-3 h-3 mr-2" />
+                                  Petunjuk Arah
+                                </a>
+                              </Button>
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
-                  </CardContent>
-                </Card>
+                        );
+                      })}
+                    </CardContent>
+                  </Card>
+                )}
 
                 <Card className="border-gray-200 shadow-sm">
                   <CardHeader>
@@ -528,7 +550,9 @@ export default function CompanyDetailPage({ params }) {
                           className="aspect-video bg-gray-100 rounded-md overflow-hidden relative group cursor-pointer"
                         >
                           <img
-                            src={`https://picsum.photos/400/300?random=${i}`}
+                            src={`https://picsum.photos/400/300?random=${
+                              parseInt(id) + i
+                            }`}
                             alt="Gallery"
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                           />
@@ -549,52 +573,58 @@ export default function CompanyDetailPage({ params }) {
                     Lowongan Tersedia
                   </h3>
                 </div>
-                {company.jobs.map((job) => (
-                  <Card
-                    key={job.id}
-                    // Klik card juga bisa ditrigger authnya jika mau, tapi disini kita fokus tombol lamar
-                    className="group relative border border-gray-200 hover:border-orange-300 hover:shadow-md transition-all duration-200"
-                  >
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-orange-400 to-amber-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                    <CardContent className="p-5 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h4 className="font-bold text-lg text-gray-800 group-hover:text-orange-600 transition-colors">
-                            {job.title}
-                          </h4>
-                          {job.is_hot && (
-                            <Badge className="bg-red-100 text-red-600 border-0 text-[10px] px-2">
-                              HOT
-                            </Badge>
-                          )}
+                {company.jobs.length > 0 ? (
+                  company.jobs.map((job) => (
+                    <Card
+                      key={job.id}
+                      className="group relative border border-gray-200 hover:border-orange-300 hover:shadow-md transition-all duration-200"
+                    >
+                      <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-orange-400 to-amber-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                      <CardContent className="p-5 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h4 className="font-bold text-lg text-gray-800 group-hover:text-orange-600 transition-colors">
+                              {job.title}
+                            </h4>
+                            {job.is_hot && (
+                              <Badge className="bg-red-100 text-red-600 border-0 text-[10px] px-2">
+                                HOT
+                              </Badge>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap gap-y-2 gap-x-4 text-sm text-gray-500 mt-2">
+                            <span className="flex items-center gap-1">
+                              <Laptop className="w-4 h-4" /> {job.type}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <MapPin className="w-4 h-4" /> {job.location}
+                            </span>
+                            <span className="flex items-center gap-1 text-green-600 font-medium">
+                              {job.salary}
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex flex-wrap gap-y-2 gap-x-4 text-sm text-gray-500 mt-2">
-                          <span className="flex items-center gap-1">
-                            <Briefcase className="w-4 h-4" /> {job.type}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <MapPin className="w-4 h-4" /> {job.location}
-                          </span>
-                          <span className="flex items-center gap-1 text-green-600 font-medium">
-                            Rp {job.salary}
+                        <div className="flex flex-col items-end gap-2 min-w-max">
+                          <Button
+                            onClick={() => handleViewJob(job.id)}
+                            className="bg-white border border-orange-500 text-orange-600 hover:bg-orange-50 font-medium text-sm h-9"
+                          >
+                            Lihat Detail
+                          </Button>
+                          <span className="text-xs text-gray-400 flex items-center gap-1">
+                            <Clock className="w-3 h-3" /> {job.posted_at}
                           </span>
                         </div>
-                      </div>
-                      <div className="flex flex-col items-end gap-2 min-w-max">
-                        {/* TOMBOL LAMAR DENGAN AUTH CHECK */}
-                        <Button
-                          onClick={() => handleApply(job.title)}
-                          className="bg-white border border-orange-500 text-orange-600 hover:bg-orange-50 font-medium text-sm h-9"
-                        >
-                          Lamar Sekarang
-                        </Button>
-                        <span className="text-xs text-gray-400 flex items-center gap-1">
-                          <Clock className="w-3 h-3" /> {job.posted_at}
-                        </span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                      </CardContent>
+                    </Card>
+                  ))
+                ) : (
+                  <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-lg">
+                    <p className="text-gray-500">
+                      Belum ada lowongan yang tersedia saat ini.
+                    </p>
+                  </div>
+                )}
               </TabsContent>
 
               {/* TAB: REVIEWS */}
@@ -602,7 +632,7 @@ export default function CompanyDetailPage({ params }) {
                 value="reviews"
                 className="space-y-6 animate-in fade-in-50 duration-300"
               >
-                {/* 1. Rating Summary */}
+                {/* Rating Summary */}
                 <Card className="bg-orange-50 border-orange-100">
                   <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-6">
                     <div className="text-center md:text-left">
@@ -638,7 +668,7 @@ export default function CompanyDetailPage({ params }) {
                   </CardContent>
                 </Card>
 
-                {/* 2. Form Tulis Ulasan (AUTH CHECKED DI ONSUBMIT) */}
+                {/* Form Tulis Ulasan */}
                 <Card className="border-gray-200 shadow-sm border-l-4 border-l-orange-500">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-lg font-bold flex items-center gap-2">
@@ -667,9 +697,7 @@ export default function CompanyDetailPage({ params }) {
                               }`}
                               onMouseEnter={() => setHoverRating(star)}
                               onMouseLeave={() => setHoverRating(0)}
-                              onClick={() =>
-                                setReviewForm({ ...reviewForm, rating: star })
-                              }
+                              onClick={() => handleRate(star)}
                             />
                           ))}
                         </div>
@@ -768,7 +796,7 @@ export default function CompanyDetailPage({ params }) {
 
                 <Separator className="my-6" />
 
-                {/* 3. Reviews List */}
+                {/* Reviews List */}
                 <div className="space-y-4">
                   <h3 className="font-bold text-gray-800">Ulasan Terbaru</h3>
                   {company.reviews.map((review) => (
@@ -956,6 +984,12 @@ export default function CompanyDetailPage({ params }) {
           </div>
         </div>
       </div>
+
+      {/* --- DIALOG LOGIN --- */}
+      <LoginDialog
+        open={isLoginDialogOpen}
+        onOpenChange={setIsLoginDialogOpen}
+      />
     </div>
   );
 }
