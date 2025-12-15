@@ -61,7 +61,7 @@ const FilterContent = ({ openSections, toggleSection, handleFilterChange }) => {
           className="w-full flex justify-between items-center py-4 hover:bg-gray-50 transition-colors"
         >
           <span className="font-semibold text-gray-700 text-[15px]">
-            Tipe Organisasi
+            TIngkat Pendidikan
           </span>
           {openSections.type ? (
             <ChevronUp className="w-4 h-4 text-gray-400" />
@@ -71,7 +71,7 @@ const FilterContent = ({ openSections, toggleSection, handleFilterChange }) => {
         </button>
         {openSections.type && (
           <div className="pb-4 space-y-3">
-            {["Perusahaan", "Start-up", "BUMN", "Agensi"].map((item) => (
+            {["Universitas", "Sekolah Menengah Kejuruan"].map((item) => (
               <label
                 key={item}
                 className="flex items-center space-x-3 cursor-pointer group"
@@ -93,7 +93,7 @@ const FilterContent = ({ openSections, toggleSection, handleFilterChange }) => {
       </div>
 
       {/* 2. Kebijakan Magang */}
-      <div className="border-b border-gray-200 lg:last:border-none">
+      {/* <div className="border-b border-gray-200 lg:last:border-none">
         <button
           onClick={() => toggleSection("policy")}
           className="w-full flex justify-between items-center py-4 hover:bg-gray-50 transition-colors"
@@ -128,7 +128,7 @@ const FilterContent = ({ openSections, toggleSection, handleFilterChange }) => {
             ))}
           </div>
         )}
-      </div>
+      </div> */}
     </div>
   );
 };
@@ -387,13 +387,13 @@ export default function OrganizationPage() {
       {/* --- CONTENT AREA --- */}
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-4 md:py-6">
         <h1 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6">
-          Daftar Tempat Magang{" "}
+          Daftar Instansi Pendidikan{" "}
           <span className="text-orange-600">Terverifikasi</span>
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
           {/* --- SIDEBAR FILTER --- */}
-          <aside className="hidden lg:block lg:col-span-1 space-y-4 sticky top-4 h-fit z-10">
+          <aside className="hidden lg:block lg:col-span-1 sticky top-24 self-start h-fit z-10">
             <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm px-4">
               <FilterContent
                 openSections={openSections}

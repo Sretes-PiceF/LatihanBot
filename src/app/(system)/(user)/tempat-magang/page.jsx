@@ -443,7 +443,7 @@ export default function OrganizationPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
           {/* --- SIDEBAR FILTER --- */}
-          <aside className="hidden lg:block lg:col-span-1 space-y-4 sticky top-4 h-fit z-10">
+          <aside className="hidden lg:block lg:col-span-1 sticky top-24 self-start h-fit z-10">
             <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm px-4">
               <FilterContent
                 openSections={openSections}
