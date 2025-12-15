@@ -211,44 +211,31 @@ export function AppSidebar({ ...props }) {
     setUser(storedUser);
   }, []);
 
-  // --- 1. LOGIKA EXTRAK ROLE (Diupdate menggunakan State) ---
+  // --- 1. LOGIKA EXTRAK ROLE (FIXED) ---
   const userRoles = React.useMemo(() => {
-    if (!user) return []; // Handle jika belum load
-
-    if (user.role && Array.isArray(user.role)) {
-      return user.role;
-    }
-    if (user.role && typeof user.role === "string") {
-      return [user.role];
-    }
-    return [];
+    if (!user || !Array.isArray(user.roles)) return [];
+    return user.roles; // ⬅️ LANGSUNG PAKAI roles dari auth
   }, [user]);
 
-  // --- 2. CEK APAKAH USER PUNYA ROLE MEMBER ---
+  // --- 2. CEK APAKAH USER MEMBER ---
   const isMember = React.useMemo(() => {
-    return userRoles.some(
-      (role) => typeof role === "string" && role.toLowerCase() === "member"
-    );
+    return userRoles.includes("member");
   }, [userRoles]);
 
-  // --- 3. LOGIKA GENERATE MENU REGULER ---
+  // --- 3. GENERATE MENU BERDASARKAN ROLE ---
   const generatedMenus = React.useMemo(() => {
     let finalMenus = [...COMMON_MENU];
 
-    userRoles.forEach((roleStr) => {
-      if (typeof roleStr === "string") {
-        const key = roleStr.toLowerCase();
-        if (ROLE_BASED_MENUS[key]) {
-          finalMenus.push({
-            groupLabel: ROLE_BASED_MENUS[key].groupLabel,
-            items: ROLE_BASED_MENUS[key].items,
-          });
-        }
+    userRoles.forEach((role) => {
+      if (ROLE_BASED_MENUS[role]) {
+        finalMenus.push({
+          groupLabel: ROLE_BASED_MENUS[role].groupLabel,
+          items: ROLE_BASED_MENUS[role].items,
+        });
       }
     });
 
-    finalMenus = [...finalMenus, ...PERSONAL_MENU];
-    return finalMenus;
+    return [...finalMenus, ...PERSONAL_MENU];
   }, [userRoles]);
 
   // Handle Logout

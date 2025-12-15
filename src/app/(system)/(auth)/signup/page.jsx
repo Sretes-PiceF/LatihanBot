@@ -12,7 +12,15 @@ import { Button } from "@/components/ui/button";
 
 // Icons
 import { FcGoogle } from "react-icons/fc";
-import { User, Mail, Lock, Eye, EyeOff, Loader2, ArrowRight } from "lucide-react";
+import {
+  User,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  Loader2,
+  ArrowRight,
+} from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -30,11 +38,14 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
-      });
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password }),
+        }
+      );
 
       const data = await res.json();
       setLoading(false);
@@ -44,8 +55,7 @@ export default function RegisterPage() {
         return;
       }
 
-      auth.save(data.user);
-      router.push("/");
+      router.push("/signin");
     } catch (err) {
       setLoading(false);
       setError("Gagal terhubung ke server.");
@@ -54,17 +64,14 @@ export default function RegisterPage() {
 
   return (
     <div className="flex min-h-screen w-full overflow-hidden font-sans selection:bg-[#F04E30] selection:text-white">
-      
       {/* --- KIRI: FORM --- */}
       {/* Note: rounded-r-[60px] dan -mr-28 digunakan agar form menumpuk ke arah kanan (ke arah gambar) */}
       <div className="flex w-full md:w-[55%] flex-col justify-center items-center bg-white px-8 md:px-12 lg:px-20 py-12 md:rounded-r-[60px] md:-mr-28 z-10 h-screen overflow-y-auto relative shadow-2xl shadow-black/20 order-1">
-        
         <div className="w-full max-w-[470px] space-y-7 animate-in fade-in slide-in-from-left-8 duration-700">
-          
           {/* HEADER */}
           <div className="space-y-2 text-center md:text-left">
-             <div className="inline-block p-2 bg-orange-50 rounded-lg mb-2 md:hidden">
-                <div className="w-8 h-8 bg-gradient-to-r from-[#F04E30] to-[#F9A01B] rounded-md"></div>
+            <div className="inline-block p-2 bg-orange-50 rounded-lg mb-2 md:hidden">
+              <div className="w-8 h-8 bg-gradient-to-r from-[#F04E30] to-[#F9A01B] rounded-md"></div>
             </div>
             <h1 className="text-3xl md:text-4xl text-center font-extrabold text-gray-900 tracking-tight">
               Buat Akun Baru
@@ -80,23 +87,26 @@ export default function RegisterPage() {
             variant="outline"
             className="w-full h-12 text-base font-medium flex items-center justify-center gap-3 border-gray-200 text-gray-700 bg-white hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300 rounded-xl transition-all duration-200"
           >
-            <FcGoogle className="text-2xl" /> 
+            <FcGoogle className="text-2xl" />
             <span>Daftar dengan Google</span>
           </Button>
 
           {/* DIVIDER */}
           <div className="flex items-center gap-4">
             <div className="flex-1 h-px bg-gray-200"></div>
-            <span className="text-xs font-bold text-gray-400 tracking-wider uppercase">atau email</span>
+            <span className="text-xs font-bold text-gray-400 tracking-wider uppercase">
+              atau email
+            </span>
             <div className="flex-1 h-px bg-gray-200"></div>
           </div>
 
           {/* FORM */}
           <form className="space-y-4" onSubmit={handleRegister}>
-            
             {/* Input Nama */}
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-gray-700 ml-1">Nama Lengkap</label>
+              <label className="text-sm font-semibold text-gray-700 ml-1">
+                Nama Lengkap
+              </label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <User className="h-5 w-5 text-gray-400 group-focus-within:text-[#F04E30] transition-colors" />
@@ -112,7 +122,9 @@ export default function RegisterPage() {
 
             {/* Input Email */}
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-gray-700 ml-1">Email</label>
+              <label className="text-sm font-semibold text-gray-700 ml-1">
+                Email
+              </label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <Mail className="h-5 w-5 text-gray-400 group-focus-within:text-[#F04E30] transition-colors" />
@@ -129,7 +141,9 @@ export default function RegisterPage() {
 
             {/* Input Password */}
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-gray-700 ml-1">Password</label>
+              <label className="text-sm font-semibold text-gray-700 ml-1">
+                Password
+              </label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <Lock className="h-5 w-5 text-gray-400 group-focus-within:text-[#F04E30] transition-colors" />
@@ -159,11 +173,22 @@ export default function RegisterPage() {
             {error && (
               <div className="p-4 bg-red-50 border border-red-100 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
                 <div className="bg-red-100 p-1 rounded-full text-red-600 shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
-                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    className="w-4 h-4"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                      clipRule="evenodd"
+                    />
                   </svg>
                 </div>
-                <p className="text-red-600 text-sm font-medium mt-0.5">{error}</p>
+                <p className="text-red-600 text-sm font-medium mt-0.5">
+                  {error}
+                </p>
               </div>
             )}
 
@@ -173,7 +198,7 @@ export default function RegisterPage() {
               disabled={loading}
               type="submit"
             >
-               {loading ? (
+              {loading ? (
                 <span className="flex items-center gap-2">
                   <Loader2 className="w-5 h-5 animate-spin" /> Memproses...
                 </span>
@@ -197,7 +222,6 @@ export default function RegisterPage() {
               </Link>
             </p>
           </div>
-          
         </div>
       </div>
 
@@ -212,14 +236,15 @@ export default function RegisterPage() {
         />
         {/* Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-l from-black/60 to-black/20 mix-blend-multiply"></div>
-        
+
         {/* Dekorasi Text */}
         <div className="absolute bottom-10 right-10 text-white z-20 max-w-lg hidden lg:block text-right animate-in fade-in slide-in-from-bottom-4 duration-1000">
           <h2 className="text-4xl font-bold mb-2">Join Komunitas Kita</h2>
-          <p className="text-white/80 text-lg">Nikmati fitur eksklusif dan kemudahan manajemen dalam satu platform.</p>
+          <p className="text-white/80 text-lg">
+            Nikmati fitur eksklusif dan kemudahan manajemen dalam satu platform.
+          </p>
         </div>
       </div>
-
     </div>
   );
 }

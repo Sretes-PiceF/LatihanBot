@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { auth } from "@/lib/auth"; 
+import { auth } from "@/lib/auth";
 import { users } from "@/data/users"; // IMPORT DATA DUMMY
 
 // UI Components
@@ -37,48 +37,48 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
 
-    // Simulasi delay
-    await new Promise((resolve) => setTimeout(resolve, 800));
-
     try {
-      // LOGIKA BARU: Cari user di array local
-      const foundUser = users.find(
-        (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email,
+            password,
+          }),
+        }
       );
 
-      if (!foundUser) {
+      const data = await res.json();
+
+      if (!res.ok) {
         setLoading(false);
-        setError("Email atau password salah.");
+        setError(data.message || "Email atau password salah.");
         return;
       }
 
-      if (!foundUser.isActive) {
-        setLoading(false);
-        setError("Akun Anda sedang dinonaktifkan.");
-        return;
-      }
+      // Simpan user / token
+      auth.save(data.user); // atau data kalau backend kirim token
 
-      // Simpan ke Auth Helper
-      auth.save(foundUser);
-      
       setLoading(false);
-      
+
       const redirectTo = params.get("redirect") || "/dashboard";
       router.push(redirectTo);
-      
     } catch (err) {
       setLoading(false);
-      setError("Terjadi kesalahan sistem.");
+      setError("Gagal terhubung ke server.");
     }
   };
 
   return (
     <div className="flex min-h-screen w-full overflow-hidden font-sans selection:bg-[#F04E30] selection:text-white">
-      
       {/* --- KIRI: GAMBAR BACKGROUND --- */}
       <div className="hidden md:flex w-full md:w-[60%] relative h-screen">
         <Image
-          src="/images/login.png" 
+          src="/images/login.png"
           alt="Login background"
           fill
           className="object-cover transition-transform duration-1000 hover:scale-105"
@@ -87,18 +87,19 @@ export default function LoginPage() {
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-black/20 mix-blend-multiply"></div>
         <div className="absolute bottom-10 left-10 text-white z-20 max-w-lg hidden lg:block animate-in fade-in slide-in-from-bottom-4 duration-1000">
           <h2 className="text-4xl font-bold mb-2">Maganghub.com</h2>
-          <p className="text-white/80 text-lg">Kelola manajemen magang dengan lebih mudah, cepat, dan efisien.</p>
+          <p className="text-white/80 text-lg">
+            Kelola manajemen magang dengan lebih mudah, cepat, dan efisien.
+          </p>
         </div>
       </div>
 
       {/* --- KANAN: FORM --- */}
       <div className="flex w-full md:w-[50%] flex-col justify-center items-center bg-white px-8 md:px-12 lg:px-20 py-12 md:rounded-l-[60px] md:-ml-28 z-10 h-screen overflow-y-auto relative">
         <div className="w-full max-w-[480px] space-y-7 animate-in fade-in slide-in-from-right-8 duration-700">
-          
           {/* HEADER */}
           <div className="space-y-2 text-center md:text-left">
             <div className="inline-block p-2 bg-orange-50 rounded-lg mb-2 md:hidden">
-                <div className="w-8 h-8 bg-gradient-to-r from-[#F04E30] to-[#F9A01B] rounded-md"></div>
+              <div className="w-8 h-8 bg-gradient-to-r from-[#F04E30] to-[#F9A01B] rounded-md"></div>
             </div>
             <h1 className="text-3xl md:text-4xl font-extrabold text-center text-gray-900 tracking-tight">
               Selamat Datang Kembali
@@ -111,23 +112,26 @@ export default function LoginPage() {
             variant="outline"
             className="w-full h-12 text-base font-medium flex items-center justify-center gap-3 border-gray-200 text-gray-700 bg-white hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300 rounded-xl transition-all duration-200"
           >
-            <FcGoogle className="text-2xl" /> 
+            <FcGoogle className="text-2xl" />
             <span>Masuk dengan Google</span>
           </Button>
 
           {/* DIVIDER */}
           <div className="flex items-center gap-4">
             <div className="flex-1 h-px bg-gray-200"></div>
-            <span className="text-xs font-bold text-gray-400 tracking-wider uppercase">atau email</span>
+            <span className="text-xs font-bold text-gray-400 tracking-wider uppercase">
+              atau email
+            </span>
             <div className="flex-1 h-px bg-gray-200"></div>
           </div>
 
           {/* FORM */}
           <form className="space-y-5" onSubmit={handleLogin}>
-            
             {/* Input Email */}
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-gray-700 ml-1">Email</label>
+              <label className="text-sm font-semibold text-gray-700 ml-1">
+                Email
+              </label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <Mail className="h-5 w-5 text-gray-400 group-focus-within:text-[#F04E30] transition-colors" />
@@ -145,9 +149,11 @@ export default function LoginPage() {
             {/* Input Password */}
             <div className="space-y-1.5">
               <div className="flex justify-between items-center ml-1">
-                <label className="text-sm font-semibold text-gray-700">Password</label>
-                <Link 
-                  href="/forgot-password" 
+                <label className="text-sm font-semibold text-gray-700">
+                  Password
+                </label>
+                <Link
+                  href="/forgot-password"
                   className="text-xs font-medium text-[#F04E30] hover:text-[#d13e24] transition-colors"
                 >
                   Lupa Password?
@@ -169,7 +175,11 @@ export default function LoginPage() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600 transition-colors focus:outline-none"
                 >
-                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  {showPassword ? (
+                    <EyeOff className="h-5 w-5" />
+                  ) : (
+                    <Eye className="h-5 w-5" />
+                  )}
                 </button>
               </div>
             </div>
@@ -178,11 +188,22 @@ export default function LoginPage() {
             {error && (
               <div className="p-4 bg-red-50 border border-red-100 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
                 <div className="bg-red-100 p-1 rounded-full text-red-600 shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
-                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    className="w-4 h-4"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                      clipRule="evenodd"
+                    />
                   </svg>
                 </div>
-                <p className="text-red-600 text-sm font-medium mt-0.5">{error}</p>
+                <p className="text-red-600 text-sm font-medium mt-0.5">
+                  {error}
+                </p>
               </div>
             )}
 
@@ -216,7 +237,6 @@ export default function LoginPage() {
               </Link>
             </p>
           </div>
-          
         </div>
       </div>
     </div>
