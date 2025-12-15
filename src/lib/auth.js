@@ -4,41 +4,77 @@
 const STORAGE_KEY = "session_user";
 
 export const auth = {
-  // Simpan user ke LocalStorage saat login
+  // =========================
+  // SIMPAN USER SAAT LOGIN
+  // =========================
   save: (user) => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-      // Trigger event agar komponen lain tahu ada perubahan storage (opsional tapi bagus)
-      window.dispatchEvent(new Event("storage"));
-    }
+    if (typeof window === "undefined") return;
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+
+    // Trigger event agar komponen lain update (opsional tapi bagus)
+    window.dispatchEvent(new Event("storage"));
   },
 
-  // Ambil user yang sedang login
+  // =========================
+  // AMBIL USER + NORMALISASI ROLE
+  // =========================
   getUser: () => {
-    if (typeof window !== "undefined") {
-      const data = localStorage.getItem(STORAGE_KEY);
-      try {
-        return data ? JSON.parse(data) : null;
-      } catch (e) {
-        return null;
+    if (typeof window === "undefined") return null;
+
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (!data) return null;
+
+    try {
+      const parsed = JSON.parse(data);
+
+      // 🔥 NORMALISASI ROLES
+      let roles = [];
+
+      /**
+       * FORMAT YANG DIDUKUNG:
+       * roles: "{MEMBER}"
+       * roles: "{MEMBER,ADMIN}"
+       * roles: ["MEMBER", "ADMIN"]
+       * role : "MEMBER"
+       */
+      if (typeof parsed.roles === "string") {
+        roles = parsed.roles
+          .replace(/[{}]/g, "") // hapus { }
+          .split(",")
+          .map((r) => r.trim().toLowerCase())
+          .filter(Boolean);
+      } else if (Array.isArray(parsed.roles)) {
+        roles = parsed.roles.map((r) => r.toLowerCase());
+      } else if (typeof parsed.role === "string") {
+        roles = [parsed.role.toLowerCase()];
       }
+
+      return {
+        ...parsed,
+        roles, // ⬅️ roles sudah bersih & siap dipakai
+      };
+    } catch (e) {
+      console.error("Failed to parse session_user:", e);
+      return null;
     }
-    return null;
   },
 
-  // Hapus sesi saat logout
+  // =========================
+  // LOGOUT
+  // =========================
   logout: () => {
-    if (typeof window !== "undefined") {
-      localStorage.removeItem(STORAGE_KEY);
-      window.dispatchEvent(new Event("storage"));
-    }
+    if (typeof window === "undefined") return;
+
+    localStorage.removeItem(STORAGE_KEY);
+    window.dispatchEvent(new Event("storage"));
   },
 
-  // Cek apakah user sedang login (return boolean)
+  // =========================
+  // CEK LOGIN
+  // =========================
   isLoggedIn: () => {
-    if (typeof window !== "undefined") {
-      return !!localStorage.getItem(STORAGE_KEY);
-    }
-    return false;
+    if (typeof window === "undefined") return false;
+    return !!localStorage.getItem(STORAGE_KEY);
   },
 };
