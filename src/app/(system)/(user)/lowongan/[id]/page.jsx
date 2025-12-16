@@ -186,13 +186,13 @@ export default function InternshipDetailPage({ params }) {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Link
+        {/* <Link
           href="/lowongan"
           className="inline-flex items-center text-sm font-medium text-gray-500 hover:text-orange-600 mb-6 transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
           Kembali ke Pencarian
-        </Link>
+        </Link> */}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           {/* --- KOLOM KIRI (DETAIL JOB) --- */}
@@ -428,9 +428,7 @@ export default function InternshipDetailPage({ params }) {
               <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                 Lowongan Serupa
               </h3>
-              <p className="text-xs text-gray-500 -mt-3">
-                Rekomendasi di kategori {job.category}
-              </p>
+
               <div className="flex flex-col gap-4">
                 {relatedJobs.length > 0 ? (
                   relatedJobs.map((job) => (

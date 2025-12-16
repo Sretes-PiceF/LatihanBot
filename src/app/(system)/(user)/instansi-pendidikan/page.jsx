@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
@@ -40,18 +40,17 @@ import {
   Briefcase,
 } from "lucide-react";
 
+import { indonesiaLocations } from "@/data/indonesia-locations";
+
 // Data Dummy Lokasi
-const indonesiaLocations = [
-  { value: "Jakarta", label: "Jakarta" },
-  { value: "Bandung", label: "Bandung" },
-  { value: "Surabaya", label: "Surabaya" },
-  { value: "Yogyakarta", label: "Yogyakarta" },
-  { value: "Malang", label: "Malang" },
-  { value: "Bali", label: "Bali" },
-];
 
 // --- KOMPONEN FILTER SIDEBAR ---
-const FilterContent = ({ openSections, toggleSection, handleFilterChange }) => {
+const FilterContent = ({
+  openSections,
+  toggleSection,
+  handleFilterChange,
+  activeFilters,
+}) => {
   return (
     <div className="space-y-4">
       {/* 1. Tipe Organisasi */}
@@ -61,7 +60,7 @@ const FilterContent = ({ openSections, toggleSection, handleFilterChange }) => {
           className="w-full flex justify-between items-center py-4 hover:bg-gray-50 transition-colors"
         >
           <span className="font-semibold text-gray-700 text-[15px]">
-            Tipe Organisasi
+            Tingkat Pendidikan
           </span>
           {openSections.type ? (
             <ChevronUp className="w-4 h-4 text-gray-400" />
@@ -71,13 +70,14 @@ const FilterContent = ({ openSections, toggleSection, handleFilterChange }) => {
         </button>
         {openSections.type && (
           <div className="pb-4 space-y-3">
-            {["Perusahaan", "Start-up", "BUMN", "Agensi"].map((item) => (
+            {["Universitas", "Sekolah Menengah Kejuruan"].map((item) => (
               <label
                 key={item}
                 className="flex items-center space-x-3 cursor-pointer group"
               >
                 <input
                   type="checkbox"
+                  checked={activeFilters.type.includes(item)}
                   onChange={(e) =>
                     handleFilterChange("type", item, e.target.checked)
                   }
@@ -91,8 +91,7 @@ const FilterContent = ({ openSections, toggleSection, handleFilterChange }) => {
           </div>
         )}
       </div>
-
-      {/* 2. Kebijakan Magang */}
+      {/* 2. Kebijakan Magang
       <div className="border-b border-gray-200 lg:last:border-none">
         <button
           onClick={() => toggleSection("policy")}
@@ -116,6 +115,7 @@ const FilterContent = ({ openSections, toggleSection, handleFilterChange }) => {
               >
                 <input
                   type="checkbox"
+                  checked={activeFilters.policy.includes(item)}
                   onChange={(e) =>
                     handleFilterChange("policy", item, e.target.checked)
                   }
@@ -128,13 +128,16 @@ const FilterContent = ({ openSections, toggleSection, handleFilterChange }) => {
             ))}
           </div>
         )}
-      </div>
+      </div> */}
     </div>
   );
 };
 
 export default function OrganizationPage() {
-  const [organizations, setOrganizations] = useState([]);
+  // Data Master
+  const [allOrganizations, setAllOrganizations] = useState([]);
+  // Data Tampil (Hasil Filter)
+  const [filteredOrganizations, setFilteredOrganizations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -142,6 +145,7 @@ export default function OrganizationPage() {
   const [openLocation, setOpenLocation] = useState(false);
   const [locationValue, setLocationValue] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [activeDistricts, setActiveDistricts] = useState([]);
 
   // --- STATE FILTER ---
   const [showMobileFilter, setShowMobileFilter] = useState(false);
@@ -151,14 +155,33 @@ export default function OrganizationPage() {
   });
 
   const [activeFilters, setActiveFilters] = useState({
-    type: [],
-    policy: [],
+    type: [], // Array tipe (Perusahaan, BUMN, dll)
+    policy: [], // Array policy (Onsite, Remote)
   });
 
+  // Toggle Accordion Sidebar
   const toggleSection = (section) => {
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
+  useEffect(() => {
+    if (locationValue) {
+      const selectedCityData = indonesiaLocations.find(
+        (loc) => loc.city.toLowerCase() === locationValue.toLowerCase()
+      );
+      if (selectedCityData) {
+        setActiveDistricts(selectedCityData.districts.sort());
+      } else {
+        setActiveDistricts([]);
+      }
+    } else {
+      setActiveDistricts([]);
+    }
+    // Reset filter kecamatan jika kota berubah
+    setActiveFilters((prev) => ({ ...prev, districts: [] }));
+  }, [locationValue]);
+
+  // Handler Checkbox Sidebar
   const handleFilterChange = (category, value, isChecked) => {
     setActiveFilters((prev) => {
       const current = prev[category];
@@ -173,7 +196,7 @@ export default function OrganizationPage() {
     });
   };
 
-  // --- FETCHING & MERGING DATA ---
+  // --- 1. FETCHING DATA & INITIALIZATION ---
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -189,7 +212,8 @@ export default function OrganizationPage() {
 
         if (orgRes.ok) {
           const allOrgs = await orgRes.json();
-          // FILTER: Hanya ambil yang statusnya "Tempat Magang"
+          // FILTER UTAMA: Hanya ambil yang statusnya "Tempat Magang"
+          // Ini adalah filter level database/API yang tidak bisa diubah user di halaman ini
           orgData = allOrgs.filter((org) => org.status === "Pendidikan");
         } else {
           // Fallback Mock
@@ -213,8 +237,6 @@ export default function OrganizationPage() {
 
         if (jobsRes.ok) {
           jobData = await jobsRes.json();
-        } else {
-          jobData = [{ id: 101, organization_id: 1 }];
         }
 
         // Hitung Lowongan
@@ -232,7 +254,8 @@ export default function OrganizationPage() {
           calculated_vacancies: vacancyCounts[org.id] || 0,
         }));
 
-        setOrganizations(mergedOrganizations);
+        setAllOrganizations(mergedOrganizations);
+        setFilteredOrganizations(mergedOrganizations); // Set awal sama dengan semua data
       } catch (err) {
         console.error("Error fetching data:", err);
         setError("Gagal memuat data organisasi.");
@@ -244,40 +267,65 @@ export default function OrganizationPage() {
     fetchData();
   }, []);
 
-  // --- FILTERING LOGIC ---
-  const filteredOrganizations = organizations.filter((org) => {
-    const matchSearch = org.name
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
+  const locationOptions = useMemo(() => {
+    return indonesiaLocations
+      .map((loc) => ({
+        value: loc.city,
+        label: `${loc.city}`,
+        fullLabel: `${loc.type} ${loc.city}, ${loc.province}`,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, []);
 
-    const matchLocation = locationValue
-      ? org.addresses?.some((addr) =>
-          addr.detail.toLowerCase().includes(locationValue.toLowerCase())
+  // --- 2. FILTERING LOGIC (useEffect) ---
+  // Berjalan setiap kali ada perubahan pada search, lokasi, atau filter sidebar
+  useEffect(() => {
+    let result = allOrganizations;
+
+    // A. Filter Search Term (Nama)
+    if (searchTerm) {
+      const lowerTerm = searchTerm.toLowerCase();
+      result = result.filter((org) =>
+        org.name.toLowerCase().includes(lowerTerm)
+      );
+    }
+
+    // B. Filter Lokasi (Combobox)
+    if (locationValue) {
+      const lowerLoc = locationValue.toLowerCase();
+      result = result.filter((org) =>
+        org.addresses?.some((addr) =>
+          addr.detail.toLowerCase().includes(lowerLoc)
         )
-      : true;
-
-    const matchType =
-      activeFilters.type.length === 0 ||
-      activeFilters.type.some((filter) =>
-        org.type.toLowerCase().includes(filter.toLowerCase())
       );
+    }
 
-    const matchPolicy =
-      activeFilters.policy.length === 0 ||
-      activeFilters.policy.some((filter) =>
-        org.internship_policies?.includes(filter)
+    // C. Filter Tipe Organisasi (Sidebar)
+    if (activeFilters.type.length > 0) {
+      result = result.filter((org) =>
+        activeFilters.type.some((filterType) =>
+          org.type.toLowerCase().includes(filterType.toLowerCase())
+        )
       );
+    }
 
-    return matchSearch && matchLocation && matchType && matchPolicy;
-  });
+    // D. Filter Kebijakan Magang (Sidebar)
+    if (activeFilters.policy.length > 0) {
+      result = result.filter((org) =>
+        activeFilters.policy.some((filterPolicy) =>
+          org.internship_policies?.includes(filterPolicy)
+        )
+      );
+    }
 
-  // --- HELPER LOGO URL (UPDATED) ---
+    setFilteredOrganizations(result);
+  }, [searchTerm, locationValue, activeFilters, allOrganizations]);
+
+  // --- HELPER UI ---
   const getLogoUrl = (org) => {
-    // Jika data logo ada dan tidak kosong, gunakan itu
     if (org?.logo && org.logo.trim() !== "") {
       return org.logo;
     }
-    // Jika tidak, gunakan default
     return "/images/company.png";
   };
 
@@ -291,7 +339,7 @@ export default function OrganizationPage() {
             <div className="relative flex-grow group">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-orange-500 transition-colors" />
               <Input
-                placeholder="Cari Nama Perusahaan"
+                placeholder="Cari Nama Perusahaan..."
                 className="pl-10 h-11 bg-gray-50 border-gray-200 focus-visible:ring-orange-500 hover:bg-white transition-all w-full"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -315,7 +363,13 @@ export default function OrganizationPage() {
                         }`}
                       />
                       <span className="truncate">
-                        {locationValue || "Semua Lokasi"}
+                        {locationValue
+                          ? locationOptions.find(
+                              (loc) =>
+                                loc.value.toLowerCase() ===
+                                locationValue.toLowerCase()
+                            )?.label
+                          : "Pilih Kota / Kabupaten"}
                       </span>
                     </div>
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -326,35 +380,22 @@ export default function OrganizationPage() {
                   align="start"
                 >
                   <Command>
-                    <CommandInput placeholder="Cari lokasi..." />
+                    <CommandInput placeholder="Cari kota..." />
                     <CommandList>
-                      <CommandEmpty>Lokasi tidak ditemukan.</CommandEmpty>
-                      <CommandGroup>
-                        <CommandItem
-                          value=""
-                          onSelect={() => {
-                            setLocationValue("");
-                            setOpenLocation(false);
-                          }}
-                        >
-                          <Check
-                            className={cn(
-                              "mr-2 h-4 w-4",
-                              locationValue === "" ? "opacity-100" : "opacity-0"
-                            )}
-                          />
-                          Semua Lokasi
-                        </CommandItem>
-                        {indonesiaLocations.map((loc) => (
+                      <CommandEmpty>Kota tidak ditemukan.</CommandEmpty>
+                      <CommandGroup className="max-h-[200px] overflow-y-auto">
+                        {locationOptions.map((loc) => (
                           <CommandItem
                             key={loc.value}
                             value={loc.value}
                             onSelect={(currentValue) => {
-                              setLocationValue(
-                                currentValue === locationValue.toLowerCase()
+                              // Reset jika diklik lagi (toggle)
+                              const newValue =
+                                currentValue.toLowerCase() ===
+                                locationValue.toLowerCase()
                                   ? ""
-                                  : loc.value
-                              );
+                                  : currentValue;
+                              setLocationValue(newValue);
                               setOpenLocation(false);
                             }}
                           >
@@ -367,7 +408,12 @@ export default function OrganizationPage() {
                                   : "opacity-0"
                               )}
                             />
-                            {loc.label}
+                            <div className="flex flex-col text-left">
+                              <span className="font-medium">{loc.label}</span>
+                              <span className="text-[10px] text-gray-400">
+                                {loc.fullLabel}
+                              </span>
+                            </div>
                           </CommandItem>
                         ))}
                       </CommandGroup>
@@ -377,6 +423,7 @@ export default function OrganizationPage() {
               </Popover>
             </div>
 
+            {/* Tombol Cari (Visual Only, karena filter real-time) */}
             <Button className="h-11 px-8 bg-gradient-to-r from-orange-500 to-amber-400 text-white font-bold tracking-wide w-full md:w-auto hover:opacity-90 transition-opacity">
               CARI
             </Button>
@@ -387,19 +434,34 @@ export default function OrganizationPage() {
       {/* --- CONTENT AREA --- */}
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-4 md:py-6">
         <h1 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6">
-          Daftar Tempat Magang{" "}
+          Daftar Instansi Pendidikan{" "}
           <span className="text-orange-600">Terverifikasi</span>
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
           {/* --- SIDEBAR FILTER --- */}
-          <aside className="hidden lg:block lg:col-span-1 space-y-4 sticky top-4 h-fit z-10">
+          <aside className="hidden lg:block lg:col-span-1 sticky top-24 self-start h-fit z-10">
             <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm px-4">
               <FilterContent
                 openSections={openSections}
                 toggleSection={toggleSection}
                 handleFilterChange={handleFilterChange}
+                activeFilters={activeFilters}
               />
+              {/* Tombol Reset Filter */}
+              <div className="p-4 border-t border-gray-100 text-center">
+                <Button
+                  variant="link"
+                  className="text-xs text-orange-600"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setLocationValue("");
+                    setActiveFilters({ type: [], policy: [] });
+                  }}
+                >
+                  Reset Semua Filter
+                </Button>
+              </div>
             </div>
           </aside>
 
@@ -426,8 +488,19 @@ export default function OrganizationPage() {
             {!loading && filteredOrganizations.length === 0 && (
               <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50">
                 <p className="text-gray-500">
-                  Tidak ada organisasi yang sesuai kriteria.
+                  Tidak ada organisasi yang sesuai kriteria pencarian.
                 </p>
+                <Button
+                  variant="link"
+                  className="mt-2 text-orange-600"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setLocationValue("");
+                    setActiveFilters({ type: [], policy: [] });
+                  }}
+                >
+                  Hapus Filter
+                </Button>
               </div>
             )}
 
@@ -435,7 +508,7 @@ export default function OrganizationPage() {
               {filteredOrganizations.map((org) => (
                 <Link
                   key={org.id}
-                  href={`/tempat-magang/${org.id}`}
+                  href={`/instansi-pendidikan/${org.id}`}
                   className="block h-full"
                 >
                   <Card className="group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer h-full flex flex-col">
@@ -449,22 +522,22 @@ export default function OrganizationPage() {
                             src={getLogoUrl(org)}
                             alt={org.name}
                             className="w-full h-full object-contain"
-                            // Handler Error: Jika gambar rusak (404), ganti ke default
                             onError={(e) => {
                               e.target.src = "/images/company.png";
-                              e.target.onerror = null; // Mencegah loop
+                              e.target.onerror = null;
                             }}
                           />
                         </div>
 
                         <div className="flex flex-col min-w-0 justify-center">
                           <div className="pr-2 mb-1">
+                            {/* Type Badge */}
+                            <span className="inline-flex items-center gap-1 text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">
+                              {org.type}
+                            </span>
                             <h2 className="text-[17px] font-bold text-gray-900 leading-tight group-hover:text-orange-600 transition-colors line-clamp-1">
                               {org.name}
                             </h2>
-                          </div>
-                          <div className="flex items-center gap-1 text-[11px] text-gray-500 font-semibold uppercase tracking-wide">
-                            Alamat Utama
                           </div>
                           <div className="flex items-center gap-1 text-xs text-gray-600 mt-0.5">
                             <MapPin className="w-3 h-3 flex-shrink-0 text-orange-500" />
@@ -474,6 +547,18 @@ export default function OrganizationPage() {
                             </span>
                           </div>
                         </div>
+                      </div>
+
+                      {/* Policy Tags */}
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        {org.internship_policies?.map((policy, idx) => (
+                          <span
+                            key={idx}
+                            className="text-[10px] px-2 py-0.5 bg-gray-100 text-gray-600 rounded-sm border border-gray-200"
+                          >
+                            {policy}
+                          </span>
+                        ))}
                       </div>
 
                       <div className="border-t border-gray-100 my-1"></div>
@@ -552,6 +637,7 @@ export default function OrganizationPage() {
                 openSections={openSections}
                 toggleSection={toggleSection}
                 handleFilterChange={handleFilterChange}
+                activeFilters={activeFilters}
               />
             </div>
             <div className="p-4 border-t border-gray-200">

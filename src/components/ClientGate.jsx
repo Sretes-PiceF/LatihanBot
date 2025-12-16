@@ -43,9 +43,7 @@ export default function ClientGate({ children }) {
       <div>
         {!isAuthPage && <Navbar />}
 
-        <main className="flex-1 w-full max-w-full overflow-hidden">
-          {children}
-        </main>
+        <main className="flex-1 w-full max-w-full">{children}</main>
       </div>
     );
   }
