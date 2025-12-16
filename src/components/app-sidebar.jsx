@@ -72,7 +72,7 @@ const ROLE_BASED_MENUS = {
       { title: "Perusahaan", url: "/perusahaan", icon: Briefcase },
       {
         title: "Pendaftaran Saya",
-        url: "/dashboard/applications",
+        url: "/pendaftaran-saya",
         icon: FileText,
       },
     ],
@@ -172,7 +172,7 @@ const PERSONAL_MENU = [
     items: [
       {
         title: "Pesan",
-        url: "/dashboard/messages",
+        url: "/pesan",
         icon: MessageSquare,
         badge: true,
       },
@@ -304,9 +304,12 @@ export function AppSidebar({ ...props }) {
                 <span className="truncate font-bold text-gray-900">
                   {user.name}
                 </span>
-                <span className="truncate text-xs text-gray-500 capitalize">
-                  {userRoles.join(" & ")}
+                <span className="truncate text-gray-500 text-xs">
+                  {user.email}
                 </span>
+                {/* <span className="truncate text-xs text-gray-500 capitalize">
+                  {userRoles.join(" & ")}
+                </span> */}
               </div>
             </div>
           </SidebarMenuItem>
