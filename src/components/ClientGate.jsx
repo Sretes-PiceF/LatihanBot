@@ -27,20 +27,20 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 // Icons
-import { 
-  Search, 
-  Bell, 
-  MessageSquare, 
-  LogOut, 
-  User as UserIcon, 
+import {
+  Search,
+  Bell,
+  MessageSquare,
+  LogOut,
+  User as UserIcon,
   Settings,
   Sun,
-  Moon
+  Moon,
 } from "lucide-react";
 
 // Components & Libs
 import { AppSidebar } from "@/components/app-sidebar";
-import { auth } from "@/lib/auth"; 
+import { auth } from "@/lib/auth";
 
 export default function ClientGate({ children }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -58,7 +58,7 @@ export default function ClientGate({ children }) {
     setIsLoggedIn(hasSession);
 
     if (hasSession) {
-      const userData = auth.getUser() || JSON.parse(session); 
+      const userData = auth.getUser() || JSON.parse(session);
       setUser(userData);
     }
   };
@@ -89,6 +89,7 @@ export default function ClientGate({ children }) {
       <div className="flex min-h-screen flex-col">
         {!isAuthPage && <Navbar />}
         <main className="flex-1 w-full max-w-full">{children}</main>
+        {!isAuthPage && <Footer />}
       </div>
     );
   }
@@ -98,16 +99,17 @@ export default function ClientGate({ children }) {
       <AppSidebar />
 
       <SidebarInset className="flex flex-col min-h-screen bg-[#F8F9FC] dark:bg-gray-900 transition-all duration-300 ease-in-out">
-        
         <header className="sticky top-0 z-100 flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-white dark:bg-gray-950 dark:border-gray-800 px-4">
-          
           {/* KIRI: Sidebar Trigger & Search */}
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
               <SidebarTrigger className="-ml-1 text-gray-500 hover:text-[#F04E30]" />
-              <Separator orientation="vertical" className="mr-2 h-4 bg-gray-300" />
+              <Separator
+                orientation="vertical"
+                className="mr-2 h-4 bg-gray-300"
+              />
             </div>
-            
+
             <div className="relative hidden md:flex items-center">
               <Search className="absolute left-2.5 h-4 w-4 text-gray-400" />
               <Input
@@ -120,29 +122,43 @@ export default function ClientGate({ children }) {
 
           {/* KANAN: Tema, Notif, Profil */}
           <div className="flex items-center gap-2 md:gap-3">
-            
             {/* Toggle Tema */}
-            <Button 
-              variant="ghost" 
-              size="icon" 
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={toggleTheme}
               className="relative h-9 w-9 text-gray-500 hover:text-[#F04E30] hover:bg-orange-50"
             >
-              {isDarkMode ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+              {isDarkMode ? (
+                <Moon className="h-5 w-5" />
+              ) : (
+                <Sun className="h-5 w-5" />
+              )}
             </Button>
 
             {/* Pesan (Hidden di Mobile) */}
-            <Button variant="ghost" size="icon" className="relative h-9 w-9 text-gray-500 hover:text-[#F04E30] hover:bg-orange-50 hidden sm:flex">
-               <MessageSquare className="h-5 w-5" />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative h-9 w-9 text-gray-500 hover:text-[#F04E30] hover:bg-orange-50 hidden sm:flex"
+            >
+              <MessageSquare className="h-5 w-5" />
             </Button>
 
             {/* Notifikasi */}
-            <Button variant="ghost" size="icon" className="relative h-9 w-9 text-gray-500 hover:text-[#F04E30] hover:bg-orange-50">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative h-9 w-9 text-gray-500 hover:text-[#F04E30] hover:bg-orange-50"
+            >
               <Bell className="h-5 w-5" />
               <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse" />
             </Button>
 
-            <Separator orientation="vertical" className="h-6 bg-gray-200 mx-1" />
+            <Separator
+              orientation="vertical"
+              className="h-6 bg-gray-200 mx-1"
+            />
 
             {/* Dropdown Profil */}
             <DropdownMenu>
@@ -156,7 +172,7 @@ export default function ClientGate({ children }) {
                       {user?.roles?.[0] || "Member"}
                     </p>
                   </div> */}
-                  
+
                   <Avatar className="h-9 w-9 border border-gray-200 shadow-sm transition-all group-hover:ring-2 group-hover:ring-[#F04E30] group-hover:ring-offset-1">
                     <AvatarImage src={user?.avatar} alt={user?.name} />
                     <AvatarFallback className="bg-gradient-to-br from-[#F04E30] to-[#F9A01B] text-white font-bold text-sm">
@@ -165,11 +181,13 @@ export default function ClientGate({ children }) {
                   </Avatar>
                 </div>
               </DropdownMenuTrigger>
-              
+
               <DropdownMenuContent className="w-56" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">{user?.name}</p>
+                    <p className="text-sm font-medium leading-none">
+                      {user?.name}
+                    </p>
                     <p className="text-xs leading-none text-muted-foreground">
                       {user?.email}
                     </p>
@@ -187,7 +205,7 @@ export default function ClientGate({ children }) {
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem 
+                <DropdownMenuItem
                   className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
                   onClick={handleLogout}
                 >
@@ -196,15 +214,13 @@ export default function ClientGate({ children }) {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-
           </div>
         </header>
 
         <main className="flex-1 w-full max-w-full overflow-hidden p-4 md:p-6 dark:bg-black dark:text-white">
           {children}
         </main>
-          <Footer />
-
+        <Footer />
       </SidebarInset>
     </SidebarProvider>
   );

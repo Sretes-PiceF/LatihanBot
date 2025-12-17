@@ -58,23 +58,23 @@ const FilterContent = ({
   locationTypeOptions,
   handleFilterChange,
   activeFilters,
-  categories, // Props baru: list kategori
+  categories,
 }) => {
   return (
     <div className="space-y-0">
       {/* 1. Urutkan */}
-      <div className="border-b border-gray-200">
+      <div className="border-b border-gray-200 dark:border-slate-800 transition-colors">
         <button
           onClick={() => toggleSection("priority")}
-          className="w-full flex justify-between items-center py-4 transition-colors"
+          className="w-full flex justify-between items-center py-4 transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/50"
         >
-          <span className="font-semibold text-gray-700 text-[15px]">
+          <span className="font-semibold text-gray-700 text-[15px] dark:text-gray-200">
             Urutkan
           </span>
           {openSections.priority ? (
-            <ChevronUp className="w-4 h-4 text-gray-400" />
+            <ChevronUp className="w-4 h-4 text-gray-400 dark:text-gray-500" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-gray-400" />
+            <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
           )}
         </button>
         {openSections.priority && (
@@ -82,13 +82,13 @@ const FilterContent = ({
             <div className="flex flex-wrap gap-2">
               <Button
                 variant="outline"
-                className="h-8 text-xs rounded-full border-orange-500 text-orange-600 bg-orange-50 hover:bg-orange-100 hover:text-orange-700"
+                className="h-8 text-xs rounded-full border-orange-500 text-orange-600 bg-orange-50 hover:bg-orange-100 hover:text-orange-700 dark:bg-orange-900/20 dark:border-orange-800 dark:text-orange-300 dark:hover:bg-orange-900/40"
               >
                 Paling Relevan
               </Button>
               <Button
                 variant="outline"
-                className="h-8 text-xs rounded-full border-gray-300 text-gray-600 "
+                className="h-8 text-xs rounded-full border-gray-300 text-gray-600 dark:border-slate-700 dark:text-gray-400 dark:hover:bg-slate-800 dark:bg-transparent"
               >
                 Baru Ditambahkan
               </Button>
@@ -97,19 +97,19 @@ const FilterContent = ({
         )}
       </div>
 
-      {/* 2. Filter Kategori (BARU DITAMBAHKAN) */}
-      <div className="border-b border-gray-200">
+      {/* 2. Filter Kategori */}
+      <div className="border-b border-gray-200 dark:border-slate-800 transition-colors">
         <button
           onClick={() => toggleSection("category")}
-          className="w-full flex justify-between items-center py-4  transition-colors"
+          className="w-full flex justify-between items-center py-4 transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/50"
         >
-          <span className="font-semibold text-gray-700 text-[15px]">
+          <span className="font-semibold text-gray-700 text-[15px] dark:text-gray-200">
             Kategori Pekerjaan
           </span>
           {openSections.category ? (
-            <ChevronUp className="w-4 h-4 text-gray-400" />
+            <ChevronUp className="w-4 h-4 text-gray-400 dark:text-gray-500" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-gray-400" />
+            <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
           )}
         </button>
 
@@ -121,12 +121,16 @@ const FilterContent = ({
                 handleFilterChange("category", val, true, true)
               }
             >
-              <SelectTrigger className="w-full h-10 bg-white border-gray-300 focus:ring-orange-500">
+              <SelectTrigger className="w-full h-10 bg-white border-gray-300 focus:ring-orange-500 dark:bg-slate-950 dark:border-slate-700 dark:text-gray-200">
                 <SelectValue placeholder="Pilih Kategori" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="dark:bg-slate-950 dark:border-slate-800">
                 {categories.map((cat, idx) => (
-                  <SelectItem key={idx} value={cat}>
+                  <SelectItem
+                    key={idx}
+                    value={cat}
+                    className="dark:text-gray-200 dark:focus:bg-slate-800"
+                  >
                     {cat}
                   </SelectItem>
                 ))}
@@ -137,27 +141,27 @@ const FilterContent = ({
       </div>
 
       {/* 3. Filter Kecamatan */}
-      <div className="border-b border-gray-200">
+      <div className="border-b border-gray-200 dark:border-slate-800 transition-colors">
         <button
           onClick={() => toggleSection("district")}
-          className="w-full flex justify-between items-center py-4  transition-colors"
+          className="w-full flex justify-between items-center py-4 transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/50"
         >
           <div className="text-left">
-            <span className="font-semibold text-gray-700 text-[15px] block">
+            <span className="font-semibold text-gray-700 text-[15px] block dark:text-gray-200">
               Kecamatan
             </span>
           </div>
           {openSections.district ? (
-            <ChevronUp className="w-4 h-4 text-gray-400" />
+            <ChevronUp className="w-4 h-4 text-gray-400 dark:text-gray-500" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-gray-400" />
+            <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
           )}
         </button>
 
         {openSections.district && (
           <div className="pb-4">
             {selectedCityName && districts.length > 0 ? (
-              <div className="space-y-3 max-h-[250px] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent pr-2">
+              <div className="space-y-3 max-h-[250px] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent pr-2 custom-scrollbar">
                 {districts.map((district, idx) => (
                   <label
                     key={idx}
@@ -173,23 +177,26 @@ const FilterContent = ({
                           e.target.checked
                         )
                       }
-                      className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 cursor-pointer"
+                      className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 cursor-pointer dark:border-slate-600 dark:bg-slate-950 dark:checked:bg-orange-600"
                     />
-                    <span className="text-sm text-gray-600 group-hover:text-gray-900">
+                    <span className="text-sm text-gray-600 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-200">
                       {district}
                     </span>
                   </label>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-4 bg-gray-50 rounded-lg border border-dashed border-gray-200">
+              <div className="text-center py-4 bg-gray-50 rounded-lg border border-dashed border-gray-200 dark:bg-slate-900/50 dark:border-slate-700">
                 {!selectedCityName ? (
-                  <p className="text-xs text-gray-500 px-4">
-                    Pilih <strong>Kota/Kabupaten</strong> di pencarian atas
-                    untuk melihat kecamatan.
+                  <p className="text-xs text-gray-500 px-4 dark:text-gray-400">
+                    Pilih{" "}
+                    <strong className="dark:text-gray-300">
+                      Kota/Kabupaten
+                    </strong>{" "}
+                    di pencarian atas untuk melihat kecamatan.
                   </p>
                 ) : (
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     Data kecamatan tidak ditemukan.
                   </p>
                 )}
@@ -216,19 +223,19 @@ const FilterContent = ({
       ].map((section) => (
         <div
           key={section.id}
-          className="border-b border-gray-200 lg:last:border-none"
+          className="border-b border-gray-200 lg:last:border-none dark:border-slate-800 transition-colors"
         >
           <button
             onClick={() => toggleSection(section.id)}
-            className="w-full flex justify-between items-center py-4  transition-colors"
+            className="w-full flex justify-between items-center py-4 transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/50"
           >
-            <span className="font-semibold text-gray-700 text-[15px]">
+            <span className="font-semibold text-gray-700 text-[15px] dark:text-gray-200">
               {section.title}
             </span>
             {openSections[section.id] ? (
-              <ChevronUp className="w-4 h-4 text-gray-400" />
+              <ChevronUp className="w-4 h-4 text-gray-400 dark:text-gray-500" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-gray-400" />
+              <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
             )}
           </button>
           {openSections[section.id] && (
@@ -261,9 +268,9 @@ const FilterContent = ({
                           );
                         }
                       }}
-                      className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 cursor-pointer"
+                      className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 cursor-pointer dark:border-slate-600 dark:bg-slate-950 dark:checked:bg-orange-600"
                     />
-                    <span className="text-sm text-gray-600 group-hover:text-gray-900">
+                    <span className="text-sm text-gray-600 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-200">
                       {label}
                     </span>
                   </label>
@@ -290,7 +297,7 @@ export default function InternshipsPage() {
 
   // --- STATE FILTER SIDEBAR ---
   const [activeFilters, setActiveFilters] = useState({
-    category: "Semua Kategori", // Default Value
+    category: "Semua Kategori",
     districts: [],
     workPolicy: [],
     lastUpdated: "",
@@ -299,7 +306,7 @@ export default function InternshipsPage() {
   // State untuk Toggle Accordion Sidebar
   const [openSections, setOpenSections] = useState({
     priority: true,
-    category: true, // Buka secara default
+    category: true,
     district: true,
     lastUpdated: true,
     workPolicy: true,
@@ -365,7 +372,6 @@ export default function InternshipsPage() {
   // --- EXTRACT CATEGORIES (DYNAMIC) ---
   const availableCategories = useMemo(() => {
     if (!allInternships.length) return ["Semua Kategori"];
-    // Ambil semua kategori unik, filter yang kosong/null, lalu sort
     const uniqueCats = [
       ...new Set(allInternships.map((item) => item.category).filter(Boolean)),
     ].sort();
@@ -393,7 +399,7 @@ export default function InternshipsPage() {
   useEffect(() => {
     let result = allInternships;
 
-    // A. Filter Search Term
+    // Filter logic remains the same
     if (searchTerm) {
       const lowerTerm = searchTerm.toLowerCase();
       result = result.filter(
@@ -406,7 +412,6 @@ export default function InternshipsPage() {
       );
     }
 
-    // B. Filter Kota/Kabupaten
     if (locationValue) {
       const lowerCity = locationValue.toLowerCase();
       result = result.filter((job) =>
@@ -414,12 +419,10 @@ export default function InternshipsPage() {
       );
     }
 
-    // C. Filter Kategori (NEW)
     if (activeFilters.category && activeFilters.category !== "Semua Kategori") {
       result = result.filter((job) => job.category === activeFilters.category);
     }
 
-    // D. Filter Kecamatan
     if (activeFilters.districts.length > 0) {
       result = result.filter((job) =>
         activeFilters.districts.some((dist) =>
@@ -428,14 +431,12 @@ export default function InternshipsPage() {
       );
     }
 
-    // E. Filter Work Policy
     if (activeFilters.workPolicy.length > 0) {
       result = result.filter((job) =>
         activeFilters.workPolicy.includes(job.location_type)
       );
     }
 
-    // F. Filter Last Updated
     if (activeFilters.lastUpdated) {
       const now = new Date();
       result = result.filter((job) => {
@@ -466,10 +467,8 @@ export default function InternshipsPage() {
   const handleFilterChange = (category, value, isChecked, isRadio = false) => {
     setActiveFilters((prev) => {
       if (isRadio) {
-        // Untuk Radio Button & Select (Single Value)
         return { ...prev, [category]: value };
       } else {
-        // Untuk Checkbox (Array)
         const current = prev[category] || [];
         if (isChecked) {
           return { ...prev, [category]: [...current, value] };
@@ -526,25 +525,25 @@ export default function InternshipsPage() {
   const getLocationTypeBadge = (type) => {
     switch (type) {
       case "Remote":
-        return "bg-purple-100 text-purple-700";
+        return "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300";
       case "Hybrid":
-        return "bg-blue-100 text-blue-700";
+        return "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300";
       default:
-        return "bg-green-100 text-green-700";
+        return "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300";
     }
   };
 
   return (
-    <div className="min-h-screen bg-white font-sans pb-10">
+    <div className="min-h-screen bg-white font-sans pb-10 dark:bg-slate-950 transition-colors duration-300">
       {/* --- SEARCH BAR SECTION --- */}
-      <div className="bg-white sticky top-0 z-40 border-b border-gray-100 shadow-sm md:shadow-none md:static">
+      <div className="bg-white sticky top-0 z-40 border-b border-gray-100 shadow-sm md:shadow-none md:static dark:bg-slate-900 dark:border-slate-800 transition-colors">
         <div className="max-w-7xl mx-auto p-4 md:py-6">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-grow group">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-orange-500 transition-colors" />
               <Input
                 placeholder="Cari PeMagangan, Skill, atau Perusahaan"
-                className="pl-10 h-11 bg-gray-50 border-gray-200 focus-visible:ring-orange-500 hover:bg-white transition-all w-full"
+                className="pl-10 h-11 bg-gray-50 border-gray-200 focus-visible:ring-orange-500 hover:bg-white transition-all w-full dark:bg-slate-900 dark:border-slate-700 dark:text-gray-100 dark:placeholder:text-gray-500 dark:hover:bg-slate-800"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -556,7 +555,7 @@ export default function InternshipsPage() {
                     variant="outline"
                     role="combobox"
                     aria-expanded={openLocation}
-                    className="w-full justify-between h-11 bg-gray-50 border-gray-200 hover:bg-white text-gray-600 font-normal px-3"
+                    className="w-full justify-between h-11 bg-gray-50 border-gray-200 hover:bg-white text-gray-600 font-normal px-3 dark:bg-slate-900 dark:border-slate-700 dark:text-gray-200 dark:hover:bg-slate-800"
                   >
                     <div className="flex items-center gap-2 overflow-hidden">
                       <MapPin
@@ -574,17 +573,22 @@ export default function InternshipsPage() {
                           : "Pilih Kota / Kabupaten"}
                       </span>
                     </div>
-                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50 dark:text-gray-400" />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                  className="w-[300px] p-0 bg-white"
+                  className="w-[300px] p-0 bg-white dark:bg-slate-900 dark:border-slate-800"
                   align="start"
                 >
-                  <Command>
-                    <CommandInput placeholder="Cari kota..." />
+                  <Command className="dark:bg-slate-900">
+                    <CommandInput
+                      placeholder="Cari kota..."
+                      className="dark:text-gray-200"
+                    />
                     <CommandList>
-                      <CommandEmpty>Kota tidak ditemukan.</CommandEmpty>
+                      <CommandEmpty className="dark:text-gray-400">
+                        Kota tidak ditemukan.
+                      </CommandEmpty>
                       <CommandGroup className="max-h-[200px] overflow-y-auto">
                         {locationOptions.map((loc) => (
                           <CommandItem
@@ -599,6 +603,7 @@ export default function InternshipsPage() {
                               setLocationValue(newValue);
                               setOpenLocation(false);
                             }}
+                            className="dark:aria-selected:bg-slate-800 dark:text-gray-200"
                           >
                             <Check
                               className={cn(
@@ -611,7 +616,7 @@ export default function InternshipsPage() {
                             />
                             <div className="flex flex-col text-left">
                               <span className="font-medium">{loc.label}</span>
-                              <span className="text-[10px] text-gray-400">
+                              <span className="text-[10px] text-gray-400 dark:text-gray-500">
                                 {loc.fullLabel}
                               </span>
                             </div>
@@ -629,14 +634,17 @@ export default function InternshipsPage() {
 
       {/* --- CONTENT SECTION --- */}
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-4 md:py-6">
-        <h1 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6">
-          Lowongan Magang di <span className="text-orange-600">Indonesia</span>
+        <h1 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6 dark:text-white">
+          Lowongan Magang di{" "}
+          <span className="text-orange-600 dark:text-orange-500">
+            Indonesia
+          </span>
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
           {/* SIDEBAR */}
           <aside className="hidden lg:block lg:col-span-1 sticky top-24 self-start h-fit z-10">
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm px-4">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm px-4 dark:bg-slate-900 dark:border-slate-800">
               <FilterContent
                 openSections={openSections}
                 toggleSection={toggleSection}
@@ -646,7 +654,7 @@ export default function InternshipsPage() {
                 locationTypeOptions={locationTypeOptions}
                 handleFilterChange={handleFilterChange}
                 activeFilters={activeFilters}
-                categories={availableCategories} // Pass dynamic categories
+                categories={availableCategories}
               />
             </div>
           </aside>
@@ -657,21 +665,21 @@ export default function InternshipsPage() {
               <Button
                 variant="outline"
                 onClick={() => setShowMobileFilter(true)}
-                className="w-full flex gap-2 border-gray-300 bg-white  text-gray-700"
+                className="w-full flex gap-2 border-gray-300 bg-white  text-gray-700 dark:bg-slate-900 dark:border-slate-700 dark:text-gray-200 dark:hover:bg-slate-800"
               >
                 <Filter className="w-4 h-4" /> Filter Lowongan
               </Button>
             </div>
 
             {loading && (
-              <p className="text-center text-gray-500 py-10 animate-pulse">
+              <p className="text-center text-gray-500 py-10 animate-pulse dark:text-gray-400">
                 Memuat data lowongan terbaru...
               </p>
             )}
 
             {!loading && filteredInternships.length === 0 && (
-              <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50">
-                <p className="text-gray-500">
+              <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50 dark:bg-slate-900 dark:border-slate-800">
+                <p className="text-gray-500 dark:text-gray-400">
                   Tidak ada lowongan ditemukan sesuai filter.
                 </p>
                 <Button
@@ -686,7 +694,7 @@ export default function InternshipsPage() {
                       lastUpdated: "",
                     });
                   }}
-                  className="text-orange-600 mt-2"
+                  className="text-orange-600 mt-2 dark:text-orange-400"
                 >
                   Reset Filter
                 </Button>
@@ -697,7 +705,7 @@ export default function InternshipsPage() {
               {filteredInternships.map((job) => (
                 <Card
                   key={job.id}
-                  className="group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer h-full flex flex-col"
+                  className="group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer h-full flex flex-col dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50"
                 >
                   <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
 
@@ -711,12 +719,12 @@ export default function InternshipsPage() {
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-3 relative z-20 pointer-events-none gap-1 sm:gap-0">
                       <div className="pr-4">
                         {job.category && (
-                          <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider mb-1 block">
+                          <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider mb-1 block dark:text-gray-500">
                             {job.category}
                           </span>
                         )}
                         <h2
-                          className="text-[16px] md:text-[17px] font-bold text-gray-900 capitalize leading-tight line-clamp-2 hover:text-orange-600 transition-colors"
+                          className="text-[16px] md:text-[17px] font-bold text-gray-900 capitalize leading-tight line-clamp-2 hover:text-orange-600 transition-colors dark:text-gray-100 dark:hover:text-orange-400"
                           title={job.title}
                         >
                           {job.title}
@@ -724,11 +732,11 @@ export default function InternshipsPage() {
                       </div>
 
                       {job.stipend ? (
-                        <span className="text-[13px] md:text-[14px] font-semibold text-[#0086b3] whitespace-nowrap bg-blue-50 px-2 py-0.5 rounded-md mt-1 sm:mt-0">
+                        <span className="text-[13px] md:text-[14px] font-semibold text-[#0086b3] whitespace-nowrap bg-blue-50 px-2 py-0.5 rounded-md mt-1 sm:mt-0 dark:bg-blue-900/30 dark:text-blue-300">
                           {job.stipend}
                         </span>
                       ) : (
-                        <span className="text-[12px] md:text-[13px] font-medium text-gray-400 whitespace-nowrap mt-1 sm:mt-0">
+                        <span className="text-[12px] md:text-[13px] font-medium text-gray-400 whitespace-nowrap mt-1 sm:mt-0 dark:text-gray-500">
                           Gaji Tidak Ditampilkan
                         </span>
                       )}
@@ -738,7 +746,7 @@ export default function InternshipsPage() {
                     <div className="flex flex-col gap-2 mb-4 relative z-20 pointer-events-none">
                       <div className="flex flex-wrap gap-2 text-[10px] md:text-[11px] font-medium">
                         {job.is_premium && (
-                          <span className="bg-[#fff4e5] text-[#d97706] px-2 py-1 rounded-sm border border-[#fde68a]">
+                          <span className="bg-[#fff4e5] text-[#d97706] px-2 py-1 rounded-sm border border-[#fde68a] dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-800">
                             Premium
                           </span>
                         )}
@@ -762,12 +770,12 @@ export default function InternshipsPage() {
 
                       <div className="flex flex-wrap gap-2 text-[10px] md:text-[11px] font-medium">
                         {job.skills_required?.[0] && (
-                          <span className="bg-gray-100 text-gray-700 px-2 py-1 rounded-sm uppercase border border-gray-200">
+                          <span className="bg-gray-100 text-gray-700 px-2 py-1 rounded-sm uppercase border border-gray-200 dark:bg-slate-800 dark:text-gray-300 dark:border-slate-700">
                             {job.skills_required[0]}
                           </span>
                         )}
                         {job.skills_required?.length > 1 && (
-                          <span className="bg-gray-100 text-gray-500 px-2 py-1 rounded-sm border border-gray-200">
+                          <span className="bg-gray-100 text-gray-500 px-2 py-1 rounded-sm border border-gray-200 dark:bg-slate-800 dark:text-gray-400 dark:border-slate-700">
                             +{job.skills_required.length - 1}
                           </span>
                         )}
@@ -776,11 +784,11 @@ export default function InternshipsPage() {
 
                     {/* Company Info */}
                     <div className="flex items-start gap-3 mt-auto mb-4 relative z-20 pointer-events-none">
-                      <div className="w-10 h-10 flex-shrink-0 bg-white rounded-lg border border-gray-100 shadow-sm flex items-center justify-center">
+                      <div className="w-10 h-10 flex-shrink-0 bg-white rounded-lg border border-gray-100 shadow-sm flex items-center justify-center dark:bg-slate-950 dark:border-slate-800">
                         <img
                           src={getLogoUrl(job)}
                           alt="logo"
-                          className="w-full h-full object-contain rounded-lg    "
+                          className="w-full h-full object-contain rounded-lg"
                           onError={(e) => {
                             e.target.src = "/images/company.png";
                             e.target.onerror = null;
@@ -789,15 +797,15 @@ export default function InternshipsPage() {
                       </div>
                       <div className="flex flex-col min-w-0 justify-center">
                         <div className="flex items-center gap-1">
-                          <span className="text-sm font-bold text-gray-800 truncate max-w-[150px] md:max-w-[200px]">
+                          <span className="text-sm font-bold text-gray-800 truncate max-w-[150px] md:max-w-[200px] dark:text-gray-200">
                             {job.company_name || "Perusahaan"}
                           </span>
                           {job.is_premium && (
                             <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
                           )}
                         </div>
-                        <div className="flex items-center gap-1 text-xs text-gray-500 mt-0.5">
-                          <MapPin className="w-3 h-3 flex-shrink-0 text-gray-400" />
+                        <div className="flex items-center gap-1 text-xs text-gray-500 mt-0.5 dark:text-gray-400">
+                          <MapPin className="w-3 h-3 flex-shrink-0 text-gray-400 dark:text-gray-500" />
                           <span className="truncate max-w-[150px] md:max-w-[200px]">
                             {job.work_location}
                           </span>
@@ -805,19 +813,19 @@ export default function InternshipsPage() {
                       </div>
                     </div>
 
-                    <div className="border-t border-gray-100 my-1"></div>
+                    <div className="border-t border-gray-100 my-1 dark:border-slate-800"></div>
 
                     {/* Footer Card */}
                     <div className="flex justify-between items-center mt-3 relative z-30">
                       <div className="flex flex-wrap items-center gap-2 justify-between">
                         <div className="flex items-center gap-2">
                           {job.is_hot && (
-                            <span className="text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded-sm font-bold uppercase tracking-wide">
+                            <span className="text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded-sm font-bold uppercase tracking-wide dark:bg-red-900/30 dark:text-red-300">
                               HOT
                             </span>
                           )}
                           {job.is_hiring && (
-                            <div className="flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-sm text-[10px] font-bold">
+                            <div className="flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-sm text-[10px] font-bold dark:bg-green-900/30 dark:text-green-300 dark:border-green-800">
                               <ClipboardList className="w-3 h-3" />
                               <span className="hidden sm:inline">
                                 Aktif Merekrut
@@ -827,13 +835,13 @@ export default function InternshipsPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-[10px] md:text-[11px] text-gray-400 font-medium">
+                        <span className="text-[10px] md:text-[11px] text-gray-400 font-medium dark:text-gray-500">
                           {getTimeAgo(job.posted_at)}
                         </span>
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7 text-gray-400 hover:text-orange-500 hover:bg-orange-50 p-0 rounded-full transition-colors"
+                          className="h-7 w-7 text-gray-400 hover:text-orange-500 hover:bg-orange-50 p-0 rounded-full transition-colors dark:text-gray-500 dark:hover:text-orange-400 dark:hover:bg-orange-900/20"
                         >
                           <Bookmark className="w-5 h-5" />
                         </Button>
@@ -854,9 +862,9 @@ export default function InternshipsPage() {
             className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
             onClick={() => setShowMobileFilter(false)}
           />
-          <div className="relative w-[85%] max-w-[320px] bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
-            <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
-              <h2 className="font-bold text-gray-800 text-lg">
+          <div className="relative w-[85%] max-w-[320px] bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300 dark:bg-slate-900">
+            <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50 dark:bg-slate-900 dark:border-slate-800">
+              <h2 className="font-bold text-gray-800 text-lg dark:text-gray-100">
                 Filter Lowongan
               </h2>
               <Button
@@ -864,7 +872,7 @@ export default function InternshipsPage() {
                 size="icon"
                 onClick={() => setShowMobileFilter(false)}
               >
-                <X className="w-5 h-5 text-gray-500" />
+                <X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
               </Button>
             </div>
             <div className="flex-1 overflow-y-auto p-4">
@@ -877,10 +885,10 @@ export default function InternshipsPage() {
                 locationTypeOptions={locationTypeOptions}
                 handleFilterChange={handleFilterChange}
                 activeFilters={activeFilters}
-                categories={availableCategories} // Pass categories ke Mobile juga
+                categories={availableCategories}
               />
             </div>
-            <div className="p-4 border-t border-gray-200">
+            <div className="p-4 border-t border-gray-200 dark:border-slate-800">
               <Button
                 className="w-full bg-orange-600 hover:bg-orange-700 text-white"
                 onClick={() => setShowMobileFilter(false)}

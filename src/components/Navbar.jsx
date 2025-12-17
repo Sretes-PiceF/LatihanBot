@@ -76,6 +76,14 @@ export default function Navbar() {
           </li>
           <li>
             <Link
+              href="/anggota"
+              className="text-sm font-medium text-gray-700 hover:text-[#F04E30] transition"
+            >
+              ANGGOTA
+            </Link>
+          </li>
+          <li>
+            <Link
               href="/blog"
               className="text-sm font-medium text-gray-700 hover:text-[#F04E30] transition"
             >
