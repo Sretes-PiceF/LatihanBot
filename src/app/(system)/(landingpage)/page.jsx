@@ -348,21 +348,10 @@ export default function LandingPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
               <Link href="/register">
                 <Button className="h-14 px-8 bg-orange-600 hover:bg-orange-700 text-white rounded-full font-bold text-lg shadow-lg shadow-orange-900/20 w-full sm:w-auto">
-                  Daftar Sebagai Kandidat
-                </Button>
-              </Link>
-              <Link href="/perusahaan">
-                <Button
-                  variant="outline"
-                  className="h-14 px-8 border-gray-600 text-gray-200 hover:bg-gray-800 hover:text-white rounded-full font-bold text-lg w-full sm:w-auto bg-transparent"
-                >
-                  Untuk Perusahaan
+                  Daftar Sebagai Member
                 </Button>
               </Link>
             </div>
-            <p className="text-sm text-gray-500 pt-4">
-              Gratis untuk pencari magang.
-            </p>
           </div>
         </section>
       </main>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, use } from "react"; // useRef dihapus karena upload dipindah
+import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import QRCode from "react-qr-code";
 import { Button } from "@/components/ui/button";
@@ -18,11 +18,12 @@ import {
   Bookmark,
   ScanLine,
   Laptop,
+  Building,
 } from "lucide-react";
 
-// --- IMPORT KOMPONEN DIALOG ---
 import { LoginDialog } from "@/components/LoginDialog";
-import { ApplicationDialog } from "@/components/ApplicationDialog"; // <-- Import Dialog Baru
+import { ApplicationDialog } from "@/components/ApplicationDialog";
+import { cn } from "@/lib/utils";
 
 export default function InternshipDetailPage({ params }) {
   const { id } = use(params);
@@ -32,11 +33,9 @@ export default function InternshipDetailPage({ params }) {
   const [loading, setLoading] = useState(true);
   const [currentUrl, setCurrentUrl] = useState("");
 
-  // --- STATE UNTUK DIALOG ---
   const [isApplyOpen, setIsApplyOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
 
-  // --- LOGIC AUTH ---
   const handleApplyClick = () => {
     const userData = localStorage.getItem("session_user");
     if (!userData) {
@@ -46,13 +45,10 @@ export default function InternshipDetailPage({ params }) {
     }
   };
 
-  // --- HANDLE SUBMIT SUCCESS ---
   const handleApplicationSuccess = () => {
     alert("Lamaran berhasil dikirim! Silakan cek status di dashboard Anda.");
-    // Bisa redirect ke dashboard atau refresh halaman
   };
 
-  // --- FETCH DATA (Sama seperti sebelumnya) ---
   useEffect(() => {
     if (typeof window !== "undefined") {
       setCurrentUrl(window.location.href);
@@ -65,6 +61,7 @@ export default function InternshipDetailPage({ params }) {
         if (!res.ok) throw new Error("Gagal mengambil data dari API");
 
         const data = await res.json();
+        // Pastikan konversi tipe data ID sesuai (string vs number)
         const foundJob = data.find((item) => item.id == id);
 
         if (foundJob) {
@@ -110,11 +107,20 @@ export default function InternshipDetailPage({ params }) {
 
           setJob(jobWithDetails);
 
-          const others = data
-            .filter(
-              (item) => item.category === foundJob.category && item.id != id
-            )
-            .slice(0, 4);
+          // --- MODIFIKASI: FILTER & ACAK LOWONGAN SERUPA ---
+
+          // 1. Filter: Kategori sama & ID tidak sama dengan job saat ini
+          const filteredCandidates = data.filter(
+            (item) => item.category === foundJob.category && item.id != id
+          );
+
+          // 2. Acak (Shuffle): Menggunakan Math.random
+          const shuffledCandidates = filteredCandidates.sort(
+            () => 0.5 - Math.random()
+          );
+
+          // 3. Ambil 4 teratas setelah diacak
+          const others = shuffledCandidates.slice(0, 4);
 
           const mappedOthers = others.map((o) => {
             const mapOrg = organizationMap[o.organization_id] || {
@@ -129,6 +135,7 @@ export default function InternshipDetailPage({ params }) {
           });
 
           setRelatedJobs(mappedOthers);
+          // --------------------------------------------------
         } else {
           setJob(null);
         }
@@ -145,7 +152,6 @@ export default function InternshipDetailPage({ params }) {
     }
   }, [id]);
 
-  // Helper Functions
   const getLogoUrl = (item) => {
     if (item?.company_logo && item.company_logo.trim() !== "")
       return item.company_logo;
@@ -161,6 +167,17 @@ export default function InternshipDetailPage({ params }) {
     });
   };
 
+  const getLocationTypeBadge = (type) => {
+    switch (type) {
+      case "Remote":
+        return "bg-purple-100 text-purple-700";
+      case "Hybrid":
+        return "bg-blue-100 text-blue-700";
+      default:
+        return "bg-green-100 text-green-700";
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 gap-3">
@@ -174,10 +191,7 @@ export default function InternshipDetailPage({ params }) {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-24 md:pb-10 pt-6 font-sans">
-      {/* --- 1. DIALOG LOGIN --- */}
       <LoginDialog open={isLoginOpen} onOpenChange={setIsLoginOpen} />
-
-      {/* --- 2. DIALOG APLIKASI LAMARAN (KOMPONEN BARU) --- */}
       <ApplicationDialog
         open={isApplyOpen}
         onOpenChange={setIsApplyOpen}
@@ -186,23 +200,14 @@ export default function InternshipDetailPage({ params }) {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* <Link
-          href="/lowongan"
-          className="inline-flex items-center text-sm font-medium text-gray-500 hover:text-orange-600 mb-6 transition-colors group"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
-          Kembali ke Pencarian
-        </Link> */}
-
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          {/* --- KOLOM KIRI (DETAIL JOB) --- */}
+          {/* --- KOLOM KIRI --- */}
           <div className="lg:col-span-2">
             <Card className="border-0 shadow-lg rounded-xl overflow-hidden bg-white pt-0 pb-0 mb-8">
               <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0"></div>
 
               <CardContent className="p-0">
-                {/* HEADER SECTION */}
-                <div className="p-6 md:p-8 border-b border-gray-100">
+                <div className="px-6 border-b border-gray-100">
                   <div className="flex flex-col md:flex-row gap-5 items-start">
                     <div className="w-16 h-16 md:w-20 md:h-20 flex-shrink-0 rounded-xl border border-gray-100 bg-white shadow-sm p-1 flex items-center justify-center">
                       <img
@@ -243,12 +248,11 @@ export default function InternshipDetailPage({ params }) {
                           |
                         </span>
                         <span className="text-xs md:text-sm text-gray-500 flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5" /> Tayang{" "}
-                          {getTimeAgo(job.posted_at)}
+                          <Clock className="w-3.5 h-3.5" />
+                          Dibuat pada {getTimeAgo(job.posted_at)}
                         </span>
                       </div>
 
-                      {/* Desktop Apply Button */}
                       <div className="hidden md:flex items-center gap-3 mt-4">
                         <Button
                           onClick={handleApplyClick}
@@ -280,12 +284,10 @@ export default function InternshipDetailPage({ params }) {
                     </div>
                   </div>
 
-                  {/* Highlights */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8 pt-6 border-t border-dashed border-gray-200">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8 py-3 border-t border-dashed border-gray-200">
                     <div className="space-y-1">
                       <p className="text-xs text-gray-500 uppercase font-bold tracking-wide flex items-center gap-1">
-                        <DollarSign className="w-3 h-3 md:hidden" /> Gaji /
-                        Stipend
+                        <DollarSign className="w-3 h-3 md:hidden" /> Gaji
                       </p>
                       <p className="text-sm font-semibold text-orange-600">
                         {job.stipend || "Tidak Ditampilkan"}
@@ -310,7 +312,6 @@ export default function InternshipDetailPage({ params }) {
                   </div>
                 </div>
 
-                {/* BODY CONTENT */}
                 <div className="p-6 md:p-8 space-y-8">
                   <section>
                     <h3 className="text-lg font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
@@ -384,7 +385,6 @@ export default function InternshipDetailPage({ params }) {
                   )}
                 </div>
 
-                {/* FOOTER CARD COMPANY */}
                 <div className="bg-gray-50 border-t border-gray-100 p-6 md:p-8">
                   <div className="flex items-center gap-2 mb-4">
                     <Building2 className="w-5 h-5 text-gray-400" />
@@ -437,84 +437,140 @@ export default function InternshipDetailPage({ params }) {
                       className="group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer h-full flex flex-col"
                     >
                       <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
-                      <CardContent className="p-4 flex flex-col h-full relative pl-5">
+
+                      <CardContent className="pl-6 md:pl-7 flex flex-col h-full relative">
                         <Link
                           href={`/lowongan/${job.id}`}
                           className="absolute inset-0 z-10"
                         />
-                        <div className="flex flex-col items-start mb-2 relative z-20 pointer-events-none gap-1">
-                          <h2
-                            className="text-[15px] font-bold text-gray-900 capitalize leading-tight line-clamp-2 hover:text-orange-600 transition-colors"
-                            title={job.title}
-                          >
-                            {job.title}
-                          </h2>
+
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-3 relative z-20 pointer-events-none gap-1 sm:gap-0">
+                          <div className="pr-4">
+                            {job.category && (
+                              <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider mb-1 block">
+                                {job.category}
+                              </span>
+                            )}
+                            <h2
+                              className="text-[16px] md:text-[17px] font-bold text-gray-900 capitalize leading-tight line-clamp-2 hover:text-orange-600 transition-colors"
+                              title={job.title}
+                            >
+                              {job.title}
+                            </h2>
+                          </div>
+
                           {job.stipend ? (
-                            <span className="text-xs font-semibold text-[#0086b3] whitespace-nowrap">
+                            <span className="text-[13px] md:text-[14px] font-semibold text-[#0086b3] whitespace-nowrap bg-blue-50 px-2 py-0.5 rounded-md mt-1 sm:mt-0">
                               {job.stipend}
                             </span>
                           ) : (
-                            <span className="text-xs font-medium text-gray-500 whitespace-nowrap">
+                            <span className="text-[12px] md:text-[13px] font-medium text-gray-400 whitespace-nowrap mt-1 sm:mt-0">
                               Gaji Tidak Ditampilkan
                             </span>
                           )}
                         </div>
-                        <div className="flex flex-wrap gap-2 mb-3 relative z-20 pointer-events-none">
-                          {job.is_premium && (
-                            <span className="bg-[#fff4e5] text-[#d97706] px-1.5 py-0.5 rounded text-[10px] font-medium">
-                              Premium
-                            </span>
-                          )}
-                          <span className="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded text-[10px] font-medium">
-                            {job.location_type || "Onsite"}
-                          </span>
+
+                        <div className="flex flex-col gap-2 mb-4 relative z-20 pointer-events-none">
+                          <div className="flex flex-wrap gap-2 text-[10px] md:text-[11px] font-medium">
+                            {job.is_premium && (
+                              <span className="bg-[#fff4e5] text-[#d97706] px-2 py-1 rounded-sm border border-[#fde68a]">
+                                Premium
+                              </span>
+                            )}
+                            {job.location_type && (
+                              <span
+                                className={cn(
+                                  "px-2 py-1 rounded-sm flex items-center gap-1",
+                                  getLocationTypeBadge(job.location_type)
+                                )}
+                              >
+                                {job.location_type === "Remote" ||
+                                job.location_type === "Hybrid" ? (
+                                  <Laptop className="w-3 h-3" />
+                                ) : (
+                                  <Building className="w-3 h-3" />
+                                )}
+                                {job.location_type}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap gap-2 text-[10px] md:text-[11px] font-medium">
+                            {job.skills_required?.[0] && (
+                              <span className="bg-gray-100 text-gray-700 px-2 py-1 rounded-sm uppercase border border-gray-200">
+                                {job.skills_required[0]}
+                              </span>
+                            )}
+                            {job.skills_required?.length > 1 && (
+                              <span className="bg-gray-100 text-gray-500 px-2 py-1 rounded-sm border border-gray-200">
+                                +{job.skills_required.length - 1}
+                              </span>
+                            )}
+                          </div>
                         </div>
-                        <div className="flex items-start gap-3 mt-auto mb-3 relative z-20 pointer-events-none">
-                          <div className="w-8 h-8 flex-shrink-0 bg-gray-50 rounded p-0.5 border border-gray-100">
+
+                        <div className="flex items-start gap-3 mt-auto mb-4 relative z-20 pointer-events-none">
+                          <div className="w-10 h-10 flex-shrink-0 bg-white rounded-lg border border-gray-100 shadow-sm flex items-center justify-center">
                             <img
                               src={getLogoUrl(job)}
                               alt="logo"
-                              className="w-full h-full object-contain rounded"
+                              className="w-full h-full object-contain rounded-lg"
                               onError={(e) => {
                                 e.target.src = "/images/company.png";
                                 e.target.onerror = null;
                               }}
                             />
                           </div>
-                          <div className="flex flex-col min-w-0">
+                          <div className="flex flex-col min-w-0 justify-center">
                             <div className="flex items-center gap-1">
-                              <span className="text-xs font-semibold text-[#0086b3] truncate max-w-[150px]">
-                                {job.company_name}
+                              <span className="text-sm font-bold text-gray-800 truncate max-w-[150px] md:max-w-[200px]">
+                                {job.company_name || "Perusahaan"}
                               </span>
+                              {job.is_premium && (
+                                <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
+                              )}
                             </div>
-                            <div className="flex items-center gap-1 text-[10px] text-gray-500 mt-0.5">
-                              <MapPin className="w-2.5 h-2.5 flex-shrink-0 text-gray-400" />
-                              <span className="truncate max-w-[150px]">
+                            <div className="flex items-center gap-1 text-xs text-gray-500 mt-0.5">
+                              <MapPin className="w-3 h-3 flex-shrink-0 text-gray-400" />
+                              <span className="truncate max-w-[150px] md:max-w-[200px]">
                                 {job.work_location}
                               </span>
                             </div>
                           </div>
                         </div>
+
                         <div className="border-t border-gray-100 my-1"></div>
-                        <div className="flex justify-between items-center mt-2 relative z-30">
-                          <div className="flex flex-wrap items-center gap-2">
-                            {job.is_hiring && (
-                              <div className="flex items-center gap-1 bg-[#0f7c5e] text-white px-1.5 py-0.5 rounded-sm text-[9px] font-bold">
-                                <ClipboardList className="w-2.5 h-2.5" />
-                                <span>Recruiting</span>
-                              </div>
-                            )}
-                            <span className="text-[10px] text-[#0f7c5e] font-medium">
+
+                        <div className="flex justify-between items-center mt-3 relative z-30">
+                          <div className="flex flex-wrap items-center gap-2 justify-between">
+                            <div className="flex items-center gap-2">
+                              {job.is_hot && (
+                                <span className="text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded-sm font-bold uppercase tracking-wide">
+                                  HOT
+                                </span>
+                              )}
+                              {job.is_hiring && (
+                                <div className="flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-sm text-[10px] font-bold">
+                                  <ClipboardList className="w-3 h-3" />
+                                  <span className="hidden sm:inline">
+                                    Aktif Merekrut
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="text-[10px] md:text-[11px] text-gray-400 font-medium">
                               {getTimeAgo(job.posted_at)}
                             </span>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 text-gray-400 hover:text-orange-500 hover:bg-orange-50 p-0 rounded-full transition-colors"
+                            >
+                              <Bookmark className="w-5 h-5" />
+                            </Button>
                           </div>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-6 w-6 text-[#0086b3] hover:text-[#006d9e] hover:bg-transparent p-0"
-                          >
-                            <Bookmark className="w-4 h-4" />
-                          </Button>
                         </div>
                       </CardContent>
                     </Card>

@@ -23,8 +23,7 @@ export function LoginDialog({ open, onOpenChange }) {
             Login Diperlukan
           </DialogTitle>
           <DialogDescription className="text-center">
-            Anda perlu masuk ke akun Anda untuk melakukan tindakan ini (Melamar,
-            Follow, atau Review).
+            Anda perlu masuk ke akun Anda untuk melakukan tindakan ini. 
           </DialogDescription>
         </DialogHeader>
 

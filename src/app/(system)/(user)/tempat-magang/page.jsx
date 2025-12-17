@@ -7,7 +7,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-// Import komponen Shadcn
+// --- IMPORT SHADCN SELECT (BARU) ---
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
 import {
   Command,
   CommandEmpty,
@@ -42,57 +50,54 @@ import {
 
 import { indonesiaLocations } from "@/data/indonesia-locations";
 
-// Data Dummy Lokasi
-
 // --- KOMPONEN FILTER SIDEBAR ---
 const FilterContent = ({
   openSections,
   toggleSection,
   handleFilterChange,
   activeFilters,
+  categories, // Props kategori diterima disini
 }) => {
   return (
     <div className="space-y-4">
-      {/* 1. Tipe Organisasi */}
-      {/* <div className="border-b border-gray-200">
+      {/* 1. Kategori / Industri (BARU) */}
+      <div className="border-b border-gray-200">
         <button
-          onClick={() => toggleSection("type")}
+          onClick={() => toggleSection("category")}
           className="w-full flex justify-between items-center py-4 hover:bg-gray-50 transition-colors"
         >
           <span className="font-semibold text-gray-700 text-[15px]">
-            Tipe Organisasi
+            Kategori Industri
           </span>
-          {openSections.type ? (
+          {openSections.category ? (
             <ChevronUp className="w-4 h-4 text-gray-400" />
           ) : (
             <ChevronDown className="w-4 h-4 text-gray-400" />
           )}
         </button>
-        {openSections.type && (
-          <div className="pb-4 space-y-3">
-            {["Perusahaan", "Start-up", "BUMN", "Agensi", "Konglomerat"].map(
-              (item) => (
-                <label
-                  key={item}
-                  className="flex items-center space-x-3 cursor-pointer group"
-                >
-                  <input
-                    type="checkbox"
-                    checked={activeFilters.type.includes(item)}
-                    onChange={(e) =>
-                      handleFilterChange("type", item, e.target.checked)
-                    }
-                    className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 cursor-pointer"
-                  />
-                  <span className="text-sm text-gray-600 group-hover:text-gray-900">
-                    {item}
-                  </span>
-                </label>
-              )
-            )}
+
+        {openSections.category && (
+          <div className="pb-5 pt-0">
+            <Select
+              value={activeFilters.category || "Semua Kategori"}
+              onValueChange={
+                (val) => handleFilterChange("category", val, true, true) // Parameter true, true menandakan ini select/radio
+              }
+            >
+              <SelectTrigger className="w-full h-10 bg-white border-gray-300 focus:ring-orange-500 text-sm">
+                <SelectValue placeholder="Pilih Industri" />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((cat, idx) => (
+                  <SelectItem key={idx} value={cat}>
+                    {cat}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         )}
-      </div> */}
+      </div>
 
       {/* 2. Kebijakan Magang */}
       <div className="border-b border-gray-200 lg:last:border-none">
@@ -152,14 +157,19 @@ export default function OrganizationPage() {
 
   // --- STATE FILTER ---
   const [showMobileFilter, setShowMobileFilter] = useState(false);
+
+  // State Section Accordion
   const [openSections, setOpenSections] = useState({
+    category: true, // Baru
     type: true,
     policy: true,
   });
 
+  // State Nilai Filter Aktif
   const [activeFilters, setActiveFilters] = useState({
-    type: [], // Array tipe (Perusahaan, BUMN, dll)
-    policy: [], // Array policy (Onsite, Remote)
+    category: "Semua Kategori", // Baru
+    type: [],
+    policy: [],
   });
 
   // Toggle Accordion Sidebar
@@ -180,21 +190,31 @@ export default function OrganizationPage() {
     } else {
       setActiveDistricts([]);
     }
-    // Reset filter kecamatan jika kota berubah
     setActiveFilters((prev) => ({ ...prev, districts: [] }));
   }, [locationValue]);
 
-  // Handler Checkbox Sidebar
-  const handleFilterChange = (category, value, isChecked) => {
+  // Handler Filter Sidebar
+  const handleFilterChange = (
+    category,
+    value,
+    isChecked,
+    isSingleValue = false
+  ) => {
     setActiveFilters((prev) => {
-      const current = prev[category];
-      if (isChecked) {
-        return { ...prev, [category]: [...current, value] };
+      if (isSingleValue) {
+        // Untuk Select/Radio (seperti Kategori)
+        return { ...prev, [category]: value };
       } else {
-        return {
-          ...prev,
-          [category]: current.filter((item) => item !== value),
-        };
+        // Untuk Checkbox (Array)
+        const current = prev[category];
+        if (isChecked) {
+          return { ...prev, [category]: [...current, value] };
+        } else {
+          return {
+            ...prev,
+            [category]: current.filter((item) => item !== value),
+          };
+        }
       }
     });
   };
@@ -215,16 +235,15 @@ export default function OrganizationPage() {
 
         if (orgRes.ok) {
           const allOrgs = await orgRes.json();
-          // FILTER UTAMA: Hanya ambil yang statusnya "Tempat Magang"
-          // Ini adalah filter level database/API yang tidak bisa diubah user di halaman ini
           orgData = allOrgs.filter((org) => org.status === "Tempat Magang");
         } else {
-          // Fallback Mock
+          // Fallback Mock (Ditambahkan field industry/category)
           orgData = [
             {
               id: 1,
               name: "Glints",
               type: "Perusahaan",
+              industry: "Technology & Recruitment", // Field baru untuk kategori
               status: "Tempat Magang",
               logo: "/images/glints.png",
               addresses: [
@@ -234,6 +253,19 @@ export default function OrganizationPage() {
               total_active_interns: 15,
               internship_policies: ["Hybrid", "Onsite"],
               website: "https://glints.com",
+            },
+            {
+              id: 2,
+              name: "Telkom Indonesia",
+              type: "BUMN",
+              industry: "Telecommunication",
+              status: "Tempat Magang",
+              logo: "/images/telkom.png",
+              addresses: [{ detail: "Bandung, Jawa Barat" }],
+              total_alumni: 500,
+              total_active_interns: 40,
+              internship_policies: ["Onsite"],
+              website: "https://telkom.co.id",
             },
           ];
         }
@@ -255,10 +287,11 @@ export default function OrganizationPage() {
         const mergedOrganizations = orgData.map((org) => ({
           ...org,
           calculated_vacancies: vacancyCounts[org.id] || 0,
+          industry: org.type || "General",
         }));
 
         setAllOrganizations(mergedOrganizations);
-        setFilteredOrganizations(mergedOrganizations); // Set awal sama dengan semua data
+        setFilteredOrganizations(mergedOrganizations);
       } catch (err) {
         console.error("Error fetching data:", err);
         setError("Gagal memuat data organisasi.");
@@ -269,6 +302,16 @@ export default function OrganizationPage() {
 
     fetchData();
   }, []);
+
+  // --- EXTRACT CATEGORIES (DYNAMIC) ---
+  // Mengambil daftar industri unik dari data yang ada
+  const availableCategories = useMemo(() => {
+    if (!allOrganizations.length) return ["Semua Kategori"];
+    const uniqueCats = [
+      ...new Set(allOrganizations.map((item) => item.industry).filter(Boolean)),
+    ].sort();
+    return ["Semua Kategori", ...uniqueCats];
+  }, [allOrganizations]);
 
   const locationOptions = useMemo(() => {
     return indonesiaLocations
@@ -281,7 +324,6 @@ export default function OrganizationPage() {
   }, []);
 
   // --- 2. FILTERING LOGIC (useEffect) ---
-  // Berjalan setiap kali ada perubahan pada search, lokasi, atau filter sidebar
   useEffect(() => {
     let result = allOrganizations;
 
@@ -303,7 +345,12 @@ export default function OrganizationPage() {
       );
     }
 
-    // C. Filter Tipe Organisasi (Sidebar)
+    // C. Filter Kategori Industri (BARU)
+    if (activeFilters.category && activeFilters.category !== "Semua Kategori") {
+      result = result.filter((org) => org.industry === activeFilters.category);
+    }
+
+    // D. Filter Tipe Organisasi (Sidebar)
     if (activeFilters.type.length > 0) {
       result = result.filter((org) =>
         activeFilters.type.some((filterType) =>
@@ -312,7 +359,7 @@ export default function OrganizationPage() {
       );
     }
 
-    // D. Filter Kebijakan Magang (Sidebar)
+    // E. Filter Kebijakan Magang (Sidebar)
     if (activeFilters.policy.length > 0) {
       result = result.filter((org) =>
         activeFilters.policy.some((filterPolicy) =>
@@ -392,7 +439,6 @@ export default function OrganizationPage() {
                             key={loc.value}
                             value={loc.value}
                             onSelect={(currentValue) => {
-                              // Reset jika diklik lagi (toggle)
                               const newValue =
                                 currentValue.toLowerCase() ===
                                 locationValue.toLowerCase()
@@ -425,11 +471,6 @@ export default function OrganizationPage() {
                 </PopoverContent>
               </Popover>
             </div>
-
-            {/* Tombol Cari (Visual Only, karena filter real-time) */}
-            <Button className="h-11 px-8 bg-gradient-to-r from-orange-500 to-amber-400 text-white font-bold tracking-wide w-full md:w-auto hover:opacity-90 transition-opacity">
-              CARI
-            </Button>
           </div>
         </div>
       </div>
@@ -437,8 +478,7 @@ export default function OrganizationPage() {
       {/* --- CONTENT AREA --- */}
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-4 md:py-6">
         <h1 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6">
-          Daftar Tempat Magang{" "}
-          <span className="text-orange-600">Terverifikasi</span>
+          Tempat Magang <span className="text-orange-600">Terverifikasi</span>
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
@@ -450,8 +490,8 @@ export default function OrganizationPage() {
                 toggleSection={toggleSection}
                 handleFilterChange={handleFilterChange}
                 activeFilters={activeFilters}
+                categories={availableCategories} // Pass categories props
               />
-              {/* Tombol Reset Filter */}
               <div className="p-4 border-t border-gray-100 text-center">
                 <Button
                   variant="link"
@@ -459,7 +499,11 @@ export default function OrganizationPage() {
                   onClick={() => {
                     setSearchTerm("");
                     setLocationValue("");
-                    setActiveFilters({ type: [], policy: [] });
+                    setActiveFilters({
+                      category: "Semua Kategori",
+                      type: [],
+                      policy: [],
+                    });
                   }}
                 >
                   Reset Semua Filter
@@ -470,7 +514,6 @@ export default function OrganizationPage() {
 
           {/* --- MAIN GRID DATA --- */}
           <main className="lg:col-span-3">
-            {/* Tombol Filter Mobile */}
             <div className="lg:hidden mb-4">
               <Button
                 variant="outline"
@@ -499,7 +542,11 @@ export default function OrganizationPage() {
                   onClick={() => {
                     setSearchTerm("");
                     setLocationValue("");
-                    setActiveFilters({ type: [], policy: [] });
+                    setActiveFilters({
+                      category: "Semua Kategori",
+                      type: [],
+                      policy: [],
+                    });
                   }}
                 >
                   Hapus Filter
@@ -517,14 +564,15 @@ export default function OrganizationPage() {
                   <Card className="group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer h-full flex flex-col">
                     <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
 
-                    <CardContent className="p-5 pl-7 flex flex-col h-full relative">
+                    <CardContent className="flex flex-col h-full relative">
                       {/* HEADER INFO */}
-                      <div className="flex items-start gap-3 mt-auto mb-4 relative z-20 pointer-events-none">
-                        <div className="w-12 h-12 flex-shrink-0 border border-gray-100 rounded-lg overflow-hidden bg-white p-1 flex items-center justify-center shadow-sm mb-2">
+                      <div className="flex items-start gap-4 mt-auto mb-5 relative z-20 pointer-events-none">
+                        {/* 1. Logo Diperbesar */}
+                        <div className="w-14 h-14 md:w-16 md:h-16 flex-shrink-0 border border-gray-100 rounded-xl overflow-hidden bg-white p-0.5 flex items-center justify-center shadow-sm">
                           <img
                             src={getLogoUrl(org)}
                             alt={org.name}
-                            className="w-full h-full object-contain"
+                            className="w-full h-full object-contain rounded-lg"
                             onError={(e) => {
                               e.target.src = "/images/company.png";
                               e.target.onerror = null;
@@ -534,17 +582,19 @@ export default function OrganizationPage() {
 
                         <div className="flex flex-col min-w-0 justify-center">
                           <div className="pr-2 mb-1">
-                            {/* Type Badge */}
-                            <span className="inline-flex items-center gap-1 text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">
+                            {/* 2. Badge Tipe Diperbesar */}
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">
                               {org.type}
                             </span>
-                            <h2 className="text-[17px] font-bold text-gray-900 leading-tight group-hover:text-orange-600 transition-colors line-clamp-1">
+                            {/* 3. Judul Diperbesar */}
+                            <h2 className="text-lg md:text-xl font-bold text-gray-900 leading-tight group-hover:text-orange-600 transition-colors line-clamp-1">
                               {org.name}
                             </h2>
                           </div>
-                          <div className="flex items-center gap-1 text-xs text-gray-600 mt-0.5">
-                            <MapPin className="w-3 h-3 flex-shrink-0 text-orange-500" />
-                            <span className="truncate max-w-[200px] leading-tight">
+                          {/* 4. Lokasi Diperbesar */}
+                          <div className="flex items-center gap-1.5 text-sm text-gray-600 mt-1">
+                            <MapPin className="w-4 h-4 flex-shrink-0 text-orange-500" />
+                            <span className="truncate max-w-[220px] leading-tight">
                               {org.addresses?.[0]?.detail ||
                                 "Lokasi belum tersedia"}
                             </span>
@@ -552,26 +602,27 @@ export default function OrganizationPage() {
                         </div>
                       </div>
 
-                      {/* Policy Tags */}
-                      <div className="flex flex-wrap gap-2 mb-4">
+                      {/* 5. Policy Tags Diperbesar */}
+                      <div className="flex flex-wrap gap-2 mb-5">
                         {org.internship_policies?.map((policy, idx) => (
                           <span
                             key={idx}
-                            className="text-[10px] px-2 py-0.5 bg-gray-100 text-gray-600 rounded-sm border border-gray-200"
+                            className="text-xs px-2.5 py-1 bg-gray-100 text-gray-700 rounded-md border border-gray-200 font-medium"
                           >
                             {policy}
                           </span>
                         ))}
                       </div>
 
-                      <div className="border-t border-gray-100 my-1"></div>
+                      <div className="border-t border-gray-100"></div>
 
                       {/* FOOTER CARD - STATS */}
-                      <div className="flex justify-between items-center mt-3 relative z-30">
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          {/* 1. Lowongan (DYNAMIC) */}
-                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-600">
-                            <Briefcase className="w-3.5 h-3.5 text-orange-500" />
+                      <div className="flex justify-between items-center mt-2 relative z-30 ">
+                        {/* 6. Stats Diperbesar */}
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                          {/* Lowongan */}
+                          <div className="flex items-center gap-1.5 text-xs md:text-sm font-medium text-gray-600">
+                            <Briefcase className="w-4 h-4 text-orange-500" />
                             <span>
                               {org.calculated_vacancies || 0} Lowongan
                             </span>
@@ -581,9 +632,9 @@ export default function OrganizationPage() {
                             •
                           </span>
 
-                          {/* 2. Magang Aktif */}
-                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-500">
-                            <Users className="w-3.5 h-3.5 text-gray-400" />
+                          {/* Magang Aktif */}
+                          <div className="flex items-center gap-1.5 text-xs md:text-sm font-medium text-gray-500">
+                            <Users className="w-4 h-4 text-gray-400" />
                             <span>{org.total_active_interns || 0} Aktif</span>
                           </div>
 
@@ -591,9 +642,9 @@ export default function OrganizationPage() {
                             •
                           </span>
 
-                          {/* 3. Alumni */}
-                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-500">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
+                          {/* Alumni */}
+                          <div className="flex items-center gap-1.5 text-xs md:text-sm font-medium text-gray-500">
+                            <CheckCircle2 className="w-4 h-4 text-green-600" />
                             <span>{org.total_alumni || 0} Alumni</span>
                           </div>
                         </div>
@@ -601,7 +652,7 @@ export default function OrganizationPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7 text-gray-400 hover:text-orange-500 hover:bg-transparent p-0"
+                          className="h-8 w-8 text-gray-400 hover:text-orange-500 hover:bg-transparent p-0"
                         >
                           <Bookmark className="w-5 h-5" />
                         </Button>
@@ -641,6 +692,7 @@ export default function OrganizationPage() {
                 toggleSection={toggleSection}
                 handleFilterChange={handleFilterChange}
                 activeFilters={activeFilters}
+                categories={availableCategories}
               />
             </div>
             <div className="p-4 border-t border-gray-200">

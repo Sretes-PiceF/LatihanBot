@@ -10,16 +10,27 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Sun, Moon } from "lucide-react";
 import { useState } from "react";
+import { useTheme } from "@/hooks/use-theme";
+import LanguageSelector from "@/components/LanguageSelector";
 
 export default function Navbar() {
   const [language, setLanguage] = useState("");
+  const { isDark, toggleTheme, setTheme } = useTheme();
 
   const displayLabel = language === "id" ? "ID" : "EN";
 
+  const handleThemeChange = (value) => {
+    if (value === "light" && isDark) {
+      toggleTheme();
+    } else if (value === "dark" && !isDark) {
+      toggleTheme();
+    }
+  };
+
   return (
-    <nav className="w-full h-16 bg-white border-b border-gray-200 flex items-center px-6 sticky top-0 z-50">
-      {/* Logo */}
+    <nav className="w-full h-16 bg-white border-b border-gray-200 flex items-center px-6 sticky top-0 z-50 dark:bg-gray-900 dark:border-gray-700">
       <div className="container mx-auto max-w-screen-xl h-full flex items-center px-6">
         {/* Logo */}
         <div className="flex items-center gap-2">
@@ -76,19 +87,19 @@ export default function Navbar() {
         {/* Spacer */}
         <div className="flex-1" />
 
-        {/* Select Bahasa */}
-        <Select value={language} onValueChange={setLanguage}>
-          <SelectTrigger className="w-[90px] text-sm">
-            <span>{displayLabel}</span>
-          </SelectTrigger>
+        {/* Toggle Theme (1 Button) */}
+        <button
+          onClick={toggleTheme}
+          className="mr-4 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+          aria-label="Toggle Theme"
+        >
+          {isDark ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+        </button>
 
-          <SelectContent>
-            <SelectGroup>
-              <SelectItem value="id">Indonesia</SelectItem>
-              <SelectItem value="en">Inggris</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+        {/* Language Selector */}
+        <LanguageSelector value={language || "id"} onChange={setLanguage} />
+
+        {/* Auth */}
         <div className="flex items-center gap-4 text-sm font-medium px-6">
           <Link href="/signup">
             <span className="cursor-pointer text-gray-700 hover:text-[#F04E30] transition">
@@ -96,7 +107,6 @@ export default function Navbar() {
             </span>
           </Link>
 
-          {/* Garis vertikal */}
           <div className="w-px h-5 bg-gray-400"></div>
 
           <Link href="/signin">

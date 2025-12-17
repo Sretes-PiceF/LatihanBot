@@ -24,6 +24,7 @@ export const organizations = [
     gallery: ["/images/gallery/glints_1.jpg", "/images/gallery/glints_2.jpg"],
     total_alumni: 120,
     total_active_interns: 15,
+    total_submissions: 300,
     internship_policies: ["Hybrid", "Onsite"],
   },
   {
@@ -48,6 +49,7 @@ export const organizations = [
     gallery: ["/images/gallery/tokopedia_1.jpg"],
     total_alumni: 500,
     total_active_interns: 45,
+    total_submissions: 12,
     internship_policies: ["Hybrid", "WFO"],
   },
   {
@@ -72,6 +74,7 @@ export const organizations = [
     gallery: ["/images/gallery/gojek_1.jpg"],
     total_alumni: 850,
     total_active_interns: 60,
+    total_submissions: 20,
     internship_policies: ["Hybrid", "Remote", "Onsite"],
   },
   {
@@ -96,6 +99,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 300,
     total_active_interns: 25,
+    total_submissions: 15,
     internship_policies: ["Onsite", "Hybrid"],
   },
   {
@@ -118,6 +122,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 400,
     total_active_interns: 30,
+    total_submissions: 18,
     internship_policies: ["Remote", "Hybrid"],
   },
   {
@@ -141,6 +146,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 50,
     total_active_interns: 10,
+    total_submissions: 5,
     internship_policies: ["Hybrid", "Onsite"],
   },
   {
@@ -164,6 +170,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 600,
     total_active_interns: 40,
+    total_submissions: 25,
     internship_policies: ["Onsite", "Hybrid"],
   },
   {
@@ -187,6 +194,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 2000,
     total_active_interns: 150,
+    total_submissions: 50,
     internship_policies: ["Onsite", "Hybrid"],
   },
   {
@@ -209,6 +217,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 100,
     total_active_interns: 12,
+    total_submissions: 8,
     internship_policies: ["Hybrid", "Onsite", "Remote"],
   },
   {
@@ -232,6 +241,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 80,
     total_active_interns: 8,
+    total_submissions: 6,
     internship_policies: ["Remote", "Hybrid"],
   },
   {
@@ -255,6 +265,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 450,
     total_active_interns: 35,
+    total_submissions: 22,
     internship_policies: ["Hybrid", "Remote"],
   },
   {
@@ -278,6 +289,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 90,
     total_active_interns: 10,
+    total_submissions: 7,
     internship_policies: ["Remote", "Hybrid"],
   },
   {
@@ -301,6 +313,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 1500,
     total_active_interns: 200,
+    total_submissions: 45,
     internship_policies: ["Onsite"],
   },
   {
@@ -324,6 +337,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 1200,
     total_active_interns: 100,
+    total_submissions: 30,
     internship_policies: ["Hybrid", "Remote", "Onsite"],
   },
   {
@@ -346,6 +360,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 250,
     total_active_interns: 20,
+    total_submissions: 14,
     internship_policies: ["Hybrid", "Onsite"],
   },
   {
@@ -369,6 +384,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 600,
     total_active_interns: 40,
+    total_submissions: 28,
     internship_policies: ["Hybrid", "Onsite"],
   },
   {
@@ -392,6 +408,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 150,
     total_active_interns: 15,
+    total_submissions: 9,
     internship_policies: ["Onsite", "Hybrid"],
   },
   {
@@ -415,6 +432,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 120,
     total_active_interns: 12,
+    total_submissions: 10,
     internship_policies: ["Hybrid", "Onsite"],
   },
   {
@@ -438,6 +456,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 350,
     total_active_interns: 30,
+    total_submissions: 16,
     internship_policies: ["Hybrid", "Onsite"],
   },
   {
@@ -460,6 +479,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 550,
     total_active_interns: 25,
+    total_submissions: 20,
     internship_policies: ["Remote", "Hybrid"],
   },
   {
@@ -482,6 +502,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 200,
     total_active_interns: 20,
+    total_submissions: 11,
     internship_policies: ["Onsite"],
   },
   {
@@ -505,6 +526,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 110,
     total_active_interns: 15,
+    total_submissions: 13,
     internship_policies: ["Remote", "Hybrid"],
   },
   {
@@ -528,6 +550,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 1800,
     total_active_interns: 120,
+    total_submissions: 40,
     internship_policies: ["Hybrid", "Onsite"],
   },
   {
@@ -550,6 +573,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 80,
     total_active_interns: 10,
+    total_submissions: 7,
     internship_policies: ["Hybrid", "Remote"],
   },
   {
@@ -573,6 +597,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 2500,
     total_active_interns: 300,
+    total_submissions: 60,
     internship_policies: ["Onsite"],
   },
   {
@@ -595,6 +620,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 70,
     total_active_interns: 8,
+    total_submissions: 5,
     internship_policies: ["Hybrid", "Remote"],
   },
   {
@@ -617,6 +643,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 650,
     total_active_interns: 50,
+    total_submissions: 27,
     internship_policies: ["Onsite", "Hybrid"],
   },
   {
@@ -640,6 +667,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 200,
     total_active_interns: 30,
+    total_submissions: 10,
     internship_policies: ["Onsite"],
   },
   {
@@ -662,6 +690,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 1100,
     total_active_interns: 80,
+    total_submissions: 35,
     internship_policies: ["Onsite", "Hybrid"],
   },
   {
@@ -685,6 +714,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 300,
     total_active_interns: 40,
+    total_submissions: 15,
     internship_policies: ["Onsite"],
   },
   {
@@ -708,6 +738,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 130,
     total_active_interns: 15,
+    total_submissions: 9,
     internship_policies: ["Onsite", "Hybrid"],
   },
   {
@@ -730,6 +761,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 140,
     total_active_interns: 20,
+    total_submissions: 11,
     internship_policies: ["Hybrid", "Onsite"],
   },
   {
@@ -753,6 +785,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 700,
     total_active_interns: 60,
+    total_submissions: 20,
     internship_policies: ["Onsite"],
   },
   {
@@ -775,6 +808,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 3000,
     total_active_interns: 250,
+    total_submissions: 70,
     internship_policies: ["Onsite"],
   },
   {
@@ -797,6 +831,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 800,
     total_active_interns: 40,
+    total_submissions: 18,
     internship_policies: ["Onsite"],
   },
   {
@@ -819,6 +854,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 900,
     total_active_interns: 55,
+    total_submissions: 22,
     internship_policies: ["Onsite", "Hybrid"],
   },
   {
@@ -841,6 +877,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 40,
     total_active_interns: 5,
+    total_submissions: 4,
     internship_policies: ["Remote", "Hybrid"],
   },
 
@@ -867,6 +904,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 50000,
     total_active_interns: 0,
+    total_submissions: 0,
     internship_policies: [],
   },
   {
@@ -889,6 +927,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 35000,
     total_active_interns: 0,
+    total_submissions: 0,
     internship_policies: [],
   },
   {
@@ -912,6 +951,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 60000,
     total_active_interns: 0,
+    total_submissions: 100,
     internship_policies: [],
   },
   {
@@ -935,6 +975,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 15000,
     total_active_interns: 0,
+    total_submissions: 140,
     internship_policies: [],
   },
   {
@@ -957,6 +998,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 5000,
     total_active_interns: 0,
+    total_submissions: 10,
     internship_policies: [],
   },
   {
@@ -980,6 +1022,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 40000,
     total_active_interns: 0,
+    total_submissions: 200,
     internship_policies: [],
   },
   {
@@ -1002,6 +1045,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 12000,
     total_active_interns: 0,
+    total_submissions: 25,
     internship_policies: [],
   },
   {
@@ -1022,6 +1066,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 8000,
     total_active_interns: 0,
+    total_submissions: 50,
     internship_policies: [],
   },
   {
@@ -1041,6 +1086,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 45000,
     total_active_interns: 0,
+    total_submissions: 120,
     internship_policies: [],
   },
   {
@@ -1064,6 +1110,7 @@ export const organizations = [
     gallery: [],
     total_alumni: 3000,
     total_active_interns: 0,
+    total_submissions: 15,
     internship_policies: [],
   },
 ];

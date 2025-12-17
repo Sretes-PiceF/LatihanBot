@@ -18,7 +18,7 @@ const Footer = () => {
                   className="cursor-pointer"
                 />
                 <span className="text-transparent text-xl bg-clip-text bg-gradient-to-r from-orange-600 to-amber-500 font-extrabold">
-                  Magang Hub
+                  MagangHub
                 </span>
               </div>
               <p className="text-sm text-gray-500 mb-6">
@@ -33,7 +33,7 @@ const Footer = () => {
               <ul className="space-y-3 text-sm text-gray-600">
                 <li>
                   <Link href="#" className="hover:text-orange-600">
-                    Sistem Manajemen Magang
+                    Platform Magang
                   </Link>
                 </li>
                 <li>
