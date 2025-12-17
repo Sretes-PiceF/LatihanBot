@@ -489,7 +489,7 @@ export default function OrganizationPage() {
                     setActiveFilters({ type: [], policy: [], districts: [] });
                   }}
                 >
-                  Reset Semua Filter
+                  Reset
                 </Button>
               </div>
             </div>

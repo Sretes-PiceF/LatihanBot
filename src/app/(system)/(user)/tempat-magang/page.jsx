@@ -583,7 +583,7 @@ export default function OrganizationPage() {
                     });
                   }}
                 >
-                  Reset Semua Filter
+                  Reset
                 </Button>
               </div>
             </div>

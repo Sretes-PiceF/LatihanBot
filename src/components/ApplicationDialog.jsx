@@ -119,7 +119,7 @@ export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
                 <p className="font-semibold text-red-700">Data Belum Lengkap</p>
                 <p className="text-red-600 leading-snug">
                   Mohon lengkapi data profil Anda terlebih dahulu untuk
-                  melanjutkan pendaftaran.
+                  melanjutkan pengajuan.
                 </p>
               </div>
             </div>

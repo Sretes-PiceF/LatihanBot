@@ -660,7 +660,7 @@ export default function MemberSearchPage() {
                     });
                   }}
                 >
-                  Reset Semua Filter
+                  Reset
                 </Button>
               </div>
             </div>

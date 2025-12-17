@@ -86,7 +86,7 @@ export default function LandingPage() {
               Temukan Magang Impian <br className="hidden md:block" />
               Bersama{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-500 dark:from-orange-400 dark:to-amber-300">
-                Magang Hub
+                MagangHub
               </span>
             </h1>
 

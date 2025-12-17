@@ -89,7 +89,7 @@ export default function CompanyDetailPage({ params }) {
   // --- LOGIKA AUTENTIKASI ---
   const checkAuth = () => {
     if (typeof window !== "undefined") {
-      const user = localStorage.getItem("user");
+      const user = localStorage.getItem("session_user");
       if (!user) {
         setIsLoginDialogOpen(true);
         return false;
@@ -264,6 +264,7 @@ export default function CompanyDetailPage({ params }) {
             internship_stats: {
               total_alumni: foundOrg.total_alumni || 0,
               active_interns: foundOrg.total_active_interns || 0,
+              total_submissions: foundOrg.total_submissions || 0,
               hiring_rate: "Tinggi",
             },
             jobs: relatedJobs.map((job) => ({
@@ -910,26 +911,40 @@ export default function CompanyDetailPage({ params }) {
           {/* RIGHT COLUMN */}
           <div className="lg:col-span-1 space-y-6">
             <Card className="border-gray-200 shadow-sm">
-              <CardHeader className="pb-3 border-b border-gray-100">
+              <CardHeader className="border-b border-gray-100">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-orange-500" /> Riwayat
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pt-4 grid grid-cols-2 gap-4">
-                <div className="text-center p-2 bg-gray-50 rounded-lg">
-                  <div className="text-xl font-bold text-gray-800">
-                    {company.internship_stats.total_alumni}
+
+              <CardContent className="pt-4 grid grid-cols-3 gap-3">
+                {/* Pengajuan */}
+                <div className="text-center p-3 bg-blue-50 rounded-lg">
+                  <div className="text-xl font-bold text-blue-600">
+                    {company.internship_stats.total_submissions}
                   </div>
-                  <div className="text-[10px] text-gray-500 uppercase font-medium">
-                    Alumni
+                  <div className="text-[10px] text-blue-700 uppercase font-medium">
+                    Pengajuan
                   </div>
                 </div>
-                <div className="text-center p-2 bg-green-50 rounded-lg">
+
+                {/* Sedang Magang */}
+                <div className="text-center p-3 bg-green-50 rounded-lg">
                   <div className="text-xl font-bold text-green-600">
                     {company.internship_stats.active_interns}
                   </div>
                   <div className="text-[10px] text-green-700 uppercase font-medium">
-                    Sedang Magang
+                    Magang
+                  </div>
+                </div>
+
+                {/* Alumni */}
+                <div className="text-center p-3 bg-gray-100 rounded-lg">
+                  <div className="text-xl font-bold text-gray-800">
+                    {company.internship_stats.total_alumni}
+                  </div>
+                  <div className="text-[10px] text-gray-600 uppercase font-medium">
+                    Alumni
                   </div>
                 </div>
               </CardContent>

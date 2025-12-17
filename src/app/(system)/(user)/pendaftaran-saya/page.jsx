@@ -151,7 +151,7 @@ export default function MyApplicationsPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              Pendaftaran Saya
+              Pengajuan Saya
             </h1>
             <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">
               Kelola dan pantau status lamaran magang Anda.

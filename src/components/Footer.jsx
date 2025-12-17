@@ -22,14 +22,16 @@ const Footer = () => {
                 </span>
               </div>
               <p className="text-sm text-gray-500 mb-6">
-                Platform manajemen magang terintegrasi. Menghubungkan talenta
-                muda (Siswa, Mahasiswa, Umum) dengan industri untuk pengalaman
+                Platform magang terintegrasi. Menghubungkan talenta
+                muda dengan industri untuk pengalaman
                 magang yang nyata dan terverifikasi.
               </p>
             </div>
 
             <div>
-              <h4 className="font-bold text-gray-900 mb-4 dark:text-orange-500">Produk</h4>
+              <h4 className="font-bold text-gray-900 mb-4 dark:text-orange-500">
+                Produk
+              </h4>
               <ul className="space-y-3 text-sm text-gray-600">
                 <li>
                   <Link href="#" className="hover:text-orange-600">
@@ -50,7 +52,9 @@ const Footer = () => {
             </div>
 
             <div>
-              <h4 className="font-bold text-gray-900 mb-4 dark:text-orange-500">Pengguna</h4>
+              <h4 className="font-bold text-gray-900 mb-4 dark:text-orange-500">
+                Pengguna
+              </h4>
               <ul className="space-y-3 text-sm text-gray-600">
                 <li>
                   <Link href="#" className="hover:text-orange-600">
@@ -76,7 +80,9 @@ const Footer = () => {
             </div>
 
             <div>
-              <h4 className="font-bold text-gray-900 mb-4 dark:text-orange-500">Dukungan</h4>
+              <h4 className="font-bold text-gray-900 mb-4 dark:text-orange-500">
+                Dukungan
+              </h4>
               <ul className="space-y-3 text-sm text-gray-600">
                 <li>
                   <Link href="#" className="hover:text-orange-600">
@@ -97,7 +103,7 @@ const Footer = () => {
             </div>
           </div>
           <div className="border-t pt-8 text-center text-sm text-gray-400d dark:text-gray-500">
-            &copy; 2024 Magang Hub Indonesia. All rights reserved.
+            &copy; 2024 MagangHub. All rights reserved.
           </div>
         </div>
       </footer>

@@ -235,7 +235,7 @@ export default function LoginPage() {
                 href="/signup"
                 className="font-bold text-[#F04E30] hover:text-[#d13e24] transition-colors inline-flex items-center gap-1 hover:underline decoration-2 underline-offset-4"
               >
-                Daftar sekarang
+                Ajukan Magang
               </Link>
             </p>
           </div>

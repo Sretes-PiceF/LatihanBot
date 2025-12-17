@@ -9,6 +9,11 @@ let internships = [
       "Bergabunglah dengan tim engineering kami untuk membangun platform karir terdepan di Asia. Anda akan bekerja langsung pada fitur produk inti.",
     location_type: "Onsite",
     stipend: null,
+    // --- DATA BARU ---
+    quota: 5,
+    total_hired: 1, // 1 sudah masuk, sisa 4 slot
+    total_applicants: 142, // Peminat tinggi
+    // -----------------
     benefits: [
       "Mentoring Eksklusif",
       "Makan Siang Gratis",
@@ -21,7 +26,7 @@ let internships = [
     ],
     skills_required: ["REST API", "React", "Node.js", "SQL", "Git"],
     work_location: "Malang, Jawa Timur",
-    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 10).toISOString(), // 10 Jam lalu
+    posted_at: new Date(Date.now() - 1000 * 60 * 60 * 10).toISOString(),
     is_premium: true,
     is_hot: true,
     is_hiring: true,
@@ -35,6 +40,11 @@ let internships = [
       "Kesempatan untuk belajar best practice frontend development di salah satu E-commerce terbesar di Indonesia.",
     location_type: "Hybrid",
     stipend: "Rp3.000.000",
+    // --- DATA BARU ---
+    quota: 10,
+    total_hired: 4,
+    total_applicants: 350,
+    // -----------------
     benefits: [
       "Uang Saku Kompetitif",
       "Akses ke Tokopedia Academy",
@@ -47,7 +57,7 @@ let internships = [
     ],
     skills_required: ["React", "TypeScript", "Next.js", "HTML", "CSS"],
     work_location: "Jakarta Selatan, DKI Jakarta",
-    posted_at: new Date(Date.now() - 86400000 * 1).toISOString(), // 1 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 1).toISOString(),
     is_premium: false,
     is_hot: true,
     is_hiring: true,
@@ -61,6 +71,11 @@ let internships = [
       "Fokus pada pengembangan sistem backend yang scalable untuk menangani jutaan transaksi harian.",
     location_type: "Hybrid",
     stipend: "Rp3.500.000",
+    // --- DATA BARU ---
+    quota: 8,
+    total_hired: 2,
+    total_applicants: 289,
+    // -----------------
     benefits: ["Voucher GoPay", "Asuransi Kesehatan", "Jam Kerja Fleksibel"],
     responsibilities: [
       "Membantu migrasi layanan monolith ke microservices",
@@ -69,7 +84,7 @@ let internships = [
     ],
     skills_required: ["Go", "Microservices", "SQL", "API"],
     work_location: "Jakarta Selatan, DKI Jakarta",
-    posted_at: new Date(Date.now() - 86400000 * 2).toISOString(), // 2 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 2).toISOString(),
     is_premium: true,
     is_hot: false,
     is_hiring: true,
@@ -83,6 +98,11 @@ let internships = [
       "Bantu kami menciptakan aplikasi edukasi yang interaktif dan mudah digunakan oleh jutaan siswa.",
     location_type: "Onsite",
     stipend: "Rp2.000.000",
+    // --- DATA BARU ---
+    quota: 4,
+    total_hired: 0,
+    total_applicants: 88,
+    // -----------------
     benefits: ["Akses Materi Ruangguru Gratis", "Sertifikat", "Snack Harian"],
     responsibilities: [
       "Mengembangkan modul kuis interaktif",
@@ -91,7 +111,7 @@ let internships = [
     ],
     skills_required: ["Flutter", "Dart", "Firebase"],
     work_location: "Jakarta Selatan",
-    posted_at: new Date(Date.now() - 86400000 * 4).toISOString(), // 4 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 4).toISOString(),
     is_premium: false,
     is_hot: false,
     is_hiring: true,
@@ -105,6 +125,11 @@ let internships = [
       "Pelajari cara mengelola infrastruktur cloud skala besar dan automasi deployment.",
     location_type: "Remote",
     stipend: "Rp2.500.000",
+    // --- DATA BARU ---
+    quota: 2,
+    total_hired: 0,
+    total_applicants: 156, // Posisi remote biasanya banyak peminat
+    // -----------------
     benefits: [
       "Internet Allowance",
       "Online Course Subscription",
@@ -117,7 +142,7 @@ let internships = [
     ],
     skills_required: ["Docker", "Linux", "CI/CD", "Monitoring"],
     work_location: "Remote",
-    posted_at: new Date(Date.now() - 86400000 * 6).toISOString(), // 6 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 6).toISOString(),
     is_premium: true,
     is_hot: false,
     is_hiring: true,
@@ -131,6 +156,11 @@ let internships = [
       "Dapatkan pengalaman langsung bekerja dengan penyedia layanan cloud terbesar di dunia.",
     location_type: "Hybrid",
     stipend: "Rp4.000.000",
+    // --- DATA BARU ---
+    quota: 3,
+    total_hired: 1,
+    total_applicants: 410, // Brand besar, peminat sangat banyak
+    // -----------------
     benefits: [
       "AWS Certification Voucher",
       "Mentoring Global",
@@ -143,7 +173,7 @@ let internships = [
     ],
     skills_required: ["AWS", "Linux", "Docker", "GitOps"],
     work_location: "Jakarta",
-    posted_at: new Date(Date.now() - 86400000 * 19).toISOString(), // 19 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 19).toISOString(),
     is_premium: true,
     is_hot: true,
     is_hiring: true,
@@ -157,6 +187,11 @@ let internships = [
       "Menjadi garda terdepan dalam memastikan kelancaran operasional IT perusahaan.",
     location_type: "Onsite",
     stipend: "Rp1.500.000",
+    // --- DATA BARU ---
+    quota: 6,
+    total_hired: 4,
+    total_applicants: 45,
+    // -----------------
     benefits: ["Uang Transport", "Pengalaman Lapangan", "Sertifikat"],
     responsibilities: [
       "Troubleshooting hardware dan jaringan LAN",
@@ -165,7 +200,7 @@ let internships = [
     ],
     skills_required: ["Troubleshooting", "Networking", "Windows/Mac OS"],
     work_location: "Jakarta Timur",
-    posted_at: new Date(Date.now() - 86400000 * 10).toISOString(), // 10 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 10).toISOString(),
     is_premium: false,
     is_hot: false,
     is_hiring: true,
@@ -179,6 +214,11 @@ let internships = [
       "Bergabung dengan tim keamanan siber untuk melindungi aset digital nasional.",
     location_type: "Onsite",
     stipend: "Rp2.200.000",
+    // --- DATA BARU ---
+    quota: 3,
+    total_hired: 1,
+    total_applicants: 95,
+    // -----------------
     benefits: [
       "Asrama (Opsional)",
       "Makan Siang",
@@ -191,7 +231,7 @@ let internships = [
     ],
     skills_required: ["Penetration Testing", "Linux", "Networking"],
     work_location: "Bandung",
-    posted_at: new Date(Date.now() - 86400000 * 13).toISOString(), // 13 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 13).toISOString(),
     is_premium: true,
     is_hot: true,
     is_hiring: true,
@@ -205,6 +245,11 @@ let internships = [
       "Wujudkan imajinasimu menjadi game yang dimainkan ribuan orang bersama studio game terkemuka.",
     location_type: "Hybrid",
     stipend: "Rp1.500.000",
+    // --- DATA BARU ---
+    quota: 4,
+    total_hired: 2,
+    total_applicants: 112,
+    // -----------------
     benefits: ["Casual Environment", "Game Night", "Mentoring dari Expert"],
     responsibilities: [
       "Prototyping mekanik game menggunakan Unity",
@@ -213,7 +258,7 @@ let internships = [
     ],
     skills_required: ["Unity", "C#", "2D/3D Logic"],
     work_location: "Bandung",
-    posted_at: new Date(Date.now() - 86400000 * 5).toISOString(), // 5 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 5).toISOString(),
     is_premium: false,
     is_hot: true,
     is_hiring: true,
@@ -227,6 +272,11 @@ let internships = [
       "Bantu melahirkan talenta digital baru dengan menjadi mentor di kelas pemrograman dasar.",
     location_type: "Remote",
     stipend: "Unpaid",
+    // --- DATA BARU ---
+    quota: 20, // Kuota banyak untuk mentorship
+    total_hired: 12,
+    total_applicants: 320,
+    // -----------------
     benefits: [
       "Akses Semua Kelas Dicoding",
       "Sertifikat Mentor",
@@ -239,7 +289,7 @@ let internships = [
     ],
     skills_required: ["Programming Basics", "Code Review", "Communication"],
     work_location: "Remote",
-    posted_at: new Date(Date.now() - 86400000 * 12).toISOString(), // 12 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 12).toISOString(),
     is_premium: false,
     is_hot: true,
     is_hiring: true,
@@ -253,6 +303,11 @@ let internships = [
       "Membantu pengembangan fitur baru pada aplikasi Traveloka versi iOS.",
     location_type: "Hybrid",
     stipend: "Rp3.000.000",
+    // --- DATA BARU ---
+    quota: 2,
+    total_hired: 0,
+    total_applicants: 65, // Skill spesifik, pelamar lebih sedikit
+    // -----------------
     benefits: ["Traveloka Points", "Laptop Mac", "Mentoring"],
     responsibilities: [
       "Coding fitur menggunakan Swift",
@@ -261,7 +316,7 @@ let internships = [
     ],
     skills_required: ["Swift", "iOS SDK", "Xcode"],
     work_location: "Tangerang",
-    posted_at: new Date(Date.now() - 86400000 * 20).toISOString(), // 20 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 20).toISOString(),
     is_premium: true,
     is_hot: true,
     is_hiring: true,
@@ -275,6 +330,11 @@ let internships = [
       "Belajar end-to-end development di fintech yang sedang berkembang pesat.",
     location_type: "Remote",
     stipend: "Rp2.800.000",
+    // --- DATA BARU ---
+    quota: 3,
+    total_hired: 1,
+    total_applicants: 198,
+    // -----------------
     benefits: ["Internet Allowance", "E-Wallet Credit", "Flexible Hours"],
     responsibilities: [
       "Develop API endpoint baru",
@@ -283,7 +343,7 @@ let internships = [
     ],
     skills_required: ["Node.js", "React", "PostgreSQL"],
     work_location: "Remote",
-    posted_at: new Date(Date.now() - 86400000 * 21).toISOString(), // 21 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 21).toISOString(),
     is_premium: false,
     is_hot: true,
     is_hiring: true,
@@ -299,6 +359,11 @@ let internships = [
       "Ubah data perbankan menjadi insight bisnis yang berharga untuk pengambilan keputusan.",
     location_type: "Onsite",
     stipend: "Rp2.500.000",
+    // --- DATA BARU ---
+    quota: 5,
+    total_hired: 3,
+    total_applicants: 230,
+    // -----------------
     benefits: ["Uang Makan", "Pengalaman di Bank Terbesar", "Sertifikat"],
     responsibilities: [
       "Query data transaksi menggunakan SQL",
@@ -307,7 +372,7 @@ let internships = [
     ],
     skills_required: ["SQL", "Excel", "Python", "Tableau"],
     work_location: "Jakarta Pusat",
-    posted_at: new Date(Date.now() - 86400000 * 7).toISOString(), // 7 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 7).toISOString(),
     is_premium: true,
     is_hot: true,
     is_hiring: true,
@@ -321,6 +386,11 @@ let internships = [
       "Riset dan implementasi model AI untuk meningkatkan rekomendasi produk.",
     location_type: "Remote",
     stipend: "Rp3.000.000",
+    // --- DATA BARU ---
+    quota: 2,
+    total_hired: 0,
+    total_applicants: 180,
+    // -----------------
     benefits: ["Shopee Voucher", "Work from Anywhere", "Tech Talk Access"],
     responsibilities: [
       "Data cleaning dan preprocessing dataset besar",
@@ -329,7 +399,7 @@ let internships = [
     ],
     skills_required: ["Python", "TensorFlow/PyTorch", "Pandas"],
     work_location: "Remote",
-    posted_at: new Date(Date.now() - 86400000 * 15).toISOString(), // 15 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 15).toISOString(),
     is_premium: true,
     is_hot: true,
     is_hiring: true,
@@ -343,6 +413,11 @@ let internships = [
       "Membangun pipeline data yang robust untuk kebutuhan analisis perusahaan.",
     location_type: "Hybrid",
     stipend: "Rp2.700.000",
+    // --- DATA BARU ---
+    quota: 3,
+    total_hired: 1,
+    total_applicants: 90,
+    // -----------------
     benefits: ["Tiket Points", "Gym Membership", "Free Lunch"],
     responsibilities: [
       "Membangun ETL pipeline",
@@ -351,7 +426,7 @@ let internships = [
     ],
     skills_required: ["Python", "SQL", "Airflow", "BigQuery"],
     work_location: "Jakarta",
-    posted_at: new Date(Date.now() - 86400000 * 22).toISOString(), // 22 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 22).toISOString(),
     is_premium: false,
     is_hot: false,
     is_hiring: true,
@@ -361,12 +436,17 @@ let internships = [
   {
     id: 16,
     title: "UI/UX Designer Intern",
-    organization_id: 11, // Traveloka (Reused Organization)
+    organization_id: 11, // Traveloka
     category: "Design",
     description:
       "Desain pengalaman pengguna yang seamless untuk aplikasi travel lifestyle superapp.",
     location_type: "Remote",
     stipend: "Rp2.500.000",
+    // --- DATA BARU ---
+    quota: 4,
+    total_hired: 2,
+    total_applicants: 215,
+    // -----------------
     benefits: ["Voucher Traveloka", "Mentoring Design System", "WFA"],
     responsibilities: [
       "Membuat wireframe dan high-fidelity design di Figma",
@@ -375,7 +455,7 @@ let internships = [
     ],
     skills_required: ["Figma", "User Research", "Wireframing"],
     work_location: "Remote",
-    posted_at: new Date(Date.now() - 86400000 * 3).toISOString(), // 3 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 3).toISOString(),
     is_premium: false,
     is_hot: true,
     is_hiring: true,
@@ -389,6 +469,11 @@ let internships = [
       "Edit konten video berita dan hiburan untuk platform digital Kompas Gramedia.",
     location_type: "Hybrid",
     stipend: "Rp1.200.000",
+    // --- DATA BARU ---
+    quota: 2,
+    total_hired: 1,
+    total_applicants: 70,
+    // -----------------
     benefits: ["Akses Event Media", "Sertifikat", "Uang Transport"],
     responsibilities: [
       "Editing video untuk YouTube dan media sosial",
@@ -397,7 +482,7 @@ let internships = [
     ],
     skills_required: ["Premiere Pro", "After Effects", "Storytelling"],
     work_location: "Jakarta Pusat",
-    posted_at: new Date(Date.now() - 86400000 * 14).toISOString(), // 14 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 14).toISOString(),
     is_premium: false,
     is_hot: false,
     is_hiring: true,
@@ -411,6 +496,11 @@ let internships = [
       "Membuat visual campaign kecantikan yang estetik dan engaging.",
     location_type: "Onsite",
     stipend: "Rp2.000.000",
+    // --- DATA BARU ---
+    quota: 3,
+    total_hired: 0,
+    total_applicants: 188,
+    // -----------------
     benefits: ["Produk Gratis", "Diskon Karyawan", "Lingkungan Kreatif"],
     responsibilities: [
       "Desain banner promosi untuk website dan medsos",
@@ -419,7 +509,7 @@ let internships = [
     ],
     skills_required: ["Photoshop", "Illustrator", "Layouting"],
     work_location: "Jakarta Barat",
-    posted_at: new Date(Date.now() - 86400000 * 23).toISOString(), // 23 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 23).toISOString(),
     is_premium: false,
     is_hot: true,
     is_hiring: true,
@@ -433,6 +523,11 @@ let internships = [
       "Membuat animasi grafis untuk kebutuhan promo konten streaming.",
     location_type: "Hybrid",
     stipend: "Rp2.300.000",
+    // --- DATA BARU ---
+    quota: 2,
+    total_hired: 1,
+    total_applicants: 62,
+    // -----------------
     benefits: ["Akun Vidio Premier", "Snack", "Mentoring"],
     responsibilities: [
       "Membuat bumper dan lower third video",
@@ -441,7 +536,7 @@ let internships = [
     ],
     skills_required: ["After Effects", "Cinema 4D", "Animation Principles"],
     work_location: "Jakarta Pusat",
-    posted_at: new Date(Date.now() - 86400000 * 24).toISOString(), // 24 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 24).toISOString(),
     is_premium: true,
     is_hot: false,
     is_hiring: true,
@@ -451,12 +546,17 @@ let internships = [
   {
     id: 20,
     title: "Social Media Intern",
-    organization_id: 14, // Shopee (Reused Organization)
+    organization_id: 14, // Shopee
     category: "Marketing",
     description:
       "Kelola akun media sosial E-commerce no.1 dan berinteraksi dengan netizen.",
     location_type: "Hybrid",
     stipend: "Rp1.200.000",
+    // --- DATA BARU ---
+    quota: 5,
+    total_hired: 2,
+    total_applicants: 425, // Peminat sangat tinggi
+    // -----------------
     benefits: ["ShopeePay Credit", "Flexible Hours", "Sertifikat"],
     responsibilities: [
       "Membuat content calendar bulanan",
@@ -465,7 +565,7 @@ let internships = [
     ],
     skills_required: ["Copywriting", "Trend Awareness", "Canva"],
     work_location: "Jakarta Selatan",
-    posted_at: new Date(Date.now() - 86400000 * 8).toISOString(), // 8 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 8).toISOString(),
     is_premium: false,
     is_hot: false,
     is_hiring: true,
@@ -479,6 +579,11 @@ let internships = [
       "Support tim marketing dalam eksekusi campaign promo besar bulanan.",
     location_type: "Onsite",
     stipend: "Rp1.500.000",
+    // --- DATA BARU ---
+    quota: 4,
+    total_hired: 1,
+    total_applicants: 155,
+    // -----------------
     benefits: ["Uang Saku", "Makan Siang", "Experience di E-commerce"],
     responsibilities: [
       "Membantu koordinasi dengan vendor/partner",
@@ -487,7 +592,7 @@ let internships = [
     ],
     skills_required: ["Communication", "Excel", "Creative Thinking"],
     work_location: "Jakarta Barat",
-    posted_at: new Date(Date.now() - 86400000 * 16).toISOString(), // 16 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 16).toISOString(),
     is_premium: false,
     is_hot: true,
     is_hiring: true,
@@ -501,6 +606,11 @@ let internships = [
       "Tulis artikel menarik yang SEO-friendly untuk portal berita terpercaya.",
     location_type: "Remote",
     stipend: "Rp1.000.000",
+    // --- DATA BARU ---
+    quota: 6,
+    total_hired: 3,
+    total_applicants: 205,
+    // -----------------
     benefits: ["Sertifikat Media", "Pelatihan Jurnalistik", "WFA"],
     responsibilities: [
       "Riset keyword yang sedang trending",
@@ -509,7 +619,7 @@ let internships = [
     ],
     skills_required: ["SEO", "Copywriting", "Research"],
     work_location: "Remote",
-    posted_at: new Date(Date.now() - 86400000 * 18).toISOString(), // 18 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 18).toISOString(),
     is_premium: false,
     is_hot: false,
     is_hiring: true,
@@ -522,6 +632,11 @@ let internships = [
     description: "Belajar strategi pemasaran digital untuk produk FMCG.",
     location_type: "Onsite",
     stipend: "Rp2.000.000",
+    // --- DATA BARU ---
+    quota: 2,
+    total_hired: 0,
+    total_applicants: 98,
+    // -----------------
     benefits: ["Produk Cimory", "Uang Transport", "Mentoring"],
     responsibilities: [
       "Membantu setup iklan FB/IG Ads",
@@ -530,7 +645,7 @@ let internships = [
     ],
     skills_required: ["Digital Ads", "Analytics", "Social Media"],
     work_location: "Bogor",
-    posted_at: new Date(Date.now() - 86400000 * 25).toISOString(), // 25 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 25).toISOString(),
     is_premium: true,
     is_hot: true,
     is_hiring: true,
@@ -544,6 +659,11 @@ let internships = [
       "Meningkatkan visibilitas artikel kesehatan Halodoc di mesin pencari.",
     location_type: "Remote",
     stipend: "Rp2.500.000",
+    // --- DATA BARU ---
+    quota: 2,
+    total_hired: 1,
+    total_applicants: 55,
+    // -----------------
     benefits: ["Konsultasi Dokter Gratis", "Internet Allowance", "Sertifikat"],
     responsibilities: [
       "Audit teknis website",
@@ -552,7 +672,7 @@ let internships = [
     ],
     skills_required: ["SEO Tools (Ahrefs/Semrush)", "Analytics", "HTML Basic"],
     work_location: "Remote",
-    posted_at: new Date(Date.now() - 86400000 * 26).toISOString(), // 26 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 26).toISOString(),
     is_premium: false,
     is_hot: true,
     is_hiring: true,
@@ -568,6 +688,11 @@ let internships = [
       "Analisis proses bisnis perbankan untuk menemukan peluang efisiensi digital.",
     location_type: "Hybrid",
     stipend: "Rp3.500.000",
+    // --- DATA BARU ---
+    quota: 4,
+    total_hired: 2,
+    total_applicants: 177,
+    // -----------------
     benefits: [
       "Uang Saku Tinggi",
       "Akses Fasilitas Kantor",
@@ -580,7 +705,7 @@ let internships = [
     ],
     skills_required: ["Business Process", "Data Analysis", "Documentation"],
     work_location: "Jakarta Selatan",
-    posted_at: new Date(Date.now() - 86400000 * 11).toISOString(), // 11 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 11).toISOString(),
     is_premium: true,
     is_hot: false,
     is_hiring: true,
@@ -594,6 +719,11 @@ let internships = [
       "Belajar bagaimana produk payment gateway dikembangkan dari ide hingga peluncuran.",
     location_type: "Hybrid",
     stipend: null,
+    // --- DATA BARU ---
+    quota: 3,
+    total_hired: 0,
+    total_applicants: 210, // Posisi kompetitif
+    // -----------------
     benefits: ["International Exposure", "English Environment", "Mentoring"],
     responsibilities: [
       "Melakukan riset kompetitor",
@@ -602,7 +732,7 @@ let internships = [
     ],
     skills_required: ["Product Management", "Communication", "English"],
     work_location: "Jakarta Selatan",
-    posted_at: new Date(Date.now() - 86400000 * 17).toISOString(), // 17 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 17).toISOString(),
     is_premium: true,
     is_hot: false,
     is_hiring: true,
@@ -616,6 +746,11 @@ let internships = [
       "Pengalaman magang di BUMN energi terbesar di Indonesia dalam divisi keuangan.",
     location_type: "Onsite",
     stipend: "Rp1.800.000",
+    // --- DATA BARU ---
+    quota: 8,
+    total_hired: 5,
+    total_applicants: 388,
+    // -----------------
     benefits: ["Sertifikat BUMN", "Uang Makan", "Pengalaman Korporat"],
     responsibilities: [
       "Verifikasi dokumen tagihan vendor",
@@ -624,7 +759,7 @@ let internships = [
     ],
     skills_required: ["Accounting", "Excel", "SAP Basic"],
     work_location: "Jakarta Pusat",
-    posted_at: new Date(Date.now() - 86400000 * 27).toISOString(), // 27 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 27).toISOString(),
     is_premium: false,
     is_hot: false,
     is_hiring: true,
@@ -637,6 +772,11 @@ let internships = [
     description: "Analisis tren pasar modal untuk membantu edukasi user Bibit.",
     location_type: "Hybrid",
     stipend: "Rp3.000.000",
+    // --- DATA BARU ---
+    quota: 2,
+    total_hired: 0,
+    total_applicants: 134,
+    // -----------------
     benefits: ["Saldo Reksadana", "Mentoring CFA", "Flexible Working"],
     responsibilities: [
       "Riset performa reksadana dan saham",
@@ -645,7 +785,7 @@ let internships = [
     ],
     skills_required: ["Financial Analysis", "Capital Market", "Excel"],
     work_location: "Jakarta Selatan",
-    posted_at: new Date(Date.now() - 86400000 * 28).toISOString(), // 28 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 28).toISOString(),
     is_premium: true,
     is_hot: true,
     is_hiring: true,
@@ -658,6 +798,11 @@ let internships = [
     description: "Mencari mitra merchant baru untuk ekspansi layanan GrabFood.",
     location_type: "Onsite",
     stipend: "Rp2.500.000",
+    // --- DATA BARU ---
+    quota: 15, // Posisi sales biasanya kuota besar
+    total_hired: 7,
+    total_applicants: 110,
+    // -----------------
     benefits: ["Insentif Target", "Grab Voucher", "Transport"],
     responsibilities: [
       "Canvassing merchant potensial",
@@ -666,7 +811,7 @@ let internships = [
     ],
     skills_required: ["Sales", "Negotiation", "Public Speaking"],
     work_location: "Surabaya",
-    posted_at: new Date(Date.now() - 86400000 * 29).toISOString(), // 29 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 29).toISOString(),
     is_premium: false,
     is_hot: true,
     is_hiring: true,
@@ -676,12 +821,17 @@ let internships = [
   {
     id: 30,
     title: "Recruitment Intern (Tech)",
-    organization_id: 3, // Gojek (Reused Organization)
+    organization_id: 3, // Gojek
     category: "Human Resources",
     description:
       "Bantu tim Talent Acquisition menemukan engineer terbaik bangsa.",
     location_type: "Hybrid",
     stipend: "Rp2.500.000",
+    // --- DATA BARU ---
+    quota: 3,
+    total_hired: 2,
+    total_applicants: 167,
+    // -----------------
     benefits: ["LinkedIn Premium Access", "Networking", "Sertifikat"],
     responsibilities: [
       "Screening CV kandidat",
@@ -690,7 +840,7 @@ let internships = [
     ],
     skills_required: ["Sourcing", "Communication", "Psychology"],
     work_location: "Jakarta Selatan",
-    posted_at: new Date(Date.now() - 86400000 * 30).toISOString(), // 30 Hari lalu (Masih Aktif)
+    posted_at: new Date(Date.now() - 86400000 * 30).toISOString(),
     is_premium: false,
     is_hot: true,
     is_hiring: true,
@@ -703,6 +853,11 @@ let internships = [
     description: "Support operasional HR untuk ribuan karyawan outlet retail.",
     location_type: "Onsite",
     stipend: "Rp2.000.000",
+    // --- DATA BARU ---
+    quota: 4,
+    total_hired: 4, // Full karena expired
+    total_applicants: 0, // Closed
+    // -----------------
     benefits: ["Free Coffee", "Uang Transport", "BPJS"],
     responsibilities: [
       "Administrasi kontrak kerja karyawan",
@@ -711,7 +866,7 @@ let internships = [
     ],
     skills_required: ["Administration", "Excel", "HR Law Basics"],
     work_location: "Jakarta Selatan",
-    posted_at: new Date(Date.now() - 86400000 * 31).toISOString(), // 31 Hari lalu (EXPIRED)
+    posted_at: new Date(Date.now() - 86400000 * 31).toISOString(),
     is_premium: false,
     is_hot: false,
     is_hiring: false,
@@ -725,6 +880,11 @@ let internships = [
       "Pelajari logistik kompleks FMCG dari pabrik hingga ke tangan konsumen.",
     location_type: "Onsite",
     stipend: "Rp3.500.000",
+    // --- DATA BARU ---
+    quota: 3,
+    total_hired: 3, // Full
+    total_applicants: 15, // Sisa proses akhir
+    // -----------------
     benefits: ["Akses Kantin Unilever", "Gym", "Product Allowance"],
     responsibilities: [
       "Tracking pengiriman barang",
@@ -733,7 +893,7 @@ let internships = [
     ],
     skills_required: ["Logistics", "Excel", "Analytical Thinking"],
     work_location: "Cikarang",
-    posted_at: new Date(Date.now() - 86400000 * 32).toISOString(), // 32 Hari lalu (EXPIRED)
+    posted_at: new Date(Date.now() - 86400000 * 32).toISOString(),
     is_premium: true,
     is_hot: true,
     is_hiring: false,
@@ -747,6 +907,11 @@ let internships = [
       "Memastikan data operasional pengiriman terinput dengan akurat.",
     location_type: "Onsite",
     stipend: "Rp1.800.000",
+    // --- DATA BARU ---
+    quota: 10,
+    total_hired: 10,
+    total_applicants: 0,
+    // -----------------
     benefits: ["Uang Makan", "Shift Fleksibel", "Sertifikat"],
     responsibilities: [
       "Input data manifest pengiriman",
@@ -755,7 +920,7 @@ let internships = [
     ],
     skills_required: ["Typing Speed", "Excel", "Detail Oriented"],
     work_location: "Jakarta Utara",
-    posted_at: new Date(Date.now() - 86400000 * 33).toISOString(), // 33 Hari lalu (EXPIRED)
+    posted_at: new Date(Date.now() - 86400000 * 33).toISOString(),
     is_premium: false,
     is_hot: false,
     is_hiring: false,
@@ -771,6 +936,11 @@ let internships = [
       "Pastikan aplikasi DANA bebas bug sebelum dirilis ke jutaan pengguna.",
     location_type: "Onsite",
     stipend: "Rp2.000.000",
+    // --- DATA BARU ---
+    quota: 6,
+    total_hired: 3,
+    total_applicants: 89,
+    // -----------------
     benefits: ["Dana Balance", "Makan Siang", "Training Automation"],
     responsibilities: [
       "Membuat test case manual",
@@ -779,7 +949,7 @@ let internships = [
     ],
     skills_required: ["Manual Testing", "Detail-Oriented", "SQL"],
     work_location: "Jakarta Pusat",
-    posted_at: new Date(Date.now() - 86400000 * 9).toISOString(), // 9 Hari lalu
+    posted_at: new Date(Date.now() - 86400000 * 9).toISOString(),
     is_premium: false,
     is_hot: true,
     is_hiring: true,
@@ -793,6 +963,11 @@ let internships = [
       "Belajar membuat script testing otomatis untuk mempercepat rilis produk.",
     location_type: "Hybrid",
     stipend: "Rp3.200.000",
+    // --- DATA BARU ---
+    quota: 2,
+    total_hired: 2,
+    total_applicants: 0,
+    // -----------------
     benefits: ["OVO Points", "Laptop Mac", "Flexible Work"],
     responsibilities: [
       "Belajar framework Appium/Selenium",
@@ -801,7 +976,7 @@ let internships = [
     ],
     skills_required: ["Java/Python", "Basic Testing", "Logic"],
     work_location: "Jakarta Selatan",
-    posted_at: new Date(Date.now() - 86400000 * 34).toISOString(), // 34 Hari lalu (EXPIRED)
+    posted_at: new Date(Date.now() - 86400000 * 34).toISOString(),
     is_premium: true,
     is_hot: true,
     is_hiring: false,
@@ -817,6 +992,11 @@ let internships = [
       "Ikut serta dalam formulasi produk kosmetik baru Wardah/Make Over.",
     location_type: "Onsite",
     stipend: "Rp2.500.000",
+    // --- DATA BARU ---
+    quota: 3,
+    total_hired: 3,
+    total_applicants: 0,
+    // -----------------
     benefits: ["Produk Gratis", "Laboratorium Lengkap", "Makan Siang"],
     responsibilities: [
       "Membantu uji stabilitas sampel produk",
@@ -825,7 +1005,7 @@ let internships = [
     ],
     skills_required: ["Chemistry", "Lab Safety", "Analysis"],
     work_location: "Tangerang",
-    posted_at: new Date(Date.now() - 86400000 * 35).toISOString(), // 35 Hari lalu (EXPIRED)
+    posted_at: new Date(Date.now() - 86400000 * 35).toISOString(),
     is_premium: true,
     is_hot: true,
     is_hiring: false,
@@ -839,6 +1019,11 @@ let internships = [
       "Support departemen hukum korporat dalam review dokumen perjanjian.",
     location_type: "Onsite",
     stipend: "Rp2.000.000",
+    // --- DATA BARU ---
+    quota: 2,
+    total_hired: 2,
+    total_applicants: 12,
+    // -----------------
     benefits: ["Pengalaman Korporat Besar", "Mentoring", "Uang Transport"],
     responsibilities: [
       "Review draft perjanjian kerjasama (NDA, MOU)",
@@ -847,7 +1032,7 @@ let internships = [
     ],
     skills_required: ["Contract Drafting", "Legal Research", "English"],
     work_location: "Jakarta Utara",
-    posted_at: new Date(Date.now() - 86400000 * 36).toISOString(), // 36 Hari lalu (EXPIRED)
+    posted_at: new Date(Date.now() - 86400000 * 36).toISOString(),
     is_premium: false,
     is_hot: false,
     is_hiring: false,
@@ -861,6 +1046,11 @@ let internships = [
       "Menjaga citra positif maskapai nasional melalui komunikasi strategis.",
     location_type: "Onsite",
     stipend: "Rp1.500.000",
+    // --- DATA BARU ---
+    quota: 2,
+    total_hired: 2,
+    total_applicants: 0,
+    // -----------------
     benefits: ["Tiket Diskon", "Sertifikat", "Networking"],
     responsibilities: [
       "Media monitoring berita harian",
@@ -869,7 +1059,7 @@ let internships = [
     ],
     skills_required: ["Public Speaking", "Writing", "Media Relations"],
     work_location: "Tangerang (Bandara Soetta)",
-    posted_at: new Date(Date.now() - 86400000 * 37).toISOString(), // 37 Hari lalu (EXPIRED)
+    posted_at: new Date(Date.now() - 86400000 * 37).toISOString(),
     is_premium: false,
     is_hot: true,
     is_hiring: false,
@@ -883,6 +1073,11 @@ let internships = [
       "Optimasi jaringan seluler 4G/5G untuk pengalaman pelanggan terbaik.",
     location_type: "Onsite",
     stipend: "Rp2.500.000",
+    // --- DATA BARU ---
+    quota: 5,
+    total_hired: 5,
+    total_applicants: 0,
+    // -----------------
     benefits: ["Pulsa/Data", "Sertifikat Industri", "Uang Saku"],
     responsibilities: [
       "Drive test sinyal di lapangan",
@@ -891,7 +1086,7 @@ let internships = [
     ],
     skills_required: ["Telecommunication", "Networking", "Analytics"],
     work_location: "Jakarta Selatan",
-    posted_at: new Date(Date.now() - 86400000 * 38).toISOString(), // 38 Hari lalu (EXPIRED)
+    posted_at: new Date(Date.now() - 86400000 * 38).toISOString(),
     is_premium: true,
     is_hot: false,
     is_hiring: false,
@@ -905,6 +1100,11 @@ let internships = [
       "Bantu komikus lokal memoles karya mereka untuk dipublikasikan.",
     location_type: "Remote",
     stipend: "Rp2.000.000",
+    // --- DATA BARU ---
+    quota: 2,
+    total_hired: 2,
+    total_applicants: 0,
+    // -----------------
     benefits: ["Koin Webtoon", "WFA", "Mentoring Art"],
     responsibilities: [
       "Coloring sketsa komik",
@@ -913,7 +1113,7 @@ let internships = [
     ],
     skills_required: ["Clip Studio Paint", "Drawing", "Color Theory"],
     work_location: "Remote",
-    posted_at: new Date(Date.now() - 86400000 * 39).toISOString(), // 39 Hari lalu (EXPIRED)
+    posted_at: new Date(Date.now() - 86400000 * 39).toISOString(),
     is_premium: false,
     is_hot: true,
     is_hiring: false,

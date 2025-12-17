@@ -217,7 +217,7 @@ export default function ClientGate({ children }) {
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-full overflow-hidden p-4 md:p-6 dark:bg-black dark:text-white">
+        <main className="flex-1 w-full max-w-full overflow-hidden dark:bg-black dark:text-white">
           {children}
         </main>
         <Footer />

@@ -44,6 +44,10 @@ import {
   X,
   Laptop,
   Building,
+  // --- ICON BARU ---
+  Users,
+  UserCheck,
+  Target,
 } from "lucide-react";
 
 import { indonesiaLocations } from "@/data/indonesia-locations";
@@ -104,7 +108,7 @@ const FilterContent = ({
           className="w-full flex justify-between items-center py-4 transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/50"
         >
           <span className="font-semibold text-gray-700 text-[15px] dark:text-gray-200">
-            Kategori Pekerjaan
+            Bidang Usaha
           </span>
           {openSections.category ? (
             <ChevronUp className="w-4 h-4 text-gray-400 dark:text-gray-500" />
@@ -116,13 +120,13 @@ const FilterContent = ({
         {openSections.category && (
           <div className="pb-5 pt-0">
             <Select
-              value={activeFilters.category || "Semua Kategori"}
+              value={activeFilters.category || "Semua Bidang"}
               onValueChange={(val) =>
                 handleFilterChange("category", val, true, true)
               }
             >
               <SelectTrigger className="w-full h-10 bg-white border-gray-300 focus:ring-orange-500 dark:bg-slate-950 dark:border-slate-700 dark:text-gray-200">
-                <SelectValue placeholder="Pilih Kategori" />
+                <SelectValue placeholder="Pilih Bidang" />
               </SelectTrigger>
               <SelectContent className="dark:bg-slate-950 dark:border-slate-800">
                 {categories.map((cat, idx) => (
@@ -297,7 +301,7 @@ export default function InternshipsPage() {
 
   // --- STATE FILTER SIDEBAR ---
   const [activeFilters, setActiveFilters] = useState({
-    category: "Semua Kategori",
+    category: "Semua Bidang",
     districts: [],
     workPolicy: [],
     lastUpdated: "",
@@ -371,11 +375,11 @@ export default function InternshipsPage() {
 
   // --- EXTRACT CATEGORIES (DYNAMIC) ---
   const availableCategories = useMemo(() => {
-    if (!allInternships.length) return ["Semua Kategori"];
+    if (!allInternships.length) return ["Semua Bidang"];
     const uniqueCats = [
       ...new Set(allInternships.map((item) => item.category).filter(Boolean)),
     ].sort();
-    return ["Semua Kategori", ...uniqueCats];
+    return ["Semua Bidang", ...uniqueCats];
   }, [allInternships]);
 
   // --- 2. UPDATE LIST KECAMATAN ---
@@ -419,7 +423,7 @@ export default function InternshipsPage() {
       );
     }
 
-    if (activeFilters.category && activeFilters.category !== "Semua Kategori") {
+    if (activeFilters.category && activeFilters.category !== "Semua Bidang") {
       result = result.filter((job) => job.category === activeFilters.category);
     }
 
@@ -688,7 +692,7 @@ export default function InternshipsPage() {
                     setSearchTerm("");
                     setLocationValue("");
                     setActiveFilters({
-                      category: "Semua Kategori",
+                      category: "Semua Bidang",
                       districts: [],
                       workPolicy: [],
                       lastUpdated: "",
@@ -696,7 +700,7 @@ export default function InternshipsPage() {
                   }}
                   className="text-orange-600 mt-2 dark:text-orange-400"
                 >
-                  Reset Filter
+                  Reset
                 </Button>
               </div>
             )}
@@ -707,6 +711,8 @@ export default function InternshipsPage() {
                   key={job.id}
                   className="group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer h-full flex flex-col dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50"
                 >
+                  {/* ... (Bagian Header Card, Title, Company Info tetap sama) ... */}
+
                   <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
 
                   <CardContent className="pl-6 md:pl-7 flex flex-col h-full relative">
@@ -715,7 +721,7 @@ export default function InternshipsPage() {
                       className="absolute inset-0 z-10"
                     />
 
-                    {/* Header Card */}
+                    {/* Header Card (Title & Salary) */}
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-3 relative z-20 pointer-events-none gap-1 sm:gap-0">
                       <div className="pr-4">
                         {job.category && (
@@ -815,25 +821,99 @@ export default function InternshipsPage() {
 
                     <div className="border-t border-gray-100 my-1 dark:border-slate-800"></div>
 
-                    {/* Footer Card */}
+                    {/* --- FOOTER CARD DIPERBARUI --- */}
                     <div className="flex justify-between items-center mt-3 relative z-30">
                       <div className="flex flex-wrap items-center gap-2 justify-between">
-                        <div className="flex items-center gap-2">
-                          {job.is_hot && (
-                            <span className="text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded-sm font-bold uppercase tracking-wide dark:bg-red-900/30 dark:text-red-300">
-                              HOT
-                            </span>
-                          )}
-                          {job.is_hiring && (
-                            <div className="flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-sm text-[10px] font-bold dark:bg-green-900/30 dark:text-green-300 dark:border-green-800">
-                              <ClipboardList className="w-3 h-3" />
-                              <span className="hidden sm:inline">
-                                Aktif Merekrut
+                        {/* Fitur Statistik Pelamar (Hover Badge) */}
+                        {job.quota !== undefined && job.quota !== null && (
+                          <div className="group/stats relative flex items-center justify-center">
+                            {/* Tampilan Angka Sederhana */}
+                            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 border border-gray-200 text-[11px] font-semibold text-gray-500 cursor-help hover:bg-gray-100 hover:text-gray-700 transition-colors dark:bg-slate-800 dark:border-slate-700 dark:text-gray-400 dark:hover:bg-slate-700 dark:hover:text-gray-200">
+                              <Users className="w-3 h-3" />
+                              <span>
+                                {job.total_applicants || 0} /{" "}
+                                {job.total_hired || 0} / {job.quota || 0}
                               </span>
+                            </div>
+
+                            {/* Badge Detail (Muncul saat Hover) */}
+                            <div className="absolute bottom-full left-0 mb-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in zoom-in-95 duration-200">
+                              <div className="bg-white border border-gray-200 rounded-lg shadow-xl p-3 text-xs space-y-2 dark:bg-slate-900 dark:border-slate-700">
+                                <h4 className="font-bold text-gray-900 dark:text-gray-100 border-b border-gray-100 pb-1 dark:border-slate-800 mb-2">
+                                  Statistik Pelamar
+                                </h4>
+
+                                <div className="flex justify-between items-center">
+                                  <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
+                                    <Users className="w-3 h-3 text-blue-500" />{" "}
+                                    Sedang Proses
+                                  </span>
+                                  <span className="font-bold text-gray-900 dark:text-white">
+                                    {job.total_applicants}
+                                  </span>
+                                </div>
+
+                                <div className="flex justify-between items-center">
+                                  <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
+                                    <UserCheck className="w-3 h-3 text-green-500" />{" "}
+                                    Sudah Diterima
+                                  </span>
+                                  <span className="font-bold text-gray-900 dark:text-white">
+                                    {job.total_hired}
+                                  </span>
+                                </div>
+
+                                <div className="flex justify-between items-center">
+                                  <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
+                                    <Target className="w-3 h-3 text-orange-500" />{" "}
+                                    Total Kuota
+                                  </span>
+                                  <span className="font-bold text-gray-900 dark:text-white">
+                                    {job.quota}
+                                  </span>
+                                </div>
+
+                                {/* Progress Bar Sederhana */}
+                                <div className="pt-1">
+                                  <div className="w-full bg-gray-100 rounded-full h-1.5 dark:bg-slate-800">
+                                    <div
+                                      className="bg-green-500 h-1.5 rounded-full"
+                                      style={{
+                                        width: `${Math.min(
+                                          ((job.total_hired || 0) /
+                                            (job.quota || 1)) *
+                                            100,
+                                          100
+                                        )}%`,
+                                      }}
+                                    ></div>
+                                  </div>
+                                  <p className="text-[10px] text-right text-gray-400 mt-1">
+                                    {job.quota - job.total_hired > 0
+                                      ? `${
+                                          job.quota - job.total_hired
+                                        } kuota tersisa`
+                                      : "Kuota Penuh"}
+                                  </p>
+                                </div>
+                              </div>
+                              {/* Segitiga Panah Tooltip */}
+                              <div className="w-2.5 h-2.5 bg-white border-r border-b border-gray-200 transform rotate-45 absolute left-4 -bottom-1 dark:bg-slate-900 dark:border-slate-700"></div>
+                            </div>
+                          </div>
+                        )}
+                        {/* Akhir Fitur Statistik */}
+
+                        <div className="flex items-center gap-2">
+                          {job.is_hiring && (
+                            <div className="hidden sm:flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-sm text-[10px] font-bold dark:bg-green-900/30 dark:text-green-300 dark:border-green-800">
+                              <ClipboardList className="w-3 h-3" />
+                              <span>Aktif</span>
                             </div>
                           )}
                         </div>
                       </div>
+
                       <div className="flex items-center gap-3">
                         <span className="text-[10px] md:text-[11px] text-gray-400 font-medium dark:text-gray-500">
                           {getTimeAgo(job.posted_at)}
@@ -847,6 +927,7 @@ export default function InternshipsPage() {
                         </Button>
                       </div>
                     </div>
+                    {/* --------------------------- */}
                   </CardContent>
                 </Card>
               ))}

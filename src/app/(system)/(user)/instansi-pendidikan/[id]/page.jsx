@@ -929,7 +929,7 @@ export default function CompanyDetailPage({ params }) {
                     {company.internship_stats.active_interns}
                   </div>
                   <div className="text-[10px] text-green-700 uppercase font-medium">
-                    Sedang Magang
+                    Magang
                   </div>
                 </div>
               </CardContent>

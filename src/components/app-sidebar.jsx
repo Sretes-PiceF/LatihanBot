@@ -77,7 +77,7 @@ const ROLE_BASED_MENUS = {
     items: [
       { title: "Lowongan", url: "/lowongan", icon: Search },
       { title: "Tempat Magang", url: "/tempat-magang", icon: Briefcase },
-      { title: "Pendaftaran Saya", url: "/pendaftaran-saya", icon: FileText },
+      { title: "Pengajuan Saya", url: "/pendaftaran-saya", icon: FileText },
     ],
   },
   industri: {

@@ -262,7 +262,7 @@ export default function InternshipDetailPage({ params }) {
                           onClick={handleApplyClick}
                           className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold px-8 shadow-md transition-all"
                         >
-                          Daftar Sekarang
+                          Ajukan Magang
                         </Button>
                       </div>
                     </div>
@@ -609,7 +609,7 @@ export default function InternshipDetailPage({ params }) {
           onClick={handleApplyClick}
           className="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold h-12 rounded-lg shadow-lg shadow-orange-100 dark:shadow-none"
         >
-          Daftar Sekarang
+          Ajukan Magang
         </Button>
       </div>
     </div>
