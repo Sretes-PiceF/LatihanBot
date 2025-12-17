@@ -19,10 +19,7 @@ export default function RootLayout({ children }) {
     <html>
       <body>
         <ClientGate>
-          <ThemeProvider>
-            {children}
-            <Footer />
-          </ThemeProvider>
+          {children}
         </ClientGate>
       </body>
     </html>
