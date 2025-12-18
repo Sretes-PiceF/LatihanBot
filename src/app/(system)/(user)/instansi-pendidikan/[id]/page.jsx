@@ -7,8 +7,6 @@ import {
   MapPin,
   Globe,
   CheckCircle2,
-  Briefcase,
-  Users,
   Building2,
   Share2,
   Clock,
@@ -22,12 +20,13 @@ import {
   ExternalLink,
   PenLine,
   X,
-  Heart,
   MessageCircle,
   Bookmark,
   ChevronLeft,
   ChevronRight,
-  Zap, // Icon baru untuk "Aktif Merekrut"
+  Users,
+  Target,
+  ClipboardList,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -54,7 +53,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 
-// Import Component Dialog Login
+// Pastikan komponen ini ada di project Anda, atau hapus jika belum ada
 import { LoginDialog } from "@/components/LoginDialog";
 
 export default function CompanyDetailPage({ params }) {
@@ -64,7 +63,7 @@ export default function CompanyDetailPage({ params }) {
   const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // STATE INTERAKSI
+  // --- STATE INTERAKSI ---
   const [isFavorited, setIsFavorited] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hoverRating, setHoverRating] = useState(0);
@@ -75,21 +74,31 @@ export default function CompanyDetailPage({ params }) {
     rating: 0,
   });
 
-  // STATE SLIDESHOW / LIGHTBOX
-  const galleryImages = [1, 2, 3, 4, 5].map(
-    (i) => `https://picsum.photos/800/600?random=${parseInt(id || "0") + i}`
-  );
+  // --- LOGIC GALERI GAMBAR (Dengan Title/Filename) ---
+  // Menggunakan Array of Objects
+  const galleryImages = [1, 2, 3, 4, 5].map((i) => ({
+    src: `https://picsum.photos/800/600?random=${parseInt(id || "0") + i}`,
+    // Simulasi: Gambar ganjil punya judul, genap tidak (pakai filename)
+    title: i % 2 !== 0 ? `Dokumentasi Kegiatan Batch ${i}` : null,
+    filename: `IMG_2023_EVENT_${i}.jpg`,
+  }));
+
+  const getImageTitle = (img) => {
+    return img.title || img.filename;
+  };
+
+  // --- STATE LIGHTBOX ---
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
-  // STATE DIALOG
+  // --- STATE DIALOG ---
   const [isLoginDialogOpen, setIsLoginDialogOpen] = useState(false);
   const [isContactDialogOpen, setIsContactDialogOpen] = useState(false);
 
-  // --- LOGIKA AUTENTIKASI ---
+  // --- AUTH CHECK ---
   const checkAuth = () => {
     if (typeof window !== "undefined") {
-      const user = localStorage.getItem("user");
+      const user = localStorage.getItem("session_user");
       if (!user) {
         setIsLoginDialogOpen(true);
         return false;
@@ -99,19 +108,17 @@ export default function CompanyDetailPage({ params }) {
     return false;
   };
 
-  // HANDLER: FAVORIT / LIKE
+  // --- HANDLERS ---
   const handleFavorite = () => {
     if (!checkAuth()) return;
     setIsFavorited(!isFavorited);
   };
 
-  // HANDLER: BUKA DIALOG HUBUNGI KAMI
   const handleOpenContact = () => {
     if (!checkAuth()) return;
     setIsContactDialogOpen(true);
   };
 
-  // HANDLER: KIRIM PESAN
   const handleSendMessage = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -130,7 +137,52 @@ export default function CompanyDetailPage({ params }) {
     router.push(`/lowongan/${jobId}`);
   };
 
-  // --- LOGIKA SLIDESHOW ---
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    if (!checkAuth()) return;
+
+    if (reviewForm.rating === 0) {
+      alert("Mohon berikan rating bintang terlebih dahulu.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    // Simulasi tambah review
+    const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+    const newReview = {
+      id: Date.now(),
+      name: reviewForm.name || storedUser.name || "Pengguna Baru",
+      role: reviewForm.role || "Magang",
+      rating: reviewForm.rating,
+      date: "Baru saja",
+      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(
+        reviewForm.name || storedUser.name || "U"
+      )}&background=random`,
+      comment: reviewForm.comment,
+    };
+
+    setCompany((prev) => {
+      const updatedReviews = [newReview, ...prev.reviews];
+      const newTotalReviews = prev.total_reviews + 1;
+      const totalRating = updatedReviews.reduce((sum, r) => sum + r.rating, 0);
+      const newAvgRating = (totalRating / newTotalReviews).toFixed(1);
+
+      return {
+        ...prev,
+        reviews: updatedReviews,
+        total_reviews: newTotalReviews,
+        rating: newAvgRating,
+      };
+    });
+
+    setReviewForm({ name: "", role: "", comment: "", rating: 0 });
+    setHoverRating(0);
+    setIsSubmitting(false);
+  };
+
+  // --- LIGHTBOX CONTROLS ---
   const openLightbox = (index) => {
     setLightboxIndex(index);
     setIsLightboxOpen(true);
@@ -171,56 +223,12 @@ export default function CompanyDetailPage({ params }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isLightboxOpen, nextImage, prevImage]);
 
-  const handleSubmitReview = async (e) => {
-    e.preventDefault();
-    if (!checkAuth()) return;
-
-    if (reviewForm.rating === 0) {
-      alert("Mohon berikan rating bintang terlebih dahulu.");
-      return;
-    }
-
-    setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
-    const newReview = {
-      id: Date.now(),
-      name: reviewForm.name || storedUser.name || "Pengguna",
-      role: reviewForm.role || "Magang",
-      rating: reviewForm.rating,
-      date: "Baru saja",
-      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(
-        reviewForm.name || storedUser.name || "A"
-      )}&background=random`,
-      comment: reviewForm.comment,
-    };
-
-    setCompany((prev) => {
-      const updatedReviews = [newReview, ...prev.reviews];
-      const newTotalReviews = prev.total_reviews + 1;
-      const totalRating = updatedReviews.reduce((sum, r) => sum + r.rating, 0);
-      const newAvgRating = (totalRating / newTotalReviews).toFixed(1);
-
-      return {
-        ...prev,
-        reviews: updatedReviews,
-        total_reviews: newTotalReviews,
-        rating: newAvgRating,
-      };
-    });
-
-    setReviewForm({ name: "", role: "", comment: "", rating: 0 });
-    setHoverRating(0);
-    setIsSubmitting(false);
-  };
-
-  // --- FETCH DATA ---
+  // --- DATA FETCHING ---
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true);
-
+        // Simulasi fetch API
         const [orgRes, jobRes] = await Promise.all([
           fetch("/api/organization"),
           fetch(`/api/interships?organization_id=${id}`),
@@ -245,7 +253,7 @@ export default function CompanyDetailPage({ params }) {
             type: foundOrg.type,
             description:
               foundOrg.description ||
-              `Deskripsi lengkap mengenai ${foundOrg.name} belum tersedia saat ini.`,
+              `Deskripsi lengkap mengenai ${foundOrg.name} belum tersedia.`,
             logo_url:
               foundOrg.logo ||
               `https://ui-avatars.com/api/?name=${foundOrg.name}&background=random`,
@@ -262,18 +270,28 @@ export default function CompanyDetailPage({ params }) {
                 address: addr.detail,
               })) || [],
             internship_stats: {
-              total_alumni: foundOrg.total_alumni || 0,
-              active_interns: foundOrg.total_active_interns || 0,
+              total_alumni: foundOrg.total_alumni || 120,
+              active_interns: foundOrg.total_active_interns || 15,
+              total_submissions: foundOrg.total_submissions || 450,
               hiring_rate: "Tinggi",
             },
-            jobs: relatedJobs.map((job) => ({
+            // Mapping Jobs dengan data Dummy untuk Statistik Pelamar
+            jobs: relatedJobs.map((job, idx) => ({
               id: job.id,
               title: job.title,
               type: job.location_type || "Onsite",
               location: job.work_location,
               salary: job.stipend || "Gaji Tidak Ditampilkan",
-              posted_at: "11 jam yang lalu", // Hardcoded untuk simulasi visual sesuai gambar
+              posted_at: "2 hari yang lalu",
               is_hot: job.is_hot,
+              is_premium: job.is_premium,
+              is_hiring: job.is_hiring,
+              category: job.category || "Technology",
+              skills: job.skills_required || ["Skill A", "Skill B"],
+              // --- DATA STATISTIK DUMMY UNTUK UI ---
+              quota: 5 + idx,
+              total_hired: Math.floor(Math.random() * 3),
+              total_applicants: 50 + Math.floor(Math.random() * 100),
             })),
             intern_policy: {
               work_system:
@@ -288,14 +306,14 @@ export default function CompanyDetailPage({ params }) {
             reviews: [
               {
                 id: 1,
-                name: "Alumni Magang 1",
-                role: "Bekas Magang",
+                name: "Budi Santoso",
+                role: "Frontend Intern",
                 rating: 5,
                 date: "1 bulan lalu",
                 avatar:
-                  "https://ui-avatars.com/api/?name=Alumni+1&background=random",
+                  "https://ui-avatars.com/api/?name=Budi+S&background=random",
                 comment:
-                  "Pengalaman yang sangat berharga magang di sini. Mentor sangat membantu.",
+                  "Mentor sangat suportif dan lingkungan kerjanya nyaman banget untuk belajar.",
               },
             ],
           };
@@ -304,7 +322,7 @@ export default function CompanyDetailPage({ params }) {
           setCompany(null);
         }
       } catch (err) {
-        console.error("Error fetching company details:", err);
+        console.error("Error fetching data:", err);
       } finally {
         setLoading(false);
       }
@@ -599,19 +617,25 @@ export default function CompanyDetailPage({ params }) {
                   </CardHeader>
                   <CardContent>
                     <div className="grid grid-cols-3 gap-2">
-                      {galleryImages.map((imgSrc, index) => (
+                      {galleryImages.map((imgItem, index) => (
                         <div
                           key={index}
                           className="aspect-video bg-gray-100 rounded-md overflow-hidden relative group cursor-pointer"
                           onClick={() => openLightbox(index)}
                         >
                           <img
-                            src={imgSrc}
-                            alt={`Gallery ${index}`}
+                            src={imgItem.src}
+                            alt={getImageTitle(imgItem)}
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                           />
-                          <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                            <ExternalLink className="w-6 h-6 text-white drop-shadow-md" />
+                          {/* OVERLAY DENGAN JUDUL SAAT HOVER */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center">
+                            <ExternalLink className="w-8 h-8 text-white mb-2 drop-shadow-md" />
+                            <div className="absolute bottom-0 left-0 w-full p-3 text-left">
+                              <p className="text-white text-xs md:text-sm font-medium line-clamp-2 drop-shadow-md">
+                                {getImageTitle(imgItem)}
+                              </p>
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -620,7 +644,7 @@ export default function CompanyDetailPage({ params }) {
                 </Card>
               </TabsContent>
 
-              {/* TAB: JOBS (YANG DIPERBARUI SESUAI GAMBAR) */}
+              {/* TAB: JOBS */}
               <TabsContent
                 value="jobs"
                 className="space-y-4 animate-in fade-in-50 duration-300"
@@ -637,16 +661,16 @@ export default function CompanyDetailPage({ params }) {
                       onClick={() => handleViewJob(job.id)}
                       className="group relative border border-gray-200 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden"
                     >
-                      {/* Left Accent Border (Optional, like Glints usually has) */}
+                      {/* Left Accent Border */}
                       <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-orange-500 rounded-l-lg"></div>
 
                       <CardContent className="p-5 pl-7">
                         {/* Header: Category & Salary */}
                         <div className="flex justify-between items-start mb-2">
                           <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                            TECHNOLOGY
+                            {job.category}
                           </span>
-                          <span className="text-sm font-semibold text-gray-400">
+                          <span className="text-sm font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
                             {job.salary}
                           </span>
                         </div>
@@ -658,73 +682,132 @@ export default function CompanyDetailPage({ params }) {
 
                         {/* Badges Row */}
                         <div className="flex flex-wrap gap-2 mb-4">
-                          {/* Premium Badge (Yellow) */}
-                          <Badge className="bg-[#FFF8E1] hover:bg-[#FFF8E1] text-[#F59E0B] border border-[#F59E0B]/30 rounded-md font-medium text-xs px-2 py-0.5">
-                            Premium
-                          </Badge>
+                          {job.is_premium && (
+                            <Badge className="bg-[#FFF8E1] hover:bg-[#FFF8E1] text-[#F59E0B] border border-[#F59E0B]/30 rounded-md font-medium text-xs px-2 py-0.5">
+                              Premium
+                            </Badge>
+                          )}
 
-                          {/* Onsite Badge (Green) */}
                           <Badge className="bg-[#ECFDF5] hover:bg-[#ECFDF5] text-[#10B981] border border-[#10B981]/30 rounded-md font-medium text-xs px-2 py-0.5 flex items-center gap-1">
-                            <BookIconWrapper /> {job.type}
+                            <Laptop className="w-3 h-3" /> {job.type}
                           </Badge>
 
-                          {/* Skill Badges (Gray) */}
-                          <Badge
-                            variant="outline"
-                            className="text-gray-500 bg-gray-50 border-gray-200 rounded-md font-normal text-xs"
-                          >
-                            REST API
-                          </Badge>
-                          <Badge
-                            variant="outline"
-                            className="text-gray-500 bg-gray-50 border-gray-200 rounded-md font-normal text-xs"
-                          >
-                            +4
-                          </Badge>
+                          {job.skills &&
+                            job.skills.slice(0, 3).map((skill, i) => (
+                              <Badge
+                                key={i}
+                                variant="outline"
+                                className="text-gray-500 bg-gray-50 border-gray-200 rounded-md font-normal text-xs"
+                              >
+                                {skill}
+                              </Badge>
+                            ))}
                         </div>
-
-                        {/* Company Info Row */}
-                        {/* <div className="flex items-center gap-3 mb-6">
-                          <Avatar className="h-10 w-10 rounded-lg border border-gray-100">
-                            <AvatarImage src={company.logo_url} />
-                            <AvatarFallback>CO</AvatarFallback>
-                          </Avatar>
-                          <div className="flex flex-col">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-bold text-sm text-gray-900">
-                                {company.name}
-                              </span>
-                              {company.is_verified && (
-                                <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 fill-white" />
-                              )}
-                            </div>
-                            <div className="text-xs text-gray-500 flex items-center gap-1">
-                              <MapPin className="w-3 h-3 text-gray-400" />
-                              {job.location}
-                            </div>
-                          </div>
-                        </div> */}
 
                         <Separator className="bg-gray-100 mb-3" />
 
-                        {/* Footer: Hot, Aktif, Time, Bookmark */}
-                        <div className="flex items-center justify-end">
-                          {/* <div className="flex items-center gap-3">
-                            {job.is_hot && (
-                              <Badge className="bg-red-50 text-red-500 hover:bg-red-50 border-0 rounded-sm font-bold text-[10px] px-1.5">
-                                HOT
-                              </Badge>
+                        {/* Footer Card */}
+                        <div className="flex justify-between items-center mt-3">
+                          <div className="flex flex-wrap items-center gap-2 justify-between">
+                            {/* --- STATISTIK PELAMAR (HOVER BADGE) --- */}
+                            {job.quota !== undefined && (
+                              <div className="group/stats relative flex items-center justify-center">
+                                {/* Tampilan Angka Sederhana */}
+                                <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 border border-gray-200 text-[11px] font-semibold text-gray-500 cursor-help hover:bg-gray-100 hover:text-gray-700 transition-colors">
+                                  <Users className="w-3 h-3" />
+                                  <span>
+                                    {job.total_applicants} / {job.total_hired} /{" "}
+                                    {job.quota}
+                                  </span>
+                                </div>
+
+                                {/* Badge Detail (Muncul saat Hover) */}
+                                <div className="absolute bottom-full left-0 mb-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in zoom-in-95 duration-200">
+                                  <div className="bg-white border border-gray-200 rounded-lg shadow-xl p-3 text-xs space-y-2">
+                                    <h4 className="font-bold text-gray-900 border-b border-gray-100 pb-1 mb-2">
+                                      Statistik Pelamar
+                                    </h4>
+
+                                    <div className="flex justify-between items-center">
+                                      <span className="flex items-center gap-1.5 text-gray-500">
+                                        <Users className="w-3 h-3 text-blue-500" />{" "}
+                                        Sedang Proses
+                                      </span>
+                                      <span className="font-bold text-gray-900">
+                                        {job.total_applicants}
+                                      </span>
+                                    </div>
+
+                                    <div className="flex justify-between items-center">
+                                      <span className="flex items-center gap-1.5 text-gray-500">
+                                        <UserCheck className="w-3 h-3 text-green-500" />{" "}
+                                        Sudah Diterima
+                                      </span>
+                                      <span className="font-bold text-gray-900">
+                                        {job.total_hired}
+                                      </span>
+                                    </div>
+
+                                    <div className="flex justify-between items-center">
+                                      <span className="flex items-center gap-1.5 text-gray-500">
+                                        <Target className="w-3 h-3 text-orange-500" />{" "}
+                                        Total Kuota
+                                      </span>
+                                      <span className="font-bold text-gray-900">
+                                        {job.quota}
+                                      </span>
+                                    </div>
+
+                                    {/* Progress Bar Sederhana */}
+                                    <div className="pt-1">
+                                      <div className="w-full bg-gray-100 rounded-full h-1.5">
+                                        <div
+                                          className="bg-green-500 h-1.5 rounded-full"
+                                          style={{
+                                            width: `${Math.min(
+                                              ((job.total_hired || 0) /
+                                                (job.quota || 1)) *
+                                                100,
+                                              100
+                                            )}%`,
+                                          }}
+                                        ></div>
+                                      </div>
+                                      <p className="text-[10px] text-right text-gray-400 mt-1">
+                                        {job.quota - job.total_hired > 0
+                                          ? `${
+                                              job.quota - job.total_hired
+                                            } slot tersisa`
+                                          : "Kuota Penuh"}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  {/* Segitiga Panah Tooltip */}
+                                  <div className="w-2.5 h-2.5 bg-white border-r border-b border-gray-200 transform rotate-45 absolute left-4 -bottom-1"></div>
+                                </div>
+                              </div>
                             )}
-                            <Badge className="bg-green-50 text-green-700 hover:bg-green-50 border border-green-200 rounded-md font-semibold text-[11px] px-2 py-0.5 flex items-center gap-1">
-                              <Zap className="w-3 h-3 fill-green-700" /> Aktif
-                              Merekrut
-                            </Badge>
-                          </div> */}
-                          <div className="flex items-center gap-4">
-                            <span className="text-xs text-gray-400 font-medium">
+                            {/* ------------------------------------------- */}
+
+                            {job.is_hiring && (
+                              <div className="hidden sm:flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-sm text-[10px] font-bold">
+                                <ClipboardList className="w-3 h-3" />
+                                <span>Aktif</span>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <span className="text-[10px] md:text-[11px] text-gray-400 font-medium">
                               {job.posted_at}
                             </span>
-                            <Bookmark className="w-5 h-5 text-gray-400 cursor-pointer hover:text-gray-600" />
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 text-gray-400 hover:text-orange-500 hover:bg-orange-50 p-0 rounded-full transition-colors"
+                            >
+                              <Bookmark className="w-5 h-5" />
+                            </Button>
                           </div>
                         </div>
                       </CardContent>
@@ -910,26 +993,40 @@ export default function CompanyDetailPage({ params }) {
           {/* RIGHT COLUMN */}
           <div className="lg:col-span-1 space-y-6">
             <Card className="border-gray-200 shadow-sm">
-              <CardHeader className="pb-3 border-b border-gray-100">
+              <CardHeader className="border-b border-gray-100">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-orange-500" /> Riwayat
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pt-4 grid grid-cols-2 gap-4">
-                <div className="text-center p-2 bg-gray-50 rounded-lg">
-                  <div className="text-xl font-bold text-gray-800">
-                    {company.internship_stats.total_alumni}
+
+              <CardContent className="pt-4 grid grid-cols-3 gap-3">
+                {/* Pengajuan */}
+                <div className="text-center p-3 bg-blue-50 rounded-lg">
+                  <div className="text-xl font-bold text-blue-600">
+                    {company.internship_stats.total_submissions}
                   </div>
-                  <div className="text-[10px] text-gray-500 uppercase font-medium">
-                    Alumni
+                  <div className="text-[10px] text-blue-700 uppercase font-medium">
+                    Pengajuan
                   </div>
                 </div>
-                <div className="text-center p-2 bg-green-50 rounded-lg">
+
+                {/* Sedang Magang */}
+                <div className="text-center p-3 bg-green-50 rounded-lg">
                   <div className="text-xl font-bold text-green-600">
                     {company.internship_stats.active_interns}
                   </div>
                   <div className="text-[10px] text-green-700 uppercase font-medium">
                     Magang
+                  </div>
+                </div>
+
+                {/* Alumni */}
+                <div className="text-center p-3 bg-gray-100 rounded-lg">
+                  <div className="text-xl font-bold text-gray-800">
+                    {company.internship_stats.total_alumni}
+                  </div>
+                  <div className="text-[10px] text-gray-600 uppercase font-medium">
+                    Alumni
                   </div>
                 </div>
               </CardContent>
@@ -953,7 +1050,7 @@ export default function CompanyDetailPage({ params }) {
                     </p>
                   </div>
                 </div>
-                {/* Sisanya kebijakan lainnya... */}
+
                 <div className="flex items-start gap-3">
                   <div className="bg-purple-50 p-2 rounded-lg text-purple-600">
                     <Clock className="w-4 h-4" />
@@ -993,15 +1090,27 @@ export default function CompanyDetailPage({ params }) {
         </div>
       </div>
 
-      {/* --- LIGHTBOX --- */}
+      {/* --- LIGHTBOX (Dengan Judul di Atas) --- */}
       {isLightboxOpen && (
         <div
           className="fixed inset-0 z-[9999] flex flex-col bg-black/95 backdrop-blur-sm animate-in fade-in duration-300"
           onClick={closeLightbox}
         >
-          <div className="absolute top-4 right-4 z-50">
+          {/* HEADER LIGHTBOX: JUDUL & TOMBOL CLOSE */}
+          <div className="absolute top-0 left-0 w-full p-4 z-50 flex justify-between items-start bg-gradient-to-b from-black/60 to-transparent pointer-events-none">
+            <div className="pointer-events-auto pl-2">
+              <h3 className="text-white font-bold text-lg md:text-xl drop-shadow-lg leading-tight">
+                {getImageTitle(galleryImages[lightboxIndex])}
+              </h3>
+              <p className="text-gray-300 text-xs mt-0.5">
+                {galleryImages[lightboxIndex].title
+                  ? "Judul Galeri"
+                  : "Nama File"}
+              </p>
+            </div>
+
             <button
-              className="p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+              className="p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors pointer-events-auto"
               onClick={closeLightbox}
             >
               <X className="w-8 h-8" />
@@ -1018,8 +1127,8 @@ export default function CompanyDetailPage({ params }) {
 
             <div className="relative w-full h-full p-4 md:p-12 flex items-center justify-center">
               <img
-                src={galleryImages[lightboxIndex]}
-                alt={`View ${lightboxIndex}`}
+                src={galleryImages[lightboxIndex].src}
+                alt={getImageTitle(galleryImages[lightboxIndex])}
                 className="max-w-full max-h-full object-contain rounded-sm shadow-2xl animate-in zoom-in-95 duration-300 select-none"
                 onClick={(e) => e.stopPropagation()}
               />
@@ -1037,7 +1146,7 @@ export default function CompanyDetailPage({ params }) {
             className="h-24 md:h-28 w-full bg-black/80 flex items-center justify-center gap-2 overflow-x-auto px-4 py-2 shrink-0 scrollbar-hide border-t border-white/10"
             onClick={(e) => e.stopPropagation()}
           >
-            {galleryImages.map((img, idx) => (
+            {galleryImages.map((imgItem, idx) => (
               <div
                 key={idx}
                 onClick={() => setLightboxIndex(idx)}
@@ -1048,8 +1157,8 @@ export default function CompanyDetailPage({ params }) {
                 }`}
               >
                 <img
-                  src={img}
-                  alt={`Thumb ${idx}`}
+                  src={imgItem.src}
+                  alt={getImageTitle(imgItem)}
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -1119,24 +1228,5 @@ export default function CompanyDetailPage({ params }) {
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-// Komponen Kecil untuk Icon Buku (Opsional)
-function BookIconWrapper() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="12"
-      height="12"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-    </svg>
   );
 }
