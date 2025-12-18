@@ -59,14 +59,14 @@ const FilterContent = ({
 }) => {
   return (
     <div className="space-y-4">
-      {/* 1. Kategori / Industri */}
+      {/* 1. Bidang / Industri */}
       <div className="border-b border-gray-200 dark:border-slate-800 transition-colors">
         <button
           onClick={() => toggleSection("category")}
           className="w-full flex justify-between items-center py-4 hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors"
         >
           <span className="font-semibold text-gray-700 text-[15px] dark:text-gray-200">
-            Kategori Industri
+            Bidang Usaha
           </span>
           {openSections.category ? (
             <ChevronUp className="w-4 h-4 text-gray-400 dark:text-slate-500" />
@@ -78,7 +78,7 @@ const FilterContent = ({
         {openSections.category && (
           <div className="pb-5 pt-0">
             <Select
-              value={activeFilters.category || "Semua Kategori"}
+              value={activeFilters.category || "Semua Bidang"}
               onValueChange={(val) =>
                 handleFilterChange("category", val, true, true)
               }
@@ -236,7 +236,7 @@ export default function OrganizationPage() {
 
   // State Nilai Filter Aktif
   const [activeFilters, setActiveFilters] = useState({
-    category: "Semua Kategori",
+    category: "Semua Bidang",
     type: [],
     policy: [],
     districts: [],
@@ -369,11 +369,11 @@ export default function OrganizationPage() {
   }, []);
 
   const availableCategories = useMemo(() => {
-    if (!allOrganizations.length) return ["Semua Kategori"];
+    if (!allOrganizations.length) return ["Semua Bidang"];
     const uniqueCats = [
       ...new Set(allOrganizations.map((item) => item.industry).filter(Boolean)),
     ].sort();
-    return ["Semua Kategori", ...uniqueCats];
+    return ["Semua Bidang", ...uniqueCats];
   }, [allOrganizations]);
 
   const locationOptions = useMemo(() => {
@@ -406,7 +406,7 @@ export default function OrganizationPage() {
       );
     }
 
-    if (activeFilters.category && activeFilters.category !== "Semua Kategori") {
+    if (activeFilters.category && activeFilters.category !== "Semua Bidang") {
       result = result.filter((org) => org.industry === activeFilters.category);
     }
 
@@ -576,7 +576,7 @@ export default function OrganizationPage() {
                     setSearchTerm("");
                     setLocationValue("");
                     setActiveFilters({
-                      category: "Semua Kategori",
+                      category: "Semua Bidang",
                       type: [],
                       policy: [],
                       districts: [],
@@ -622,7 +622,7 @@ export default function OrganizationPage() {
                     setSearchTerm("");
                     setLocationValue("");
                     setActiveFilters({
-                      category: "Semua Kategori",
+                      category: "Semua Bidang",
                       type: [],
                       policy: [],
                       districts: [],
