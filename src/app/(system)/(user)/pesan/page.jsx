@@ -123,7 +123,7 @@ export default function InboxPage() {
   };
 
   return (
-    <div className="flex w-full bg-white dark:bg-black border border-gray-200 dark:border-gray-800 overflow-hidden h-[calc(100vh-3.5rem)] md:h-[calc(100vh-4rem)] rounded-none md:rounded-2xl shadow-sm transition-colors duration-300">
+    <div className="flex w-full bg-white dark:bg-black border border-gray-200 dark:border-gray-800 overflow-hidden h-[calc(100vh-3.5rem)] md:h-[calc(100vh-4rem)] rounded-none shadow-sm transition-colors duration-300">
         
         {/* ================= KOLOM 1: NAVIGASI ================= */}
         <div className="hidden lg:flex flex-col w-[240px] border-r border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 h-full shrink-0">
