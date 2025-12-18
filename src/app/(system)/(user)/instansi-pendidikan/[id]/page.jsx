@@ -980,7 +980,7 @@ export default function CompanyDetailPage({ params }) {
                           ))}
                         </div>
                         <p className="text-sm text-gray-700 leading-relaxed">
-                          "{review.comment}"
+                          {review.comment}
                         </p>
                       </CardContent>
                     </Card>
