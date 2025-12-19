@@ -239,17 +239,23 @@ export default function UserDashboard() {
             </div>
           </div>
 
-          {/* Progress Bar Masa Magang */}
-          <div className="md:w-1/3 bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/10">
-            <div className="flex justify-between text-sm mb-2 font-medium">
-              <span className="text-gray-300">Masa Magang</span>
-              <span className="text-[#F04E30]">{activeInternship.progress}% Selesai</span>
-            </div>
-            <Progress value={activeInternship.progress} className="h-2.5 bg-gray-700" indicatorClassName="bg-gradient-to-r from-[#F04E30] to-[#F9A01B]" />
-            <p className="text-xs text-gray-400 mt-3 leading-relaxed">
-              Jangan lupa mengisi <b>Logbook Harian</b> agar sertifikat dapat diklaim tepat waktu.
-            </p>
-          </div>
+
+<div className="md:w-1/3 bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/10">
+  <div className="flex justify-between text-sm mb-2 font-medium">
+    <span className="text-gray-300">Masa Magang</span>
+    <span className="text-[#F04E30]">{activeInternship.progress}% Selesai</span>
+  </div>
+  <Progress value={activeInternship.progress} className="h-2.5 bg-gray-700">
+    <div
+      className="bg-gradient-to-r from-[#F04E30] to-[#F9A01B] h-full transition-all"
+      style={{ width: `${activeInternship.progress}%` }}
+    />
+  </Progress>
+  <p className="text-xs text-gray-400 mt-3 leading-relaxed">
+    Jangan lupa mengisi <b>Logbook Harian</b> agar sertifikat dapat diklaim tepat waktu.
+  </p>
+</div>
+
         </div>
       </div>
 
