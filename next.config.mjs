@@ -4,20 +4,28 @@ const nextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'cdn.example.com', // <-- Tambahkan domain yang error ini
+        protocol: "https",
+        hostname: "cdn.example.com", // <-- Tambahkan domain yang error ini
       },
       {
-        protocol: 'https',
-        hostname: '*.ngrok-free.app', // Untuk gambar dari Backend Ngrok
+        protocol: "https",
+        hostname: "*.ngrok-free.app", // Untuk gambar dari Backend Ngrok
       },
       {
-        protocol: 'https',
-        hostname: 'ui-avatars.com', // Untuk fallback avatar
+        protocol: "https",
+        hostname: "ui-avatars.com", // Untuk fallback avatar
       },
       {
-        protocol: 'https',
-        hostname: 'upload.wikimedia.org', // Jika ada data mock pakai wiki
+        protocol: "https",
+        hostname: "upload.wikimedia.org", // Jika ada data mock pakai wiki
+      },
+      {
+        protocol: "https",
+        hostname: "picsum.photos",
+      },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
       },
     ],
   },

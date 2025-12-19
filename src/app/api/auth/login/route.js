@@ -1,27 +1,27 @@
-import { users } from "../../data/users";
+import { users } from "@/data/users";
+import { NextResponse } from "next/server";
 
-export default function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ message: "Method Not Allowed" });
-  }
-
-  const { email, password } = req.body;
+export async function POST(req) {
+  const { email, password } = await req.json();
 
   const user = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
 
   if (!user) {
-    return res.status(404).json({ message: "Email tidak ditemukan" });
+    return NextResponse.json(
+      { message: "Email tidak ditemukan" },
+      { status: 404 }
+    );
   }
 
   if (user.password !== password) {
-    return res.status(400).json({ message: "Password salah" });
+    return NextResponse.json({ message: "Password salah" }, { status: 400 });
   }
 
   if (!user.isActive) {
-    return res.status(403).json({ message: "Akun tidak aktif" });
+    return NextResponse.json({ message: "Akun tidak aktif" }, { status: 403 });
   }
 
-  return res.status(200).json({
+  return NextResponse.json({
     message: "Login sukses",
     user: {
       id: user.id,

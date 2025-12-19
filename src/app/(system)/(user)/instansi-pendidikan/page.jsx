@@ -46,23 +46,23 @@ const FilterContent = ({
   handleFilterChange,
   activeFilters,
   activeDistricts,
-  educationTypes, // PROP BARU: Daftar tipe pendidikan dinamis
+  educationTypes,
 }) => {
   return (
     <div className="space-y-4">
       {/* 1. Tingkat Pendidikan (DINAMIS) */}
-      <div className="border-b border-gray-200">
+      <div className="border-b border-gray-200 dark:border-gray-800">
         <button
           onClick={() => toggleSection("type")}
-          className="w-full flex justify-between items-center py-4 hover:bg-gray-50 transition-colors"
+          className="w-full flex justify-between items-center py-4 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
         >
-          <span className="font-semibold text-gray-700 text-[15px]">
+          <span className="font-semibold text-gray-700 dark:text-gray-200 text-[15px]">
             Tingkat Pendidikan
           </span>
           {openSections.type ? (
-            <ChevronUp className="w-4 h-4 text-gray-400" />
+            <ChevronUp className="w-4 h-4 text-gray-400 dark:text-gray-500" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-gray-400" />
+            <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
           )}
         </button>
         {openSections.type && (
@@ -79,9 +79,9 @@ const FilterContent = ({
                     onChange={(e) =>
                       handleFilterChange("type", item, e.target.checked)
                     }
-                    className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 cursor-pointer"
+                    className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 text-orange-600 focus:ring-orange-500 dark:focus:ring-orange-400 cursor-pointer"
                   />
-                  <span className="text-sm text-gray-600 group-hover:text-gray-900">
+                  <span className="text-sm text-gray-600 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-gray-200">
                     {item}
                   </span>
                 </label>
@@ -96,18 +96,18 @@ const FilterContent = ({
       </div>
 
       {/* 2. Filter Kecamatan */}
-      <div className="border-b border-gray-200">
+      <div className="border-b border-gray-200 dark:border-gray-800">
         <button
           onClick={() => toggleSection("districts")}
-          className="w-full flex justify-between items-center py-4 hover:bg-gray-50 transition-colors"
+          className="w-full flex justify-between items-center py-4 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
         >
-          <span className="font-semibold text-gray-700 text-[15px]">
+          <span className="font-semibold text-gray-700 dark:text-gray-200 text-[15px]">
             Kecamatan
           </span>
           {openSections.districts ? (
-            <ChevronUp className="w-4 h-4 text-gray-400" />
+            <ChevronUp className="w-4 h-4 text-gray-400 dark:text-gray-500" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-gray-400" />
+            <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
           )}
         </button>
 
@@ -130,17 +130,17 @@ const FilterContent = ({
                           e.target.checked
                         )
                       }
-                      className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 cursor-pointer"
+                      className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 text-orange-600 focus:ring-orange-500 dark:focus:ring-orange-400 cursor-pointer"
                     />
-                    <span className="text-sm text-gray-600 group-hover:text-gray-900 capitalize">
+                    <span className="text-sm text-gray-600 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-gray-200 capitalize">
                       {district.toLowerCase()}
                     </span>
                   </label>
                 ))}
               </div>
             ) : (
-              <div className="p-6 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50/50 flex flex-col items-center justify-center text-center">
-                <p className="text-xs text-gray-500 leading-relaxed">
+              <div className="p-6 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50/50 dark:bg-slate-800/50 flex flex-col items-center justify-center text-center">
+                <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
                   Pilih <strong>Kota/Kabupaten</strong> di pencarian atas untuk
                   melihat kecamatan.
                 </p>
@@ -238,7 +238,7 @@ export default function OrganizationPage() {
             {
               id: 1,
               name: "Universitas Indonesia",
-              type: "Universitas", // Ini akan diambil otomatis
+              type: "Universitas",
               status: "Pendidikan",
               logo: "/images/ui.png",
               addresses: [{ detail: "Depok, Jawa Barat" }],
@@ -249,7 +249,7 @@ export default function OrganizationPage() {
             {
               id: 2,
               name: "SMK Telkom Bandung",
-              type: "Sekolah Menengah Kejuruan", // Ini akan diambil otomatis
+              type: "Sekolah Menengah Kejuruan",
               status: "Pendidikan",
               logo: "/images/smk.png",
               addresses: [{ detail: "Bandung, Jawa Barat" }],
@@ -291,10 +291,8 @@ export default function OrganizationPage() {
   }, []);
 
   // --- LOGIKA BARU: Extract Dynamic Types ---
-  // Mengambil unique value dari field 'type' pada data yang sudah difetch
   const availableEducationTypes = useMemo(() => {
     if (!allOrganizations.length) return [];
-    // Ambil type, filter yang kosong, hapus duplikat, dan urutkan
     const types = allOrganizations
       .map((org) => org.type)
       .filter((type) => type !== null && type !== undefined && type !== "");
@@ -345,14 +343,10 @@ export default function OrganizationPage() {
       );
     }
 
-    // D. Tipe (Disesuaikan agar cocok dengan Dynamic Types)
+    // D. Tipe
     if (activeFilters.type.length > 0) {
-      // Menggunakan exact match atau includes tergantung preferensi,
-      // disini includes cukup aman, tapi bisa diganti org.type === filterType
       result = result.filter((org) =>
-        activeFilters.type.some(
-          (filterType) => org.type === filterType // Ubah ke Exact Match agar lebih presisi
-        )
+        activeFilters.type.some((filterType) => org.type === filterType)
       );
     }
 
@@ -367,16 +361,16 @@ export default function OrganizationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white font-sans pb-10">
+    <div className="min-h-screen bg-white dark:bg-slate-950 font-sans pb-10 transition-colors duration-300">
       {/* --- SEARCH BAR SECTION --- */}
-      <div className="bg-white sticky top-0 z-40 border-b border-gray-100 shadow-sm md:shadow-none md:static">
+      <div className="bg-white dark:bg-slate-900 sticky top-0 z-40 border-b border-gray-100 dark:border-gray-800 shadow-sm md:shadow-none md:static transition-colors">
         <div className="max-w-7xl mx-auto p-4 md:py-6">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-grow group">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-orange-500 transition-colors" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 w-5 h-5 group-focus-within:text-orange-500 dark:group-focus-within:text-orange-400 transition-colors" />
               <Input
                 placeholder="Cari Nama Instansi..."
-                className="pl-10 h-11 bg-gray-50 border-gray-200 focus-visible:ring-orange-500 hover:bg-white transition-all w-full"
+                className="pl-10 h-11 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-slate-700 text-gray-900 dark:text-gray-100 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus-visible:ring-orange-500 hover:bg-white dark:hover:bg-slate-750 transition-all w-full"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -389,12 +383,14 @@ export default function OrganizationPage() {
                     variant="outline"
                     role="combobox"
                     aria-expanded={openLocation}
-                    className="w-full justify-between h-11 bg-gray-50 border-gray-200 hover:bg-white text-gray-600 font-normal px-3"
+                    className="w-full justify-between h-11 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 text-gray-600 dark:text-gray-300 font-normal px-3 transition-colors"
                   >
                     <div className="flex items-center gap-2 overflow-hidden">
                       <MapPin
                         className={`w-5 h-5 flex-shrink-0 ${
-                          openLocation ? "text-orange-500" : "text-gray-400"
+                          openLocation
+                            ? "text-orange-500"
+                            : "text-gray-400 dark:text-gray-500"
                         }`}
                       />
                       <span className="truncate">
@@ -407,17 +403,22 @@ export default function OrganizationPage() {
                           : "Pilih Kota / Kabupaten"}
                       </span>
                     </div>
-                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50 dark:text-gray-400" />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                  className="w-[300px] p-0 bg-white"
+                  className="w-[300px] p-0 bg-white dark:bg-slate-900 border dark:border-slate-700"
                   align="start"
                 >
-                  <Command>
-                    <CommandInput placeholder="Cari kota..." />
-                    <CommandList>
-                      <CommandEmpty>Kota tidak ditemukan.</CommandEmpty>
+                  <Command className="dark:bg-slate-900">
+                    <CommandInput
+                      placeholder="Cari kota..."
+                      className="dark:text-gray-100 dark:placeholder:text-gray-500"
+                    />
+                    <CommandList className="dark:bg-slate-900">
+                      <CommandEmpty className="dark:text-gray-400 py-6 text-center text-sm">
+                        Kota tidak ditemukan.
+                      </CommandEmpty>
                       <CommandGroup className="max-h-[200px] overflow-y-auto">
                         {locationOptions.map((loc) => (
                           <CommandItem
@@ -432,6 +433,7 @@ export default function OrganizationPage() {
                               setLocationValue(newValue);
                               setOpenLocation(false);
                             }}
+                            className="dark:text-gray-200 dark:aria-selected:bg-slate-800"
                           >
                             <Check
                               className={cn(
@@ -444,7 +446,7 @@ export default function OrganizationPage() {
                             />
                             <div className="flex flex-col text-left">
                               <span className="font-medium">{loc.label}</span>
-                              <span className="text-[10px] text-gray-400">
+                              <span className="text-[10px] text-gray-400 dark:text-gray-500">
                                 {loc.fullLabel}
                               </span>
                             </div>
@@ -462,27 +464,29 @@ export default function OrganizationPage() {
 
       {/* --- CONTENT AREA --- */}
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-4 md:py-6">
-        <h1 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6">
+        <h1 className="text-xl md:text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4 md:mb-6">
           Instansi Pendidikan{" "}
-          <span className="text-orange-600">Terverifikasi</span>
+          <span className="text-orange-600 dark:text-orange-500">
+            Terverifikasi
+          </span>
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
           {/* --- SIDEBAR FILTER --- */}
           <aside className="hidden lg:block lg:col-span-1 sticky top-24 self-start h-fit z-10">
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm px-4">
+            <div className="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-hidden shadow-sm px-4 transition-colors">
               <FilterContent
                 openSections={openSections}
                 toggleSection={toggleSection}
                 handleFilterChange={handleFilterChange}
                 activeFilters={activeFilters}
                 activeDistricts={activeDistricts}
-                educationTypes={availableEducationTypes} // PASS PROPS DISINI
+                educationTypes={availableEducationTypes}
               />
-              <div className="p-4 border-t border-gray-100 text-center">
+              <div className="p-4 border-t border-gray-100 dark:border-gray-800 text-center">
                 <Button
                   variant="link"
-                  className="text-xs text-orange-600"
+                  className="text-xs text-orange-600 dark:text-orange-400"
                   onClick={() => {
                     setSearchTerm("");
                     setLocationValue("");
@@ -501,7 +505,7 @@ export default function OrganizationPage() {
               <Button
                 variant="outline"
                 onClick={() => setShowMobileFilter(true)}
-                className="w-full flex gap-2 border-gray-300 bg-white hover:bg-gray-50 text-gray-700"
+                className="w-full flex gap-2 border-gray-300 dark:border-gray-700 bg-white dark:bg-slate-900 hover:bg-gray-50 dark:hover:bg-slate-800 text-gray-700 dark:text-gray-200"
               >
                 <Filter className="w-4 h-4" /> Filter Organisasi
               </Button>
@@ -510,18 +514,20 @@ export default function OrganizationPage() {
             {loading && (
               <div className="text-center py-10 space-y-2">
                 <div className="animate-spin w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full mx-auto"></div>
-                <p className="text-gray-500">Memuat data instansi...</p>
+                <p className="text-gray-500 dark:text-gray-400">
+                  Memuat data instansi...
+                </p>
               </div>
             )}
 
             {!loading && filteredOrganizations.length === 0 && (
-              <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50">
-                <p className="text-gray-500">
+              <div className="text-center py-10 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-slate-900">
+                <p className="text-gray-500 dark:text-gray-400">
                   Tidak ada instansi yang sesuai kriteria pencarian.
                 </p>
                 <Button
                   variant="link"
-                  className="mt-2 text-orange-600"
+                  className="mt-2 text-orange-600 dark:text-orange-400"
                   onClick={() => {
                     setSearchTerm("");
                     setLocationValue("");
@@ -540,12 +546,12 @@ export default function OrganizationPage() {
                   href={`/instansi-pendidikan/${org.id}`}
                   className="block h-full"
                 >
-                  <Card className="group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer h-full flex flex-col">
+                  <Card className="group relative border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-lg dark:hover:shadow-slate-900/50 transition-all duration-300 rounded-xl bg-white dark:bg-slate-900 overflow-hidden cursor-pointer h-full flex flex-col">
                     <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
 
                     <CardContent className=" pl-7 flex flex-col h-full relative">
                       <div className="flex items-start gap-3 mt-auto mb-4 relative z-20 pointer-events-none">
-                        <div className="w-12 h-12 flex-shrink-0 border border-gray-100 rounded-lg overflow-hidden bg-white p-0.5 flex items-center justify-center shadow-sm mb-2">
+                        <div className="w-12 h-12 flex-shrink-0 border border-gray-100 dark:border-gray-700 rounded-lg overflow-hidden bg-white p-0.5 flex items-center justify-center shadow-sm mb-2">
                           <img
                             src={getLogoUrl(org)}
                             alt={org.name}
@@ -559,14 +565,14 @@ export default function OrganizationPage() {
 
                         <div className="flex flex-col min-w-0 justify-center">
                           <div className="pr-2 mb-1">
-                            <span className="inline-flex items-center gap-1 text-[9px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">
+                            <span className="inline-flex items-center gap-1 text-[9px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-0.5">
                               {org.type}
                             </span>
-                            <h2 className="text-[17px] font-bold text-gray-900 leading-tight group-hover:text-orange-600 transition-colors line-clamp-1">
+                            <h2 className="text-[17px] font-bold text-gray-900 dark:text-gray-100 leading-tight group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors line-clamp-1">
                               {org.name}
                             </h2>
                           </div>
-                          <div className="flex items-center gap-1 text-xs text-gray-600 mt-0.5">
+                          <div className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-400 mt-0.5">
                             <MapPin className="w-3 h-3 flex-shrink-0 text-orange-500" />
                             <span className="truncate max-w-[200px] leading-tight">
                               {org.addresses?.[0]?.detail ||
@@ -580,35 +586,35 @@ export default function OrganizationPage() {
                         {org.internship_policies?.map((policy, idx) => (
                           <span
                             key={idx}
-                            className="text-[10px] px-2 py-0.5 bg-gray-100 text-gray-600 rounded-sm border border-gray-200"
+                            className="text-[10px] px-2 py-0.5 bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 rounded-sm border border-gray-200 dark:border-gray-700"
                           >
                             {policy}
                           </span>
                         ))}
                       </div>
 
-                      <div className="border-t border-gray-100 my-1"></div>
+                      <div className="border-t border-gray-100 dark:border-gray-800 my-1"></div>
 
                       <div className="flex justify-between items-center mt-3 relative z-30">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-600">
+                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-600 dark:text-gray-400">
                             <Briefcase className="w-3.5 h-3.5 text-orange-500" />
                             <span>
                               {org.calculated_vacancies || 0} Lowongan
                             </span>
                           </div>
-                          <span className="text-gray-300 hidden sm:inline">
+                          <span className="text-gray-300 dark:text-gray-600 hidden sm:inline">
                             •
                           </span>
-                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-500">
-                            <Users className="w-3.5 h-3.5 text-gray-400" />
+                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                            <Users className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
                             <span>{org.total_active_interns || 0} Aktif</span>
                           </div>
-                          <span className="text-gray-300 hidden sm:inline">
+                          <span className="text-gray-300 dark:text-gray-600 hidden sm:inline">
                             •
                           </span>
-                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-500">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
+                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-green-600 dark:text-green-500" />
                             <span>{org.total_alumni || 0} Alumni</span>
                           </div>
                         </div>
@@ -616,7 +622,7 @@ export default function OrganizationPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7 text-gray-400 hover:text-orange-500 hover:bg-transparent p-0"
+                          className="h-7 w-7 text-gray-400 dark:text-gray-500 hover:text-orange-500 dark:hover:text-orange-400 hover:bg-transparent p-0"
                         >
                           <Bookmark className="w-5 h-5" />
                         </Button>
@@ -634,12 +640,12 @@ export default function OrganizationPage() {
       {showMobileFilter && (
         <div className="fixed inset-0 z-50 lg:hidden flex justify-end">
           <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+            className="absolute inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm transition-opacity"
             onClick={() => setShowMobileFilter(false)}
           />
-          <div className="relative w-[85%] max-w-[320px] bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
-            <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
-              <h2 className="font-bold text-gray-800 text-lg">
+          <div className="relative w-[85%] max-w-[320px] bg-white dark:bg-slate-900 h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+            <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center bg-gray-50 dark:bg-slate-950">
+              <h2 className="font-bold text-gray-800 dark:text-gray-100 text-lg">
                 Filter Organisasi
               </h2>
               <Button
@@ -647,7 +653,7 @@ export default function OrganizationPage() {
                 size="icon"
                 onClick={() => setShowMobileFilter(false)}
               >
-                <X className="w-5 h-5 text-gray-500" />
+                <X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
               </Button>
             </div>
             <div className="flex-1 overflow-y-auto p-4 px-6">
@@ -657,10 +663,10 @@ export default function OrganizationPage() {
                 handleFilterChange={handleFilterChange}
                 activeFilters={activeFilters}
                 activeDistricts={activeDistricts}
-                educationTypes={availableEducationTypes} // Pass props mobile
+                educationTypes={availableEducationTypes}
               />
             </div>
-            <div className="p-4 border-t border-gray-200">
+            <div className="p-4 border-t border-gray-200 dark:border-gray-800">
               <Button
                 className="w-full bg-orange-600 hover:bg-orange-700 text-white"
                 onClick={() => setShowMobileFilter(false)}
