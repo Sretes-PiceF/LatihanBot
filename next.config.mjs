@@ -19,6 +19,10 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'upload.wikimedia.org', // Jika ada data mock pakai wiki
       },
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com', // Untuk gambar dari Unsplash
+      }
     ],
   },
   reactCompiler: true,

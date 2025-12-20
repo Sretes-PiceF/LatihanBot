@@ -10,27 +10,16 @@ import {
   LayoutDashboard,
   Search,
   FileText,
-  User,
   MessageSquare,
   Settings,
   LogOut,
-  BookOpen,
-  ClipboardList,
-  Calendar,
   ChevronRight,
   Briefcase,
   Users,
-  Building2,
-  GraduationCap,
-  BarChart3,
-  ShieldCheck,
-  CreditCard,
-  LifeBuoy,
   ChevronsUpDown,
-  BadgeCheck,
-  Clock,     // Icon Absensi
-  PenTool,   // Icon Logbook
-  BookMarked // Icon Materi
+  Clock,
+  PenTool,
+  BookMarked
 } from "lucide-react";
 
 import {
@@ -52,7 +41,6 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -82,6 +70,15 @@ const ROLE_BASED_MENUS = {
     items: [
       { title: "Cari Lowongan", url: "/lowongan", icon: Search },
       { title: "Lamaran Saya", url: "/pendaftaran-saya", icon: FileText },
+      {
+        title: "Resume",
+        icon: Briefcase,
+        // Sub-menu items
+        items: [
+          { title: "Portofolio", url: "/resume/portofolio", icon: LayoutDashboard },
+          { title: "CV", url: "/resume/cv", icon: PenTool }
+        ],
+      },
     ],
   },
   industri: {
@@ -91,7 +88,6 @@ const ROLE_BASED_MENUS = {
       { title: "Kandidat", url: "/dashboard/company/candidates", icon: Users },
     ],
   },
-  // ... role lain (pendidikan, admin, dll) biarkan sama ...
 };
 
 const PERSONAL_MENU = [
@@ -104,16 +100,15 @@ const PERSONAL_MENU = [
   },
 ];
 
-// --- MENU BARU: WORKSPACE MAGANG (Pengganti Learning Center) ---
 const INTERNSHIP_WORKSPACE_MENU = {
   title: "Aktivitas Magang",
-  icon: Briefcase, // Icon tas kerja
+  icon: Briefcase,
   items: [
     { title: "Dashboard Magang", url: "/aktivitas/dashboard", icon: LayoutDashboard },
-    { title: "Logbook Harian", url: "/aktivitas/logbook", icon: PenTool },
-    { title: "Absensi Kehadiran", url: "/aktivitas/assessment", icon: Clock },
-    { title: "Tugas & Materi", url: "/aktivitas/assessment", icon: BookMarked },
-    { title: "Laporan Akhir", url: "/dashboard/activity/report", icon: FileText },
+    { title: "Jurnal Harian", url: "/aktivitas/logbook", icon: PenTool },
+    { title: "Absensi Kehadiran", url: "/aktivitas/dokumentasi", icon: Clock },
+    { title: "Tugas & Materi", url: "/aktivitas/tugas", icon: BookMarked },
+    { title: "Laporan Akhir", url: "/aktivitas/laporan", icon: FileText },
   ],
 };
 
@@ -123,13 +118,8 @@ export function AppSidebar({ ...props }) {
   const [user, setUser] = React.useState(null);
   const [isMounted, setIsMounted] = React.useState(false);
 
-  // ==========================================
-  // 2. KONFIGURASI SIMULASI
-  // ==========================================
-  
-  // Ubah ke FALSE jika ingin melihat tampilan saat BELUM diterima magang
-  // Ubah ke TRUE untuk melihat tampilan SUDAH diterima magang
-  const SIMULASI_SUDAH_MAGANG = true; 
+  // SIMULASI MAGANG (True = Tampilkan menu aktivitas)
+  const SIMULASI_SUDAH_MAGANG = true;
 
   React.useEffect(() => {
     setIsMounted(true);
@@ -143,15 +133,10 @@ export function AppSidebar({ ...props }) {
   }, [user]);
 
   const isMember = React.useMemo(() => userRoles.includes("member"), [userRoles]);
-
-  // Gabungkan logika simulasi di sini
   const showInternshipMenu = isMember && SIMULASI_SUDAH_MAGANG;
 
   const generatedMenus = React.useMemo(() => {
     let finalMenus = [...COMMON_MENU];
-    
-    // Jika sudah magang, kita bisa HAPUS menu "Cari Lowongan" agar lebih fokus (Opsional)
-    // Tapi di sini kita biarkan saja menumpuk agar Anda bisa lihat perbedaannya
     userRoles.forEach((role) => {
       if (ROLE_BASED_MENUS[role]) {
         finalMenus.push({
@@ -178,6 +163,63 @@ export function AppSidebar({ ...props }) {
     group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:mx-auto
   `;
 
+  // --- FUNGSI RENDER ITEM YANG DIPERBAIKI ---
+  const renderMenuItem = (item) => {
+    // Gunakan 'url' atau 'href' (fallback agar tidak error jika data tercampur)
+    const itemLink = item.url || item.href;
+    const isActive = pathname === itemLink;
+    
+    // 1. Jika item punya Sub-Menu (Nested) seperti Resume
+    if (item.items && item.items.length > 0) {
+      return (
+        <Collapsible key={item.title} asChild className="group/collapsible">
+          <SidebarMenuItem>
+            <CollapsibleTrigger asChild>
+              <SidebarMenuButton tooltip={item.title} className={menuButtonClass}>
+                {item.icon && <item.icon className="size-5 shrink-0 text-gray-400 group-hover:text-[#F04E30]" />}
+                <span className="group-data-[collapsible=icon]:hidden flex-1 truncate font-medium">{item.title}</span>
+                <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
+              </SidebarMenuButton>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <SidebarMenuSub className="border-l-orange-200 ml-5 group-data-[collapsible=icon]:hidden">
+                {item.items.map((subItem) => {
+                  const subLink = subItem.url || subItem.href;
+                  return (
+                    <SidebarMenuSubItem key={subItem.title}>
+                      {/* PENTING: asChild wajib ada agar Link menggantikan Button, mencegah refresh */}
+                      <SidebarMenuSubButton 
+                        asChild 
+                        isActive={pathname === subLink} 
+                        className="rounded-lg hover:text-[#F04E30] hover:bg-orange-50/50 data-[active=true]:text-[#F04E30] data-[active=true]:font-semibold data-[active=true]:bg-orange-50 cursor-pointer"
+                      >
+                        <Link href={subLink || "#"}>
+                          <span>{subItem.title}</span>
+                        </Link>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  );
+                })}
+              </SidebarMenuSub>
+            </CollapsibleContent>
+          </SidebarMenuItem>
+        </Collapsible>
+      );
+    }
+
+    // 2. Jika item menu Single Link
+    return (
+      <SidebarMenuItem key={item.title}>
+        <SidebarMenuButton asChild tooltip={item.title} isActive={isActive} className={menuButtonClass}>
+          <Link href={itemLink || "#"} className="flex items-center gap-3">
+            {item.icon && <item.icon className={`size-5 shrink-0 ${isActive ? "text-white" : "text-gray-400 group-hover:text-[#F04E30]"}`} />}
+            <span className="group-data-[collapsible=icon]:hidden flex-1 truncate font-medium">{item.title}</span>
+          </Link>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    );
+  };
+
   if (!isMounted) return null;
   if (!user) return <Sidebar collapsible="icon" {...props} className="bg-white" />;
 
@@ -191,7 +233,7 @@ export function AppSidebar({ ...props }) {
             <SidebarMenuButton size="lg" className="hover:bg-transparent active:bg-transparent">
              <Link href="/" className="flex items-center gap-2">
               <Image src="/images/maganghub.png" alt="Logo" width={30} height={30} className="cursor-pointer" />
-              <h4 className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-500 font-extrabold">
+              <h4 className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-500 font-extrabold group-data-[collapsible=icon]:hidden">
                 MagangHub
               </h4>
             </Link>
@@ -204,61 +246,57 @@ export function AppSidebar({ ...props }) {
       <SidebarContent className="bg-white dark:bg-gray-950 dark:border-gray-800">
         <ScrollArea className="h-full">
           
-          {/* 1. MENU UMUM (Dashboard, Cari Lowongan, dll) */}
-          {generatedMenus.filter((g) => g.items && g.items.length > 0).map((group, index) => (
-            <SidebarGroup key={`${group.groupLabel}-${index}`} className={group.groupLabel ? "py-2" : "py-0"}>
+          {generatedMenus.map((group, index) => (
+            <SidebarGroup key={`${group.groupLabel || 'common'}-${index}`} className={group.groupLabel ? "py-2" : "py-0"}>
               {group.groupLabel && (
                 <SidebarGroupLabel className="text-xs font-bold text-gray-400 uppercase tracking-wider px-2 mb-1 group-data-[collapsible=icon]:hidden">
                   {group.groupLabel}
                 </SidebarGroupLabel>
               )}
               <SidebarMenu className="gap-1.5 group-data-[collapsible=icon]:gap-2">
-                {group.items.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild tooltip={item.title} isActive={pathname === item.url} className={menuButtonClass}>
-                      <Link href={item.url} className="flex items-center gap-3">
-                        <item.icon className={`size-5 shrink-0 ${pathname === item.url ? "text-white" : "text-gray-400 group-hover:text-[#F04E30]"}`} />
-                        <span className="group-data-[collapsible=icon]:hidden flex-1 truncate font-medium">{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
+                {group.items.map((item) => renderMenuItem(item))}
               </SidebarMenu>
             </SidebarGroup>
           ))}
 
-          {/* 2. MENU KHUSUS MAGANG (Hanya muncul jika Simulasi TRUE) */}
+          {/* MENU WORKSPACE MAGANG */}
           {showInternshipMenu && (
-            <SidebarGroup className="py-2">
+            <SidebarGroup className="py-2 mt-2">
               <SidebarGroupLabel className="text-xs font-bold text-gray-400 uppercase tracking-wider px-2 mb-1 group-data-[collapsible=icon]:hidden">
                 Workspace Magang
               </SidebarGroupLabel>
               <SidebarMenu>
-                {/* Collapsible Menu untuk Aktivitas */}
                 <Collapsible asChild defaultOpen={true} className="group/collapsible">
                   <SidebarMenuItem>
                     <CollapsibleTrigger asChild>
                       <SidebarMenuButton 
                         tooltip={INTERNSHIP_WORKSPACE_MENU.title} 
-                        className={`${menuButtonClass} text-[#F04E30] bg-orange-50 hover:bg-orange-100`}
+                        className={`${menuButtonClass} text-[#F04E30] bg-orange-50 hover:bg-orange-100 border border-orange-100`}
                       >
-                        <INTERNSHIP_WORKSPACE_MENU.icon className="size-5 shrink-0" />
-                        <span className="group-data-[collapsible=icon]:hidden truncate">{INTERNSHIP_WORKSPACE_MENU.title}</span>
-                        <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
+                        <INTERNSHIP_WORKSPACE_MENU.icon className="size-5 shrink-0 text-[#F04E30]" />
+                        <span className="group-data-[collapsible=icon]:hidden truncate font-bold">{INTERNSHIP_WORKSPACE_MENU.title}</span>
+                        <ChevronRight className="ml-auto text-[#F04E30] transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
                       </SidebarMenuButton>
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <SidebarMenuSub className="border-l-orange-200 ml-5 group-data-[collapsible=icon]:hidden">
-                        {INTERNSHIP_WORKSPACE_MENU.items.map((subItem) => (
-                          <SidebarMenuSubItem key={subItem.title}>
-                            <SidebarMenuSubButton asChild isActive={pathname === subItem.url} className="rounded-lg hover:text-[#F04E30] hover:bg-orange-50/50 data-[active=true]:text-[#F04E30] data-[active=true]:font-semibold data-[active=true]:bg-orange-50">
-                              <Link href={subItem.url}>
-                                <subItem.icon className="size-4 mr-2 opacity-70" />
-                                <span>{subItem.title}</span>
-                              </Link>
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                        ))}
+                        {INTERNSHIP_WORKSPACE_MENU.items.map((subItem) => {
+                          const subLink = subItem.url || subItem.href;
+                          return (
+                            <SidebarMenuSubItem key={subItem.title}>
+                              <SidebarMenuSubButton 
+                                asChild 
+                                isActive={pathname === subLink} 
+                                className="rounded-lg hover:text-[#F04E30] hover:bg-orange-50/50 data-[active=true]:text-[#F04E30] data-[active=true]:font-semibold data-[active=true]:bg-orange-50"
+                              >
+                                <Link href={subLink || "#"}>
+                                  <subItem.icon className="size-4 mr-2 opacity-70" />
+                                  <span>{subItem.title}</span>
+                                </Link>
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          );
+                        })}
                       </SidebarMenuSub>
                     </CollapsibleContent>
                   </SidebarMenuItem>
@@ -270,7 +308,6 @@ export function AppSidebar({ ...props }) {
         </ScrollArea>
       </SidebarContent>
 
-      {/* FOOTER (Akun) */}
       <SidebarFooter className="p-2 h-20 border-t dark:border-gray-800 bg-white dark:bg-gray-950">
         <SidebarMenu>
           <SidebarMenuItem>
@@ -294,8 +331,7 @@ export function AppSidebar({ ...props }) {
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] min-w-60 rounded-xl shadow-lg border-gray-100 p-2" side="right" align="end" sideOffset={10}>
-                 {/* Isi Dropdown User sama seperti sebelumnya */}
-                 <DropdownMenuLabel className="p-0 font-normal mb-2">
+                <DropdownMenuLabel className="p-0 font-normal mb-2">
                   <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm bg-gray-50 rounded-lg">
                     <Avatar className="h-8 w-8 rounded-full">
                       <AvatarImage src={user.avatar} alt={user.name} />
