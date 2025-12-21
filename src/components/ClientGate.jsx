@@ -99,7 +99,7 @@ export default function ClientGate({ children }) {
       <AppSidebar />
 
       <SidebarInset className="flex flex-col min-h-screen bg-[#F8F9FC] dark:bg-gray-900 transition-all duration-300 ease-in-out">
-        <header className="sticky top-0 z-100 flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-white dark:bg-gray-950 dark:border-gray-800 px-4">
+        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-white dark:bg-gray-950 dark:border-gray-800 px-4">
           {/* KIRI: Sidebar Trigger & Search */}
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">

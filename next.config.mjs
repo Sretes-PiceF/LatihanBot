@@ -27,6 +27,10 @@ const nextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com', // Untuk gambar dari Unsplash
+      }
     ],
   },
   reactCompiler: true,
