@@ -1,21 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react"; // Tambahkan Suspense
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
-import { users } from "@/data/users"; // IMPORT DATA DUMMY
-
-// UI Components
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-
-// Icons
 import { FcGoogle } from "react-icons/fc";
 import { Mail, Lock, Eye, EyeOff, Loader2, ArrowRight } from "lucide-react";
 
-export default function LoginPage() {
+// --- KOMPONEN UTAMA FORM ---
+function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
 
@@ -25,7 +21,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Cek status login saat mount
   useEffect(() => {
     if (auth.isLoggedIn()) {
       router.push("/dashboard");
@@ -40,26 +35,19 @@ export default function LoginPage() {
     try {
       const res = await fetch(`/api/auth/login`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
       });
 
-      const data = await res.json();
+      const data = (await res.ok) ? await res.json() : null;
 
       if (!res.ok) {
         setLoading(false);
-        setError(data.message || "Email atau password salah.");
+        setError(data?.message || "Email atau password salah.");
         return;
       }
 
-      // Simpan user / token
-      auth.save(data.user); // atau data kalau backend kirim token
-
+      auth.save(data.user);
       setLoading(false);
 
       const redirectTo = params.get("redirect") || "/dashboard";
@@ -95,143 +83,99 @@ export default function LoginPage() {
       {/* --- KANAN: FORM --- */}
       <div className="flex w-full md:w-[50%] flex-col justify-center items-center bg-white px-8 md:px-12 lg:px-20 py-12 md:rounded-l-[60px] md:-ml-28 z-10 h-screen overflow-y-auto relative">
         <div className="w-full max-w-[480px] space-y-7 animate-in fade-in slide-in-from-right-8 duration-700">
-          {/* HEADER */}
           <div className="space-y-2 text-center md:text-left">
-            <div className="inline-block p-2 bg-orange-50 rounded-lg mb-2 md:hidden">
-              <div className="w-8 h-8 bg-gradient-to-r from-[#F04E30] to-[#F9A01B] rounded-md"></div>
-            </div>
             <h1 className="text-3xl md:text-4xl font-extrabold text-center text-gray-900 tracking-tight">
               Selamat Datang Kembali
             </h1>
           </div>
 
-          {/* SOCIAL LOGIN */}
           <Button
             type="button"
             variant="outline"
-            className="w-full h-12 text-base font-medium flex items-center justify-center gap-3 border-gray-200 text-gray-700 bg-white hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300 rounded-xl transition-all duration-200"
+            className="w-full h-12 text-base font-medium flex items-center justify-center gap-3 border-gray-200 rounded-xl"
           >
             <FcGoogle className="text-2xl" />
             <span>Masuk dengan Google</span>
           </Button>
 
-          {/* DIVIDER */}
           <div className="flex items-center gap-4">
             <div className="flex-1 h-px bg-gray-200"></div>
-            <span className="text-xs font-bold text-gray-400 tracking-wider uppercase">
+            <span className="text-xs font-bold text-gray-400 uppercase">
               atau email
             </span>
             <div className="flex-1 h-px bg-gray-200"></div>
           </div>
 
-          {/* FORM */}
           <form className="space-y-5" onSubmit={handleLogin}>
-            {/* Input Email */}
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-gray-700 ml-1">
+              <label className="text-sm font-semibold text-gray-700">
                 Email
               </label>
               <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-gray-400 group-focus-within:text-[#F04E30] transition-colors" />
-                </div>
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <Input
                   type="email"
                   placeholder="example@gmail.com"
-                  className="h-12 pl-12 pr-4 rounded-xl border-gray-200 bg-gray-50/50 focus:bg-white transition-all focus:border-[#F04E30] focus:ring-2 focus:ring-[#F04E30]/20 placeholder:text-gray-400"
+                  className="h-12 pl-12 rounded-xl"
                   onChange={(e) => setEmail(e.target.value)}
                   required
                 />
               </div>
             </div>
 
-            {/* Input Password */}
             <div className="space-y-1.5">
-              <div className="flex justify-between items-center ml-1">
+              <div className="flex justify-between items-center">
                 <label className="text-sm font-semibold text-gray-700">
                   Password
                 </label>
                 <Link
                   href="/forgot-password"
-                  className="text-xs font-medium text-[#F04E30] hover:text-[#d13e24] transition-colors"
+                  size="sm"
+                  className="text-xs text-[#F04E30]"
                 >
                   Lupa Password?
                 </Link>
               </div>
               <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400 group-focus-within:text-[#F04E30] transition-colors" />
-                </div>
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <Input
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
-                  className="h-12 pl-12 pr-12 rounded-xl border-gray-200 bg-gray-50/50 focus:bg-white transition-all focus:border-[#F04E30] focus:ring-2 focus:ring-[#F04E30]/20 placeholder:text-gray-400"
+                  className="h-12 pl-12 pr-12 rounded-xl"
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600 transition-colors focus:outline-none"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
                 >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
             </div>
 
-            {/* Error Message */}
             {error && (
-              <div className="p-4 bg-red-50 border border-red-100 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
-                <div className="bg-red-100 p-1 rounded-full text-red-600 shrink-0">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    className="w-4 h-4"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                </div>
-                <p className="text-red-600 text-sm font-medium mt-0.5">
-                  {error}
-                </p>
-              </div>
+              <p className="text-red-500 text-sm font-medium">{error}</p>
             )}
 
-            {/* Submit Button */}
             <Button
-              className="w-full h-12 text-lg font-bold text-white rounded-xl shadow-[0_10px_20px_-10px_rgba(240,78,48,0.5)] hover:shadow-[0_15px_25px_-10px_rgba(240,78,48,0.6)] transition-all transform hover:-translate-y-0.5 mt-4 bg-gradient-to-r from-[#F04E30] to-[#F9A01B] hover:opacity-95 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none"
+              className="w-full h-12 text-lg font-bold text-white rounded-xl bg-gradient-to-r from-[#F04E30] to-[#F9A01B]"
               disabled={loading}
               type="submit"
             >
               {loading ? (
-                <span className="flex items-center gap-2">
-                  <Loader2 className="w-5 h-5 animate-spin" /> Memproses...
-                </span>
+                <Loader2 className="animate-spin" />
               ) : (
-                <span className="flex items-center gap-2">
-                  Masuk Sekarang <ArrowRight className="w-5 h-5 opacity-80" />
-                </span>
+                "Masuk Sekarang"
               )}
             </Button>
           </form>
 
-          {/* Footer */}
-          <div className="text-center pt-2">
+          <div className="text-center">
             <p className="text-sm text-gray-600">
               Belum memiliki akun?{" "}
-              <Link
-                href="/signup"
-                className="font-bold text-[#F04E30] hover:text-[#d13e24] transition-colors inline-flex items-center gap-1 hover:underline decoration-2 underline-offset-4"
-              >
+              <Link href="/signup" className="font-bold text-[#F04E30]">
                 Ajukan Magang
               </Link>
             </p>
@@ -239,5 +183,20 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+// --- EXPORT DEFAULT YANG DIBUNGKUS SUSPENSE ---
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-screen w-full items-center justify-center">
+          <Loader2 className="h-10 w-10 animate-spin text-orange-500" />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }
