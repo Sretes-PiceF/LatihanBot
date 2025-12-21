@@ -1,10 +1,10 @@
-import { organization_companies } from "../../../../data/organization_companies";
+import { organization_companies } from "@/data/organization_companies";
 
 export default function handler(req, res) {
   const { id } = req.query;
   const orgId = parseInt(id);
 
-  const index = organization_companies.findIndex(c => c.id === orgId);
+  const index = organization_companies.findIndex((c) => c.id === orgId);
 
   if (index === -1) {
     return res.status(404).json({ message: "Company detail tidak ditemukan" });

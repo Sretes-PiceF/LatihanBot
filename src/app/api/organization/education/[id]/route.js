@@ -1,13 +1,15 @@
-import { organization_education } from "../../../../data/organization_education";
+import { organization_education } from "@/data/organization_education";
 
 export default function handler(req, res) {
   const { id } = req.query;
   const orgId = parseInt(id);
 
-  const index = organization_education.findIndex(e => e.id === orgId);
+  const index = organization_education.findIndex((e) => e.id === orgId);
 
   if (index === -1) {
-    return res.status(404).json({ message: "Education detail tidak ditemukan" });
+    return res
+      .status(404)
+      .json({ message: "Education detail tidak ditemukan" });
   }
 
   // ---- GET ----

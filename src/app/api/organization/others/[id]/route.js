@@ -1,4 +1,4 @@
-import { organization_others } from "../../../../data/organization_others";
+import { organization_others } from "@/data/organization_others";
 
 export default function handler(req, res) {
   const { id } = req.query;
