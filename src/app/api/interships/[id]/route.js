@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { internships } from "@/data/internships"; // Pastikan path ini benar
+import { internships } from "@/data/interships"; // Pastikan path ini benar
 
 // =======================
 // 🔵 GET BY ID
