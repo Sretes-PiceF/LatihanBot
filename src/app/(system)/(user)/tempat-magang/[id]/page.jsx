@@ -75,10 +75,8 @@ export default function CompanyDetailPage({ params }) {
   });
 
   // --- LOGIC GALERI GAMBAR (Dengan Title/Filename) ---
-  // Menggunakan Array of Objects
   const galleryImages = [1, 2, 3, 4, 5].map((i) => ({
     src: `https://picsum.photos/800/600?random=${parseInt(id || "0") + i}`,
-    // Simulasi: Gambar ganjil punya judul, genap tidak (pakai filename)
     title: i % 2 !== 0 ? `Dokumentasi Kegiatan Batch ${i}` : null,
     filename: `IMG_2023_EVENT_${i}.jpg`,
   }));
@@ -149,7 +147,6 @@ export default function CompanyDetailPage({ params }) {
     setIsSubmitting(true);
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    // Simulasi tambah review
     const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
     const newReview = {
       id: Date.now(),
@@ -275,7 +272,6 @@ export default function CompanyDetailPage({ params }) {
               total_submissions: foundOrg.total_submissions || 450,
               hiring_rate: "Tinggi",
             },
-            // Mapping Jobs dengan data Dummy untuk Statistik Pelamar
             jobs: relatedJobs.map((job, idx) => ({
               id: job.id,
               title: job.title,
@@ -288,7 +284,6 @@ export default function CompanyDetailPage({ params }) {
               is_hiring: job.is_hiring,
               category: job.category || "Technology",
               skills: job.skills_required || ["Skill A", "Skill B"],
-              // --- DATA STATISTIK DUMMY UNTUK UI ---
               quota: 5 + idx,
               total_hired: Math.floor(Math.random() * 3),
               total_applicants: 50 + Math.floor(Math.random() * 100),
@@ -335,10 +330,10 @@ export default function CompanyDetailPage({ params }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-slate-950">
         <div className="flex flex-col items-center gap-2">
           <div className="animate-spin w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full"></div>
-          <p className="text-gray-500 text-sm">
+          <p className="text-gray-500 dark:text-gray-400 text-sm">
             Memuat profil tempat magang...
           </p>
         </div>
@@ -348,9 +343,9 @@ export default function CompanyDetailPage({ params }) {
 
   if (!company)
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-950 p-4">
         <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-800">
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
             Organisasi Tidak Ditemukan
           </h2>
           <Button onClick={() => router.back()} className="mt-4">
@@ -365,10 +360,10 @@ export default function CompanyDetailPage({ params }) {
   )}`;
 
   return (
-    <div className="min-h-screen bg-gray-50/50 pb-20 font-sans">
+    <div className="min-h-screen bg-gray-50/50 dark:bg-slate-950 pb-20 font-sans transition-colors duration-300">
       {/* --- HERO SECTION --- */}
-      <div className="relative bg-white border-b border-gray-200">
-        <div className="h-48 md:h-64 w-full overflow-hidden relative bg-gray-200">
+      <div className="relative bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-gray-800">
+        <div className="h-48 md:h-64 w-full overflow-hidden relative bg-gray-200 dark:bg-gray-800">
           <img
             src={company.banner_url}
             alt="Office Banner"
@@ -383,8 +378,8 @@ export default function CompanyDetailPage({ params }) {
 
         <div className="max-w-7xl mx-auto px-4 md:px-6 relative">
           <div className="flex flex-col md:flex-row items-start gap-6 -mt-16 md:-mt-20 mb-6">
-            <div className="relative z-10 p-1 bg-white rounded-xl shadow-lg">
-              <div className="w-32 h-32 md:w-40 md:h-40 rounded-lg overflow-hidden bg-white border border-gray-100 flex items-center justify-center">
+            <div className="relative z-10 p-1 bg-white dark:bg-slate-900 rounded-xl shadow-lg transition-colors duration-300">
+              <div className="w-32 h-32 md:w-40 md:h-40 rounded-lg overflow-hidden bg-white dark:bg-slate-950 border border-gray-100 dark:border-gray-800 flex items-center justify-center transition-colors duration-300">
                 <img
                   src={company.logo_url}
                   alt={company.name}
@@ -401,22 +396,22 @@ export default function CompanyDetailPage({ params }) {
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-50">
                       {company.name}
                     </h1>
                     {company.is_verified && (
                       <CheckCircle2
-                        className="text-blue-500 fill-blue-500 text-white w-6 h-6"
+                        className="text-blue-500 fill-blue-500 text-white dark:text-slate-900 w-6 h-6"
                         strokeWidth={2}
                       />
                     )}
                   </div>
-                  <div className="flex items-center gap-4 text-gray-500 text-sm md:text-base">
+                  <div className="flex items-center gap-4 text-gray-500 dark:text-gray-400 text-sm md:text-base">
                     <span className="flex items-center gap-1">
                       <Building2 className="w-4 h-4" /> {company.type}
                     </span>
-                    <span className="flex items-center gap-1 text-orange-500 font-medium">
-                      <Star className="w-4 h-4 fill-orange-500" />{" "}
+                    <span className="flex items-center gap-1 text-orange-500 dark:text-orange-400 font-medium">
+                      <Star className="w-4 h-4 fill-orange-500 dark:fill-orange-400" />{" "}
                       {company.rating} ({company.total_reviews} Ulasan)
                     </span>
                   </div>
@@ -426,7 +421,7 @@ export default function CompanyDetailPage({ params }) {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="border-gray-300 text-gray-600 hover:text-gray-900"
+                    className="border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white dark:bg-transparent dark:hover:bg-gray-800"
                     title="Bagikan"
                   >
                     <Share2 className="w-5 h-5" />
@@ -435,22 +430,24 @@ export default function CompanyDetailPage({ params }) {
                     variant="outline"
                     size="icon"
                     onClick={handleFavorite}
-                    className={`border-gray-300 transition-all duration-300 ${
+                    className={`border-gray-300 dark:border-gray-700 transition-all duration-300 ${
                       isFavorited
-                        ? "bg-red-50 border-red-200 text-red-500"
-                        : "text-gray-600 hover:text-red-500"
+                        ? "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800/50 text-red-500 dark:text-red-400"
+                        : "text-gray-600 dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 dark:bg-transparent dark:hover:bg-gray-800"
                     }`}
                     title={
                       isFavorited ? "Hapus dari Favorit" : "Tambah ke Favorit"
                     }
                   >
                     <Bookmark
-                      className={`w-5 h-5 ${isFavorited ? "fill-red-500" : ""}`}
+                      className={`w-5 h-5 ${
+                        isFavorited ? "fill-red-500 dark:fill-red-400" : ""
+                      }`}
                     />
                   </Button>
                   <Button
                     onClick={handleOpenContact}
-                    className="bg-gradient-to-r from-orange-500 to-amber-400 hover:from-orange-600 hover:to-amber-500 text-white font-semibold shadow-sm"
+                    className="bg-gradient-to-r from-orange-500 to-amber-400 hover:from-orange-600 hover:to-amber-500 text-white font-semibold shadow-sm border-0"
                   >
                     <MessageCircle className="w-4 h-4 mr-2" />
                     Hubungi Kami
@@ -460,24 +457,24 @@ export default function CompanyDetailPage({ params }) {
             </div>
           </div>
 
-          <div className="flex overflow-x-auto pb-4 md:pb-6 gap-6 md:gap-12 text-sm border-t border-gray-100 pt-4 scrollbar-hide">
+          <div className="flex overflow-x-auto pb-4 md:pb-6 gap-6 md:gap-12 text-sm border-t border-gray-100 dark:border-gray-800 pt-4 scrollbar-hide">
             <a
               href={mainMapsLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-gray-600 whitespace-nowrap hover:text-orange-600 transition-colors cursor-pointer group"
+              className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap hover:text-orange-600 dark:hover:text-orange-400 transition-colors cursor-pointer group"
             >
-              <MapPin className="w-4 h-4 text-orange-500 group-hover:animate-bounce" />
-              <span className="underline decoration-dotted underline-offset-4 decoration-gray-300 group-hover:decoration-orange-500">
+              <MapPin className="w-4 h-4 text-orange-500 dark:text-orange-400 group-hover:animate-bounce" />
+              <span className="underline decoration-dotted underline-offset-4 decoration-gray-300 dark:decoration-gray-600 group-hover:decoration-orange-500 dark:group-hover:decoration-orange-400">
                 {company.address}
               </span>
             </a>
-            <div className="flex items-center gap-2 text-gray-600 whitespace-nowrap">
-              <Globe className="w-4 h-4 text-blue-500" />
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
+              <Globe className="w-4 h-4 text-blue-500 dark:text-blue-400" />
               <Link
                 href={company.website}
                 target="_blank"
-                className="hover:text-blue-600 hover:underline"
+                className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
               >
                 Website Resmi
               </Link>
@@ -492,28 +489,28 @@ export default function CompanyDetailPage({ params }) {
           {/* LEFT COLUMN */}
           <div className="lg:col-span-2 space-y-8">
             <Tabs defaultValue="jobs" className="w-full">
-              <TabsList className="bg-white border border-gray-200 p-1 w-full md:w-auto h-auto rounded-lg mb-6 flex flex-wrap">
+              <TabsList className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-800 p-1 w-full md:w-auto h-auto rounded-lg mb-6 flex flex-wrap transition-colors">
                 <TabsTrigger
                   value="about"
-                  className="data-[state=active]:bg-orange-50 data-[state=active]:text-orange-600 rounded-md px-6 py-2"
+                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 dark:data-[state=active]:text-orange-400 rounded-md px-6 py-2 dark:text-gray-400 dark:hover:text-gray-200"
                 >
                   Tentang Kami
                 </TabsTrigger>
                 <TabsTrigger
                   value="jobs"
-                  className="data-[state=active]:bg-orange-50 data-[state=active]:text-orange-600 rounded-md px-6 py-2"
+                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 dark:data-[state=active]:text-orange-400 rounded-md px-6 py-2 dark:text-gray-400 dark:hover:text-gray-200"
                 >
                   Lowongan
-                  <Badge className="ml-2 bg-orange-500 hover:bg-orange-600 text-[10px] px-1.5 h-4">
+                  <Badge className="ml-2 bg-orange-500 hover:bg-orange-600 text-white text-[10px] px-1.5 h-4">
                     {company.jobs.length}
                   </Badge>
                 </TabsTrigger>
                 <TabsTrigger
                   value="reviews"
-                  className="data-[state=active]:bg-orange-50 data-[state=active]:text-orange-600 rounded-md px-6 py-2"
+                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 dark:data-[state=active]:text-orange-400 rounded-md px-6 py-2 dark:text-gray-400 dark:hover:text-gray-200"
                 >
                   Ulasan
-                  <Badge className="ml-2 bg-gray-200 text-gray-700 hover:bg-gray-300 text-[10px] px-1.5 h-4">
+                  <Badge className="ml-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600 text-[10px] px-1.5 h-4">
                     {company.total_reviews}
                   </Badge>
                 </TabsTrigger>
@@ -524,27 +521,27 @@ export default function CompanyDetailPage({ params }) {
                 value="about"
                 className="space-y-6 animate-in fade-in-50 duration-300"
               >
-                <Card className="border-gray-200 shadow-sm">
+                <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
                   <CardHeader>
-                    <CardTitle className="text-xl text-gray-800">
+                    <CardTitle className="text-xl text-gray-800 dark:text-gray-100">
                       Deskripsi
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="prose prose-sm md:prose-base text-gray-600 max-w-none whitespace-pre-line leading-relaxed">
+                    <div className="prose prose-sm md:prose-base text-gray-600 dark:text-gray-300 max-w-none whitespace-pre-line leading-relaxed dark:prose-invert">
                       {company.description}
                     </div>
                   </CardContent>
                 </Card>
 
                 {company.locations.length > 0 && (
-                  <Card className="border-gray-200 shadow-sm">
+                  <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
                     <CardHeader>
-                      <CardTitle className="text-xl text-gray-800 flex items-center gap-2">
+                      <CardTitle className="text-xl text-gray-800 dark:text-gray-100 flex items-center gap-2">
                         Lokasi Kantor
                         <Badge
                           variant="outline"
-                          className="font-normal text-xs"
+                          className="font-normal text-xs dark:border-gray-600 dark:text-gray-300"
                         >
                           {company.locations.length} Cabang
                         </Badge>
@@ -560,11 +557,11 @@ export default function CompanyDetailPage({ params }) {
                             key={loc.id}
                             className={`flex flex-col md:flex-row gap-4 ${
                               index !== company.locations.length - 1
-                                ? "pb-4 border-b border-gray-100"
+                                ? "pb-4 border-b border-gray-100 dark:border-gray-800"
                                 : ""
                             }`}
                           >
-                            <div className="w-full md:w-48 h-32 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0 relative group">
+                            <div className="w-full md:w-48 h-32 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden flex-shrink-0 relative group">
                               <iframe
                                 width="100%"
                                 height="100%"
@@ -575,29 +572,29 @@ export default function CompanyDetailPage({ params }) {
                                 src={`https://maps.google.com/maps?q=${encodeURIComponent(
                                   loc.address
                                 )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-                                className="w-full h-full"
+                                className="w-full h-full grayscale-[0.2] dark:grayscale-[0.5] dark:invert-[0.9] dark:contrast-[0.85]"
                               ></iframe>
                               <a
                                 href={locationMapLink}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="absolute top-2 right-2 bg-white/90 p-1.5 rounded-full shadow-sm hover:bg-white transition-colors z-10"
+                                className="absolute top-2 right-2 bg-white/90 dark:bg-slate-800/90 p-1.5 rounded-full shadow-sm hover:bg-white dark:hover:bg-slate-700 transition-colors z-10"
                                 title="Buka di Google Maps"
                               >
-                                <ExternalLink className="w-3 h-3 text-gray-600" />
+                                <ExternalLink className="w-3 h-3 text-gray-600 dark:text-gray-300" />
                               </a>
                             </div>
 
                             <div className="flex-1 space-y-2">
-                              <h4 className="font-bold text-gray-800 text-base flex items-center justify-between">
+                              <h4 className="font-bold text-gray-800 dark:text-gray-100 text-base flex items-center justify-between">
                                 {loc.name}
                                 {index === 0 && (
-                                  <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-200 border-0 text-[10px]">
+                                  <Badge className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-900/50 border-0 text-[10px]">
                                     Utama
                                   </Badge>
                                 )}
                               </h4>
-                              <p className="text-sm text-gray-600 leading-relaxed">
+                              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
                                 {loc.address}
                               </p>
                             </div>
@@ -609,9 +606,9 @@ export default function CompanyDetailPage({ params }) {
                 )}
 
                 {/* GALERI */}
-                <Card className="border-gray-200 shadow-sm">
+                <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
                   <CardHeader>
-                    <CardTitle className="text-xl text-gray-800">
+                    <CardTitle className="text-xl text-gray-800 dark:text-gray-100">
                       Galeri Kegiatan
                     </CardTitle>
                   </CardHeader>
@@ -620,13 +617,13 @@ export default function CompanyDetailPage({ params }) {
                       {galleryImages.map((imgItem, index) => (
                         <div
                           key={index}
-                          className="aspect-video bg-gray-100 rounded-md overflow-hidden relative group cursor-pointer"
+                          className="aspect-video bg-gray-100 dark:bg-gray-800 rounded-md overflow-hidden relative group cursor-pointer"
                           onClick={() => openLightbox(index)}
                         >
                           <img
                             src={imgItem.src}
                             alt={getImageTitle(imgItem)}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 opacity-90 hover:opacity-100"
                           />
                           {/* OVERLAY DENGAN JUDUL SAAT HOVER */}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center">
@@ -650,7 +647,7 @@ export default function CompanyDetailPage({ params }) {
                 className="space-y-4 animate-in fade-in-50 duration-300"
               >
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-lg text-gray-800">
+                  <h3 className="font-bold text-lg text-gray-800 dark:text-gray-100">
                     Lowongan Tersedia
                   </h3>
                 </div>
@@ -659,36 +656,36 @@ export default function CompanyDetailPage({ params }) {
                     <Card
                       key={job.id}
                       onClick={() => handleViewJob(job.id)}
-                      className="group relative border border-gray-200 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden"
+                      className="group relative border border-gray-200 dark:border-gray-800 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden bg-white dark:bg-slate-900"
                     >
                       {/* Left Accent Border */}
-                      <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-orange-500 rounded-l-lg"></div>
+                      <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-orange-500 dark:bg-orange-600 rounded-l-lg"></div>
 
                       <CardContent className="p-5 pl-7">
                         {/* Header: Category & Salary */}
                         <div className="flex justify-between items-start mb-2">
-                          <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                          <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
                             {job.category}
                           </span>
-                          <span className="text-sm font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
+                          <span className="text-sm font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded-md">
                             {job.salary}
                           </span>
                         </div>
 
                         {/* Title */}
-                        <h4 className="font-bold text-xl text-gray-900 mb-3 group-hover:text-orange-600 transition-colors">
+                        <h4 className="font-bold text-xl text-gray-900 dark:text-gray-100 mb-3 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
                           {job.title}
                         </h4>
 
                         {/* Badges Row */}
                         <div className="flex flex-wrap gap-2 mb-4">
                           {job.is_premium && (
-                            <Badge className="bg-[#FFF8E1] hover:bg-[#FFF8E1] text-[#F59E0B] border border-[#F59E0B]/30 rounded-md font-medium text-xs px-2 py-0.5">
+                            <Badge className="bg-[#FFF8E1] dark:bg-yellow-900/30 hover:bg-[#FFF8E1] dark:hover:bg-yellow-900/40 text-[#F59E0B] dark:text-yellow-400 border border-[#F59E0B]/30 dark:border-yellow-700/50 rounded-md font-medium text-xs px-2 py-0.5">
                               Premium
                             </Badge>
                           )}
 
-                          <Badge className="bg-[#ECFDF5] hover:bg-[#ECFDF5] text-[#10B981] border border-[#10B981]/30 rounded-md font-medium text-xs px-2 py-0.5 flex items-center gap-1">
+                          <Badge className="bg-[#ECFDF5] dark:bg-emerald-900/30 hover:bg-[#ECFDF5] dark:hover:bg-emerald-900/40 text-[#10B981] dark:text-emerald-400 border border-[#10B981]/30 dark:border-emerald-700/50 rounded-md font-medium text-xs px-2 py-0.5 flex items-center gap-1">
                             <Laptop className="w-3 h-3" /> {job.type}
                           </Badge>
 
@@ -697,14 +694,14 @@ export default function CompanyDetailPage({ params }) {
                               <Badge
                                 key={i}
                                 variant="outline"
-                                className="text-gray-500 bg-gray-50 border-gray-200 rounded-md font-normal text-xs"
+                                className="text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 rounded-md font-normal text-xs"
                               >
                                 {skill}
                               </Badge>
                             ))}
                         </div>
 
-                        <Separator className="bg-gray-100 mb-3" />
+                        <Separator className="bg-gray-100 dark:bg-gray-800 mb-3" />
 
                         {/* Footer Card */}
                         <div className="flex justify-between items-center mt-3">
@@ -713,7 +710,7 @@ export default function CompanyDetailPage({ params }) {
                             {job.quota !== undefined && (
                               <div className="group/stats relative flex items-center justify-center">
                                 {/* Tampilan Angka Sederhana */}
-                                <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 border border-gray-200 text-[11px] font-semibold text-gray-500 cursor-help hover:bg-gray-100 hover:text-gray-700 transition-colors">
+                                <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-[11px] font-semibold text-gray-500 dark:text-gray-400 cursor-help hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
                                   <Users className="w-3 h-3" />
                                   <span>
                                     {job.total_applicants} / {job.total_hired} /{" "}
@@ -723,44 +720,44 @@ export default function CompanyDetailPage({ params }) {
 
                                 {/* Badge Detail (Muncul saat Hover) */}
                                 <div className="absolute bottom-full left-0 mb-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in zoom-in-95 duration-200">
-                                  <div className="bg-white border border-gray-200 rounded-lg shadow-xl p-3 text-xs space-y-2">
-                                    <h4 className="font-bold text-gray-900 border-b border-gray-100 pb-1 mb-2">
+                                  <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-3 text-xs space-y-2">
+                                    <h4 className="font-bold text-gray-900 dark:text-gray-100 border-b border-gray-100 dark:border-gray-800 pb-1 mb-2">
                                       Statistik Pelamar
                                     </h4>
 
                                     <div className="flex justify-between items-center">
-                                      <span className="flex items-center gap-1.5 text-gray-500">
+                                      <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                                         <Users className="w-3 h-3 text-blue-500" />{" "}
                                         Sedang Proses
                                       </span>
-                                      <span className="font-bold text-gray-900">
+                                      <span className="font-bold text-gray-900 dark:text-gray-100">
                                         {job.total_applicants}
                                       </span>
                                     </div>
 
                                     <div className="flex justify-between items-center">
-                                      <span className="flex items-center gap-1.5 text-gray-500">
+                                      <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                                         <UserCheck className="w-3 h-3 text-green-500" />{" "}
                                         Sudah Diterima
                                       </span>
-                                      <span className="font-bold text-gray-900">
+                                      <span className="font-bold text-gray-900 dark:text-gray-100">
                                         {job.total_hired}
                                       </span>
                                     </div>
 
                                     <div className="flex justify-between items-center">
-                                      <span className="flex items-center gap-1.5 text-gray-500">
+                                      <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                                         <Target className="w-3 h-3 text-orange-500" />{" "}
                                         Total Kuota
                                       </span>
-                                      <span className="font-bold text-gray-900">
+                                      <span className="font-bold text-gray-900 dark:text-gray-100">
                                         {job.quota}
                                       </span>
                                     </div>
 
                                     {/* Progress Bar Sederhana */}
                                     <div className="pt-1">
-                                      <div className="w-full bg-gray-100 rounded-full h-1.5">
+                                      <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-1.5">
                                         <div
                                           className="bg-green-500 h-1.5 rounded-full"
                                           style={{
@@ -783,14 +780,14 @@ export default function CompanyDetailPage({ params }) {
                                     </div>
                                   </div>
                                   {/* Segitiga Panah Tooltip */}
-                                  <div className="w-2.5 h-2.5 bg-white border-r border-b border-gray-200 transform rotate-45 absolute left-4 -bottom-1"></div>
+                                  <div className="w-2.5 h-2.5 bg-white dark:bg-slate-900 border-r border-b border-gray-200 dark:border-gray-700 transform rotate-45 absolute left-4 -bottom-1"></div>
                                 </div>
                               </div>
                             )}
                             {/* ------------------------------------------- */}
 
                             {job.is_hiring && (
-                              <div className="hidden sm:flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-sm text-[10px] font-bold">
+                              <div className="hidden sm:flex items-center gap-1 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800/50 px-2 py-0.5 rounded-sm text-[10px] font-bold">
                                 <ClipboardList className="w-3 h-3" />
                                 <span>Aktif</span>
                               </div>
@@ -798,13 +795,13 @@ export default function CompanyDetailPage({ params }) {
                           </div>
 
                           <div className="flex items-center gap-3">
-                            <span className="text-[10px] md:text-[11px] text-gray-400 font-medium">
+                            <span className="text-[10px] md:text-[11px] text-gray-400 dark:text-gray-500 font-medium">
                               {job.posted_at}
                             </span>
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-7 w-7 text-gray-400 hover:text-orange-500 hover:bg-orange-50 p-0 rounded-full transition-colors"
+                              className="h-7 w-7 text-gray-400 dark:text-gray-500 hover:text-orange-500 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/20 p-0 rounded-full transition-colors"
                             >
                               <Bookmark className="w-5 h-5" />
                             </Button>
@@ -814,8 +811,8 @@ export default function CompanyDetailPage({ params }) {
                     </Card>
                   ))
                 ) : (
-                  <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-lg">
-                    <p className="text-gray-500">
+                  <div className="text-center py-10 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-lg">
+                    <p className="text-gray-500 dark:text-gray-400">
                       Belum ada lowongan yang tersedia saat ini.
                     </p>
                   </div>
@@ -827,13 +824,13 @@ export default function CompanyDetailPage({ params }) {
                 value="reviews"
                 className="space-y-6 animate-in fade-in-50 duration-300"
               >
-                <Card className="bg-orange-50 border-orange-100">
+                <Card className="bg-orange-50 dark:bg-orange-950/20 border-orange-100 dark:border-orange-900/30">
                   <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-6">
                     <div className="text-center md:text-left">
-                      <h3 className="text-lg font-bold text-gray-800">
+                      <h3 className="text-lg font-bold text-gray-800 dark:text-gray-100">
                         Rating
                       </h3>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
                         Berdasarkan ulasan siswa magang sebelumnya
                       </p>
                     </div>
@@ -849,12 +846,12 @@ export default function CompanyDetailPage({ params }) {
                               className={`w-5 h-5 ${
                                 star <= Math.round(company.rating)
                                   ? "fill-orange-400 text-orange-400"
-                                  : "text-gray-300"
+                                  : "text-gray-300 dark:text-gray-700"
                               }`}
                             />
                           ))}
                         </div>
-                        <span className="text-sm text-gray-500 mt-1">
+                        <span className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                           {company.total_reviews} Ulasan
                         </span>
                       </div>
@@ -862,20 +859,20 @@ export default function CompanyDetailPage({ params }) {
                   </CardContent>
                 </Card>
 
-                <Card className="border-gray-200 shadow-sm border-l-4 border-l-orange-500">
+                <Card className="border-gray-200 dark:border-gray-800 shadow-sm border-l-4 border-l-orange-500 dark:border-l-orange-500 bg-white dark:bg-slate-900">
                   <CardHeader className="pb-3">
-                    <CardTitle className="text-lg font-bold flex items-center gap-2">
-                      <PenLine className="w-5 h-5 text-gray-500" /> Tulis
-                      Pengalaman Magang Kamu
+                    <CardTitle className="text-lg font-bold flex items-center gap-2 text-gray-900 dark:text-gray-100">
+                      <PenLine className="w-5 h-5 text-gray-500 dark:text-gray-400" />{" "}
+                      Tulis Pengalaman Magang Kamu
                     </CardTitle>
-                    <CardDescription>
+                    <CardDescription className="dark:text-gray-400">
                       Bagikan pengalamanmu agar membantu siswa lain.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <form onSubmit={handleSubmitReview} className="space-y-4">
                       <div className="flex flex-col gap-1.5">
-                        <Label className="text-xs font-semibold text-gray-600">
+                        <Label className="text-xs font-semibold text-gray-600 dark:text-gray-300">
                           Beri Rating
                         </Label>
                         <div className="flex gap-1">
@@ -885,7 +882,7 @@ export default function CompanyDetailPage({ params }) {
                               className={`w-8 h-8 cursor-pointer transition-colors duration-200 ${
                                 star <= (hoverRating || reviewForm.rating)
                                   ? "fill-yellow-400 text-yellow-400"
-                                  : "text-gray-200"
+                                  : "text-gray-200 dark:text-gray-700"
                               }`}
                               onMouseEnter={() => setHoverRating(star)}
                               onMouseLeave={() => setHoverRating(0)}
@@ -896,7 +893,10 @@ export default function CompanyDetailPage({ params }) {
                       </div>
 
                       <div className="space-y-1.5">
-                        <Label htmlFor="comment" className="text-xs">
+                        <Label
+                          htmlFor="comment"
+                          className="text-xs text-gray-600 dark:text-gray-300"
+                        >
                           Ulasan
                         </Label>
                         <Textarea
@@ -909,7 +909,7 @@ export default function CompanyDetailPage({ params }) {
                               comment: e.target.value,
                             })
                           }
-                          className="bg-gray-50 min-h-[100px]"
+                          className="bg-gray-50 dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100 min-h-[100px]"
                         />
                       </div>
 
@@ -936,34 +936,36 @@ export default function CompanyDetailPage({ params }) {
                   </CardContent>
                 </Card>
 
-                <Separator className="my-6" />
+                <Separator className="my-6 dark:bg-gray-800" />
 
                 <div className="space-y-4">
-                  <h3 className="font-bold text-gray-800">Ulasan Terbaru</h3>
+                  <h3 className="font-bold text-gray-800 dark:text-gray-100">
+                    Ulasan Terbaru
+                  </h3>
                   {company.reviews.map((review) => (
                     <Card
                       key={review.id}
-                      className="border-gray-100 shadow-sm transition-all hover:bg-gray-50/50"
+                      className="border-gray-100 dark:border-gray-800 shadow-sm transition-all hover:bg-gray-50/50 dark:hover:bg-slate-800/50 bg-white dark:bg-slate-900"
                     >
                       <CardContent className="p-5">
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex items-center gap-3">
-                            <Avatar className="w-10 h-10 border border-gray-100">
+                            <Avatar className="w-10 h-10 border border-gray-100 dark:border-gray-700">
                               <AvatarImage src={review.avatar} />
                               <AvatarFallback>
                                 {review.name.substring(0, 2)}
                               </AvatarFallback>
                             </Avatar>
                             <div>
-                              <p className="font-bold text-sm text-gray-900">
+                              <p className="font-bold text-sm text-gray-900 dark:text-gray-100">
                                 {review.name}
                               </p>
-                              <p className="text-xs text-gray-500">
+                              <p className="text-xs text-gray-500 dark:text-gray-400">
                                 {review.role}
                               </p>
                             </div>
                           </div>
-                          <span className="text-xs text-gray-400">
+                          <span className="text-xs text-gray-400 dark:text-gray-500">
                             {review.date}
                           </span>
                         </div>
@@ -974,13 +976,13 @@ export default function CompanyDetailPage({ params }) {
                               className={`w-3 h-3 ${
                                 s <= review.rating
                                   ? "fill-yellow-400 text-yellow-400"
-                                  : "text-gray-200"
+                                  : "text-gray-200 dark:text-gray-700"
                               }`}
                             />
                           ))}
                         </div>
-                        <p className="text-sm text-gray-700 leading-relaxed">
-                          "{review.comment}"
+                        <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                          {review.comment}
                         </p>
                       </CardContent>
                     </Card>
@@ -992,94 +994,102 @@ export default function CompanyDetailPage({ params }) {
 
           {/* RIGHT COLUMN */}
           <div className="lg:col-span-1 space-y-6">
-            <Card className="border-gray-200 shadow-sm">
-              <CardHeader className="border-b border-gray-100">
-                <CardTitle className="text-sm font-bold flex items-center gap-2">
+            <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
+              <CardHeader className="border-b border-gray-100 dark:border-gray-800">
+                <CardTitle className="text-sm font-bold flex items-center gap-2 text-gray-900 dark:text-gray-100">
                   <Trophy className="w-4 h-4 text-orange-500" /> Riwayat
                 </CardTitle>
               </CardHeader>
 
               <CardContent className="pt-4 grid grid-cols-3 gap-3">
                 {/* Pengajuan */}
-                <div className="text-center p-3 bg-blue-50 rounded-lg">
-                  <div className="text-xl font-bold text-blue-600">
+                <div className="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                  <div className="text-xl font-bold text-blue-600 dark:text-blue-400">
                     {company.internship_stats.total_submissions}
                   </div>
-                  <div className="text-[10px] text-blue-700 uppercase font-medium">
+                  <div className="text-[10px] text-blue-700 dark:text-blue-300 uppercase font-medium">
                     Pengajuan
                   </div>
                 </div>
 
                 {/* Sedang Magang */}
-                <div className="text-center p-3 bg-green-50 rounded-lg">
-                  <div className="text-xl font-bold text-green-600">
+                <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                  <div className="text-xl font-bold text-green-600 dark:text-green-400">
                     {company.internship_stats.active_interns}
                   </div>
-                  <div className="text-[10px] text-green-700 uppercase font-medium">
+                  <div className="text-[10px] text-green-700 dark:text-green-300 uppercase font-medium">
                     Magang
                   </div>
                 </div>
 
                 {/* Alumni */}
-                <div className="text-center p-3 bg-gray-100 rounded-lg">
-                  <div className="text-xl font-bold text-gray-800">
+                <div className="text-center p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
+                  <div className="text-xl font-bold text-gray-800 dark:text-gray-200">
                     {company.internship_stats.total_alumni}
                   </div>
-                  <div className="text-[10px] text-gray-600 uppercase font-medium">
+                  <div className="text-[10px] text-gray-600 dark:text-gray-400 uppercase font-medium">
                     Alumni
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border-gray-200 shadow-sm">
-              <CardHeader className="pb-3 border-b border-gray-100">
-                <CardTitle className="text-sm font-bold text-gray-800">
+            <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
+              <CardHeader className="pb-3 border-b border-gray-100 dark:border-gray-800">
+                <CardTitle className="text-sm font-bold text-gray-800 dark:text-gray-100">
                   Kebijakan
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-4 space-y-4">
                 <div className="flex items-start gap-3">
-                  <div className="bg-blue-50 p-2 rounded-lg text-blue-600">
+                  <div className="bg-blue-50 dark:bg-blue-900/20 p-2 rounded-lg text-blue-600 dark:text-blue-400">
                     <Laptop className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-xs text-gray-500">Sistem Kerja</p>
-                    <p className="text-sm font-medium text-gray-800">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Sistem Kerja
+                    </p>
+                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
                       {company.intern_policy.work_system}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="bg-purple-50 p-2 rounded-lg text-purple-600">
+                  <div className="bg-purple-50 dark:bg-purple-900/20 p-2 rounded-lg text-purple-600 dark:text-purple-400">
                     <Clock className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-xs text-gray-500">Jam Kerja</p>
-                    <p className="text-sm font-medium text-gray-800">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Jam Kerja
+                    </p>
+                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
                       {company.intern_policy.work_hours}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <div className="bg-pink-50 p-2 rounded-lg text-pink-600">
+                  <div className="bg-pink-50 dark:bg-pink-900/20 p-2 rounded-lg text-pink-600 dark:text-pink-400">
                     <Shirt className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-xs text-gray-500">Dress Code</p>
-                    <p className="text-sm font-medium text-gray-800">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Dress Code
+                    </p>
+                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
                       {company.intern_policy.dress_code}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <div className="bg-amber-50 p-2 rounded-lg text-amber-600">
+                  <div className="bg-amber-50 dark:bg-amber-900/20 p-2 rounded-lg text-amber-600 dark:text-amber-400">
                     <Award className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-xs text-gray-500">Sertifikat</p>
-                    <p className="text-sm font-medium text-gray-800">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Sertifikat
+                    </p>
+                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
                       {company.intern_policy.certificate}
                     </p>
                   </div>
@@ -1090,7 +1100,7 @@ export default function CompanyDetailPage({ params }) {
         </div>
       </div>
 
-      {/* --- LIGHTBOX (Dengan Judul di Atas) --- */}
+      {/* --- LIGHTBOX --- */}
       {isLightboxOpen && (
         <div
           className="fixed inset-0 z-[9999] flex flex-col bg-black/95 backdrop-blur-sm animate-in fade-in duration-300"
@@ -1174,31 +1184,36 @@ export default function CompanyDetailPage({ params }) {
       />
 
       <Dialog open={isContactDialogOpen} onOpenChange={setIsContactDialogOpen}>
-        <DialogContent className="sm:max-w-[500px] bg-white">
+        <DialogContent className="sm:max-w-[500px] bg-white dark:bg-slate-900 border dark:border-gray-800 text-gray-900 dark:text-gray-100">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <MessageCircle className="w-5 h-5 text-orange-500" />
               Hubungi {company.name}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-gray-500 dark:text-gray-400">
               Kirimkan pertanyaan atau pesan Anda kepada pihak perusahaan.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSendMessage} className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label htmlFor="subject">Subjek</Label>
+              <Label htmlFor="subject" className="dark:text-gray-200">
+                Subjek
+              </Label>
               <Input
                 id="subject"
                 placeholder="Contoh: Pertanyaan Magang Frontend"
                 required
+                className="dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:placeholder:text-gray-500"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="message">Pesan</Label>
+              <Label htmlFor="message" className="dark:text-gray-200">
+                Pesan
+              </Label>
               <Textarea
                 id="message"
                 placeholder="Tulis pesan Anda di sini..."
-                className="min-h-[120px]"
+                className="min-h-[120px] dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:placeholder:text-gray-500"
                 required
               />
             </div>
@@ -1207,6 +1222,7 @@ export default function CompanyDetailPage({ params }) {
                 type="button"
                 variant="outline"
                 onClick={() => setIsContactDialogOpen(false)}
+                className="dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
               >
                 Batal
               </Button>
