@@ -77,7 +77,7 @@ const ROLE_BASED_MENUS = {
         // Sub-menu items
         items: [
           { title: "Portofolio", url: "/resume/portofolio", icon: LayoutDashboard },
-          { title: "CV", url: "/resume/cv", icon: PenTool }
+          // { title: "CV", url: "/resume/cv", icon: PenTool }
         ],
       },
     ],
@@ -111,9 +111,8 @@ const INTERNSHIP_WORKSPACE_MENU = {
   items: [
     { title: "Dashboard Magang", url: "/aktivitas/dashboard", icon: LayoutDashboard },
     { title: "Jurnal Harian", url: "/aktivitas/logbook", icon: PenTool },
-    { title: "Absensi Kehadiran", url: "/aktivitas/dokumentasi", icon: Clock },
-    { title: "Tugas & Materi", url: "/aktivitas/tugas", icon: BookMarked },
-    { title: "Laporan Akhir", url: "/aktivitas/laporan", icon: FileText },
+    { title: "Absensi Kehadiran", url: "/aktivitas/absensi", icon: Clock },
+    { title: "Tugas", url: "/aktivitas/tugas", icon: BookMarked },
   ],
 };
 
@@ -281,34 +280,91 @@ export function AppSidebar({ ...props }) {
                     {group.groupLabel}
                   </SidebarGroupLabel>
                 )}
-                <SidebarMenu className="gap-1.5 group-data-[collapsible=icon]:gap-2">
-                  {group.items.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton
-                        asChild
-                        tooltip={item.title}
-                        isActive={pathname === item.url}
-                        className={menuButtonClass}
-                      >
-                        <Link
-                          href={item.url}
-                          className="flex items-center gap-3"
-                        >
-                          <item.icon
-                            className={`size-5 shrink-0 ${
-                              pathname === item.url
-                                ? "text-white"
-                                : "text-gray-400 group-hover:text-[#F04E30]"
-                            }`}
-                          />
-                          <span className="group-data-[collapsible=icon]:hidden flex-1 truncate font-medium">
-                            {item.title}
-                          </span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
+           <SidebarMenu className="gap-1.5 group-data-[collapsible=icon]:gap-2">
+  {group.items.map((item) => {
+    const link = item.url || item.href;
+    const isActive = pathname === link;
+
+    // =========================
+    // 1. MENU DENGAN SUBMENU
+    // =========================
+    if (item.items && item.items.length > 0) {
+      return (
+        <Collapsible key={item.title} asChild className="group/collapsible">
+          <SidebarMenuItem>
+            <CollapsibleTrigger asChild>
+              <SidebarMenuButton
+                tooltip={item.title}
+                className={menuButtonClass}
+              >
+                {item.icon && (
+                  <item.icon className="size-5 shrink-0 text-gray-400 group-hover:text-[#F04E30]" />
+                )}
+                <span className="group-data-[collapsible=icon]:hidden flex-1 truncate font-medium">
+                  {item.title}
+                </span>
+                <ChevronRight className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
+              </SidebarMenuButton>
+            </CollapsibleTrigger>
+
+            <CollapsibleContent>
+              <SidebarMenuSub className="ml-5 border-l border-orange-200 group-data-[collapsible=icon]:hidden">
+                {item.items.map((sub) => (
+                  <SidebarMenuSubItem key={sub.title}>
+                    <SidebarMenuSubButton
+                      asChild
+                      isActive={pathname === sub.url}
+                      className="rounded-lg hover:bg-orange-50 hover:text-[#F04E30]"
+                    >
+                      <Link href={sub.url}>
+                        <span>{sub.title}</span>
+                      </Link>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                ))}
+              </SidebarMenuSub>
+            </CollapsibleContent>
+          </SidebarMenuItem>
+        </Collapsible>
+      );
+    }
+    
+
+    // =========================
+    // 2. MENU LINK BIASA
+    // =========================
+    if (link) {
+      return (
+        <SidebarMenuItem key={item.title}>
+          <SidebarMenuButton
+            asChild
+            tooltip={item.title}
+            isActive={isActive}
+            className={menuButtonClass}
+          >
+            <Link href={link} className="flex items-center gap-3">
+              {item.icon && (
+                <item.icon
+                  className={`size-5 shrink-0 ${
+                    isActive
+                      ? "text-white"
+                      : "text-gray-400 group-hover:text-[#F04E30]"
+                  }`}
+                />
+              )}
+              <span className="group-data-[collapsible=icon]:hidden flex-1 truncate font-medium">
+                {item.title}
+              </span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      );
+    }
+
+    return null;
+  })}
+</SidebarMenu>
+
               </SidebarGroup>
             ))}
 
