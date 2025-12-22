@@ -4,7 +4,8 @@ import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-// --- SHADCN UI MOCKS ---
+// --- UI COMPONENTS ---
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -31,7 +32,6 @@ import {
 // --- ICONS ---
 import {
   MapPin,
-  CheckCircle2,
   Bookmark,
   Search,
   ChevronUp,
@@ -45,159 +45,15 @@ import {
   School,
   Clock,
   BookOpen,
+  UserCheck,
 } from "lucide-react";
 
-// --- MOCK DATA LOCATION ---
-const INDONESIA_LOCATIONS = [
-  {
-    city: "Yogyakarta",
-    districts: ["Depok", "Sleman", "Gondokusuman", "Kotagede"],
-  },
-  {
-    city: "Bandung",
-    districts: ["Coblong", "Bandung Wetan", "Cibiru", "Buahbatu"],
-  },
-  {
-    city: "Jakarta Selatan",
-    districts: ["Kebayoran Baru", "Setiabudi", "Tebet", "Cilandak"],
-  },
-  {
-    city: "Surabaya",
-    districts: ["Sukolilo", "Gubeng", "Tegalsari", "Wonokromo"],
-  },
-  { city: "Malang", districts: ["Lowokwaru", "Klojen", "Blimbing", "Sukun"] },
-  {
-    city: "Semarang",
-    districts: ["Banyumanik", "Tembalang", "Semarang Selatan"],
-  },
-  { city: "Denpasar", districts: ["Denpasar Selatan", "Denpasar Barat"] },
-];
+// --- DATA SOURCE ---
+import { indonesiaLocations } from "@/data/indonesia-locations";
 
-// --- MOCK DATA MEMBER (Data Khusus Magang/PKL) ---
-const INTERN_DATA = [
-  {
-    id: 1,
-    name: "Muhammad Nur Rosyid",
-    role: "Unity Game Developer",
-    institution: "Univ. Amikom Yogyakarta",
-    level: "Semester 6",
-    category: "Mahasiswa",
-    skills: ["Unity 3D", "C#", "AR/VR"],
-    status: "Mencari Magang",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=400&h=400&fit=crop",
-    city: "Yogyakarta",
-    district: "Depok",
-    updatedAt: "Baru saja",
-  },
-  {
-    id: 2,
-    name: "Nazhif Azka Fadlillah",
-    role: "Siswa RPL (Rekayasa Perangkat Lunak)",
-    institution: "SMK Telkom Bandung",
-    level: "Kelas 11",
-    category: "Siswa",
-    skills: ["HTML/CSS", "Basic Unity", "Figma"],
-    status: "Butuh Tempat PKL",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop",
-    city: "Bandung",
-    district: "Buahbatu",
-    updatedAt: "2 jam lalu",
-  },
-  {
-    id: 3,
-    name: "Hikma Maulana",
-    role: "Backend Engineering Enthusiast",
-    institution: "Hacktiv8 Bootcamp",
-    level: "Lulusan Bootcamp",
-    category: "Umum",
-    skills: ["Golang", "PostgreSQL", "Docker"],
-    status: "Siap Magang",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&h=400&fit=crop",
-    city: "Jakarta Selatan",
-    district: "Setiabudi",
-    updatedAt: "1 hari lalu",
-  },
-  {
-    id: 4,
-    name: "Malvin Leonardo",
-    role: "Mobile App Developer",
-    institution: "Binus University",
-    level: "Semester 7",
-    category: "Mahasiswa",
-    skills: ["Flutter", "Dart", "Firebase"],
-    status: "Magang Kampus Merdeka",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=400&h=400&fit=crop",
-    city: "Surabaya",
-    district: "Sukolilo",
-    updatedAt: "3 hari lalu",
-  },
-  {
-    id: 5,
-    name: "David Dinhaz",
-    role: "UI/UX Designer",
-    institution: "Politeknik Negeri Malang",
-    level: "Semester 5",
-    category: "Mahasiswa",
-    skills: ["Figma", "User Research", "Wireframing"],
-    status: "Mencari Magang Remote",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1600486913747-55e5f7137269?w=400&h=400&fit=crop",
-    city: "Malang",
-    district: "Lowokwaru",
-    updatedAt: "1 minggu lalu",
-  },
-  {
-    id: 6,
-    name: "Zibril Yuan",
-    role: "Web Frontend",
-    institution: "SMKN 4 Semarang",
-    level: "Kelas 11",
-    category: "Siswa",
-    skills: ["HTML", "CSS", "JavaScript"],
-    status: "Wajib PKL 6 Bulan",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop",
-    city: "Semarang",
-    district: "Banyumanik",
-    updatedAt: "5 jam lalu",
-  },
-  {
-    id: 7,
-    name: "Arath Ilustraciones",
-    role: "Illustrator & Concept Art",
-    institution: "Institut Seni Indonesia",
-    level: "Semester 4",
-    category: "Mahasiswa",
-    skills: ["Photoshop", "Digital Painting"],
-    status: "Mencari Magang",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=400&h=400&fit=crop",
-    city: "Denpasar",
-    district: "Denpasar Selatan",
-    updatedAt: "Kemarin",
-  },
-  {
-    id: 8,
-    name: "Rizky Ramadhan",
-    role: "Game Designer",
-    institution: "Univ. Amikom Yogyakarta",
-    level: "Semester 8",
-    category: "Mahasiswa",
-    skills: ["Game Design", "Level Design", "GDD"],
-    status: "Siap Magang (Skripsi)",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop",
-    city: "Yogyakarta",
-    district: "Gondokusuman",
-    updatedAt: "4 hari lalu",
-  },
-];
+const STANDARD_STATUSES = ["Siap Magang", "Siap Magang (PKL)", "Sedang Magang"];
 
-// --- KOMPONEN FILTER SIDEBAR ---
+// --- KOMPONEN FILTER ---
 const FilterContent = ({
   openSections,
   toggleSection,
@@ -210,41 +66,36 @@ const FilterContent = ({
   statusList,
 }) => {
   return (
-    <div className="space-y-4">
-      {/* 1. Jenjang Pendidikan (Siswa/Mahasiswa/Umum) */}
+    <div className="space-y-0">
+      {/* Jenjang Pendidikan */}
       <div className="border-b border-gray-200 dark:border-slate-800 transition-colors">
         <button
           onClick={() => toggleSection("category")}
-          className="w-full flex justify-between items-center py-4 hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors"
+          className="w-full flex justify-between items-center py-4 hover:bg-gray-50 dark:hover:bg-slate-800/50"
         >
           <span className="font-semibold text-gray-700 dark:text-gray-200 text-[15px]">
             Jenjang Pendidikan
           </span>
           {openSections.category ? (
-            <ChevronUp className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+            <ChevronUp className="w-4 h-4" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+            <ChevronDown className="w-4 h-4" />
           )}
         </button>
-
         {openSections.category && (
           <div className="pb-5 pt-0">
             <Select
-              value={activeFilters.category || "Semua Jenjang"}
+              value={activeFilters.category}
               onValueChange={(val) =>
                 handleFilterChange("category", val, true, true)
               }
             >
-              <SelectTrigger className="w-full h-10 bg-white dark:bg-slate-800 dark:border-slate-700 dark:text-gray-200 border-gray-300 focus:ring-orange-500 text-sm">
-                <SelectValue placeholder="Pilih Jenjang" />
+              <SelectTrigger className="w-full h-10 bg-white dark:bg-slate-950 dark:border-slate-700">
+                <SelectValue placeholder="Semua Jenjang" />
               </SelectTrigger>
-              <SelectContent className="dark:bg-slate-900 dark:border-slate-800">
-                {categories.map((cat, idx) => (
-                  <SelectItem
-                    key={idx}
-                    value={cat}
-                    className="dark:text-gray-200 dark:focus:bg-slate-800"
-                  >
+              <SelectContent className="dark:bg-slate-950 dark:border-slate-800">
+                {categories.map((cat) => (
+                  <SelectItem key={cat} value={cat}>
                     {cat}
                   </SelectItem>
                 ))}
@@ -254,87 +105,70 @@ const FilterContent = ({
         )}
       </div>
 
-      {/* 2. Kecamatan */}
+      {/* Kecamatan */}
       <div className="border-b border-gray-200 dark:border-slate-800 transition-colors">
         <button
           onClick={() => toggleSection("district")}
-          className="w-full flex justify-between items-center py-4 hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors"
+          className="w-full flex justify-between items-center py-4 hover:bg-gray-50 dark:hover:bg-slate-800/50"
         >
           <span className="font-semibold text-gray-700 dark:text-gray-200 text-[15px]">
             Kecamatan
           </span>
           {openSections.district ? (
-            <ChevronUp className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+            <ChevronUp className="w-4 h-4" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+            <ChevronDown className="w-4 h-4" />
           )}
         </button>
-
         {openSections.district && (
           <div className="pb-4">
             {!locationValue ? (
-              <div className="mx-1 p-4 border border-dashed border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/50 rounded-lg text-center">
-                <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                  Pilih{" "}
-                  <span className="font-bold text-gray-700 dark:text-gray-300">
-                    Kota/Kabupaten
-                  </span>{" "}
-                  di atas untuk filter kecamatan.
-                </p>
-              </div>
+              <p className="text-xs text-gray-500 italic p-4 bg-gray-50 dark:bg-slate-900/50 rounded-lg border border-dashed">
+                Pilih Kota di atas untuk melihat kecamatan.
+              </p>
             ) : (
-              <div className="space-y-2 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
-                {activeDistricts.length > 0 ? (
-                  activeDistricts.map((dist) => (
-                    <label
-                      key={dist}
-                      className="flex items-center space-x-3 cursor-pointer group"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={activeFilters.districts?.includes(dist)}
-                        onChange={(e) =>
-                          handleFilterChange(
-                            "districts",
-                            dist,
-                            e.target.checked
-                          )
-                        }
-                        className="w-4 h-4 rounded border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-orange-600 focus:ring-orange-500 dark:focus:ring-orange-400 cursor-pointer"
-                      />
-                      <span className="text-sm text-gray-600 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white">
-                        {dist}
-                      </span>
-                    </label>
-                  ))
-                ) : (
-                  <p className="text-xs text-gray-400 italic">
-                    Kecamatan tidak tersedia.
-                  </p>
-                )}
+              <div className="space-y-3 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
+                {activeDistricts.map((dist) => (
+                  <label
+                    key={dist}
+                    className="flex items-center space-x-3 cursor-pointer group"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={activeFilters.districts?.includes(dist)}
+                      onChange={(e) =>
+                        handleFilterChange("districts", dist, e.target.checked)
+                      }
+                      className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 dark:bg-slate-950"
+                    />
+                    <span className="text-sm text-gray-600 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-200">
+                      {dist}
+                    </span>
+                  </label>
+                ))}
               </div>
             )}
           </div>
         )}
       </div>
 
-      {/* 3. Skill */}
+      {/* Skill */}
       <div className="border-b border-gray-200 dark:border-slate-800 transition-colors">
         <button
           onClick={() => toggleSection("skills")}
-          className="w-full flex justify-between items-center py-4 hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors"
+          className="w-full flex justify-between items-center py-4 hover:bg-gray-50 dark:hover:bg-slate-800/50"
         >
           <span className="font-semibold text-gray-700 dark:text-gray-200 text-[15px]">
             Skill / Minat
           </span>
           {openSections.skills ? (
-            <ChevronUp className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+            <ChevronUp className="w-4 h-4" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+            <ChevronDown className="w-4 h-4" />
           )}
         </button>
         {openSections.skills && (
-          <div className="pb-4 space-y-3 max-h-[200px] overflow-y-auto custom-scrollbar">
+          <div className="pb-4 space-y-3 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
             {skillsList.map((skill) => (
               <label
                 key={skill}
@@ -346,9 +180,9 @@ const FilterContent = ({
                   onChange={(e) =>
                     handleFilterChange("skills", skill, e.target.checked)
                   }
-                  className="w-4 h-4 rounded border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-orange-600 focus:ring-orange-500 dark:focus:ring-orange-400 cursor-pointer"
+                  className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
                 />
-                <span className="text-sm text-gray-600 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white">
+                <span className="text-sm text-gray-600 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-200">
                   {skill}
                 </span>
               </label>
@@ -357,19 +191,19 @@ const FilterContent = ({
         )}
       </div>
 
-      {/* 4. Status Magang */}
-      <div className="border-b border-gray-200 dark:border-slate-800 lg:last:border-none transition-colors">
+      {/* Status Magang */}
+      <div className="border-b border-gray-200 dark:border-slate-800 lg:last:border-none">
         <button
           onClick={() => toggleSection("status")}
-          className="w-full flex justify-between items-center py-4 hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors"
+          className="w-full flex justify-between items-center py-4 hover:bg-gray-50 dark:hover:bg-slate-800/50"
         >
           <span className="font-semibold text-gray-700 dark:text-gray-200 text-[15px]">
             Status Magang
           </span>
           {openSections.status ? (
-            <ChevronUp className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+            <ChevronUp className="w-4 h-4" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
+            <ChevronDown className="w-4 h-4" />
           )}
         </button>
         {openSections.status && (
@@ -385,9 +219,9 @@ const FilterContent = ({
                   onChange={(e) =>
                     handleFilterChange("status", status, e.target.checked)
                   }
-                  className="w-4 h-4 rounded border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-orange-600 focus:ring-orange-500 dark:focus:ring-orange-400 cursor-pointer"
+                  className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
                 />
-                <span className="text-sm text-gray-600 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white">
+                <span className="text-sm text-gray-600 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-gray-200">
                   {status}
                 </span>
               </label>
@@ -399,28 +233,14 @@ const FilterContent = ({
   );
 };
 
-// --- MAIN PAGE COMPONENT ---
 export default function MemberSearchPage() {
-  const [allMembers, setAllMembers] = useState([]);
-  const [filteredMembers, setFilteredMembers] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  // Filter States
+  const [members, setMembers] = useState([]); // State untuk data dari API
   const [locationValue, setLocationValue] = useState("");
   const [openLocation, setOpenLocation] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeDistricts, setActiveDistricts] = useState([]);
   const [showMobileFilter, setShowMobileFilter] = useState(false);
 
-  // Accordion
-  const [openSections, setOpenSections] = useState({
-    category: true,
-    district: true,
-    skills: true,
-    status: true,
-  });
-
-  // Active Filters
   const [activeFilters, setActiveFilters] = useState({
     category: "Semua Jenjang",
     districts: [],
@@ -428,155 +248,140 @@ export default function MemberSearchPage() {
     status: [],
   });
 
-  const toggleSection = (section) => {
-    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
-  };
+  const [openSections, setOpenSections] = useState({
+    category: true,
+    district: true,
+    skills: true,
+    status: true,
+  });
 
-  // --- INITIAL LOAD ---
+  // --- FETCH DATA FROM API ---
   useEffect(() => {
-    setTimeout(() => {
-      setAllMembers(INTERN_DATA);
-      setFilteredMembers(INTERN_DATA);
-      setLoading(false);
-    }, 500);
+    const fetchMembers = async () => {
+      setLoading(true);
+      try {
+        // Kita hanya mengambil role 'member' yang profilnya di-set 'isPublic: true'
+        const response = await fetch("/api/users?role=member&publicOnly=true");
+        const result = await response.json();
+        if (result.status === "success") {
+          setMembers(result.data);
+        }
+      } catch (error) {
+        console.error("Gagal memuat data kandidat:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMembers();
   }, []);
 
-  // --- FILTER OPTIONS ---
-  const availableCategories = useMemo(
-    () => ["Semua Jenjang", "Siswa", "Mahasiswa", "Umum"],
-    []
-  );
+  // --- DATA LOCATIONS FROM @/data/indonesia-locations ---
+  const locationOptions = useMemo(() => {
+    return indonesiaLocations
+      .map((loc) => ({
+        value: loc.city,
+        label: loc.city,
+        fullLabel: `${loc.type} ${loc.city}, ${loc.province}`,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, []);
+
+  const activeDistricts = useMemo(() => {
+    if (!locationValue) return [];
+    const found = indonesiaLocations.find(
+      (l) => l.city.toLowerCase() === locationValue.toLowerCase()
+    );
+    return found ? [...found.districts].sort() : [];
+  }, [locationValue]);
 
   const availableSkills = useMemo(() => {
     const skills = new Set();
-    allMembers.forEach((m) => m.skills.forEach((s) => skills.add(s)));
+    members.forEach((m) => m.skills?.forEach((s) => skills.add(s)));
     return Array.from(skills).sort();
-  }, [allMembers]);
-
-  const availableStatus = useMemo(() => {
-    const statuses = new Set();
-    allMembers.forEach((m) => statuses.add(m.status));
-    return Array.from(statuses).sort();
-  }, [allMembers]);
-
-  // --- DISTRICT UPDATE ---
-  useEffect(() => {
-    if (locationValue) {
-      const cityData = INDONESIA_LOCATIONS.find(
-        (loc) => loc.city.toLowerCase() === locationValue.toLowerCase()
-      );
-      setActiveDistricts(cityData ? cityData.districts.sort() : []);
-    } else {
-      setActiveDistricts([]);
-    }
-    setActiveFilters((prev) => ({ ...prev, districts: [] }));
-  }, [locationValue]);
-
-  // --- FILTER CHANGE HANDLER ---
-  const handleFilterChange = (
-    category,
-    value,
-    isChecked,
-    isSingleValue = false
-  ) => {
-    setActiveFilters((prev) => {
-      if (isSingleValue) {
-        return { ...prev, [category]: value };
-      } else {
-        const current = prev[category] || [];
-        if (isChecked) {
-          return { ...prev, [category]: [...current, value] };
-        } else {
-          return {
-            ...prev,
-            [category]: current.filter((item) => item !== value),
-          };
-        }
-      }
-    });
-  };
+  }, [members]);
 
   // --- FILTER LOGIC ---
-  useEffect(() => {
-    let result = allMembers;
-
+  const filteredMembers = useMemo(() => {
+    let result = members;
     if (searchTerm) {
-      const lowerTerm = searchTerm.toLowerCase();
+      const q = searchTerm.toLowerCase();
       result = result.filter(
         (m) =>
-          m.name.toLowerCase().includes(lowerTerm) ||
-          m.role.toLowerCase().includes(lowerTerm) ||
-          m.institution.toLowerCase().includes(lowerTerm)
+          m.name.toLowerCase().includes(q) ||
+          m.role_display?.toLowerCase().includes(q) ||
+          m.institution?.toLowerCase().includes(q)
       );
     }
-
-    if (locationValue) {
+    if (locationValue)
       result = result.filter(
-        (m) => m.city.toLowerCase() === locationValue.toLowerCase()
+        (m) => m.city?.toLowerCase() === locationValue.toLowerCase()
       );
-    }
-
-    if (activeFilters.category && activeFilters.category !== "Semua Jenjang") {
+    if (activeFilters.category !== "Semua Jenjang")
       result = result.filter((m) => m.category === activeFilters.category);
-    }
-
-    if (activeFilters.districts && activeFilters.districts.length > 0) {
+    if (activeFilters.districts.length > 0)
       result = result.filter((m) =>
         activeFilters.districts.includes(m.district)
       );
-    }
-
-    if (activeFilters.skills && activeFilters.skills.length > 0) {
+    if (activeFilters.skills.length > 0)
       result = result.filter((m) =>
-        m.skills.some((s) => activeFilters.skills.includes(s))
+        m.skills?.some((s) => activeFilters.skills.includes(s))
       );
-    }
-
-    if (activeFilters.status && activeFilters.status.length > 0) {
+    if (activeFilters.status.length > 0)
       result = result.filter((m) => activeFilters.status.includes(m.status));
-    }
+    return result;
+  }, [searchTerm, locationValue, activeFilters, members]);
 
-    setFilteredMembers(result);
-  }, [searchTerm, locationValue, activeFilters, allMembers]);
+  const handleFilterChange = (key, value, isChecked, isSingle = false) => {
+    setActiveFilters((prev) => {
+      if (isSingle) return { ...prev, [key]: value };
+      const current = prev[key] || [];
+      return {
+        ...prev,
+        [key]: isChecked
+          ? [...current, value]
+          : current.filter((i) => i !== value),
+      };
+    });
+  };
+
+  const toggleSection = (section) =>
+    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] dark:bg-slate-950 font-sans pb-10 transition-colors duration-300">
-      {/* --- TOP SEARCH BAR --- */}
-      <div className="bg-white dark:bg-slate-900 sticky top-0 z-40 border-b border-gray-200 dark:border-slate-800 shadow-sm transition-colors">
-        <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-white dark:bg-slate-950 font-sans pb-10 transition-colors duration-300">
+      {/* SEARCH BAR SECTION */}
+      <div className="bg-white sticky top-0 z-40 border-b border-gray-100 shadow-sm md:shadow-none md:static dark:bg-slate-900 dark:border-slate-800">
+        <div className="max-w-7xl mx-auto p-4 md:py-6">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-grow group">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 w-5 h-5 group-focus-within:text-orange-500 dark:group-focus-within:text-orange-400 transition-colors" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-orange-500 transition-colors" />
               <Input
                 placeholder="Cari Kandidat, Skill, atau Sekolah..."
-                className="pl-10 h-11 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-slate-700 dark:text-gray-100 dark:placeholder:text-gray-500 focus-visible:ring-orange-500 hover:bg-white dark:hover:bg-slate-700 transition-all w-full"
+                className="pl-10 h-11 bg-gray-50 border-gray-200 focus-visible:ring-orange-500 hover:bg-white transition-all w-full dark:bg-slate-900 dark:border-slate-700 dark:text-gray-100"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-
             <div className="relative md:w-1/3">
               <Popover open={openLocation} onOpenChange={setOpenLocation}>
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    role="combobox"
-                    aria-expanded={openLocation}
-                    className="w-full justify-between h-11 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-700 text-gray-600 dark:text-gray-300 font-normal px-3 transition-colors"
+                    className="w-full justify-between h-11 bg-gray-50 border-gray-200 hover:bg-white text-gray-600 font-normal px-3 dark:bg-slate-900 dark:border-slate-700 dark:text-gray-200"
                   >
                     <div className="flex items-center gap-2 overflow-hidden">
                       <MapPin
-                        className={`w-5 h-5 flex-shrink-0 ${
-                          openLocation
-                            ? "text-orange-500"
-                            : "text-gray-400 dark:text-gray-500"
-                        }`}
+                        className={cn(
+                          "w-5 h-5 flex-shrink-0",
+                          openLocation ? "text-orange-500" : "text-gray-400"
+                        )}
                       />
                       <span className="truncate">
                         {locationValue || "Pilih Kota / Kabupaten"}
                       </span>
                     </div>
-                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50 dark:text-gray-400" />
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -586,44 +391,40 @@ export default function MemberSearchPage() {
                   <Command className="dark:bg-slate-900">
                     <CommandInput
                       placeholder="Cari kota..."
-                      className="dark:text-gray-100"
+                      className="dark:text-gray-200"
                     />
-                    <CommandList className="dark:bg-slate-900">
-                      <CommandEmpty className="dark:text-gray-400 py-6 text-center text-sm">
-                        Kota tidak ditemukan.
-                      </CommandEmpty>
-                      <CommandGroup>
-                        {INDONESIA_LOCATIONS.map((loc) => (
+                    <CommandList>
+                      <CommandEmpty>Kota tidak ditemukan.</CommandEmpty>
+                      <CommandGroup className="max-h-[250px] overflow-y-auto">
+                        {locationOptions.map((loc) => (
                           <CommandItem
-                            key={loc.city}
-                            value={loc.city}
-                            onSelect={(val) => {
-                              const newValue =
-                                val.toLowerCase() ===
-                                locationValue.toLowerCase()
-                                  ? ""
-                                  : val;
-                              const displayValue =
-                                INDONESIA_LOCATIONS.find(
-                                  (l) =>
-                                    l.city.toLowerCase() ===
-                                    newValue.toLowerCase()
-                                )?.city || "";
-                              setLocationValue(displayValue);
+                            key={loc.value}
+                            onSelect={() => {
+                              setLocationValue(
+                                loc.value === locationValue ? "" : loc.value
+                              );
                               setOpenLocation(false);
+                              setActiveFilters((p) => ({
+                                ...p,
+                                districts: [],
+                              }));
                             }}
                             className="dark:text-gray-200 dark:aria-selected:bg-slate-800"
                           >
                             <Check
                               className={cn(
                                 "mr-2 h-4 w-4",
-                                locationValue.toLowerCase() ===
-                                  loc.city.toLowerCase()
+                                locationValue === loc.value
                                   ? "opacity-100"
                                   : "opacity-0"
                               )}
                             />
-                            {loc.city}
+                            <div className="flex flex-col">
+                              <span className="font-medium">{loc.label}</span>
+                              <span className="text-[10px] text-gray-400">
+                                {loc.fullLabel}
+                              </span>
+                            </div>
                           </CommandItem>
                         ))}
                       </CommandGroup>
@@ -636,9 +437,8 @@ export default function MemberSearchPage() {
         </div>
       </div>
 
-      {/* --- CONTENT AREA --- */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-4">
+        <h1 className="text-xl md:text-2xl font-bold text-gray-800 mb-6 dark:text-white">
           Kandidat & Talent{" "}
           <span className="text-orange-600 dark:text-orange-500">
             Siap Magang
@@ -646,214 +446,197 @@ export default function MemberSearchPage() {
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
-          {/* --- SIDEBAR --- */}
           <aside className="hidden lg:block lg:col-span-1 sticky top-24 self-start h-fit z-10">
-            <div className="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-800 overflow-hidden shadow-sm px-4 transition-colors">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm px-4 dark:bg-slate-900 dark:border-slate-800">
               <FilterContent
                 openSections={openSections}
                 toggleSection={toggleSection}
                 handleFilterChange={handleFilterChange}
                 activeFilters={activeFilters}
-                categories={availableCategories}
+                categories={["Semua Jenjang", "Siswa", "Mahasiswa", "Umum"]}
                 locationValue={locationValue}
                 activeDistricts={activeDistricts}
                 skillsList={availableSkills}
-                statusList={availableStatus}
+                statusList={STANDARD_STATUSES}
               />
-              <div className="p-4 border-t border-gray-100 dark:border-slate-800 text-center transition-colors">
-                <Button
-                  variant="link"
-                  className="text-xs text-orange-600 dark:text-orange-400"
-                  onClick={() => {
-                    setSearchTerm("");
-                    setLocationValue("");
-                    setActiveFilters({
-                      category: "Semua Jenjang",
-                      districts: [],
-                      skills: [],
-                      status: [],
-                    });
-                  }}
-                >
-                  Reset
-                </Button>
-              </div>
+              <Button
+                variant="link"
+                className="w-full text-xs text-orange-600 mt-2 mb-4"
+                onClick={() => {
+                  setSearchTerm("");
+                  setLocationValue("");
+                  setActiveFilters({
+                    category: "Semua Jenjang",
+                    districts: [],
+                    skills: [],
+                    status: [],
+                  });
+                }}
+              >
+                Reset Filter
+              </Button>
             </div>
           </aside>
 
-          {/* --- MAIN GRID --- */}
-          <main className="lg:col-span-3">
+          <main className="lg:col-span-3 w-full">
             <div className="lg:hidden mb-4">
               <Button
                 variant="outline"
                 onClick={() => setShowMobileFilter(true)}
-                className="w-full flex gap-2 border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-gray-50 dark:hover:bg-slate-800 text-gray-700 dark:text-gray-200"
+                className="w-full flex gap-2 border-gray-300 dark:bg-slate-900 dark:border-slate-700 dark:text-gray-200"
               >
                 <Filter className="w-4 h-4" /> Filter Kandidat
               </Button>
             </div>
 
-            {loading && (
-              <div className="text-center py-10">
-                <div className="animate-spin w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full mx-auto mb-2"></div>
-                <p className="text-gray-500 dark:text-gray-400">
-                  Memuat data kandidat...
-                </p>
+            {loading ? (
+              <p className="text-center py-10 animate-pulse text-gray-500">
+                Memuat data kandidat...
+              </p>
+            ) : filteredMembers.length === 0 ? (
+              <div className="text-center py-10 border-2 border-dashed rounded-xl bg-gray-50 dark:bg-slate-900 dark:border-slate-800">
+                <p className="text-gray-500">Tidak ada kandidat ditemukan.</p>
               </div>
-            )}
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {filteredMembers.map((member) => (
+                  <Card
+                    key={member.id}
+                    className="group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer h-full flex flex-col dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50"
+                  >
+                    {/* GRADIENT SIDE BAR */}
+                    <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
 
-            {!loading && filteredMembers.length === 0 && (
-              <div className="text-center py-10 border-2 border-dashed border-gray-200 dark:border-slate-700 rounded-xl bg-gray-50 dark:bg-slate-900">
-                <p className="text-gray-500 dark:text-gray-400">
-                  Tidak ada kandidat magang yang sesuai.
-                </p>
-                <Button
-                  variant="link"
-                  className="mt-2 text-orange-600 dark:text-orange-400"
-                  onClick={() => {
-                    setSearchTerm("");
-                    setLocationValue("");
-                    setActiveFilters({
-                      category: "Semua Jenjang",
-                      districts: [],
-                      skills: [],
-                      status: [],
-                    });
-                  }}
-                >
-                  Hapus Filter
-                </Button>
-              </div>
-            )}
+                    <CardContent className="pl-6 md:pl-7 flex flex-col h-full relative py-5">
+                      <Link
+                        href={`/anggota/${member.id}`}
+                        className="absolute inset-0 z-10"
+                      />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredMembers.map((member) => (
-                <Link
-                  key={member.id}
-                  href={`/anggota/${member.id}`}
-                  className="block h-full"
-                >
-                  <div className="group relative flex flex-col rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm transition-all hover:border-orange-400 dark:hover:border-orange-500 hover:shadow-lg dark:hover:shadow-slate-800/50 h-full">
-                    {/* Orange Side Border */}
-                    <div className="absolute left-0 top-0 bottom-0 w-[4px] rounded-l-xl bg-transparent group-hover:bg-orange-600 dark:group-hover:bg-orange-500 transition-colors duration-300"></div>
-
-                    {/* Header: Category & Status */}
-                    <div className="flex items-center justify-between mb-3 pl-2">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                        {member.category === "Siswa" ? (
-                          <School size={12} />
-                        ) : member.category === "Mahasiswa" ? (
-                          <GraduationCap size={12} />
-                        ) : (
-                          <Briefcase size={12} />
-                        )}
-                        {member.category}
-                      </span>
-                      {/* Status Badge */}
-                      <span className="text-[10px] font-bold text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20 px-2 py-0.5 rounded border border-orange-100 dark:border-orange-900/30 truncate max-w-[120px]">
-                        {member.status}
-                      </span>
-                    </div>
-
-                    <div className="pl-2 flex gap-4">
-                      <div className="flex-shrink-0">
-                        <img
-                          src={member.avatarUrl}
-                          alt={member.name}
-                          className="h-14 w-14 rounded-full object-cover border border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-800"
-                        />
+                      {/* Header: Category & Status */}
+                      <div className="flex justify-between items-start mb-3 relative z-20 pointer-events-none">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                          {member.category === "Siswa" ? (
+                            <School size={12} />
+                          ) : member.category === "Mahasiswa" ? (
+                            <GraduationCap size={12} />
+                          ) : (
+                            <Briefcase size={12} />
+                          )}
+                          {member.category}
+                        </span>
+                        <span className="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md border border-orange-100 dark:bg-orange-900/30 dark:border-orange-800 dark:text-orange-400">
+                          {member.status}
+                        </span>
                       </div>
 
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors line-clamp-1">
-                          {member.name}
-                        </h3>
-                        <p className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">
-                          {member.role}
-                        </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 truncate mb-1 flex items-center gap-1">
-                          <BookOpen size={10} /> {member.institution} •{" "}
-                          {member.level}
-                        </p>
-                        <div className="flex items-center text-xs text-gray-500 dark:text-gray-400 mb-3">
-                          <MapPin size={12} className="mr-1 text-orange-500" />
-                          {member.district}, {member.city}
+                      {/* Main Info */}
+                      <div className="flex gap-4 mb-4 relative z-20 pointer-events-none">
+                        <div className="h-14 w-14 flex-shrink-0">
+                          <img
+                            src={member.avatar} // Menggunakan properti 'avatar' sesuai API
+                            alt={member.name}
+                            className="h-full w-full rounded-full object-cover border border-gray-100 dark:border-slate-800"
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h2 className="text-[17px] font-bold text-gray-900 truncate group-hover:text-orange-600 transition-colors dark:text-gray-100 dark:hover:text-orange-400">
+                            {member.name}
+                          </h2>
+                          <p className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">
+                            {member.role_display}{" "}
+                            {/* Properti role_display dari API */}
+                          </p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-1 truncate">
+                            <BookOpen size={12} className="text-orange-500" />{" "}
+                            {member.institution} • {member.level}
+                          </p>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="pl-2 mt-2 mb-4">
-                      <div className="flex flex-wrap gap-2">
-                        {member.skills.slice(0, 3).map((skill, idx) => (
+                      {/* Skills */}
+                      <div className="flex flex-wrap gap-2 mb-4 relative z-20 pointer-events-none">
+                        {member.skills?.slice(0, 3).map((s, i) => (
                           <span
-                            key={idx}
-                            className="inline-flex items-center rounded-md bg-gray-100 dark:bg-slate-800 px-2 py-1 text-[10px] font-medium text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-slate-700"
+                            key={i}
+                            className="bg-gray-100 text-gray-600 px-2 py-1 rounded-sm text-[10px] font-medium border border-gray-200 dark:bg-slate-800 dark:text-gray-400 dark:border-slate-700"
                           >
-                            {skill}
+                            {s}
                           </span>
                         ))}
+                        {member.skills?.length > 3 && (
+                          <span className="text-[10px] text-gray-400 mt-1">
+                            +{member.skills.length - 3} lainnya
+                          </span>
+                        )}
                       </div>
-                    </div>
 
-                    <div className="pl-2 mt-auto flex items-center justify-between border-t border-gray-100 dark:border-slate-800 pt-3 transition-colors">
-                      <div className="flex items-center gap-1 text-[11px] text-gray-400 dark:text-gray-500">
-                        <Clock size={12} />
-                        <span>Update {member.updatedAt}</span>
+                      <div className="border-t border-gray-100 my-1 dark:border-slate-800"></div>
+
+                      {/* Footer */}
+                      <div className="flex justify-between items-center mt-3 relative z-30">
+                        <div className="flex items-center gap-1 text-[11px] text-gray-400">
+                          <MapPin size={12} className="text-orange-500" />
+                          <span className="truncate max-w-[120px]">
+                            {member.district}, {member.city}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-[10px] text-gray-400 flex items-center gap-1">
+                            <Clock size={12} /> {member.updatedAt}
+                          </span>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 text-gray-400 hover:text-orange-500 hover:bg-orange-50 p-0 rounded-full dark:hover:bg-orange-900/20"
+                          >
+                            <Bookmark className="w-4 h-4" />
+                          </Button>
+                        </div>
                       </div>
-                      <Bookmark
-                        size={16}
-                        className="text-gray-300 dark:text-gray-600 hover:text-orange-600 dark:hover:text-orange-400 cursor-pointer transition-colors"
-                      />
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
           </main>
         </div>
       </div>
 
-      {/* --- MOBILE OVERLAY --- */}
+      {/* MOBILE OVERLAY */}
       {showMobileFilter && (
         <div className="fixed inset-0 z-50 lg:hidden flex justify-end">
           <div
-            className="absolute inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm transition-opacity"
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
             onClick={() => setShowMobileFilter(false)}
           />
-          <div className="relative w-[85%] max-w-[320px] bg-white dark:bg-slate-900 h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
-            <div className="p-4 border-b border-gray-200 dark:border-slate-800 flex justify-between items-center bg-gray-50 dark:bg-slate-950 transition-colors">
-              <h2 className="font-bold text-gray-800 dark:text-gray-100 text-lg">
+          <div className="relative w-[85%] max-w-[320px] bg-white dark:bg-slate-900 h-full p-6 shadow-2xl animate-in slide-in-from-right overflow-y-auto">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="font-bold text-lg dark:text-white">
                 Filter Kandidat
               </h2>
-              <Button
-                variant="ghost"
-                size="icon"
+              <X
                 onClick={() => setShowMobileFilter(false)}
-              >
-                <X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
-              </Button>
-            </div>
-            <div className="flex-1 overflow-y-auto p-4 px-6">
-              <FilterContent
-                openSections={openSections}
-                toggleSection={toggleSection}
-                handleFilterChange={handleFilterChange}
-                activeFilters={activeFilters}
-                categories={availableCategories}
-                locationValue={locationValue}
-                activeDistricts={activeDistricts}
-                skillsList={availableSkills}
-                statusList={availableStatus}
+                className="cursor-pointer dark:text-white"
               />
             </div>
-            <div className="p-4 border-t border-gray-200 dark:border-slate-800">
-              <Button
-                className="w-full bg-orange-600 hover:bg-orange-700 text-white"
-                onClick={() => setShowMobileFilter(false)}
-              >
-                Terapkan
-              </Button>
-            </div>
+            <FilterContent
+              openSections={openSections}
+              toggleSection={toggleSection}
+              handleFilterChange={handleFilterChange}
+              activeFilters={activeFilters}
+              categories={["Semua Jenjang", "Siswa", "Mahasiswa", "Umum"]}
+              locationValue={locationValue}
+              activeDistricts={activeDistricts}
+              skillsList={availableSkills}
+              statusList={STANDARD_STATUSES}
+            />
+            <Button
+              className="w-full mt-8 bg-orange-600 text-white"
+              onClick={() => setShowMobileFilter(false)}
+            >
+              Terapkan Filter
+            </Button>
           </div>
         </div>
       )}

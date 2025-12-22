@@ -1,0 +1,199 @@
+{
+  "navbar": {
+    "menu": {
+      "lowongan": "INTERNSHIPS",
+      "tempat_magang": "INTERN PLACES",
+      "instansi": "INSTITUTIONS",
+      "anggota": "MEMBERS",
+      "blog": "BLOG"
+    },
+    "auth": {
+      "daftar": "SIGN UP",
+      "masuk": "SIGN IN"
+    }
+  },
+  "landingpage": {
+    "hero": {
+      "badge": "#1 Integrated & Trusted Internship Platform",
+      "title_part1": "Find Your Dream Internship",
+      "title_part2": "With",
+      "cta_primary": "Start Internship Now",
+      "cta_secondary": "Sign Up for Free",
+      "tags": {
+        "student": "Students",
+        "fresh_graduate": "Fresh Graduate",
+        "career_switcher": "Career Switcher"
+      }
+    },
+    "features": {
+      "section_title": "End-to-End Internship Platform",
+      "section_desc": "Manage the entire internship process from applications and administration to performance evaluation in one integrated dashboard.",
+      "items": {
+        "admin": {
+          "title": "Flexible Administration",
+          "desc": "Supports both academic tracks (School/Campus MoU) and general tracks (Independent Contract) automatically."
+        },
+        "journal": {
+          "title": "Daily Journal & Portfolio",
+          "desc": "Record your daily activities and convert them into a verified internship experience portfolio."
+        },
+        "task": {
+          "title": "Real-time Task Management",
+          "desc": "Experience a real internship with a task management system (To-Do) from industry mentors."
+        },
+        "award": {
+          "title": "Valid Digital Certificate",
+          "desc": "Get official proof of internship experience recognized by the industry to apply for future jobs."
+        }
+      }
+    },
+    "ecosystem": {
+      "title_part1": "Inclusive Ecosystem for",
+      "title_part2": "Everyone",
+      "desc": "We facilitate school administrative needs while providing space for general individuals to grow.",
+      "roles": {
+        "academic": {
+          "title": "Students (Academic)",
+          "desc": "Integrated with supervisors. Automated internship reports, attendance, and assessment according to school standards."
+        },
+        "general": {
+          "title": "General, Fresh Graduate & Career Switcher",
+          "desc": "Register without a school. Seek real experience, build a verified portfolio, and get certificates to apply for internships."
+        },
+        "company": {
+          "title": "Company & Industry",
+          "desc": "A single gate to recruit young talent from vocational schools, universities, or general applicants with an accurate skill filtering system."
+        }
+      }
+    },
+    "activity": {
+      "title": "Recent Activity",
+      "scenario_1": {
+        "name": "Budi (Student)",
+        "desc": "Supervisor approved the week 4 report.",
+        "tag": "Academic Track"
+      },
+      "scenario_2": {
+        "name": "Sinta (Fresh Grad)",
+        "status": "Just now",
+        "desc": "Completed Project: Redesign Landing Page and received a competency certificate.",
+        "tag": "Independent / General Track"
+      },
+      "view_more": "View More"
+    },
+    "cta_bottom": {
+      "title": "Boost Your Career Now",
+      "desc": "You don't have to wait until graduation to gain experience. Whether you are a student or a fresh graduate, thousands of opportunities await you.",
+      "button": "Register as a Member"
+    },
+    "categories": {
+      "tech": "Technology & Software",
+      "design": "Design & Creative",
+      "marketing": "Marketing",
+      "finance": "Finance & Accounting"
+    }
+  },
+  "internships": {
+    "search": {
+      "placeholder": "Search Internships, Skills, or Companies",
+      "location_placeholder": "Select City / Regency",
+      "city_not_found": "City not found.",
+      "search_city": "Search city..."
+    },
+    "title": {
+      "main": "Internship Openings in",
+      "highlight": "Indonesia"
+    },
+    "filters": {
+      "title": "Internship Filter",
+      "apply": "Apply Filters",
+      "reset": "Reset",
+      "sort": {
+        "label": "Sort By",
+        "relevant": "Most Relevant",
+        "newest": "Newly Added"
+      },
+      "category": {
+        "label": "Business Category",
+        "all": "All Categories",
+        "placeholder": "Select Category"
+      },
+      "district": {
+        "label": "District",
+        "empty_hint": "Select a City/Regency in the search above to view districts.",
+        "not_found": "District data not found."
+      },
+      "updated": {
+        "label": "Last Updated",
+        "last_24h": "Last 24 Hours",
+        "last_week": "Last Week",
+        "last_month": "Last Month",
+        "anytime": "Anytime"
+      },
+      "policy": {
+        "label": "Internship Policy",
+        "onsite": "On-site (WFO)",
+        "hybrid": "Hybrid",
+        "remote": "Work from Home (WFA)"
+      }
+    },
+    "card": {
+      "premium": "Premium",
+      "salary_hidden": "Salary Not Disclosed",
+      "active": "Active",
+      "time": {
+        "hours_ago": "{count} hours ago",
+        "days_ago": "{count} days ago"
+      },
+      "stats": {
+        "title": "Applicant Statistics",
+        "processing": "In Progress",
+        "hired": "Hired",
+        "quota": "Total Quota",
+        "remaining": "{count} slots remaining",
+        "full": "Quota Full"
+      }
+    },
+    "status": {
+      "loading": "Loading latest internship data...",
+      "not_found": "No internships found matching the filters."
+    }
+  },
+  "internship_detail": {
+    "loading": "Loading details...",
+    "not_found": "Internship not found",
+    "header": {
+      "posted_on": "Posted on",
+      "apply_button": "Apply Internship",
+      "scan_me": "Scan Me"
+    },
+    "summary": {
+      "stipend": "Stipend",
+      "location_type": "Location Type",
+      "office_location": "Office Location",
+      "not_disclosed": "Not Disclosed"
+    },
+    "sections": {
+      "description": "Job Description",
+      "responsibilities": "Responsibilities",
+      "qualifications": "Qualifications",
+      "skills_required": "Required Skills",
+      "benefits": "Benefits"
+    },
+    "company": {
+      "about": "About Company",
+      "industry_fallback": "Industry not available",
+      "general": "Company"
+    },
+    "sidebar": {
+      "related_title": "Similar Vacancies",
+      "salary_hidden": "Salary Not Disclosed",
+      "hiring_active": "Actively Hiring",
+      "hot_label": "HOT",
+      "empty_related": "No other similar vacancies yet."
+    },
+    "messages": {
+      "apply_success": "Application sent successfully! Please check the status on your dashboard."
+    }
+  }
+}

@@ -24,9 +24,11 @@ import {
 import { LoginDialog } from "@/components/LoginDialog";
 import { ApplicationDialog } from "@/components/ApplicationDialog";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/components/LanguageProvider"; // Import provider bahasa
 
 export default function InternshipDetailPage({ params }) {
   const { id } = use(params);
+  const { t, locale } = useLang(); // Ambil fungsi t dan locale aktif
 
   const [job, setJob] = useState(null);
   const [relatedJobs, setRelatedJobs] = useState([]);
@@ -46,7 +48,7 @@ export default function InternshipDetailPage({ params }) {
   };
 
   const handleApplicationSuccess = () => {
-    alert("Lamaran berhasil dikirim! Silakan cek status di dashboard Anda.");
+    alert(t("internship_detail.messages.apply_success"));
   };
 
   useEffect(() => {
@@ -78,7 +80,8 @@ export default function InternshipDetailPage({ params }) {
           };
 
           let orgData = {
-            name: foundJob.company_name || "Perusahaan",
+            name:
+              foundJob.company_name || t("internship_detail.company.general"),
             logo: foundJob.company_logo || "",
             type: "General",
           };
@@ -106,7 +109,6 @@ export default function InternshipDetailPage({ params }) {
 
           setJob(jobWithDetails);
 
-          // --- FILTER & ACAK LOWONGAN SERUPA ---
           const filteredCandidates = data.filter(
             (item) => item.category === foundJob.category && item.id != id
           );
@@ -144,7 +146,7 @@ export default function InternshipDetailPage({ params }) {
       getJobDetail();
       window.scrollTo(0, 0);
     }
-  }, [id]);
+  }, [id, t]);
 
   const getLogoUrl = (item) => {
     if (item?.company_logo && item.company_logo.trim() !== "")
@@ -154,14 +156,17 @@ export default function InternshipDetailPage({ params }) {
 
   const getTimeAgo = (dateString) => {
     if (!dateString) return "";
-    return new Date(dateString).toLocaleDateString("id-ID", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
+    // Sesuaikan locale format tanggal secara otomatis
+    return new Date(dateString).toLocaleDateString(
+      locale === "id" ? "id-ID" : "en-US",
+      {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }
+    );
   };
 
-  // Helper untuk warna badge lokasi (support dark mode)
   const getLocationTypeBadge = (type) => {
     switch (type) {
       case "Remote":
@@ -178,7 +183,7 @@ export default function InternshipDetailPage({ params }) {
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-950 gap-3 transition-colors">
         <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
         <p className="text-gray-500 dark:text-gray-400 text-sm animate-pulse">
-          Memuat detail...
+          {t("internship_detail.loading")}
         </p>
       </div>
     );
@@ -187,7 +192,7 @@ export default function InternshipDetailPage({ params }) {
   if (!job)
     return (
       <p className="text-center p-10 dark:text-gray-200">
-        Lowongan tidak ditemukan
+        {t("internship_detail.not_found")}
       </p>
     );
 
@@ -206,13 +211,11 @@ export default function InternshipDetailPage({ params }) {
           {/* --- KOLOM KIRI --- */}
           <div className="lg:col-span-2">
             <Card className="border-0 shadow-lg rounded-xl overflow-hidden bg-white dark:bg-slate-900 dark:shadow-slate-900/50 pt-0 pb-0 mb-8 transition-colors">
-              {/* Decorative Line */}
               <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0"></div>
 
               <CardContent className="p-0">
                 <div className="px-6 border-b border-gray-100 dark:border-slate-800">
                   <div className="flex flex-col md:flex-row gap-5 items-start mt-6">
-                    {/* Logo */}
                     <div className="w-16 h-16 md:w-20 md:h-20 flex-shrink-0 rounded-xl border border-gray-100 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm p-1 flex items-center justify-center">
                       <img
                         src={getLogoUrl(job)}
@@ -253,7 +256,8 @@ export default function InternshipDetailPage({ params }) {
                         </span>
                         <span className="text-xs md:text-sm text-gray-500 dark:text-slate-400 flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5" />
-                          Dibuat pada {getTimeAgo(job.posted_at)}
+                          {t("internship_detail.header.posted_on")}{" "}
+                          {getTimeAgo(job.posted_at)}
                         </span>
                       </div>
 
@@ -262,15 +266,15 @@ export default function InternshipDetailPage({ params }) {
                           onClick={handleApplyClick}
                           className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold px-8 shadow-md transition-all"
                         >
-                          Ajukan Magang
+                          {t("internship_detail.header.apply_button")}
                         </Button>
                       </div>
                     </div>
 
-                    {/* QR Code (Tetap putih agar bisa di-scan) */}
                     <div className="hidden md:flex flex-col items-center justify-center p-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl shadow-sm flex-shrink-0 ml-2">
                       <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-slate-400 font-semibold mb-2">
-                        <ScanLine className="w-3 h-3" /> <span>Scan Me</span>
+                        <ScanLine className="w-3 h-3" />{" "}
+                        <span>{t("internship_detail.header.scan_me")}</span>
                       </div>
                       {currentUrl && (
                         <div className="p-1 bg-white rounded-md">
@@ -289,19 +293,21 @@ export default function InternshipDetailPage({ params }) {
                     </div>
                   </div>
 
-                  {/* Summary Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8 py-3 border-t border-dashed border-gray-200 dark:border-slate-800">
                     <div className="space-y-1">
                       <p className="text-xs text-gray-500 dark:text-slate-400 uppercase font-bold tracking-wide flex items-center gap-1">
-                        <DollarSign className="w-3 h-3 md:hidden" /> Gaji
+                        <DollarSign className="w-3 h-3 md:hidden" />{" "}
+                        {t("internship_detail.summary.stipend")}
                       </p>
                       <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">
-                        {job.stipend || "Tidak Ditampilkan"}
+                        {job.stipend ||
+                          t("internship_detail.summary.not_disclosed")}
                       </p>
                     </div>
                     <div className="space-y-1">
                       <p className="text-xs text-gray-500 dark:text-slate-400 uppercase font-bold tracking-wide flex items-center gap-1">
-                        <Laptop className="w-3 h-3 md:hidden" /> Tipe Lokasi
+                        <Laptop className="w-3 h-3 md:hidden" />{" "}
+                        {t("internship_detail.summary.location_type")}
                       </p>
                       <p className="text-sm font-semibold text-gray-800 dark:text-slate-200">
                         {job.location_type || "Onsite"}
@@ -309,7 +315,8 @@ export default function InternshipDetailPage({ params }) {
                     </div>
                     <div className="space-y-1">
                       <p className="text-xs text-gray-500 dark:text-slate-400 uppercase font-bold tracking-wide flex items-center gap-1">
-                        <MapPin className="w-3 h-3 md:hidden" /> Lokasi Kantor
+                        <MapPin className="w-3 h-3 md:hidden" />{" "}
+                        {t("internship_detail.summary.office_location")}
                       </p>
                       <span className="text-sm font-semibold text-gray-800 dark:text-slate-200 truncate">
                         {job.work_location}
@@ -318,11 +325,10 @@ export default function InternshipDetailPage({ params }) {
                   </div>
                 </div>
 
-                {/* --- CONTENT DETAILS --- */}
                 <div className="p-6 md:p-8 space-y-8">
                   <section>
                     <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3 border-l-4 border-orange-500 pl-3">
-                      Deskripsi Pekerjaan
+                      {t("internship_detail.sections.description")}
                     </h3>
                     <p className="text-gray-600 dark:text-slate-300 leading-relaxed text-sm md:text-base whitespace-pre-line">
                       {job.description}
@@ -332,7 +338,7 @@ export default function InternshipDetailPage({ params }) {
                   {job.responsibilities?.length > 0 && (
                     <section>
                       <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3 border-l-4 border-orange-500 pl-3">
-                        Tanggung Jawab
+                        {t("internship_detail.sections.responsibilities")}
                       </h3>
                       <ul className="list-disc list-outside ml-5 space-y-2 text-gray-600 dark:text-slate-300 text-sm md:text-base">
                         {job.responsibilities.map((item, idx) => (
@@ -345,7 +351,7 @@ export default function InternshipDetailPage({ params }) {
                   {job.requirements?.length > 0 && (
                     <section>
                       <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3 border-l-4 border-orange-500 pl-3">
-                        Kualifikasi
+                        {t("internship_detail.sections.qualifications")}
                       </h3>
                       <ul className="list-disc list-outside ml-5 space-y-2 text-gray-600 dark:text-slate-300 text-sm md:text-base">
                         {job.requirements.map((item, idx) => (
@@ -357,7 +363,7 @@ export default function InternshipDetailPage({ params }) {
 
                   <section>
                     <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3 border-l-4 border-orange-500 pl-3">
-                      Skill yang Dibutuhkan
+                      {t("internship_detail.sections.skills_required")}
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {job.skills_required?.map((skill, idx) => (
@@ -375,7 +381,7 @@ export default function InternshipDetailPage({ params }) {
                   {job.benefits?.length > 0 && (
                     <section>
                       <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3 border-l-4 border-orange-500 pl-3">
-                        Keuntungan
+                        {t("internship_detail.sections.benefits")}
                       </h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {job.benefits.map((item, idx) => (
@@ -392,12 +398,11 @@ export default function InternshipDetailPage({ params }) {
                   )}
                 </div>
 
-                {/* Company Footer */}
                 <div className="bg-gray-50 dark:bg-slate-900/50 border-t border-gray-100 dark:border-slate-800 p-6 md:p-8">
                   <div className="flex items-center gap-2 mb-4">
                     <Building2 className="w-5 h-5 text-gray-400 dark:text-slate-500" />
                     <h3 className="font-bold text-gray-900 dark:text-white">
-                      Tentang Perusahaan
+                      {t("internship_detail.company.about")}
                     </h3>
                   </div>
                   <Link href={`/tempat-magang/${job.organization_id}`}>
@@ -419,7 +424,8 @@ export default function InternshipDetailPage({ params }) {
                             {job.company_name}
                           </p>
                           <p className="text-xs text-gray-500 dark:text-slate-400">
-                            {job.company_type || "Industri tidak tersedia"}
+                            {job.company_type ||
+                              t("internship_detail.company.industry_fallback")}
                           </p>
                         </div>
                       </div>
@@ -434,7 +440,7 @@ export default function InternshipDetailPage({ params }) {
           <div className="lg:col-span-1">
             <div className="sticky top-4 space-y-4">
               <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                Lowongan Serupa
+                {t("internship_detail.sidebar.related_title")}
               </h3>
 
               <div className="flex flex-col gap-4">
@@ -473,7 +479,7 @@ export default function InternshipDetailPage({ params }) {
                             </span>
                           ) : (
                             <span className="text-[12px] md:text-[13px] font-medium text-gray-400 whitespace-nowrap mt-1 sm:mt-0 dark:text-gray-500">
-                              Gaji Tidak Ditampilkan
+                              {t("internship_detail.sidebar.salary_hidden")}
                             </span>
                           )}
                         </div>
@@ -532,7 +538,8 @@ export default function InternshipDetailPage({ params }) {
                           <div className="flex flex-col min-w-0 justify-center">
                             <div className="flex items-center gap-1">
                               <span className="text-sm font-bold text-gray-800 truncate max-w-[150px] md:max-w-[200px] dark:text-gray-200">
-                                {job.company_name || "Perusahaan"}
+                                {job.company_name ||
+                                  t("internship_detail.company.general")}
                               </span>
                               {job.is_premium && (
                                 <CheckCircle2 className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
@@ -554,14 +561,16 @@ export default function InternshipDetailPage({ params }) {
                             <div className="flex items-center gap-2">
                               {job.is_hot && (
                                 <span className="text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded-sm font-bold uppercase tracking-wide dark:bg-red-900/30 dark:text-red-300">
-                                  HOT
+                                  {t("internship_detail.sidebar.hot_label")}
                                 </span>
                               )}
                               {job.is_hiring && (
                                 <div className="flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-sm text-[10px] font-bold dark:bg-green-900/30 dark:text-green-300 dark:border-green-800">
                                   <ClipboardList className="w-3 h-3" />
                                   <span className="hidden sm:inline">
-                                    Aktif Merekrut
+                                    {t(
+                                      "internship_detail.sidebar.hiring_active"
+                                    )}
                                   </span>
                                 </div>
                               )}
@@ -586,7 +595,7 @@ export default function InternshipDetailPage({ params }) {
                 ) : (
                   <div className="text-center p-8 bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800">
                     <p className="text-sm text-gray-500 dark:text-slate-400">
-                      Belum ada lowongan serupa lainnya.
+                      {t("internship_detail.sidebar.empty_related")}
                     </p>
                   </div>
                 )}
@@ -609,7 +618,7 @@ export default function InternshipDetailPage({ params }) {
           onClick={handleApplyClick}
           className="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold h-12 rounded-lg shadow-lg shadow-orange-100 dark:shadow-none"
         >
-          Ajukan Magang
+          {t("internship_detail.header.apply_button")}
         </Button>
       </div>
     </div>

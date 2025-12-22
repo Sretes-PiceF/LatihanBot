@@ -3,6 +3,7 @@ import "./globals.css";
 import ClientGate from "@/components/ClientGate";
 import Footer from "@/components/Footer";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { LanguageProvider } from "@/components/LanguageProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,9 +19,9 @@ export default function RootLayout({ children }) {
   return (
     <html>
       <body>
-        <ClientGate>
-          {children}
-        </ClientGate>
+        <LanguageProvider>
+          <ClientGate>{children}</ClientGate>
+        </LanguageProvider>
       </body>
     </html>
   );

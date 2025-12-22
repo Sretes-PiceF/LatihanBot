@@ -1,0 +1,199 @@
+{
+  "navbar": {
+    "menu": {
+      "lowongan": "LOWONGAN",
+      "tempat_magang": "TEMPAT MAGANG",
+      "instansi": "INSTANSI PENDIDIKAN",
+      "anggota": "ANGGOTA",
+      "blog": "BLOG"
+    },
+    "auth": {
+      "daftar": "DAFTAR",
+      "masuk": "MASUK"
+    }
+  },
+  "landingpage": {
+    "hero": {
+      "badge": "#1 Platform Magang Terintegrasi & Terpercaya",
+      "title_part1": "Temukan Magang Impian",
+      "title_part2": "Bersama",
+      "cta_primary": "Mulai Magang Sekarang",
+      "cta_secondary": "Daftar Akun Gratis",
+      "tags": {
+        "student": "Siswa/Mahasiswa",
+        "fresh_graduate": "Fresh Graduate",
+        "career_switcher": "Career Switcher"
+      }
+    },
+    "features": {
+      "section_title": "Platform Magang End-to-End",
+      "section_desc": "Kelola seluruh proses magang mulai dari lamaran, administrasi, hingga penilaian kinerja dalam satu dashboard terintegrasi.",
+      "items": {
+        "admin": {
+          "title": "Administrasi Fleksibel",
+          "desc": "Mendukung jalur akademik (MoU Sekolah/Kampus) maupun jalur umum (Kontrak Mandiri) secara otomatis."
+        },
+        "journal": {
+          "title": "Jurnal Harian & Portofolio",
+          "desc": "Catat aktivitas harianmu dan konversi menjadi portofolio pengalaman magang yang terverifikasi."
+        },
+        "task": {
+          "title": "Manajemen Task Real-time",
+          "desc": "Rasakan pengalaman magang sesungguhnya dengan sistem manajemen tugas (To-Do) dari mentor industri."
+        },
+        "award": {
+          "title": "Sertifikat Digital Valid",
+          "desc": "Dapatkan bukti pengalaman magang resmi yang diakui industri untuk melamar magang di masa depan."
+        }
+      }
+    },
+    "ecosystem": {
+      "title_part1": "Ekosistem Inklusif untuk",
+      "title_part2": "Semua Kalangan",
+      "desc": "Kami memfasilitasi kebutuhan administrasi sekolah sekaligus memberikan ruang bagi individu umum untuk berkembang.",
+      "roles": {
+        "academic": {
+          "title": "Siswa & Mahasiswa (Akademik)",
+          "desc": "Terintegrasi dengan guru pembimbing. Laporan PKL/Magang otomatis, absensi, dan penilaian sesuai standar sekolah."
+        },
+        "general": {
+          "title": "Umum, Fresh Graduate & Career Switcher",
+          "desc": "Daftar tanpa sekolah. Cari pengalaman riil, bangun portofolio terverifikasi, dan dapatkan sertifikat untuk melamar magang."
+        },
+        "company": {
+          "title": "Perusahaan & Industri",
+          "desc": "Satu pintu untuk merekrut talenta muda dari SMK, Kampus, maupun pelamar umum dengan sistem filter skill yang akurat."
+        }
+      }
+    },
+    "activity": {
+      "title": "Aktivitas Terbaru",
+      "scenario_1": {
+        "name": "Budi (Mahasiswa)",
+        "desc": "Guru Pembimbing menyetujui laporan minggu ke-4.",
+        "tag": "Jalur Akademik"
+      },
+      "scenario_2": {
+        "name": "Sinta (Fresh Grad)",
+        "status": "Baru saja",
+        "desc": "Menyelesaikan Project: Redesign Landing Page dan mendapatkan sertifikat kompetensi.",
+        "tag": "Jalur Mandiri / Umum"
+      },
+      "view_more": "Lihat Selengkapnya"
+    },
+    "cta_bottom": {
+      "title": "Tingkatkan Karirmu Sekarang",
+      "desc": "Tidak harus menunggu lulus untuk mencari pengalaman. Baik Anda siswa, mahasiswa, atau fresh graduate, ribuan peluang menunggu Anda.",
+      "button": "Daftar Sebagai Member"
+    },
+    "categories": {
+      "tech": "Teknologi & Software",
+      "design": "Desain & Kreatif",
+      "marketing": "Pemasaran",
+      "finance": "Keuangan & Akunting"
+    }
+  },
+  "internships": {
+    "search": {
+      "placeholder": "Cari Magang, Skill, atau Perusahaan",
+      "location_placeholder": "Pilih Kota / Kabupaten",
+      "city_not_found": "Kota tidak ditemukan.",
+      "search_city": "Cari kota..."
+    },
+    "title": {
+      "main": "Lowongan Magang di",
+      "highlight": "Indonesia"
+    },
+    "filters": {
+      "title": "Filter Lowongan",
+      "apply": "Terapkan Filter",
+      "reset": "Reset",
+      "sort": {
+        "label": "Urutkan",
+        "relevant": "Paling Relevan",
+        "newest": "Baru Ditambahkan"
+      },
+      "category": {
+        "label": "Bidang Usaha",
+        "all": "Semua Bidang",
+        "placeholder": "Pilih Bidang"
+      },
+      "district": {
+        "label": "Kecamatan",
+        "empty_hint": "Pilih Kota/Kabupaten di pencarian atas untuk melihat kecamatan.",
+        "not_found": "Data kecamatan tidak ditemukan."
+      },
+      "updated": {
+        "label": "Terakhir Diperbarui",
+        "last_24h": "24 Jam Terakhir",
+        "last_week": "Seminggu Terakhir",
+        "last_month": "Sebulan Terakhir",
+        "anytime": "Kapan pun"
+      },
+      "policy": {
+        "label": "Kebijakan Magang",
+        "onsite": "Magang di kantor (WFO)",
+        "hybrid": "Hybrid",
+        "remote": "Magang dari rumah (WFA)"
+      }
+    },
+    "card": {
+      "premium": "Premium",
+      "salary_hidden": "Gaji Tidak Ditampilkan",
+      "active": "Aktif",
+      "time": {
+        "hours_ago": "{count} jam yang lalu",
+        "days_ago": "{count} hari yang lalu"
+      },
+      "stats": {
+        "title": "Statistik Pelamar",
+        "processing": "Sedang Proses",
+        "hired": "Sudah Diterima",
+        "quota": "Total Kuota",
+        "remaining": "{count} kuota tersisa",
+        "full": "Kuota Penuh"
+      }
+    },
+    "status": {
+      "loading": "Memuat data lowongan terbaru...",
+      "not_found": "Tidak ada lowongan ditemukan sesuai filter."
+    }
+  },
+  "internship_detail": {
+    "loading": "Memuat detail...",
+    "not_found": "Lowongan tidak ditemukan",
+    "header": {
+      "posted_on": "Dibuat pada",
+      "apply_button": "Ajukan Magang",
+      "scan_me": "Scan Me"
+    },
+    "summary": {
+      "stipend": "Gaji",
+      "location_type": "Tipe Lokasi",
+      "office_location": "Lokasi Kantor",
+      "not_disclosed": "Tidak Ditampilkan"
+    },
+    "sections": {
+      "description": "Deskripsi Pekerjaan",
+      "responsibilities": "Tanggung Jawab",
+      "qualifications": "Kualifikasi",
+      "skills_required": "Skill yang Dibutuhkan",
+      "benefits": "Keuntungan"
+    },
+    "company": {
+      "about": "Tentang Perusahaan",
+      "industry_fallback": "Industri tidak tersedia",
+      "general": "Perusahaan"
+    },
+    "sidebar": {
+      "related_title": "Lowongan Serupa",
+      "salary_hidden": "Gaji Tidak Ditampilkan",
+      "hiring_active": "Aktif Merekrut",
+      "hot_label": "HOT",
+      "empty_related": "Belum ada lowongan serupa lainnya."
+    },
+    "messages": {
+      "apply_success": "Lamaran berhasil dikirim! Silakan cek status di dashboard Anda."
+    }
+  }
+}
