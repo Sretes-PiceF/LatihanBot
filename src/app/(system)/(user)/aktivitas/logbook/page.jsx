@@ -218,7 +218,7 @@ export default function JurnalPage() {
                                <div className="w-1.5 h-1.5 rounded-full bg-yellow-500 shrink-0"></div>
                                <p className="text-xs text-gray-600 italic">
                                   <span className="font-bold text-gray-800 not-italic mr-1">Mentor:</span> 
-                                  "{entry.mentorFeedback}"
+                                  &quot;{entry.mentorFeedback}&quot;
                                </p>
                             </div>
                          )}
@@ -267,7 +267,7 @@ export default function JurnalPage() {
               <Lightbulb className="absolute -right-4 -top-4 size-24 text-white/10 rotate-12" />
               <h3 className="font-bold text-sm mb-2 relative z-10">Tips Menulis Jurnal</h3>
               <p className="text-xs text-orange-50 leading-relaxed relative z-10 mb-3">
-                 "Jangan hanya menulis apa yang kamu kerjakan, tapi tulislah apa yang kamu <b>pelajari</b> dari kesalahan hari ini."
+                 Jangan hanya menulis apa yang kamu kerjakan, tapi tulislah apa yang kamu <b>pelajari</b> dari kesalahan hari ini.
               </p>
               <button className="w-full bg-white/20 hover:bg-white/30 text-white text-xs font-bold py-2 rounded-lg transition-colors relative z-10">
                  Lihat Contoh Jurnal Baik
