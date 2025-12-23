@@ -1,8 +1,26 @@
-import React from "react";
-import Link from "next/link"; // 1. Import Link
-import { Calendar, Clock, ArrowUpRight } from "lucide-react";
+"use client";
+
+import React, { useState, useMemo } from "react";
+import Link from "next/link";
+import {
+  Calendar,
+  Clock,
+  ArrowUpRight,
+  Search,
+  ArrowUpDown,
+  Tag,
+  CalendarDays,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Card,
   CardContent,
@@ -11,9 +29,6 @@ import {
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-// ==========================================
-// 1. DATA DUMMY
-// ==========================================
 const BLOG_DATA = [
   {
     id: 1,
@@ -22,11 +37,10 @@ const BLOG_DATA = [
       "Panduan mendalam memecah monolit menjadi layanan mikro yang scalable dan efisien.",
     category: "Engineering",
     author: "Rian Dev",
-    role: "Backend Lead",
-    date: "12 Okt 2025",
+    date: "2025-10-12",
     readTime: "8 min",
     image:
-      "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1000",
     authorAvatar: "https://i.pravatar.cc/150?u=1",
   },
   {
@@ -36,11 +50,10 @@ const BLOG_DATA = [
       "Bagaimana warna orange dan gelap mempengaruhi keputusan pengguna dalam aplikasi fintech.",
     category: "Design",
     author: "Sarah UX",
-    role: "Product Designer",
-    date: "10 Okt 2025",
+    date: "2025-05-10",
     readTime: "5 min",
     image:
-      "https://images.unsplash.com/photo-1558655146-d09347e92766?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1558655146-d09347e92766?q=80&w=1000",
     authorAvatar: "https://i.pravatar.cc/150?u=2",
   },
   {
@@ -50,11 +63,10 @@ const BLOG_DATA = [
       "Analisis tren kecerdasan buatan dan dampaknya terhadap industri kreatif global.",
     category: "Technology",
     author: "Budi AI",
-    role: "Data Scientist",
-    date: "08 Okt 2025",
+    date: "2026-01-08",
     readTime: "10 min",
     image:
-      "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=1000",
     authorAvatar: "https://i.pravatar.cc/150?u=3",
   },
   {
@@ -64,202 +76,279 @@ const BLOG_DATA = [
       "Cara mendapatkan trafik organik tanpa membakar budget marketing yang besar di tahun pertama.",
     category: "Marketing",
     author: "Diana Growth",
-    role: "CMO",
-    date: "05 Okt 2025",
+    date: "2024-12-05",
     readTime: "6 min",
     image:
-      "https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?q=80&w=1000",
     authorAvatar: "https://i.pravatar.cc/150?u=4",
-  },
-  {
-    id: 5,
-    title: "React Server Components: Wajib Tahu",
-    excerpt:
-      "Mengupas tuntas kelebihan dan kekurangan RSC untuk performa aplikasi web yang maksimal.",
-    category: "Development",
-    author: "Eko Frontend",
-    role: "Senior Dev",
-    date: "03 Okt 2025",
-    readTime: "12 min",
-    image:
-      "https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=1000&auto=format&fit=crop",
-    authorAvatar: "https://i.pravatar.cc/150?u=5",
-  },
-  {
-    id: 6,
-    title: "Manajemen Tim Remote yang Efektif",
-    excerpt:
-      "Tips membangun budaya kerja yang solid meskipun tim tersebar di berbagai zona waktu.",
-    category: "Leadership",
-    author: "Fani HR",
-    role: "People Ops",
-    date: "01 Okt 2025",
-    readTime: "7 min",
-    image:
-      "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1000&auto=format&fit=crop",
-    authorAvatar: "https://i.pravatar.cc/150?u=6",
-  },
-  {
-    id: 7,
-    title: "Cybersecurity: Zero Trust Architecture",
-    excerpt:
-      "Mengapa model keamanan tradisional sudah usang dan bagaimana menerapkan Zero Trust.",
-    category: "Security",
-    author: "Guntur Sec",
-    role: "Security Analyst",
-    date: "28 Sep 2025",
-    readTime: "9 min",
-    image:
-      "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=1000&auto=format&fit=crop",
-    authorAvatar: "https://i.pravatar.cc/150?u=7",
-  },
-  {
-    id: 8,
-    title: "Membangun Brand Identity yang Kuat",
-    excerpt:
-      "Studi kasus rebranding perusahaan teknologi besar dan pelajaran yang bisa diambil.",
-    category: "Branding",
-    author: "Hana Brand",
-    role: "Art Director",
-    date: "25 Sep 2025",
-    readTime: "5 min",
-    image:
-      "https://images.unsplash.com/photo-1600607686527-6fb886090705?q=80&w=1000&auto=format&fit=crop",
-    authorAvatar: "https://i.pravatar.cc/150?u=8",
-  },
-  {
-    id: 9,
-    title: "Internet of Things di Smart City",
-    excerpt:
-      "Penerapan sensor IoT untuk tata kota yang lebih baik di Jakarta dan Surabaya.",
-    category: "IoT",
-    author: "Indra Tech",
-    role: "IoT Engineer",
-    date: "22 Sep 2025",
-    readTime: "6 min",
-    image:
-      "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1000&auto=format&fit=crop",
-    authorAvatar: "https://i.pravatar.cc/150?u=9",
   },
 ];
 
-// ==========================================
-// 2. MAIN COMPONENT (WITH DARK MODE)
-// ==========================================
+const MONTHS = [
+  { label: "Januari", value: "0" },
+  { label: "Februari", value: "1" },
+  { label: "Maret", value: "2" },
+  { label: "April", value: "3" },
+  { label: "Mei", value: "4" },
+  { label: "Juni", value: "5" },
+  { label: "Juli", value: "6" },
+  { label: "Agustus", value: "7" },
+  { label: "September", value: "8" },
+  { label: "Oktober", value: "9" },
+  { label: "November", value: "10" },
+  { label: "Desember", value: "11" },
+];
+
 export default function BlogList() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState("all");
+  const [sortBy, setSortBy] = useState("newest");
+  const [selectedMonth, setSelectedMonth] = useState("all"); // State filter bulan
+  const [selectedYear, setSelectedYear] = useState("all"); // State filter tahun
+
+  // Mendapatkan list tahun unik dari data blog secara dinamis
+  const years = useMemo(() => {
+    const rawYears = BLOG_DATA.map((item) =>
+      new Date(item.date).getFullYear().toString()
+    );
+    return Array.from(new Set(rawYears)).sort((a, b) => b - a);
+  }, []);
+
+  const categories = useMemo(() => {
+    const rawCategories = BLOG_DATA.map((item) => item.category);
+    return Array.from(new Set(rawCategories));
+  }, []);
+
+  // Logika Filtering & Sorting
+  const filteredPosts = useMemo(() => {
+    let result = BLOG_DATA.filter((post) => {
+      const postDate = new Date(post.date);
+
+      const matchesSearch =
+        post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        post.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
+
+      const matchesCategory =
+        activeCategory === "all" || post.category === activeCategory;
+
+      const matchesMonth =
+        selectedMonth === "all" ||
+        postDate.getMonth().toString() === selectedMonth;
+
+      const matchesYear =
+        selectedYear === "all" ||
+        postDate.getFullYear().toString() === selectedYear;
+
+      return matchesSearch && matchesCategory && matchesMonth && matchesYear;
+    });
+
+    return result.sort((a, b) => {
+      if (sortBy === "newest") return new Date(b.date) - new Date(a.date);
+      if (sortBy === "oldest") return new Date(a.date) - new Date(b.date);
+      if (sortBy === "title-az") return a.title.localeCompare(b.title);
+      return 0;
+    });
+  }, [searchQuery, activeCategory, sortBy, selectedMonth, selectedYear]);
+
+  const resetFilters = () => {
+    setSearchQuery("");
+    setActiveCategory("all");
+    setSelectedMonth("all");
+    setSelectedYear("all");
+    setSortBy("newest");
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
-      <div className="max-w-[1600px] mx-auto">
-        {/* Header Section */}
-        <div className="mb-12">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1400px] mx-auto">
+        <div className="mb-10 text-center md:text-left">
           <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4">
             Insight & <span className="text-orange-500">Stories</span>
           </h2>
-          <p className="text-lg text-slate-500 dark:text-slate-400 max-w-2xl">
-            Kumpulan artikel terbaru seputar teknologi, desain, dan bisnis.
-            Dikurasi untuk profesional masa depan.
-          </p>
+        </div>
+        {/* Toolbar: Search, Category, Month, Year, Sort */}
+        <div className="rounded-2xl mb-5 flex flex-col lg:flex-row gap-3 items-center">
+          {/* Search Input tetap sama */}
+          <div className="relative w-full lg:flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Input
+              placeholder="Cari artikel..."
+              className="pl-10 h-11 bg-white dark:bg-slate-950 border-none focus-visible:ring-orange-500"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-2 w-full lg:w-auto">
+            {/* Filter Kategori - Diubah ke min-w agar tidak terpotong */}
+            <Select value={activeCategory} onValueChange={setActiveCategory}>
+              <SelectTrigger className="w-full sm:w-auto sm:min-w-[180px] h-11 bg-white dark:bg-slate-950 border-none px-3">
+                <Tag className="w-4 h-4 mr-2 text-orange-500 shrink-0" />
+                <div className="truncate flex-1 text-left">
+                  <SelectValue placeholder="Kategori" />
+                </div>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua Kategori</SelectItem>
+                {categories.map((cat) => (
+                  <SelectItem key={cat} value={cat}>
+                    {cat}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* Filter Bulan - Diubah ke min-w */}
+            <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+              <SelectTrigger className="w-full sm:w-auto sm:min-w-[160px] h-11 bg-white dark:bg-slate-950 border-none px-3">
+                <CalendarDays className="w-4 h-4 mr-2 text-orange-500 shrink-0" />
+                <div className="truncate flex-1 text-left">
+                  <SelectValue placeholder="Bulan" />
+                </div>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua Bulan</SelectItem>
+                {MONTHS.map((m) => (
+                  <SelectItem key={m.value} value={m.value}>
+                    {m.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* Filter Tahun - Lebar disesuaikan */}
+            <Select value={selectedYear} onValueChange={setSelectedYear}>
+              <SelectTrigger className="w-full sm:w-auto sm:min-w-[130px] h-11 bg-white dark:bg-slate-950 border-none px-3">
+                <Calendar className="w-4 h-4 mr-2 text-orange-500 shrink-0" />
+                <div className="truncate flex-1 text-left">
+                  <SelectValue placeholder="Tahun" />
+                </div>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua Tahun</SelectItem>
+                {years.map((y) => (
+                  <SelectItem key={y} value={y}>
+                    {y}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* Sort Filter - Lebar disesuaikan */}
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-full sm:w-auto sm:min-w-[140px] h-11 bg-white dark:bg-slate-950 border-none px-3">
+                <ArrowUpDown className="w-4 h-4 mr-2 text-orange-500 shrink-0" />
+                <div className="truncate flex-1 text-left">
+                  <SelectValue placeholder="Urutkan" />
+                </div>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="newest">Terbaru</SelectItem>
+                <SelectItem value="oldest">Terlama</SelectItem>
+                <SelectItem value="title-az">Judul (A-Z)</SelectItem>
+              </SelectContent>
+            </Select>
+
+            {/* Reset Button */}
+            {(searchQuery ||
+              activeCategory !== "all" ||
+              selectedMonth !== "all" ||
+              selectedYear !== "all" ||
+              sortBy !== "newest") && (
+              <Button
+                variant="ghost"
+                onClick={resetFilters}
+                className="text-slate-400 hover:text-orange-500 h-11 px-3"
+              >
+                Reset
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Grid Layout */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-          {BLOG_DATA.map((post) => (
-            // 2. Wrap Card dengan Link
-            // Class 'group' dipindahkan ke Link agar efek hover tetap jalan
-            <Link
-              href={`/blog/${post.id}`}
-              key={post.id}
-              className="group block h-full"
-            >
-              <Card
-                className="flex flex-col h-full border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 
-                  group-hover:border-orange-200 dark:group-hover:border-orange-500/50 
-                  group-hover:shadow-xl group-hover:shadow-orange-500/10 dark:group-hover:shadow-orange-900/20 
-                  transition-all duration-300 overflow-hidden"
+        {filteredPosts.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+            {filteredPosts.map((post) => (
+              <Link
+                href={`/blog/${post.id}`}
+                key={post.id}
+                className="group block h-full"
               >
-                {/* Image Container */}
-                <div className="relative h-56 overflow-hidden">
-                  <div className="absolute top-4 left-4 z-10">
-                    <Badge className="bg-slate-900/80 dark:bg-black/60 hover:bg-orange-500 text-white backdrop-blur-sm border-none transition-colors">
+                <Card className="flex flex-col h-full border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 group-hover:border-orange-500/50 transition-all duration-300 overflow-hidden shadow-sm hover:shadow-xl hover:shadow-orange-500/5 pt-0 pb-0 gap-0">
+                  <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0"></div>
+                  <div className="relative h-48 overflow-hidden">
+                    <img
+                      src={post.image}
+                      alt={post.title}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <Badge className="absolute top-3 left-3 bg-white/90 dark:bg-slate-900/90 text-slate-900 dark:text-white backdrop-blur border-none font-bold">
                       {post.category}
                     </Badge>
                   </div>
-                  <img
-                    src={post.image}
-                    alt={post.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                </div>
-
-                {/* Content Header */}
-                <CardHeader className="pt-5 pb-2 px-5">
-                  <div className="flex items-center justify-between text-xs text-slate-400 dark:text-slate-500 mb-3">
-                    <div className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5" />
-                      <span>{post.date}</span>
+                  <CardHeader className="p-5 pb-2">
+                    <div className="flex items-center gap-4 text-[11px] text-slate-400 uppercase tracking-wider mb-2">
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-3 h-3 text-orange-500" />
+                        {new Date(post.date).toLocaleDateString("id-ID", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </span>
+                      {/* <span className="flex items-center gap-1">
+                        <Clock className="w-3 h-3 text-orange-500" />{" "}
+                        {post.readTime}
+                      </span> */}
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-orange-500" />
-                      <span className="text-orange-600 dark:text-orange-400 font-medium">
-                        {post.readTime} read
+                    <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-orange-500 transition-colors line-clamp-2 leading-tight">
+                      {post.title}
+                    </h3>
+                  </CardHeader>
+                  <CardContent className="px-5 py-2 flex-grow">
+                    <p className="text-slate-500 dark:text-slate-400 text-sm line-clamp-3 leading-relaxed">
+                      {post.excerpt}
+                    </p>
+                  </CardContent>
+                  <CardFooter className="p-5 pt-4 border-t border-slate-50 dark:border-slate-800 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Avatar className="h-7 w-7 border border-slate-100 dark:border-slate-800">
+                        <AvatarImage src={post.authorAvatar} />
+                        <AvatarFallback>{post.author.charAt(0)}</AvatarFallback>
+                      </Avatar>
+                      <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                        {post.author}
                       </span>
                     </div>
-                  </div>
-
-                  {/* 3. Menghapus <a> di dalam <h3> karena sudah dibungkus Link */}
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 leading-snug group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors line-clamp-2">
-                    {post.title}
-                  </h3>
-                </CardHeader>
-
-                {/* Content Body */}
-                <CardContent className="px-5 py-2 flex-grow">
-                  <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed line-clamp-3">
-                    {post.excerpt}
-                  </p>
-                </CardContent>
-
-                {/* Content Footer (Author) */}
-                <CardFooter className="px-5 pb-5 pt-4 mt-auto border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-9 w-9 border border-slate-200 dark:border-slate-700">
-                      <AvatarImage src={post.authorAvatar} />
-                      <AvatarFallback className="bg-orange-100 text-orange-600 font-bold">
-                        {post.author.charAt(0)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-200">
-                        {post.author}
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-500">
-                        {post.role}
-                      </p>
+                    <div className="p-2 rounded-full bg-slate-50 dark:bg-slate-800 text-slate-400 group-hover:bg-orange-500 group-hover:text-white transition-all">
+                      <ArrowUpRight className="w-4 h-4" />
                     </div>
-                  </div>
-
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="rounded-full text-slate-400 dark:text-slate-500 group-hover:text-orange-500 group-hover:bg-orange-50 dark:group-hover:bg-orange-900/30"
-                  >
-                    <ArrowUpRight className="w-5 h-5" />
-                  </Button>
-                </CardFooter>
-              </Card>
-            </Link>
-          ))}
-        </div>
-
-        {/* Load More Button */}
-        <div className="mt-16 flex justify-center">
-          <Button
-            size="lg"
-            className="bg-slate-900 text-white hover:bg-orange-600 dark:bg-slate-800 dark:hover:bg-orange-600 px-8 rounded-full transition-all"
-          >
-            Muat Lebih Banyak
-          </Button>
-        </div>
+                  </CardFooter>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          /* Empty State */
+          <div className="text-center py-24 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-orange-50 dark:bg-orange-900/20 mb-6">
+              <Search className="w-10 h-10 text-orange-500" />
+            </div>
+            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+              Oops! Tidak ditemukan
+            </h3>
+            <p className="text-slate-500 dark:text-slate-400 max-w-xs mx-auto mb-8">
+              Kami tidak bisa menemukan artikel dengan kriteria tersebut.
+            </p>
+            <Button
+              onClick={resetFilters}
+              className="bg-orange-500 hover:bg-orange-600 text-white rounded-full px-8"
+            >
+              Tampilkan Semua Artikel
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

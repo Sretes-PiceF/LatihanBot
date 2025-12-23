@@ -314,7 +314,7 @@ export default async function BlogDetailPage({ params }) {
                   {post.author.bio}
                 </p>
                 <Button className="w-full bg-slate-900 text-white hover:bg-orange-600 dark:bg-slate-800 dark:text-white dark:hover:bg-orange-600 transition-colors">
-                  Follow
+                  Favorit
                 </Button>
               </div>
             </div>

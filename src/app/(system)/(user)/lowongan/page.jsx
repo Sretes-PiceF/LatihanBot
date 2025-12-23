@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useLang } from "@/components/LanguageProvider";
 
 // --- IMPORT SHADCN SELECT ---
 import {
@@ -44,7 +45,6 @@ import {
   X,
   Laptop,
   Building,
-  // --- ICON BARU ---
   Users,
   UserCheck,
   Target,
@@ -63,6 +63,7 @@ const FilterContent = ({
   handleFilterChange,
   activeFilters,
   categories,
+  t, // Tambahkan t sebagai props
 }) => {
   return (
     <div className="space-y-0">
@@ -73,7 +74,7 @@ const FilterContent = ({
           className="w-full flex justify-between items-center py-4 transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/50"
         >
           <span className="font-semibold text-gray-700 text-[15px] dark:text-gray-200">
-            Urutkan
+            {t("internships.filters.sort.label")}
           </span>
           {openSections.priority ? (
             <ChevronUp className="w-4 h-4 text-gray-400 dark:text-gray-500" />
@@ -88,13 +89,13 @@ const FilterContent = ({
                 variant="outline"
                 className="h-8 text-xs rounded-full border-orange-500 text-orange-600 bg-orange-50 hover:bg-orange-100 hover:text-orange-700 dark:bg-orange-900/20 dark:border-orange-800 dark:text-orange-300 dark:hover:bg-orange-900/40"
               >
-                Paling Relevan
+                {t("internships.filters.sort.relevant")}
               </Button>
               <Button
                 variant="outline"
                 className="h-8 text-xs rounded-full border-gray-300 text-gray-600 dark:border-slate-700 dark:text-gray-400 dark:hover:bg-slate-800 dark:bg-transparent"
               >
-                Baru Ditambahkan
+                {t("internships.filters.sort.newest")}
               </Button>
             </div>
           </div>
@@ -108,7 +109,7 @@ const FilterContent = ({
           className="w-full flex justify-between items-center py-4 transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/50"
         >
           <span className="font-semibold text-gray-700 text-[15px] dark:text-gray-200">
-            Bidang Usaha
+            {t("internships.filters.category.label")}
           </span>
           {openSections.category ? (
             <ChevronUp className="w-4 h-4 text-gray-400 dark:text-gray-500" />
@@ -126,7 +127,9 @@ const FilterContent = ({
               }
             >
               <SelectTrigger className="w-full h-10 bg-white border-gray-300 focus:ring-orange-500 dark:bg-slate-950 dark:border-slate-700 dark:text-gray-200">
-                <SelectValue placeholder="Pilih Bidang" />
+                <SelectValue
+                  placeholder={t("internships.filters.category.placeholder")}
+                />
               </SelectTrigger>
               <SelectContent className="dark:bg-slate-950 dark:border-slate-800">
                 {categories.map((cat, idx) => (
@@ -135,7 +138,9 @@ const FilterContent = ({
                     value={cat}
                     className="dark:text-gray-200 dark:focus:bg-slate-800"
                   >
-                    {cat}
+                    {cat === "Semua Bidang"
+                      ? t("internships.filters.category.all")
+                      : cat}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -152,7 +157,7 @@ const FilterContent = ({
         >
           <div className="text-left">
             <span className="font-semibold text-gray-700 text-[15px] block dark:text-gray-200">
-              Kecamatan
+              {t("internships.filters.district.label")}
             </span>
           </div>
           {openSections.district ? (
@@ -193,15 +198,11 @@ const FilterContent = ({
               <div className="text-center py-4 bg-gray-50 rounded-lg border border-dashed border-gray-200 dark:bg-slate-900/50 dark:border-slate-700">
                 {!selectedCityName ? (
                   <p className="text-xs text-gray-500 px-4 dark:text-gray-400">
-                    Pilih{" "}
-                    <strong className="dark:text-gray-300">
-                      Kota/Kabupaten
-                    </strong>{" "}
-                    di pencarian atas untuk melihat kecamatan.
+                    {t("internships.filters.district.empty_hint")}
                   </p>
                 ) : (
                   <p className="text-xs text-gray-500 dark:text-gray-400">
-                    Data kecamatan tidak ditemukan.
+                    {t("internships.filters.district.not_found")}
                   </p>
                 )}
               </div>
@@ -214,13 +215,13 @@ const FilterContent = ({
       {[
         {
           id: "lastUpdated",
-          title: "Terakhir Diperbarui",
+          title: t("internships.filters.updated.label"),
           items: lastUpdatedOptions,
           type: "radio",
         },
         {
           id: "workPolicy",
-          title: "Kebijakan Magang",
+          title: t("internships.filters.policy.label"),
           items: locationTypeOptions,
           type: "checkbox",
         },
@@ -289,6 +290,7 @@ const FilterContent = ({
 };
 
 export default function InternshipsPage() {
+  const { t } = useLang();
   const [allInternships, setAllInternships] = useState([]);
   const [filteredInternships, setFilteredInternships] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -341,6 +343,9 @@ export default function InternshipsPage() {
               is_hot: true,
               is_hiring: true,
               skills_required: ["React", "Node.js"],
+              quota: 5,
+              total_applicants: 10,
+              total_hired: 2,
             },
             {
               id: 2,
@@ -357,6 +362,9 @@ export default function InternshipsPage() {
               is_hot: false,
               is_hiring: true,
               skills_required: ["SEO", "Content"],
+              quota: 2,
+              total_applicants: 20,
+              total_hired: 2,
             },
           ];
         } else {
@@ -403,7 +411,6 @@ export default function InternshipsPage() {
   useEffect(() => {
     let result = allInternships;
 
-    // Filter logic remains the same
     if (searchTerm) {
       const lowerTerm = searchTerm.toLowerCase();
       result = result.filter(
@@ -448,11 +455,11 @@ export default function InternshipsPage() {
         const diffHours = (now - postedDate) / (1000 * 60 * 60);
 
         switch (activeFilters.lastUpdated) {
-          case "24 Jam Terakhir":
+          case t("internships.filters.updated.last_24h"):
             return diffHours <= 24;
-          case "Seminggu Terakhir":
+          case t("internships.filters.updated.last_week"):
             return diffHours <= 24 * 7;
-          case "Sebulan Terakhir":
+          case t("internships.filters.updated.last_month"):
             return diffHours <= 24 * 30;
           default:
             return true;
@@ -461,7 +468,7 @@ export default function InternshipsPage() {
     }
 
     setFilteredInternships(result);
-  }, [searchTerm, locationValue, activeFilters, allInternships]);
+  }, [searchTerm, locationValue, activeFilters, allInternships, t]);
 
   // --- HANDLER UI ---
   const toggleSection = (section) => {
@@ -498,16 +505,16 @@ export default function InternshipsPage() {
   }, []);
 
   const lastUpdatedOptions = [
-    "24 Jam Terakhir",
-    "Seminggu Terakhir",
-    "Sebulan Terakhir",
-    "Kapan pun",
+    t("internships.filters.updated.last_24h"),
+    t("internships.filters.updated.last_week"),
+    t("internships.filters.updated.last_month"),
+    t("internships.filters.updated.anytime"),
   ];
 
   const locationTypeOptions = [
-    { label: "Magang di kantor (WFO)", value: "Onsite" },
-    { label: "Hybrid", value: "Hybrid" },
-    { label: "Magang dari rumah (WFA)", value: "Remote" },
+    { label: t("internships.filters.policy.onsite"), value: "Onsite" },
+    { label: t("internships.filters.policy.hybrid"), value: "Hybrid" },
+    { label: t("internships.filters.policy.remote"), value: "Remote" },
   ];
 
   const getTimeAgo = (dateString) => {
@@ -516,8 +523,11 @@ export default function InternshipsPage() {
     const now = new Date();
     const diffHours = Math.ceil(Math.abs(now - date) / (1000 * 60 * 60));
     return diffHours < 24
-      ? `${diffHours} jam yang lalu`
-      : `${Math.ceil(diffHours / 24)} hari yang lalu`;
+      ? t("internships.card.time.hours_ago").replace("{count}", diffHours)
+      : t("internships.card.time.days_ago").replace(
+          "{count}",
+          Math.ceil(diffHours / 24)
+        );
   };
 
   const getLogoUrl = (job) => {
@@ -546,7 +556,7 @@ export default function InternshipsPage() {
             <div className="relative flex-grow group">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-orange-500 transition-colors" />
               <Input
-                placeholder="Cari PeMagangan, Skill, atau Perusahaan"
+                placeholder={t("internships.search.placeholder")}
                 className="pl-10 h-11 bg-gray-50 border-gray-200 focus-visible:ring-orange-500 hover:bg-white transition-all w-full dark:bg-slate-900 dark:border-slate-700 dark:text-gray-100 dark:placeholder:text-gray-500 dark:hover:bg-slate-800"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -574,7 +584,7 @@ export default function InternshipsPage() {
                                 loc.value.toLowerCase() ===
                                 locationValue.toLowerCase()
                             )?.label
-                          : "Pilih Kota / Kabupaten"}
+                          : t("internships.search.location_placeholder")}
                       </span>
                     </div>
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50 dark:text-gray-400" />
@@ -586,12 +596,12 @@ export default function InternshipsPage() {
                 >
                   <Command className="dark:bg-slate-900">
                     <CommandInput
-                      placeholder="Cari kota..."
+                      placeholder={t("internships.search.search_city")}
                       className="dark:text-gray-200"
                     />
                     <CommandList>
                       <CommandEmpty className="dark:text-gray-400">
-                        Kota tidak ditemukan.
+                        {t("internships.search.city_not_found")}
                       </CommandEmpty>
                       <CommandGroup className="max-h-[200px] overflow-y-auto">
                         {locationOptions.map((loc) => (
@@ -639,9 +649,9 @@ export default function InternshipsPage() {
       {/* --- CONTENT SECTION --- */}
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-4 md:py-6">
         <h1 className="text-xl md:text-2xl font-bold text-gray-800 mb-4 md:mb-6 dark:text-white">
-          Lowongan Magang di{" "}
+          {t("internships.title.main")}{" "}
           <span className="text-orange-600 dark:text-orange-500">
-            Indonesia
+            {t("internships.title.highlight")}
           </span>
         </h1>
 
@@ -659,7 +669,26 @@ export default function InternshipsPage() {
                 handleFilterChange={handleFilterChange}
                 activeFilters={activeFilters}
                 categories={availableCategories}
+                t={t}
               />
+              <div className="p-4 border-t border-gray-100 dark:border-slate-800 text-center transition-colors">
+                <Button
+                  variant="link"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setLocationValue("");
+                    setActiveFilters({
+                      category: "Semua Bidang",
+                      districts: [],
+                      workPolicy: [],
+                      lastUpdated: "",
+                    });
+                  }}
+                  className="text-orange-600 mt-2 dark:text-orange-400"
+                >
+                  {t("internships.filters.reset")}
+                </Button>
+              </div>
             </div>
           </aside>
 
@@ -671,20 +700,20 @@ export default function InternshipsPage() {
                 onClick={() => setShowMobileFilter(true)}
                 className="w-full flex gap-2 border-gray-300 bg-white  text-gray-700 dark:bg-slate-900 dark:border-slate-700 dark:text-gray-200 dark:hover:bg-slate-800"
               >
-                <Filter className="w-4 h-4" /> Filter Lowongan
+                <Filter className="w-4 h-4" /> {t("internships.filters.title")}
               </Button>
             </div>
 
             {loading && (
               <p className="text-center text-gray-500 py-10 animate-pulse dark:text-gray-400">
-                Memuat data lowongan terbaru...
+                {t("internships.status.loading")}
               </p>
             )}
 
             {!loading && filteredInternships.length === 0 && (
               <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50 dark:bg-slate-900 dark:border-slate-800">
                 <p className="text-gray-500 dark:text-gray-400">
-                  Tidak ada lowongan ditemukan sesuai filter.
+                  {t("internships.status.not_found")}
                 </p>
                 <Button
                   variant="link"
@@ -700,7 +729,7 @@ export default function InternshipsPage() {
                   }}
                   className="text-orange-600 mt-2 dark:text-orange-400"
                 >
-                  Reset
+                  {t("internships.filters.reset")}
                 </Button>
               </div>
             )}
@@ -711,8 +740,6 @@ export default function InternshipsPage() {
                   key={job.id}
                   className="group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer h-full flex flex-col dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50"
                 >
-                  {/* ... (Bagian Header Card, Title, Company Info tetap sama) ... */}
-
                   <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
 
                   <CardContent className="pl-6 md:pl-7 flex flex-col h-full relative">
@@ -743,7 +770,7 @@ export default function InternshipsPage() {
                         </span>
                       ) : (
                         <span className="text-[12px] md:text-[13px] font-medium text-gray-400 whitespace-nowrap mt-1 sm:mt-0 dark:text-gray-500">
-                          Gaji Tidak Ditampilkan
+                          {t("internships.card.salary_hidden")}
                         </span>
                       )}
                     </div>
@@ -753,7 +780,7 @@ export default function InternshipsPage() {
                       <div className="flex flex-wrap gap-2 text-[10px] md:text-[11px] font-medium">
                         {job.is_premium && (
                           <span className="bg-[#fff4e5] text-[#d97706] px-2 py-1 rounded-sm border border-[#fde68a] dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-800">
-                            Premium
+                            {t("internships.card.premium")}
                           </span>
                         )}
                         {job.location_type && (
@@ -840,13 +867,13 @@ export default function InternshipsPage() {
                             <div className="absolute bottom-full left-0 mb-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in zoom-in-95 duration-200">
                               <div className="bg-white border border-gray-200 rounded-lg shadow-xl p-3 text-xs space-y-2 dark:bg-slate-900 dark:border-slate-700">
                                 <h4 className="font-bold text-gray-900 dark:text-gray-100 border-b border-gray-100 pb-1 dark:border-slate-800 mb-2">
-                                  Statistik Pelamar
+                                  {t("internships.card.stats.title")}
                                 </h4>
 
                                 <div className="flex justify-between items-center">
                                   <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                                     <Users className="w-3 h-3 text-blue-500" />{" "}
-                                    Sedang Proses
+                                    {t("internships.card.stats.processing")}
                                   </span>
                                   <span className="font-bold text-gray-900 dark:text-white">
                                     {job.total_applicants}
@@ -856,7 +883,7 @@ export default function InternshipsPage() {
                                 <div className="flex justify-between items-center">
                                   <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                                     <UserCheck className="w-3 h-3 text-green-500" />{" "}
-                                    Sudah Diterima
+                                    {t("internships.card.stats.hired")}
                                   </span>
                                   <span className="font-bold text-gray-900 dark:text-white">
                                     {job.total_hired}
@@ -866,7 +893,7 @@ export default function InternshipsPage() {
                                 <div className="flex justify-between items-center">
                                   <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                                     <Target className="w-3 h-3 text-orange-500" />{" "}
-                                    Total Kuota
+                                    {t("internships.card.stats.quota")}
                                   </span>
                                   <span className="font-bold text-gray-900 dark:text-white">
                                     {job.quota}
@@ -890,10 +917,13 @@ export default function InternshipsPage() {
                                   </div>
                                   <p className="text-[10px] text-right text-gray-400 mt-1">
                                     {job.quota - job.total_hired > 0
-                                      ? `${
+                                      ? t(
+                                          "internships.card.stats.remaining"
+                                        ).replace(
+                                          "{count}",
                                           job.quota - job.total_hired
-                                        } kuota tersisa`
-                                      : "Kuota Penuh"}
+                                        )
+                                      : t("internships.card.stats.full")}
                                   </p>
                                 </div>
                               </div>
@@ -908,7 +938,7 @@ export default function InternshipsPage() {
                           {job.is_hiring && (
                             <div className="hidden sm:flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-sm text-[10px] font-bold dark:bg-green-900/30 dark:text-green-300 dark:border-green-800">
                               <ClipboardList className="w-3 h-3" />
-                              <span>Aktif</span>
+                              <span>{t("internships.card.active")}</span>
                             </div>
                           )}
                         </div>
@@ -946,7 +976,7 @@ export default function InternshipsPage() {
           <div className="relative w-[85%] max-w-[320px] bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300 dark:bg-slate-900">
             <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50 dark:bg-slate-900 dark:border-slate-800">
               <h2 className="font-bold text-gray-800 text-lg dark:text-gray-100">
-                Filter Lowongan
+                {t("internships.filters.title")}
               </h2>
               <Button
                 variant="ghost"
@@ -967,6 +997,7 @@ export default function InternshipsPage() {
                 handleFilterChange={handleFilterChange}
                 activeFilters={activeFilters}
                 categories={availableCategories}
+                t={t}
               />
             </div>
             <div className="p-4 border-t border-gray-200 dark:border-slate-800">
@@ -974,7 +1005,7 @@ export default function InternshipsPage() {
                 className="w-full bg-orange-600 hover:bg-orange-700 text-white"
                 onClick={() => setShowMobileFilter(false)}
               >
-                Terapkan Filter
+                {t("internships.filters.apply")}
               </Button>
             </div>
           </div>

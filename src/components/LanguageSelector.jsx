@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useLang } from "@/components/LanguageProvider"; // Pastikan path ini benar
 import {
   Select,
   SelectContent,
@@ -9,12 +10,16 @@ import {
   SelectTrigger,
 } from "@/components/ui/select";
 
-export default function LanguageSelector({ value, onChange }) {
+export default function LanguageSelector() {
+  // Ambil state global dari provider
+  const { locale, changeLanguage } = useLang();
+
+  // Tentukan bendera berdasarkan locale saat ini
   const currentFlag =
-    value === "en" ? "/images/flags/en.png" : "/images/flags/id.png";
+    locale === "en" ? "/images/flags/en.png" : "/images/flags/id.png";
 
   return (
-    <Select value={value} onValueChange={onChange}>
+    <Select value={locale} onValueChange={(val) => changeLanguage(val)}>
       <SelectTrigger
         className="
           p-0
@@ -24,6 +29,7 @@ export default function LanguageSelector({ value, onChange }) {
           shadow-none
           flex items-center justify-center
           [&>svg]:hidden
+          w-8 h-8
 
           focus:outline-none
           focus:ring-0
@@ -36,28 +42,31 @@ export default function LanguageSelector({ value, onChange }) {
         "
       >
         {/* WRAPPER BULAT */}
-        <div className="w-8 h-8 rounded-full overflow-hidden border border-gray-200">
+        <div className="w-6 h-6 rounded-full overflow-hidden border border-gray-200 dark:border-slate-800">
           <Image
             src={currentFlag}
             alt="Language"
-            width={64}
-            height={32} // RASIO ASLI FLAG
+            width={32}
+            height={32}
             className="w-full h-full object-cover"
             priority
           />
         </div>
       </SelectTrigger>
 
-      <SelectContent align="end" className="min-w-[140px]">
+      <SelectContent
+        align="end"
+        className="min-w-[140px] dark:bg-slate-900 dark:border-slate-800"
+      >
         <SelectGroup>
-          <SelectItem value="id">
+          <SelectItem value="id" className="cursor-pointer">
             <div className="flex items-center gap-3">
-              <div className="w-4 h-4 rounded-full overflow-hidden border">
+              <div className="w-5 h-5 rounded-full overflow-hidden border border-gray-100">
                 <Image
                   src="/images/flags/id.png"
                   alt="Indonesia"
-                  width={64}
-                  height={32}
+                  width={20}
+                  height={20}
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -65,14 +74,14 @@ export default function LanguageSelector({ value, onChange }) {
             </div>
           </SelectItem>
 
-          <SelectItem value="en">
+          <SelectItem value="en" className="cursor-pointer">
             <div className="flex items-center gap-3">
-              <div className="w-4 h-4 rounded-full overflow-hidden border">
+              <div className="w-5 h-5 rounded-full overflow-hidden border border-gray-100">
                 <Image
                   src="/images/flags/en.png"
                   alt="English"
-                  width={64}
-                  height={32}
+                  width={20}
+                  height={20}
                   className="w-full h-full object-cover"
                 />
               </div>

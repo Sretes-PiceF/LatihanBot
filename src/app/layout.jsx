@@ -1,6 +1,9 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ClientGate from "@/components/ClientGate";
+import Footer from "@/components/Footer";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { LanguageProvider } from "@/components/LanguageProvider";
 
 export const metadata = {
   title: {
@@ -9,14 +12,11 @@ export const metadata = {
   },
   description: "Platform manajemen magang",
   icons: {
-    icon: [
-      { url: "/images/maganghub.png", sizes: "32x32", type: "image/png" },
-    ],
+    icon: [{ url: "/images/maganghub.png", sizes: "32x32", type: "image/png" }],
     shortcut: "/favicon.ico",
     apple: "/apple-touch-icon.png",
   },
 };
-
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,9 +32,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="id">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        <ClientGate>
-          {children}
-        </ClientGate>
+        <LanguageProvider>
+          <ClientGate>{children}</ClientGate>
+        </LanguageProvider>
       </body>
     </html>
   );
