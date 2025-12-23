@@ -1,25 +1,25 @@
 "use client";
 
-import { useEffect, useState, use, useMemo } from "react";
+import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import {
-  MapPin,
-  Download,
   Briefcase,
   GraduationCap,
-  ChevronLeft,
   Award,
   ExternalLink,
   CheckCircle2,
-  MoreHorizontal,
+  FileText,
+  Calendar,
   Clock,
   UserPlus,
+  ArrowLeft,
 } from "lucide-react";
 
 // --- UI COMPONENTS ---
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 export default function ProfileDetailPage({ params: paramsPromise }) {
   const params = use(paramsPromise);
@@ -27,15 +27,13 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
   const [data, setData] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
+  const [userBlogs, setUserBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  // ... kode bagian atas tetap sama ...
 
   useEffect(() => {
     const fetchInitialData = async () => {
       setLoading(true);
       try {
-        // 1. Ambil data user detail
         const userRes = await fetch(`/api/users/${id}`);
         const userResult = await userRes.json();
 
@@ -43,7 +41,15 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
           const currentUser = userResult.data;
           setData(currentUser);
 
-          // 2. Ambil semua user untuk saran "More People"
+          const blogRes = await fetch(`/api/blog`);
+          const blogResult = await blogRes.json();
+          if (blogResult.status === "success") {
+            const filteredBlogs = blogResult.data.filter(
+              (b) => String(b.authorId) === String(id)
+            );
+            setUserBlogs(filteredBlogs);
+          }
+
           const allRes = await fetch(`/api/users`);
           const allResult = await allRes.json();
 
@@ -58,14 +64,10 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
             const scoredPool = pool.map((u) => {
               let score = 0;
-              // Kesamaan Bidang/Role (Sangat Penting)
               if (u.role_display === currentUser.role_display) score += 5;
-              // Kesamaan Kategori (Mahasiswa/Siswa)
               if (u.category === currentUser.category) score += 3;
-              // Kesamaan Kampus/Sekolah
               if (u.institution === currentUser.institution) score += 2;
 
-              // Kesamaan Skill
               const commonSkills = u.skills?.filter((s) =>
                 currentUser.skills?.includes(s)
               );
@@ -74,8 +76,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
               return { ...u, score };
             });
 
-            // 4. FINAL SELECTION:
-            // Urutkan berdasarkan score -> Ambil 10 terbaik -> Acak -> Tampilkan 5
             const finalSuggestions = scoredPool
               .sort((a, b) => b.score - a.score)
               .slice(0, 10)
@@ -94,8 +94,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
     fetchInitialData();
   }, [id]);
-
-  // ... sisanya kode JSX tetap sama ...
 
   if (loading) {
     return (
@@ -117,13 +115,13 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F3F2EF] dark:bg-slate-950 font-sans">
+    <div className="min-h-screen bg-[#F3F2EF] dark:bg-slate-950 font-sans transition-colors duration-300">
       <div className="max-w-6xl mx-auto py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 px-4">
         {/* === LEFT COLUMN (MAIN) === */}
         <div className="lg:col-span-8 space-y-3">
-          {/* 1. Profile Header Card */}
+          {/* 1. Profile Header Card (Utama, tidak disembunyikan) */}
           <Card className="overflow-hidden border-none shadow-sm pt-0 gap-0">
-            <div className="h-4 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0 mb-0"></div>
+            <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0 mb-0"></div>
             <div
               className="h-48 w-full bg-cover bg-center relative"
               style={{
@@ -135,10 +133,10 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
             >
               <div className="absolute inset-0 bg-black/10"></div>
             </div>
-            <CardContent className="relative pt-0 pb-6 px-6 bg-white dark:bg-gray-900">
+            <CardContent className="relative pt-0 pb-6 px-6 bg-white dark:bg-gray-900 pb-0">
               <div className="absolute -top-16 left-6">
                 <Avatar className="w-32 h-32 border-4 border-white dark:border-gray-900 shadow-md">
-                  <AvatarImage src={data.avatar} />
+                  <AvatarImage src={data.avatar} className="object-cover" />
                   <AvatarFallback className="text-xl font-bold bg-orange-100 text-orange-600">
                     {data.name.substring(0, 2).toUpperCase()}
                   </AvatarFallback>
@@ -151,132 +149,124 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                     <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
                       {data.name}
                     </h1>
-                    <span className="text-sm font-normal text-gray-400">
-                      He/Him
-                    </span>
                   </div>
-                  <p className="text-gray-700 dark:text-gray-300">
+                  <p className="text-gray-700 dark:text-gray-300 font-medium">
                     {data.role_display || data.headline}
                   </p>
-                  <div className="flex flex-wrap items-center gap-x-2 text-sm text-gray-500 mt-2">
-                    <span>
-                      {data.district}, {data.city}
-                    </span>
-                    <span className="text-orange-600 font-bold hover:underline cursor-pointer">
-                      Contact info
-                    </span>
-                  </div>
-                  <p className="text-sm font-bold text-orange-600 hover:underline cursor-pointer mt-1">
-                    {data.connections || 0} connections
+                  <p className="text-sm text-gray-500">
+                    {data.district}, {data.city}
                   </p>
                 </div>
 
-                {/* Right Side Info (Organization & Edu) */}
                 <div className="mt-4 md:mt-0 space-y-3">
                   {data.currentOrg && (
                     <div className="flex items-center gap-2 group cursor-pointer">
                       <div className="w-8 h-8 bg-orange-100 flex items-center justify-center rounded text-[10px] font-bold text-orange-600">
                         {data.currentOrg.logo}
                       </div>
-                      <span className="text-sm font-bold text-gray-800 dark:text-gray-200 hover:text-orange-600 underline-offset-2 hover:underline">
+                      <span className="text-sm font-bold text-gray-800 dark:text-gray-200 group-hover:text-orange-600 underline-offset-2 hover:underline">
                         {data.currentOrg.name}
                       </span>
                     </div>
                   )}
-                  <div className="flex items-center gap-2 group cursor-pointer">
-                    <div className="w-8 h-8 bg-blue-100 flex items-center justify-center rounded text-[10px] font-bold text-blue-600 uppercase">
-                      {data.institution?.substring(0, 2)}
+                  {data.institution && (
+                    <div className="flex items-center gap-2 group cursor-pointer">
+                      <div className="w-8 h-8 bg-blue-100 flex items-center justify-center rounded text-[10px] font-bold text-blue-600 uppercase">
+                        {data.institution.substring(0, 2)}
+                      </div>
+                      <span className="text-sm font-bold text-gray-800 dark:text-gray-200 group-hover:text-orange-600 underline-offset-2 hover:underline">
+                        {data.institution}
+                      </span>
                     </div>
-                    <span className="text-sm font-bold text-gray-800 dark:text-gray-200 hover:text-orange-600 underline-offset-2 hover:underline">
-                      {data.institution}
-                    </span>
-                  </div>
+                  )}
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-2 mt-4">
                 <Button className="rounded-full bg-orange-600 hover:bg-orange-700 text-white font-bold px-6">
-                  Connect
+                  Favorit
                 </Button>
                 <Button
                   variant="outline"
-                  className="rounded-full border-orange-600 text-orange-600 hover:bg-orange-50 font-bold px-6"
+                  className="rounded-full border-orange-600 text-orange-600 font-bold px-6"
                 >
-                  Message
-                </Button>
-                <Button
-                  variant="outline"
-                  className="rounded-full border-gray-400 text-gray-600 font-bold px-6"
-                >
-                  More
+                  Pesan
                 </Button>
               </div>
             </CardContent>
           </Card>
 
-          {/* About Section */}
-          <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900 ">
-            <h3 className="text-lg font-bold ">About</h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-              {data.about}
-            </p>
-          </Card>
+          {/* About Section - Sembunyikan jika kosong */}
+          {data.about && (
+            <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900 gap-1">
+              <h3 className="text-lg font-bold mb-3">Tentang</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed whitespace-pre-line">
+                {data.about}
+              </p>
+            </Card>
+          )}
 
-          {/* Experience Section */}
-          <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900">
-            <h3 className="text-lg font-bold">Experience</h3>
-            <div className="space-y-6">
-              {data.experience?.map((exp, i) => (
-                <div key={i} className="flex gap-4">
-                  <div className="w-12 h-12 bg-gray-100 dark:bg-slate-800 rounded flex items-center justify-center shrink-0">
-                    <Briefcase className="text-gray-400" />
+          {/* Experience Section - Sembunyikan jika kosong */}
+          {data.experience && data.experience.length > 0 && (
+            <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900 gap-1">
+              <h3 className="text-lg font-bold mb-4">Pengalaman</h3>
+              <div className="space-y-6">
+                {data.experience.map((exp, i) => (
+                  <div key={i} className="flex gap-4">
+                    <div className="w-12 h-12 bg-gray-100 dark:bg-slate-800 rounded flex items-center justify-center shrink-0">
+                      <Briefcase className="text-gray-400" />
+                    </div>
+                    <div className="space-y-1">
+                      <h4 className="font-bold text-gray-900 dark:text-white">
+                        {exp.title}
+                      </h4>
+                      <p className="text-sm text-gray-800 dark:text-gray-300">
+                        {exp.organization}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {exp.period} · {exp.location}
+                      </p>
+                      {exp.desc && (
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 leading-relaxed">
+                          {exp.desc}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <div className="space-y-1">
-                    <h4 className="font-bold text-gray-900 dark:text-white">
-                      {exp.title}
-                    </h4>
-                    <p className="text-sm text-gray-800 dark:text-gray-300">
-                      {exp.organization}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {exp.period} · {exp.location}
-                    </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-2 leading-relaxed">
-                      {exp.desc}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
+                ))}
+              </div>
+            </Card>
+          )}
 
-          {/* Education Section */}
-          <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900">
-            <h3 className="text-lg font-bold">Education</h3>
-            <div className="space-y-6">
-              {data.education?.map((edu, i) => (
-                <div key={i} className="flex gap-4">
-                  <div className="w-12 h-12 bg-gray-100 dark:bg-slate-800 rounded flex items-center justify-center shrink-0 text-gray-400">
-                    <GraduationCap />
+          {/* Education Section - Sembunyikan jika kosong */}
+          {data.education && data.education.length > 0 && (
+            <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900 gap-1">
+              <h3 className="text-lg font-bold mb-4">Pendidikan</h3>
+              <div className="space-y-6">
+                {data.education.map((edu, i) => (
+                  <div key={i} className="flex gap-4">
+                    <div className="w-12 h-12 bg-gray-100 dark:bg-slate-800 rounded flex items-center justify-center shrink-0 text-gray-400">
+                      <GraduationCap />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-gray-900 dark:text-white">
+                        {edu.school}
+                      </h4>
+                      <p className="text-sm text-gray-800 dark:text-gray-300">
+                        {edu.degree}
+                      </p>
+                      <p className="text-xs text-gray-500">{edu.year}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="font-bold text-gray-900 dark:text-white">
-                      {edu.school}
-                    </h4>
-                    <p className="text-sm text-gray-800 dark:text-gray-300">
-                      {edu.degree}
-                    </p>
-                    <p className="text-xs text-gray-500">{edu.year}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
+                ))}
+              </div>
+            </Card>
+          )}
 
-          {/* Licenses Section */}
+          {/* Licenses Section - Sembunyikan jika kosong */}
           {data.licenses && data.licenses.length > 0 && (
-            <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900">
-              <h3 className="text-lg font-bold">Licenses & Certifications</h3>
+            <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900 gap-1">
+              <h3 className="text-lg font-bold mb-4">Lisensi & Sertifikasi</h3>
               <div className="space-y-6">
                 {data.licenses.map((lic, i) => (
                   <div key={i} className="flex gap-4">
@@ -291,14 +281,14 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                         {lic.provider}
                       </p>
                       <p className="text-xs text-gray-500">
-                        Issued {lic.issueDate}
+                        Diterbitkan {lic.issueDate}
                       </p>
                       <Button
                         variant="outline"
                         size="sm"
-                        className="mt-3 rounded-full border-gray-400 text-sm"
+                        className="mt-3 rounded-full border-gray-300"
                       >
-                        Show credential{" "}
+                        Lihat kredensial{" "}
                         <ExternalLink className="w-3 h-3 ml-2" />
                       </Button>
                     </div>
@@ -308,47 +298,108 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
             </Card>
           )}
 
-          {/* Skills */}
-          <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900">
-            <h3 className="text-lg font-bold">Skills</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {data.skills?.map((skill, i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-2 py-3 border-b border-gray-100 dark:border-gray-800 last:border-0"
-                >
-                  <CheckCircle2 className="w-5 h-5 text-orange-600" />
-                  <span className="font-medium text-gray-800 dark:text-gray-200">
-                    {skill}
+          {/* Skills - Sembunyikan jika kosong */}
+          {data.skills && data.skills.length > 0 && (
+            <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900 gap-0 pb-0">
+              <h3 className="text-lg font-bold mb-4">Keahlian</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {data.skills.map((skill, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-2 py-3 border-b border-gray-100 dark:border-gray-800 last:border-0"
+                  >
+                    <CheckCircle2 className="w-5 h-5 text-orange-600 flex-shrink-0" />
+                    <span className="font-medium text-gray-800 dark:text-gray-200">
+                      {skill}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          {/* Languages - Sembunyikan jika kosong */}
+          {data.languages && data.languages.length > 0 && (
+            <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900 gap-1 pb-0">
+              <h3 className="text-lg font-bold mb-4">Bahasa</h3>
+              <div className="space-y-3">
+                {data.languages.map((lang, i) => (
+                  <div
+                    key={i}
+                    className="border-b border-gray-100 dark:border-gray-800 last:border-0 pb-4 flex justify-between items-center"
+                  >
+                    <h4 className="font-bold text-gray-900 dark:text-white">
+                      {lang.name}
+                    </h4>
+                    <p className="text-sm text-gray-500">{lang.level}</p>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          {/* Artikel Blog - Sembunyikan seluruh Card jika blog kosong */}
+          {userBlogs.length > 0 && (
+            <Card className="border-none shadow-sm bg-white dark:bg-gray-900 overflow-hidden gap-1 pt-0 pb-0">
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-2">
+                    <FileText className="w-5 h-5 text-orange-600" />
+                    <h3 className="text-lg font-bold">Artikel Saya</h3>
+                  </div>
+                  <span className="text-sm text-gray-500 font-medium">
+                    {userBlogs.length} Artikel
                   </span>
                 </div>
-              ))}
-            </div>
-          </Card>
 
-          {/* Languages */}
-          <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900">
-            <h3 className="text-lg font-bold">Languages</h3>
-            <div className="space-y-3">
-              {data.languages?.map((lang, i) => (
-                <div
-                  key={i}
-                  className="border-b border-gray-100 dark:border-gray-800 last:border-0 pb-4 flex justify-between items-center"
-                >
-                  <h4 className="font-bold text-gray-900 dark:text-white">
-                    {lang.name}
-                  </h4>
-                  <p className="text-sm text-gray-500">{lang.level}</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {userBlogs.map((post) => (
+                    <Link key={post.id} href={`/blog/${post.id}`}>
+                      <div className="group flex flex-col h-full bg-gray-50 dark:bg-slate-800/50 rounded-xl border border-gray-100 dark:border-gray-800 overflow-hidden hover:border-orange-500 transition-all duration-300">
+                        <div className="relative h-32 w-full overflow-hidden">
+                          <img
+                            src={post.image}
+                            alt={post.title}
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                          <Badge className="absolute top-2 left-2 bg-orange-600/90 text-[10px] border-none">
+                            {post.category}
+                          </Badge>
+                        </div>
+                        <div className="p-4 flex-1 flex flex-col">
+                          <h4 className="font-bold text-sm text-gray-900 dark:text-white group-hover:text-orange-600 line-clamp-2 mb-2">
+                            {post.title}
+                          </h4>
+                          <div className="mt-auto flex items-center justify-between text-[10px] text-gray-500">
+                            <span className="flex items-center gap-1">
+                              <Calendar className="w-3 h-3 text-orange-600" />
+                              {post.date}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3 h-3 text-orange-600" />
+                              {post.readTime}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </Card>
+              </div>
+              <Link
+                href="/blog"
+                className="block text-center py-3 bg-gray-50 dark:bg-slate-800/80 text-xs font-bold text-gray-600 hover:text-orange-600 border-t border-gray-100 dark:border-gray-800 transition-colors"
+              >
+                Lihat semua artikel
+              </Link>
+            </Card>
+          )}
         </div>
 
         {/* === RIGHT COLUMN (SIDEBAR) === */}
         <div className="lg:col-span-4 space-y-3">
-          <Card className="border-none shadow-sm bg-white dark:bg-gray-900 overflow-hidden pb-0">
-            <CardContent className="">
+          <Card className="border-none shadow-sm bg-white dark:bg-gray-900 overflow-hidden pb-0 pt-0">
+            <CardContent className="pt-6">
               <h4 className="font-bold text-sm mb-4 text-gray-800 dark:text-gray-200">
                 Talenta lain yang serupa
               </h4>
@@ -362,24 +413,22 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                       className="group relative flex gap-3 items-start p-3 -mx-2 rounded-lg transition-all duration-200 hover:bg-orange-50 dark:hover:bg-orange-950/30 border-l-2 border-transparent hover:border-orange-500"
                     >
                       <Avatar className="w-12 h-12 flex-shrink-0 border border-gray-100 dark:border-gray-800">
-                        <AvatarImage src={person.avatar} />
+                        <AvatarImage
+                          src={person.avatar}
+                          className="object-cover"
+                        />
                         <AvatarFallback className="bg-orange-100 text-orange-600 font-bold">
                           {person.name.substring(0, 2).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex justify-between items-start">
-                          <h5 className="text-sm font-bold text-gray-900 dark:text-gray-100 group-hover:text-orange-600 transition-colors truncate">
-                            {person.name}
-                          </h5>
-                        </div>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mt-0.5 leading-relaxed">
+                        <h5 className="text-sm font-bold text-gray-900 dark:text-gray-100 group-hover:text-orange-600 truncate">
+                          {person.name}
+                        </h5>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mt-0.5">
                           {person.role_display || person.headline}
                         </p>
-                        <div className="mt-2 flex items-center text-[10px] font-medium text-orange-600 opacity-0 group-hover:opacity-100 transition-opacity">
-                          {" "}
-                        </div>
                       </div>
                     </Link>
                   ))
@@ -399,7 +448,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 Lihat Semua Kandidat
               </Link>
             </CardContent>
-            <div className="h-5 w-full bg-gradient-to-r from-orange-500 to-amber-500 mb-0"></div>
+            <div className="h-3 w-full bg-gradient-to-r from-orange-500 to-amber-500"></div>
           </Card>
         </div>
       </div>
