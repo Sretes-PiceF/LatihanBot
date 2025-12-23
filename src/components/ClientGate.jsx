@@ -34,7 +34,7 @@ import {
   Sun,
   Moon,
   Building,
-  LayoutDashboard
+  LayoutDashboard,
 } from "lucide-react";
 
 import { AppSidebar } from "@/components/app-sidebar";
@@ -74,13 +74,13 @@ export default function ClientGate({ children }) {
   const handleManageOrg = () => {
     const orgs = user?.organizations || [];
     if (orgs.length > 0) {
-        // Jika user punya org, otomatis pilih yang pertama dan masuk mode org
-        setActiveOrg(orgs[0]);
-        setIsOrgMode(true);
-        router.push("/org/dashboard");
+      // Jika user punya org, otomatis pilih yang pertama dan masuk mode org
+      setActiveOrg(orgs[0]);
+      setIsOrgMode(true);
+      router.push("/org/dashboard");
     } else {
-        // Jika tidak punya org, arahkan ke halaman pendaftaran org
-        router.push("/pendaftaran-organisasi");
+      // Jika tidak punya org, arahkan ke halaman pendaftaran org
+      router.push("/pendaftaran-organisasi");
     }
   };
 
@@ -100,21 +100,23 @@ export default function ClientGate({ children }) {
 
   return (
     <SidebarProvider>
-      <AppSidebar 
-        isOrgMode={isOrgMode} 
-        setIsOrgMode={setIsOrgMode} 
+      <AppSidebar
+        isOrgMode={isOrgMode}
+        setIsOrgMode={setIsOrgMode}
         activeOrg={activeOrg}
         setActiveOrg={setActiveOrg}
       />
 
       <SidebarInset className="flex flex-col min-h-screen bg-[#F8F9FC] dark:bg-gray-900">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-white dark:bg-gray-950 px-4">
+        <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b bg-white dark:bg-gray-950 px-4">
           <div className="flex items-center gap-4">
             <SidebarTrigger />
             <div className="relative hidden md:flex">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" />
               <Input
-                placeholder={isOrgMode ? "Cari sesuatu di organisasi..." : "Cari menu..."}
+                placeholder={
+                  isOrgMode ? "Cari sesuatu di organisasi..." : "Cari menu..."
+                }
                 className="pl-9 w-64"
               />
             </div>
@@ -129,8 +131,12 @@ export default function ClientGate({ children }) {
             <Button variant="ghost" size="icon" onClick={toggleTheme}>
               {isDarkMode ? <Moon /> : <Sun />}
             </Button>
-            <Button variant="ghost" size="icon"><MessageSquare /></Button>
-            <Button variant="ghost" size="icon"><Bell /></Button>
+            <Button variant="ghost" size="icon">
+              <MessageSquare />
+            </Button>
+            <Button variant="ghost" size="icon">
+              <Bell />
+            </Button>
             <Separator orientation="vertical" className="h-6" />
 
             <DropdownMenu>
@@ -150,20 +156,25 @@ export default function ClientGate({ children }) {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                  <DropdownMenuItem onClick={() => { setIsOrgMode(false); router.push("/profil"); }}>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setIsOrgMode(false);
+                      router.push("/profil");
+                    }}
+                  >
                     <UserIcon className="mr-2 h-4 w-4" />
                     Profil Saya
                   </DropdownMenuItem>
-                  
+
                   {/* KLIK KELOLA ORGANISASI */}
-                  <DropdownMenuItem 
+                  <DropdownMenuItem
                     onClick={handleManageOrg}
                     className="text-orange-600 font-semibold focus:text-orange-600 focus:bg-orange-50"
                   >
                     <Building className="mr-2 h-4 w-4" />
                     Kelola Organisasi
                   </DropdownMenuItem>
-                  
+
                   {isOrgMode && (
                     <DropdownMenuItem onClick={() => setIsOrgMode(false)}>
                       <LayoutDashboard className="mr-2 h-4 w-4" />
@@ -172,7 +183,10 @@ export default function ClientGate({ children }) {
                   )}
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout} className="text-red-600">
+                <DropdownMenuItem
+                  onClick={handleLogout}
+                  className="text-red-600"
+                >
                   <LogOut className="mr-2 h-4 w-4" />
                   Logout
                 </DropdownMenuItem>
