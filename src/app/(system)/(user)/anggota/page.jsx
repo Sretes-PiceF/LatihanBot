@@ -507,7 +507,7 @@ export default function MemberSearchPage() {
                     {/* GRADIENT SIDE BAR */}
                     <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
 
-                    <CardContent className="pl-6 md:pl-7 flex flex-col h-full relative py-5">
+                    <CardContent className="pl-6 md:pl-7 flex flex-col h-full relative">
                       <Link
                         href={`/anggota/${member.id}`}
                         className="absolute inset-0 z-10"
@@ -574,7 +574,7 @@ export default function MemberSearchPage() {
                       <div className="border-t border-gray-100 my-1 dark:border-slate-800"></div>
 
                       {/* Footer */}
-                      <div className="flex justify-between items-center mt-3 relative z-30">
+                      <div className="flex justify-between items-center  relative z-30">
                         <div className="flex items-center gap-1 text-[11px] text-gray-400">
                           <MapPin size={12} className="text-orange-500" />
                           <span className="truncate max-w-[120px]">

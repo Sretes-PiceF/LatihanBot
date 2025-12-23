@@ -42,7 +42,7 @@ export default function LanguageSelector() {
         "
       >
         {/* WRAPPER BULAT */}
-        <div className="w-8 h-8 rounded-full overflow-hidden border border-gray-200 dark:border-slate-800">
+        <div className="w-6 h-6 rounded-full overflow-hidden border border-gray-200 dark:border-slate-800">
           <Image
             src={currentFlag}
             alt="Language"

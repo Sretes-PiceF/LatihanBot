@@ -48,10 +48,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
           const allResult = await allRes.json();
 
           if (allResult.status === "success") {
-            // FILTER LOGIC:
-            // - Bukan profil yang sedang dilihat (u.id !== currentUser.id)
-            // - Profil harus publik (u.isPublic === true)
-            // - Role harus mengandung "member" (u.role.includes("member"))
             const pool = allResult.data.filter(
               (u) =>
                 u.id !== currentUser.id &&
@@ -60,7 +56,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 u.role.includes("member")
             );
 
-            // 3. Hitung skor kemiripan agar saran relevan
             const scoredPool = pool.map((u) => {
               let score = 0;
               // Kesamaan Bidang/Role (Sangat Penting)
@@ -127,7 +122,8 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
         {/* === LEFT COLUMN (MAIN) === */}
         <div className="lg:col-span-8 space-y-3">
           {/* 1. Profile Header Card */}
-          <Card className="overflow-hidden border-none shadow-sm">
+          <Card className="overflow-hidden border-none shadow-sm pt-0 gap-0">
+            <div className="h-4 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0 mb-0"></div>
             <div
               className="h-48 w-full bg-cover bg-center relative"
               style={{
@@ -219,8 +215,8 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
           </Card>
 
           {/* About Section */}
-          <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900">
-            <h3 className="text-lg font-bold mb-2">About</h3>
+          <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900 ">
+            <h3 className="text-lg font-bold ">About</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
               {data.about}
             </p>
@@ -228,7 +224,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
           {/* Experience Section */}
           <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900">
-            <h3 className="text-lg font-bold mb-6">Experience</h3>
+            <h3 className="text-lg font-bold">Experience</h3>
             <div className="space-y-6">
               {data.experience?.map((exp, i) => (
                 <div key={i} className="flex gap-4">
@@ -256,7 +252,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
           {/* Education Section */}
           <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900">
-            <h3 className="text-lg font-bold mb-6">Education</h3>
+            <h3 className="text-lg font-bold">Education</h3>
             <div className="space-y-6">
               {data.education?.map((edu, i) => (
                 <div key={i} className="flex gap-4">
@@ -280,9 +276,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
           {/* Licenses Section */}
           {data.licenses && data.licenses.length > 0 && (
             <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900">
-              <h3 className="text-lg font-bold mb-6">
-                Licenses & Certifications
-              </h3>
+              <h3 className="text-lg font-bold">Licenses & Certifications</h3>
               <div className="space-y-6">
                 {data.licenses.map((lic, i) => (
                   <div key={i} className="flex gap-4">
@@ -316,7 +310,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
           {/* Skills */}
           <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900">
-            <h3 className="text-lg font-bold mb-6">Skills</h3>
+            <h3 className="text-lg font-bold">Skills</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {data.skills?.map((skill, i) => (
                 <div
@@ -334,12 +328,12 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
           {/* Languages */}
           <Card className="border-none shadow-sm p-6 bg-white dark:bg-gray-900">
-            <h3 className="text-lg font-bold mb-6">Languages</h3>
-            <div className="space-y-6">
+            <h3 className="text-lg font-bold">Languages</h3>
+            <div className="space-y-3">
               {data.languages?.map((lang, i) => (
                 <div
                   key={i}
-                  className="border-b border-gray-100 dark:border-gray-800 last:border-0 pb-4"
+                  className="border-b border-gray-100 dark:border-gray-800 last:border-0 pb-4 flex justify-between items-center"
                 >
                   <h4 className="font-bold text-gray-900 dark:text-white">
                     {lang.name}
@@ -353,57 +347,59 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
         {/* === RIGHT COLUMN (SIDEBAR) === */}
         <div className="lg:col-span-4 space-y-3">
-          <Card className="border-none shadow-sm bg-white dark:bg-gray-900">
-            <CardContent className="p-4">
-              <h4 className="font-bold text-sm mb-4">Talenta lain</h4>
-              <div className="space-y-5">
+          <Card className="border-none shadow-sm bg-white dark:bg-gray-900 overflow-hidden pb-0">
+            <CardContent className="">
+              <h4 className="font-bold text-sm mb-4 text-gray-800 dark:text-gray-200">
+                Talenta lain yang serupa
+              </h4>
+
+              <div className="flex flex-col">
                 {suggestions.length > 0 ? (
                   suggestions.map((person) => (
-                    <div
+                    <Link
                       key={person.id}
-                      className="flex gap-3 items-start border-b border-gray-50 dark:border-slate-800 pb-4 last:border-0"
+                      href={`/anggota/${person.id}`}
+                      className="group relative flex gap-3 items-start p-3 -mx-2 rounded-lg transition-all duration-200 hover:bg-orange-50 dark:hover:bg-orange-950/30 border-l-2 border-transparent hover:border-orange-500"
                     >
-                      <Avatar className="w-12 h-12 flex-shrink-0">
+                      <Avatar className="w-12 h-12 flex-shrink-0 border border-gray-100 dark:border-gray-800">
                         <AvatarImage src={person.avatar} />
-                        <AvatarFallback className="bg-orange-50 text-orange-600">
+                        <AvatarFallback className="bg-orange-100 text-orange-600 font-bold">
                           {person.name.substring(0, 2).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
+
                       <div className="min-w-0 flex-1">
-                        <Link
-                          href={`/anggota/${person.id}`}
-                          className="text-sm font-bold hover:text-orange-600 hover:underline block truncate"
-                        >
-                          {person.name}
-                        </Link>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mt-0.5">
+                        <div className="flex justify-between items-start">
+                          <h5 className="text-sm font-bold text-gray-900 dark:text-gray-100 group-hover:text-orange-600 transition-colors truncate">
+                            {person.name}
+                          </h5>
+                        </div>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mt-0.5 leading-relaxed">
                           {person.role_display || person.headline}
                         </p>
-                        <Link href={`/anggota/${person.id}`}>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="mt-2 rounded-full border-gray-300 dark:border-slate-700 h-8 text-xs font-semibold px-4 hover:bg-orange-50 hover:border-orange-200"
-                          >
-                            Lihat Profil
-                          </Button>
-                        </Link>
+                        <div className="mt-2 flex items-center text-[10px] font-medium text-orange-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                          {" "}
+                        </div>
                       </div>
-                    </div>
+                    </Link>
                   ))
                 ) : (
-                  <p className="text-xs text-gray-400 italic">
-                    Tidak ada talenta serupa ditemukan.
-                  </p>
+                  <div className="py-8 text-center">
+                    <p className="text-xs text-gray-400 italic">
+                      Tidak ada talenta serupa ditemukan.
+                    </p>
+                  </div>
                 )}
               </div>
+
               <Link
                 href="/anggota"
-                className="block text-center mt-4 text-xs font-bold text-gray-500 hover:text-orange-600"
+                className="block text-center mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 text-xs font-bold text-gray-500 hover:text-orange-600 transition-colors"
               >
                 Lihat Semua Kandidat
               </Link>
             </CardContent>
+            <div className="h-5 w-full bg-gradient-to-r from-orange-500 to-amber-500 mb-0"></div>
           </Card>
         </div>
       </div>
