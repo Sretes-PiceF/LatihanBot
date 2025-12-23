@@ -180,40 +180,58 @@ export default function InboxPage() {
           <ScrollArea className="flex-1 h-0 w-full px-3">
             <div className="flex flex-col gap-2 pb-4">
               {filteredChats.map((chat) => (
-                <button 
-                    key={chat.id} 
-                    onClick={() => handleChatClick(chat.id)} 
-                    className={`
-                        group relative flex flex-col gap-1.5 p-4 rounded-xl text-left transition-all duration-200 border 
-                        ${selectedChatId === chat.id 
-                            ? "bg-orange-50/50 dark:bg-[#F04E30]/10 border-[#F04E30]/30 dark:border-[#F04E30]/30 shadow-sm" 
-                            : "bg-white dark:bg-gray-950 border-transparent hover:bg-gray-50 dark:hover:bg-gray-900 border-b-gray-100 dark:border-b-gray-800"
-                        }
-                    `}
-                >
-                   {selectedChatId === chat.id && <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1/2 w-1 bg-[#F04E30] rounded-r-full"></div>}
-                   <div className="flex justify-between items-start w-full pl-2">
-                      <div className="flex items-center gap-2 max-w-[70%]">
-                          <h3 className={`text-sm truncate ${chat.unreadCount > 0 ? "font-bold text-gray-900 dark:text-white" : "font-semibold text-gray-700 dark:text-gray-300"}`}>{chat.recruiterName}</h3>
-                          {chat.unreadCount > 0 && <span className="w-2 h-2 rounded-full bg-[#F04E30]"></span>}
-                      </div>
-                      <span className={`text-[10px] whitespace-nowrap ${chat.unreadCount > 0 ? "text-[#F04E30] font-bold" : "text-gray-400 dark:text-gray-500"}`}>
-                        {chat.timestamp || chat.messages[chat.messages.length-1]?.time}
-                      </span>
-                   </div>
-                   <div className="pl-2">
-                      <p className={`text-xs line-clamp-2 leading-relaxed ${chat.unreadCount > 0 ? "text-gray-800 dark:text-gray-200 font-medium" : "text-gray-500 dark:text-gray-400"}`}>
-                        {chat.messages[chat.messages.length-1]?.sender === 'me' && <span className="text-gray-400 dark:text-gray-500">You: </span>}
-                        {chat.lastMessage}
-                      </p>
-                   </div>
-                   <div className="flex items-center gap-2 mt-2 pl-2">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-medium border ${getTagStyle(chat.organization?.type)}`}>
-                        {chat.organization?.type || 'Work'}
-                      </span>
-                      {chat.unreadCount > 0 && <span className="ml-auto bg-[#F04E30] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center shadow-lg shadow-orange-500/30">{chat.unreadCount}</span>}
-                   </div>
-                </button>
+              <button 
+  key={chat.id}
+  onClick={() => handleChatClick(chat.id)}
+  className={`
+    group relative flex flex-col gap-1 p-3 rounded-xl text-left transition-all duration-200
+    ${selectedChatId === chat.id
+      ? "bg-orange-50/50 dark:bg-[#F04E30]/10"
+      : "hover:bg-gray-50 dark:hover:bg-gray-900"
+    }
+  `}
+>
+  {/* Header */}
+  <div className="flex justify-between items-center">
+    <div className="flex items-center gap-2 max-w-[70%]">
+      <h3 className={`text-sm truncate ${
+        chat.unreadCount > 0
+          ? "font-bold text-gray-900 dark:text-white"
+          : "font-medium text-gray-700 dark:text-gray-300"
+      }`}>
+        {chat.recruiterName}
+      </h3>
+      {chat.unreadCount > 0 && (
+        <span className="w-2 h-2 rounded-full bg-[#F04E30]" />
+      )}
+    </div>
+
+    <span className="text-[10px] text-gray-400 dark:text-gray-500">
+      {chat.timestamp || chat.messages.at(-1)?.time}
+    </span>
+  </div>
+
+  {/* Last message + unread badge (SELINE) */}
+  <div className="flex items-center gap-2">
+    <p className={`text-xs truncate flex-1 ${
+      chat.unreadCount > 0
+        ? "text-gray-800 dark:text-gray-200 font-medium"
+        : "text-gray-500 dark:text-gray-400"
+    }`}>
+      {chat.messages.at(-1)?.sender === "me" && (
+        <span className="text-gray-400">You: </span>
+      )}
+      {chat.lastMessage}
+    </p>
+
+    {chat.unreadCount > 0 && (
+      <span className="bg-[#F04E30] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+        {chat.unreadCount}
+      </span>
+    )}
+  </div>
+</button>
+
               ))}
             </div>
           </ScrollArea>
@@ -272,7 +290,7 @@ export default function InboxPage() {
 
               {/* --- ISI PESAN (Scrollable) --- */}
               <ScrollArea className="flex-1 h-0 w-full bg-[#F9FAFB] dark:bg-[#09090b] pt-20"> {/* pt-20 untuk kompensasi header fixed */}
-                 <div className="px-4 md:px-8 max-w-4xl mx-auto w-full pb-6 space-y-6">
+                 <div className="px-4 md:px-8 max-w-4xl mx-auto w-full pb-6 space-y-2">
                     {/* Timestamp Info */}
                     <div className="flex items-center justify-center my-6">
                          <span className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest bg-gray-100 dark:bg-gray-900 px-3 py-1 rounded-full border border-gray-200 dark:border-gray-800">
