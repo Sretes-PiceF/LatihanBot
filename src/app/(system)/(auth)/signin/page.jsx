@@ -51,7 +51,11 @@ function LoginForm() {
         return;
       }
 
-      auth.save(data.user);
+      auth.save({
+  ...data.user,
+  token: data.token,
+});
+
       setLoading(false);
 
       const redirectTo = params.get("redirect") || "/dashboard";
@@ -73,9 +77,9 @@ function LoginForm() {
           className="object-cover transition-transform duration-1000 hover:scale-105"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-black/20 mix-blend-multiply"></div>
+        <div className="absolute inset-0 bg-linear-to-r from-black/60 to-black/20 mix-blend-multiply"></div>
         <div className="absolute bottom-10 left-10 text-white z-20 max-w-lg hidden lg:block animate-in fade-in slide-in-from-bottom-4 duration-1000">
-          <h2 className="text-4xl font-bold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-500">
+          <h2 className="text-4xl font-bold mb-2 text-transparent bg-clip-text bg-linear-to-r from-orange-600 to-amber-500">
             Maganghub.com
           </h2>
           <p className="text-white/80 text-lg">
@@ -164,7 +168,7 @@ function LoginForm() {
             )}
 
             <Button
-              className="w-full h-12 text-lg font-bold text-white rounded-xl bg-gradient-to-r from-[#F04E30] to-[#F9A01B]"
+              className="w-full h-12 text-lg font-bold text-white rounded-xl bg-linear-to-r from-[#F04E30] to-[#F9A01B]"
               disabled={loading}
               type="submit"
             >

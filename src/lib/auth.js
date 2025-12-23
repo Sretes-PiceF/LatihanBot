@@ -15,6 +15,18 @@ export const auth = {
     // Trigger event agar komponen lain update (opsional tapi bagus)
     window.dispatchEvent(new Event("storage"));
   },
+  getToken: () => {
+    if (typeof window === "undefined") return null;
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (!data) return null;
+    try {
+      const parsed = JSON.parse(data);
+      // Mengambil token dari dalam objek user
+      return parsed.token || parsed.accessToken || null; 
+    } catch (e) {
+      return null;
+    }
+  },
 
   // =========================
   // AMBIL USER + NORMALISASI ROLE

@@ -4,485 +4,379 @@ import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth"; 
 
 import {
-  LayoutDashboard,
-  Search,
-  FileText,
-  MessageSquare,
-  Settings,
-  LogOut,
-  ChevronRight,
-  Briefcase,
-  Users,
-  ChevronsUpDown,
-  BadgeCheck,
-  Clock, // Icon Absensi
-  PenTool, // Icon Logbook
-  BookMarked, // Icon Materi
+  LayoutDashboard, Search, FileText, MessageSquare, Settings, 
+  Briefcase, Users, Building2, Check, Plus, ClipboardList, Building,
+  User as UserIcon, ShieldCheck, CreditCard, UserCog,
+  Globe, ShieldAlert, Database, History, UserCheck, HeartHandshake, 
+  ReceiptText, Wallet, BarChart3, HelpCircle, HardDrive, ChevronsUpDown,
+  Bell, Shield, Target, BookOpen, Layers, GraduationCap, School, 
+  FileSignature, ClipboardCheck, Presentation
 } from "lucide-react";
 
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarHeader,
-  SidebarFooter,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarRail,
-  SidebarGroup,
+  Sidebar, SidebarContent, SidebarHeader, SidebarFooter, SidebarMenu,
+  SidebarMenuButton, SidebarMenuItem, SidebarGroup,
   SidebarGroupLabel,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
 } from "@/components/ui/sidebar";
 
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
-import {
-  Collapsible,
-  CollapsibleTrigger,
-  CollapsibleContent,
-} from "@/components/ui/collapsible";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 
 // ==========================================
-// 1. DEFINISI MENU
+// 1. MENU GLOBAL (ADMIN PLATFORM)
 // ==========================================
-
-const COMMON_MENU = [
-  { items: [{ title: "Dashboard", url: "/dashboard", icon: LayoutDashboard }] },
-];
-
-const ROLE_BASED_MENUS = {
-  member: {
-    groupLabel: "Pencari Magang",
-    items: [
-      { title: "Cari Lowongan", url: "/lowongan", icon: Search },
-      { title: "Lamaran Saya", url: "/pendaftaran-saya", icon: FileText },
-      {
-        title: "Resume",
-        icon: Briefcase,
-        // Sub-menu items
-        items: [
-          { title: "Portofolio", url: "/resume/portofolio", icon: LayoutDashboard },
-          // { title: "CV", url: "/resume/cv", icon: PenTool }
-        ],
-      },
-    ],
-  },
-  industri: {
-    groupLabel: "Perusahaan",
-    items: [
-      {
-        title: "Pasang Lowongan",
-        url: "/dashboard/company/jobs/new",
-        icon: Briefcase,
-      },
-      { title: "Kandidat", url: "/dashboard/company/candidates", icon: Users },
-    ],
-  },
-};
-
-const PERSONAL_MENU = [
-  {
-    groupLabel: "Akun",
-    items: [
-      { title: "Pesan", url: "/pesan", icon: MessageSquare },
-      { title: "Pengaturan", url: "/profil", icon: Settings },
-    ],
-  },
-];
-
-const INTERNSHIP_WORKSPACE_MENU = {
-  title: "Aktivitas Magang",
-  icon: Briefcase,
-  items: [
-    { title: "Dashboard Magang", url: "/aktivitas/dashboard", icon: LayoutDashboard },
-    { title: "Jurnal Harian", url: "/aktivitas/logbook", icon: PenTool },
-    { title: "Absensi Kehadiran", url: "/aktivitas/absensi", icon: Clock },
-    { title: "Tugas", url: "/aktivitas/tugas", icon: BookMarked },
+const GLOBAL_MENU = {
+  admin: [
+    {
+      groupLabel: "Platform Management",
+      items: [
+        { title: "Statistik Global", url: "/admin/dashboard", icon: Globe },
+        { title: "Daftar Pengguna", url: "/admin/users", icon: Users },
+        { title: "Verifikasi Institusi", url: "/admin/verify", icon: UserCheck },
+      ],
+    },
+    {
+      groupLabel: "System",
+      items: [
+        { title: "Database", url: "/admin/db", icon: Database },
+        { title: "Security", url: "/admin/security", icon: Shield },
+      ],
+    },
+  ],
+  support: [
+    {
+      groupLabel: "Support",
+      items: [
+        { title: "Tiket Aktif", url: "/support/tickets", icon: HeartHandshake },
+        { title: "Knowledge Base", url: "/support/kb", icon: BookOpen },
+      ],
+    },
+  ],
+  billing: [
+    {
+      groupLabel: "Revenue",
+      items: [
+        { title: "Transaksi", url: "/billing/transactions", icon: ReceiptText },
+        { title: "Analitik", url: "/billing/analytics", icon: BarChart3 },
+      ],
+    },
   ],
 };
 
-export function AppSidebar({ ...props }) {
+// ==========================================
+// 2. MENU ORGANISASI (DINAMIS BY TYPE & ROLE)
+// ==========================================
+const ORG_MENUS = {
+  // --- TYPE: INDUSTRY (Perusahaan) ---
+  industry: {
+    owner: [
+      { groupLabel: "Hiring", items: [
+        { title: "Dashboard", url: "/org/dashboard", icon: LayoutDashboard },
+        { title: "Lowongan Kerja", url: "/org/jobs", icon: Briefcase },
+        { title: "Seleksi Pelamar", url: "/org/applicants", icon: UserCheck },
+      ]},
+      { groupLabel: "Management", items: [
+        { title: "Kelola Tim", url: "/org/team", icon: ShieldCheck },
+        { title: "Billing", url: "/org/billing", icon: CreditCard },
+      ]}
+    ],
+    manager: [
+      { groupLabel: "Operational", items: [
+        { title: "Dashboard", url: "/org/dashboard", icon: LayoutDashboard },
+        { title: "Project Board", url: "/org/projects", icon: Target },
+        { title: "Persetujuan", url: "/org/approvals", icon: Check },
+      ]}
+    ],
+    staff: [
+      { groupLabel: "Staff Area", items: [
+        { title: "Data Magang", url: "/org/interns", icon: Users },
+        { title: "Review Logbook", url: "/org/reviews", icon: ClipboardList },
+      ]}
+    ],
+    member: [ // Anak Magang
+      { groupLabel: "Intern Workspace", items: [
+        { title: "My Dashboard", url: "/org/dashboard", icon: LayoutDashboard },
+        { title: "Logbook Harian", url: "/org/logbook", icon: FileSignature },
+        { title: "Tugas Saya", url: "/org/tasks", icon: ClipboardCheck },
+      ]}
+    ]
+  },
+
+  // --- TYPE: EDUCATION (Sekolah/Kampus) ---
+  education: {
+    owner: [
+      { groupLabel: "Campus Admin", items: [
+        { title: "Dashboard", url: "/org/dashboard", icon: School },
+        { title: "Data Mahasiswa", url: "/org/students", icon: Users },
+        { title: "Mitra Industri", url: "/org/partners", icon: Building2 },
+      ]}
+    ],
+    manager: [ // Kaprodi / Koordinator
+      { groupLabel: "Academic", items: [
+        { title: "Plotting Dosen", url: "/org/mentors", icon: UserCog },
+        { title: "Monitoring", url: "/org/monitoring", icon: Target },
+      ]}
+    ],
+    staff: [
+      { groupLabel: "Admin", items: [
+        { title: "Surat Pengantar", url: "/org/letters", icon: FileText },
+        { title: "Validasi Nilai", url: "/org/grades", icon: BarChart3 },
+      ]}
+    ],
+    member: [ // Mahasiswa
+      { groupLabel: "Student Area", items: [
+        { title: "Status Magang", url: "/org/status", icon: GraduationCap },
+        { title: "Bimbingan", url: "/org/mentoring", icon: Presentation },
+        { title: "Upload Laporan", url: "/org/reports", icon: HardDrive },
+      ]}
+    ]
+  },
+
+  // --- TYPE: OTHERS (NGO / Government / Umum) ---
+  other: {
+    owner: [
+      { groupLabel: "Organization", items: [
+        { title: "Dashboard", url: "/org/dashboard", icon: LayoutDashboard },
+        { title: "Program", url: "/org/programs", icon: Layers },
+        { title: "Anggota", url: "/org/members", icon: Users },
+      ]}
+    ],
+    member: [
+      { groupLabel: "Workspace", items: [
+        { title: "Tugas", url: "/org/tasks", icon: Check },
+        { title: "Diskusi", url: "/org/chat", icon: MessageSquare },
+      ]}
+    ]
+  }
+};
+
+// ==========================================
+// 3. MENU PERSONAL (MEMBER BIASA)
+// ==========================================
+const PERSONAL_MENU = [
+  {
+    groupLabel: "Eksplorasi",
+    items: [
+      { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+      { title: "Cari Lowongan", url: "/lowongan", icon: Search },
+      { title: "Tempat Magang", url: "/tempat-magang", icon: Building2 },
+    ],
+  },
+  {
+    groupLabel: "Aktivitas Saya",
+    items: [
+      { title: "Pengajuan Saya", url: "/pendaftaran-saya", icon: FileText },
+      { title: "Pesan", url: "/pesan", icon: MessageSquare },
+    ],
+  },
+  {
+    groupLabel: "Akun",
+    items: [
+      { title: "Profil & CV", url: "/profil", icon: UserCog },
+      { title: "Pengaturan Akun", url: "/settings", icon: Settings },
+    ],
+  },
+];
+
+export function AppSidebar({ isOrgMode, setIsOrgMode, activeOrg, setActiveOrg, ...props }) {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = React.useState(null);
   const [isMounted, setIsMounted] = React.useState(false);
-
-  // SIMULASI MAGANG (True = Tampilkan menu aktivitas)
-  const SIMULASI_SUDAH_MAGANG = true;
+  const [viewMode, setViewMode] = React.useState("personal"); 
 
   React.useEffect(() => {
     setIsMounted(true);
-    const storedUser = auth.getUser();
-    setUser(storedUser);
-  }, []);
+    const userData = auth.getUser();
+    setUser(userData);
+    
+    const savedMode = localStorage.getItem("maganghub_view_mode");
+    const savedOrg = localStorage.getItem("maganghub_active_org");
 
-  const userRoles = React.useMemo(() => {
-    if (!user || !Array.isArray(user.roles)) return [];
-    return user.roles;
-  }, [user]);
+    if (savedMode) {
+      setViewMode(savedMode);
+      setIsOrgMode(savedMode === "org");
+    }
+    if (savedOrg && savedMode === "org") {
+      setActiveOrg(JSON.parse(savedOrg));
+    }
+  }, [setIsOrgMode, setActiveOrg]);
 
-  const isMember = React.useMemo(
-    () => userRoles.includes("member"),
-    [userRoles]
-  );
+  // LOGIK PENENTUAN MENU BERDASARKAN TYPE & ROLE
+  const currentMenus = React.useMemo(() => {
+    // 1. Mode Global
+    if (viewMode === "global") {
+      return GLOBAL_MENU[user?.role] || GLOBAL_MENU.support;
+    }
 
-  // Gabungkan logika simulasi di sini
-  const showInternshipMenu = isMember && SIMULASI_SUDAH_MAGANG;
+    // 2. Mode Organisasi
+    if (viewMode === "org" && activeOrg) {
+      const type = activeOrg.type?.toLowerCase() || "other";
+      const role = activeOrg.role?.toLowerCase() || "member";
 
-  const generatedMenus = React.useMemo(() => {
-    let finalMenus = [...COMMON_MENU];
-    userRoles.forEach((role) => {
-      if (ROLE_BASED_MENUS[role]) {
-        finalMenus.push({
-          groupLabel: ROLE_BASED_MENUS[role].groupLabel,
-          items: ROLE_BASED_MENUS[role].items,
-        });
-      }
-    });
-    return [...finalMenus, ...PERSONAL_MENU];
-  }, [userRoles]);
+      // Ambil menu dari map ORG_MENUS
+      const typedMenus = ORG_MENUS[type] || ORG_MENUS.other;
+      const roleMenus = typedMenus[role] || typedMenus.member || [];
 
-  const handleLogout = (e) => {
-    e?.preventDefault();
-    auth.logout();
-    router.push("/");
+      // Gabungkan dengan menu setting standar organisasi
+      return [
+        ...roleMenus,
+        {
+          groupLabel: "Settings",
+          items: [
+            { title: "Profil Institusi", url: "/org/settings", icon: Building },
+            { title: "Pusat Bantuan", url: "/org/help", icon: HelpCircle },
+          ],
+        },
+      ];
+    }
+
+    // 3. Mode Personal
+    return PERSONAL_MENU;
+  }, [viewMode, user, activeOrg]);
+
+  const handleSwitchMode = (mode, orgData = null) => {
+    setViewMode(mode);
+    localStorage.setItem("maganghub_view_mode", mode);
+
+    if (mode === "org" && orgData) {
+      setIsOrgMode(true);
+      setActiveOrg(orgData);
+      localStorage.setItem("maganghub_active_org", JSON.stringify(orgData));
+      router.push("/org/dashboard");
+    } else if (mode === "global") {
+      setIsOrgMode(false);
+      router.push(`/${user?.role}/dashboard`);
+    } else {
+      setIsOrgMode(false);
+      router.push("/dashboard");
+    }
   };
 
   const menuButtonClass = `
-    font-medium transition-all duration-200 rounded-xl
-    text-gray-600 hover:bg-orange-50 hover:text-[#F04E30]
+    font-medium transition-all duration-200 rounded-xl text-gray-600 dark:text-gray-400 
+    hover:bg-orange-50 dark:hover:bg-neutral-900 hover:text-[#F04E30]
     data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#F04E30] data-[active=true]:to-[#F9A01B] 
-    data-[active=true]:text-white data-[active=true]:shadow-md data-[active=true]:shadow-orange-500/25
-    h-11 w-full justify-start px-3
-    group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:mx-auto
+    data-[active=true]:text-white data-[active=true]:shadow-md data-[active=true]:shadow-orange-500/25 h-11 px-3
   `;
 
-  // --- FUNGSI RENDER ITEM YANG DIPERBAIKI ---
-  const renderMenuItem = (item) => {
-    // Gunakan 'url' atau 'href' (fallback agar tidak error jika data tercampur)
-    const itemLink = item.url || item.href;
-    const isActive = pathname === itemLink;
-    
-    // 1. Jika item punya Sub-Menu (Nested) seperti Resume
-    if (item.items && item.items.length > 0) {
-      return (
-        <Collapsible key={item.title} asChild className="group/collapsible">
-          <SidebarMenuItem>
-            <CollapsibleTrigger asChild>
-              <SidebarMenuButton tooltip={item.title} className={menuButtonClass}>
-                {item.icon && <item.icon className="size-5 shrink-0 text-gray-400 group-hover:text-[#F04E30]" />}
-                <span className="group-data-[collapsible=icon]:hidden flex-1 truncate font-medium">{item.title}</span>
-                <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
-              </SidebarMenuButton>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <SidebarMenuSub className="border-l-orange-200 ml-5 group-data-[collapsible=icon]:hidden">
-                {item.items.map((subItem) => {
-                  const subLink = subItem.url || subItem.href;
-                  return (
-                    <SidebarMenuSubItem key={subItem.title}>
-                      {/* PENTING: asChild wajib ada agar Link menggantikan Button, mencegah refresh */}
-                      <SidebarMenuSubButton 
-                        asChild 
-                        isActive={pathname === subLink} 
-                        className="rounded-lg hover:text-[#F04E30] hover:bg-orange-50/50 data-[active=true]:text-[#F04E30] data-[active=true]:font-semibold data-[active=true]:bg-orange-50 cursor-pointer"
-                      >
-                        <Link href={subLink || "#"}>
-                          <span>{subItem.title}</span>
-                        </Link>
-                      </SidebarMenuSubButton>
-                    </SidebarMenuSubItem>
-                  );
-                })}
-              </SidebarMenuSub>
-            </CollapsibleContent>
-          </SidebarMenuItem>
-        </Collapsible>
-      );
-    }
-
-    // 2. Jika item menu Single Link
-    return (
-      <SidebarMenuItem key={item.title}>
-        <SidebarMenuButton asChild tooltip={item.title} isActive={isActive} className={menuButtonClass}>
-          <Link href={itemLink || "#"} className="flex items-center gap-3">
-            {item.icon && <item.icon className={`size-5 shrink-0 ${isActive ? "text-white" : "text-gray-400 group-hover:text-[#F04E30]"}`} />}
-            <span className="group-data-[collapsible=icon]:hidden flex-1 truncate font-medium">{item.title}</span>
-          </Link>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    );
-  };
-
-  if (!isMounted) return null;
-  if (!user)
-    return <Sidebar collapsible="icon" {...props} className="bg-white" />;
+  if (!isMounted || !user) return <Sidebar collapsible="icon" {...props} className="bg-white dark:bg-black" />;
 
   return (
-    <Sidebar
-      collapsible="icon"
-      {...props}
-      className="bg-white dark:bg-gray-950 dark:border-gray-800"
-    >
-      {/* HEADER */}
-      <SidebarHeader className="h-16 flex justify-center items-center bg-white dark:bg-gray-950 dark:border-gray-800">
+    <Sidebar collapsible="icon" {...props} className="bg-white dark:bg-black border-r dark:border-neutral-800">
+      <SidebarHeader className="h-16 border-b dark:border-neutral-800 bg-white dark:bg-black">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              className="hover:bg-transparent active:bg-transparent"
-            >
-              <Link href="/" className="flex items-center gap-2">
-                <Image
-                  src="/images/maganghub.png"
-                  alt="Logo"
-                  width={30}
-                  height={30}
-                  className="cursor-pointer"
-                />
-                <h4 className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-500 font-extrabold">
-                  MagangHub
-                </h4>
-              </Link>
-            </SidebarMenuButton>
+            <Popover>
+              <PopoverTrigger asChild>
+                <SidebarMenuButton size="lg" className="group rounded-xl hover:bg-orange-50 dark:hover:bg-neutral-900 transition-all border dark:border-neutral-800">
+                  <div className="flex items-center gap-3 w-full">
+                    <div className="text-orange-600 dark:text-orange-400 shrink-0">
+                      {viewMode === "global" ? <ShieldAlert size={20} /> : viewMode === "org" ? <Building2 size={20} /> : <Image src="/images/maganghub.png" width={22} height={22} alt="Logo" />}
+                    </div>
+                    <div className="flex-1 min-w-0 text-left group-data-[collapsible=icon]:hidden">
+                      <p className="truncate font-semibold text-sm text-gray-900 dark:text-white">
+                        {viewMode === "global" ? "Platform Control" : viewMode === "org" ? activeOrg?.name : user?.name || "User"}
+                      </p>
+                      <p className="truncate text-[10px] text-gray-400 dark:text-gray-500 tracking-widest">
+                        {viewMode === "global" ? user?.role : viewMode === "org" ? `${activeOrg?.type} • ${activeOrg?.role}` : user?.email || "Personal Member"}
+                      </p>
+                    </div>
+                    <ChevronsUpDown className="size-4 text-gray-400 group-data-[collapsible=icon]:hidden" />
+                  </div>
+                </SidebarMenuButton>
+              </PopoverTrigger>
+              <PopoverContent side="right" align="start" className="w-80 p-4 ml-2 rounded-2xl border bg-white shadow-xl dark:bg-neutral-950 dark:border-neutral-800">
+                <div className="space-y-2">
+                  <h3 className="px-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400">Workspace</h3>
+                  
+                  {/* Switch to Global */}
+                  {["admin", "support", "billing"].includes(user?.role) && (
+                    <button onClick={() => handleSwitchMode("global")} className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${viewMode === "global" ? "bg-orange-50 dark:bg-orange-950/30" : "hover:bg-gray-50 dark:hover:bg-neutral-900"}`}>
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 text-orange-600 dark:bg-orange-900/40"><Shield size={16} /></div>
+                      <div className="flex-1 text-left"><p className="text-sm font-semibold">Global Panel</p></div>
+                      {viewMode === "global" && <Check size={16} className="text-orange-500" />}
+                    </button>
+                  )}
+
+                  {/* Switch to Personal */}
+                  <button onClick={() => handleSwitchMode("personal")} className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${viewMode === "personal" ? "bg-orange-50 dark:bg-orange-950/30" : "hover:bg-gray-50 dark:hover:bg-neutral-900"}`}>
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-600 dark:bg-blue-900/40"><UserIcon size={16} /></div>
+                    <div className="flex-1 min-w-0 text-left">
+                          <p className="truncate text-sm font-medium">{user.name}</p>
+                          <p className="truncate text-[10px] text-gray-400">{user.email || "Personal Member"}</p>
+                        </div>
+
+                    {viewMode === "personal" && <Check size={16} className="text-orange-500" />}
+                  </button>
+
+                  <p className="mt-4 px-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400">Institusi Kamu</p>
+                  <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
+                    {user?.organizations?.map((org) => (
+                      <button key={org.id} onClick={() => handleSwitchMode("org", org)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${viewMode === "org" && activeOrg?.id === org.id ? "bg-orange-50 dark:bg-orange-950/30" : "hover:bg-gray-50 dark:hover:bg-neutral-900"}`}>
+                        <div className="h-8 w-8 rounded-lg flex items-center justify-center bg-gray-100 text-gray-500 dark:bg-neutral-800"><Building size={16} /></div>
+                        <div className="flex-1 min-w-0 text-left">
+                          <p className="truncate text-sm font-medium">{org.name}</p>
+                          <p className="truncate text-[10px] text-gray-400 uppercase">{org.type} • {org.role}</p>
+                        </div>
+                        {viewMode === "org" && activeOrg?.id === org.id && <Check size={16} className="text-orange-500" />}
+                      </button>
+                    ))}
+                  </div>
+                  <Button variant="ghost" className="mt-3 w-full gap-2 rounded-xl border border-dashed text-xs text-gray-500 hover:bg-gray-50 dark:hover:bg-neutral-900">
+                    <Plus size={14} /> Daftar Institusi Baru
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
 
-      {/* CONTENT */}
-      <SidebarContent className="bg-white dark:bg-gray-950 dark:border-gray-800">
-        <ScrollArea className="h-full">
-          {/* 1. MENU UMUM (Dashboard, Cari Lowongan, dll) */}
-          {generatedMenus
-            .filter((g) => g.items && g.items.length > 0)
-            .map((group, index) => (
-              <SidebarGroup
-                key={`${group.groupLabel}-${index}`}
-                className={group.groupLabel ? "py-2" : "py-0"}
-              >
-                {group.groupLabel && (
-                  <SidebarGroupLabel className="text-xs font-bold text-gray-400 uppercase tracking-wider px-2 mb-1 group-data-[collapsible=icon]:hidden">
-                    {group.groupLabel}
-                  </SidebarGroupLabel>
-                )}
-           <SidebarMenu className="gap-1.5 group-data-[collapsible=icon]:gap-2">
-  {group.items.map((item) => {
-    const link = item.url || item.href;
-    const isActive = pathname === link;
-
-    // =========================
-    // 1. MENU DENGAN SUBMENU
-    // =========================
-    if (item.items && item.items.length > 0) {
-      return (
-        <Collapsible key={item.title} asChild className="group/collapsible">
-          <SidebarMenuItem>
-            <CollapsibleTrigger asChild>
-              <SidebarMenuButton
-                tooltip={item.title}
-                className={menuButtonClass}
-              >
-                {item.icon && (
-                  <item.icon className="size-5 shrink-0 text-gray-400 group-hover:text-[#F04E30]" />
-                )}
-                <span className="group-data-[collapsible=icon]:hidden flex-1 truncate font-medium">
-                  {item.title}
-                </span>
-                <ChevronRight className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
-              </SidebarMenuButton>
-            </CollapsibleTrigger>
-
-            <CollapsibleContent>
-              <SidebarMenuSub className="ml-5 border-l border-orange-200 group-data-[collapsible=icon]:hidden">
-                {item.items.map((sub) => (
-                  <SidebarMenuSubItem key={sub.title}>
-                    <SidebarMenuSubButton
-                      asChild
-                      isActive={pathname === sub.url}
-                      className="rounded-lg hover:bg-orange-50 hover:text-[#F04E30]"
-                    >
-                      <Link href={sub.url}>
-                        <span>{sub.title}</span>
-                      </Link>
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                ))}
-              </SidebarMenuSub>
-            </CollapsibleContent>
-          </SidebarMenuItem>
-        </Collapsible>
-      );
-    }
-    
-
-    // =========================
-    // 2. MENU LINK BIASA
-    // =========================
-    if (link) {
-      return (
-        <SidebarMenuItem key={item.title}>
-          <SidebarMenuButton
-            asChild
-            tooltip={item.title}
-            isActive={isActive}
-            className={menuButtonClass}
-          >
-            <Link href={link} className="flex items-center gap-3">
-              {item.icon && (
-                <item.icon
-                  className={`size-5 shrink-0 ${
-                    isActive
-                      ? "text-white"
-                      : "text-gray-400 group-hover:text-[#F04E30]"
-                  }`}
-                />
-              )}
-              <span className="group-data-[collapsible=icon]:hidden flex-1 truncate font-medium">
-                {item.title}
-              </span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      );
-    }
-
-    return null;
-  })}
-</SidebarMenu>
-
-              </SidebarGroup>
-            ))}
-
-          {/* MENU WORKSPACE MAGANG */}
-          {showInternshipMenu && (
-            <SidebarGroup className="py-2 mt-2">
-              <SidebarGroupLabel className="text-xs font-bold text-gray-400 uppercase tracking-wider px-2 mb-1 group-data-[collapsible=icon]:hidden">
-                Workspace Magang
+      <SidebarContent className="bg-white dark:bg-black">
+        <ScrollArea>
+          {currentMenus.map((group, idx) => (
+            <SidebarGroup key={idx} className="py-2">
+              <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase text-gray-400 dark:text-neutral-600 group-data-[collapsible=icon]:hidden tracking-widest">
+                {group.groupLabel}
               </SidebarGroupLabel>
               <SidebarMenu>
-                {/* Collapsible Menu untuk Aktivitas */}
-                <Collapsible
-                  asChild
-                  defaultOpen={true}
-                  className="group/collapsible"
-                >
-                  <SidebarMenuItem>
-                    <CollapsibleTrigger asChild>
-                      <SidebarMenuButton
-                        tooltip={INTERNSHIP_WORKSPACE_MENU.title}
-                        className={`${menuButtonClass} text-[#F04E30] bg-orange-50 hover:bg-orange-100`}
-                      >
-                        <INTERNSHIP_WORKSPACE_MENU.icon className="size-5 shrink-0" />
-                        <span className="group-data-[collapsible=icon]:hidden truncate">
-                          {INTERNSHIP_WORKSPACE_MENU.title}
-                        </span>
-                        <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
-                      </SidebarMenuButton>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                      <SidebarMenuSub className="border-l-orange-200 ml-5 group-data-[collapsible=icon]:hidden">
-                        {INTERNSHIP_WORKSPACE_MENU.items.map((subItem) => (
-                          <SidebarMenuSubItem key={subItem.title}>
-                            <SidebarMenuSubButton
-                              asChild
-                              isActive={pathname === subItem.url}
-                              className="rounded-lg hover:text-[#F04E30] hover:bg-orange-50/50 data-[active=true]:text-[#F04E30] data-[active=true]:font-semibold data-[active=true]:bg-orange-50"
-                            >
-                              <Link href={subItem.url}>
-                                <subItem.icon className="size-4 mr-2 opacity-70" />
-                                <span>{subItem.title}</span>
-                              </Link>
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                        ))}
-                      </SidebarMenuSub>
-                    </CollapsibleContent>
+                {group.items.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton asChild isActive={pathname === item.url} tooltip={item.title} className={menuButtonClass}>
+                      <Link href={item.url}>
+                        {item.icon && <item.icon className="size-5 shrink-0" />}
+                        <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
-                </Collapsible>
+                ))}
               </SidebarMenu>
             </SidebarGroup>
-          )}
+          ))}
         </ScrollArea>
       </SidebarContent>
 
-      <SidebarFooter className="p-2 h-20 border-t dark:border-gray-800 bg-white dark:bg-gray-950">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
-                  size="lg"
-                  className="data-[state=open]:bg-orange-50 data-[state=open]:text-orange-600 hover:bg-gray-50 dark:hover:bg-black transition-colors rounded-xl border border-transparent"
-                >
-                  <Avatar className="h-8 w-8 rounded-full border border-gray-200">
-                    <AvatarImage src={user.avatar} alt={user.name} />
-                    <AvatarFallback className="rounded-lg bg-gradient-to-br from-[#F04E30] to-[#F9A01B] text-white font-bold">
-                      {user.name ? user.name.charAt(0).toUpperCase() : "U"}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                    <span className="truncate font-bold">{user.name}</span>
-                    <span className="truncate text-xs text-gray-500">
-                      {user.email}
-                    </span>
-                  </div>
-                  <ChevronsUpDown className="ml-auto size-4 text-gray-400 group-data-[collapsible=icon]:hidden" />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="w-[--radix-dropdown-menu-trigger-width] min-w-60 rounded-xl shadow-lg border-gray-100 p-2"
-                side="right"
-                align="end"
-                sideOffset={10}
-              >
-                {/* Isi Dropdown User sama seperti sebelumnya */}
-                <DropdownMenuLabel className="p-0 font-normal mb-2">
-                  <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm bg-gray-50 rounded-lg">
-                    <Avatar className="h-8 w-8 rounded-full">
-                      <AvatarImage src={user.avatar} alt={user.name} />
-                      <AvatarFallback className="rounded-lg bg-gradient-to-br from-[#F04E30] to-[#F9A01B] text-white font-bold">
-                        U
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="grid flex-1 text-left text-sm leading-tight">
-                      <span className="truncate font-bold text-gray-900">
-                        {user.name}
-                      </span>
-                      <span className="truncate text-xs text-gray-500">
-                        {user.email}
-                      </span>
-                    </div>
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator className="bg-gray-100" />
-                <DropdownMenuItem
-                  onClick={handleLogout}
-                  className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer rounded-lg"
-                >
-                  <LogOut className="mr-2 size-4" />
-                  Keluar
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
+      <SidebarFooter className="border-t dark:border-neutral-800 p-4 bg-white dark:bg-black">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 dark:bg-neutral-800 shrink-0">
+            <Image src="/images/maganghub.png" width={20} height={20} alt="MagangHub" />
+          </div>
+          <div className="flex-1 overflow-hidden group-data-[collapsible=icon]:hidden">
+            <p className="truncate font-bold text-sm bg-gradient-to-r from-orange-500 via-orange-400 to-yellow-400 bg-clip-text text-transparent">MagangHub</p>
+            <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-gray-400">Platform Magang</p>
+          </div>
+        </div>
       </SidebarFooter>
-      <SidebarRail />
     </Sidebar>
   );
 }
