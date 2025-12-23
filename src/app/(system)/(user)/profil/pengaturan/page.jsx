@@ -66,7 +66,7 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="min-h-screen font-sans p-4 md:p-8 animate-in fade-in duration-500">
+    <div className="min-h-screen font-sans md:p-8 animate-in fade-in duration-500">
       
       <div className="max-w-6xl mx-auto space-y-6">
         

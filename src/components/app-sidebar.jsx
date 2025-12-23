@@ -79,12 +79,12 @@ const ORG_MENUS = {
   // --- TYPE: INDUSTRY (Perusahaan) ---
   industry: {
     owner: [
-      { groupLabel: "Hiring", items: [
+      { groupLabel: "Industri", items: [
         { title: "Dashboard", url: "/org/dashboard", icon: LayoutDashboard },
         { title: "Lowongan Kerja", url: "/org/jobs", icon: Briefcase },
-        { title: "Seleksi Pelamar", url: "/org/applicants", icon: UserCheck },
+        { title: "Seleksi Pelamar", url: "/org/pelamar", icon: UserCheck },
       ]},
-      { groupLabel: "Management", items: [
+      { groupLabel: "Manajemen", items: [
         { title: "Kelola Tim", url: "/org/team", icon: ShieldCheck },
         { title: "Billing", url: "/org/billing", icon: CreditCard },
       ]}
@@ -114,9 +114,9 @@ const ORG_MENUS = {
   // --- TYPE: EDUCATION (Sekolah/Kampus) ---
   education: {
     owner: [
-      { groupLabel: "Campus Admin", items: [
+      { groupLabel: "Instansi Pendidikan", items: [
         { title: "Dashboard", url: "/org/dashboard", icon: School },
-        { title: "Data Mahasiswa", url: "/org/students", icon: Users },
+        { title: "Data Pelajar", url: "/org/students", icon: Users },
         { title: "Mitra Industri", url: "/org/partners", icon: Building2 },
       ]}
     ],
@@ -182,7 +182,7 @@ const PERSONAL_MENU = [
     groupLabel: "Akun",
     items: [
       { title: "Profil & CV", url: "/profil", icon: UserCog },
-      { title: "Pengaturan Akun", url: "/settings", icon: Settings },
+      { title: "Pengaturan Akun", url: "/profil/pengaturan", icon: Settings },
     ],
   },
 ];
@@ -231,7 +231,7 @@ export function AppSidebar({ isOrgMode, setIsOrgMode, activeOrg, setActiveOrg, .
       return [
         ...roleMenus,
         {
-          groupLabel: "Settings",
+          groupLabel: "Pengaturan",
           items: [
             { title: "Profil Institusi", url: "/org/settings", icon: Building },
             { title: "Pusat Bantuan", url: "/org/help", icon: HelpCircle },
@@ -346,7 +346,7 @@ export function AppSidebar({ isOrgMode, setIsOrgMode, activeOrg, setActiveOrg, .
         <ScrollArea>
           {currentMenus.map((group, idx) => (
             <SidebarGroup key={idx} className="py-2">
-              <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase text-gray-400 dark:text-neutral-600 group-data-[collapsible=icon]:hidden tracking-widest">
+              <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase text-gray-400 dark:text-orange-400 group-data-[collapsible=icon]:hidden tracking-widest">
                 {group.groupLabel}
               </SidebarGroupLabel>
               <SidebarMenu>
@@ -354,8 +354,8 @@ export function AppSidebar({ isOrgMode, setIsOrgMode, activeOrg, setActiveOrg, .
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={pathname === item.url} tooltip={item.title} className={menuButtonClass}>
                       <Link href={item.url}>
-                        {item.icon && <item.icon className="size-5 shrink-0" />}
-                        <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
+                        {item.icon && <item.icon className="size-5 shrink-0 dark:text-white" />}
+                        <span className="group-data-[collapsible=icon]:hidden dark:text-white">{item.title}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
