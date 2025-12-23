@@ -304,7 +304,7 @@ export default function LandingPage() {
               {t("landingpage.cta_bottom.desc")}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-              <Link href="/register">
+              <Link href="/signup">
                 <Button className="h-14 px-8 bg-orange-600 hover:bg-orange-700 text-white rounded-full font-bold text-lg shadow-lg shadow-orange-900/20 w-full sm:w-auto">
                   {t("landingpage.cta_bottom.button")}
                 </Button>

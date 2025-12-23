@@ -54,16 +54,6 @@ export default async function BlogDetailPage({ params }) {
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 font-sans transition-colors duration-300 pb-20">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-12">
-        {/* Navigasi Kembali */}
-        <div className="mb-6">
-          <Link
-            href="/blog"
-            className="flex items-center text-sm font-medium text-slate-500 hover:text-orange-600 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" /> Kembali ke Blog
-          </Link>
-        </div>
-
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* ================= LEFT CONTENT (ARTICLE) ================= */}
           <article className="lg:col-span-8">
