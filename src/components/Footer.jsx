@@ -11,7 +11,7 @@ const Footer = () => {
             <div className="col-span-2 lg:col-span-2 pr-8">
               <div className="flex items-center gap-2 mb-4">
                 <Image
-                  src="/images/maganghub.png"
+                  src="/images/maganghublogo.png"
                   alt="Logo"
                   width={30}
                   height={30}
@@ -22,9 +22,8 @@ const Footer = () => {
                 </span>
               </div>
               <p className="text-sm text-gray-500 mb-6">
-                Platform magang terintegrasi. Menghubungkan talenta
-                muda dengan industri untuk pengalaman
-                magang yang nyata dan terverifikasi.
+                Platform magang terintegrasi. Menghubungkan talenta muda dengan
+                industri untuk pengalaman magang yang nyata dan terverifikasi.
               </p>
             </div>
 

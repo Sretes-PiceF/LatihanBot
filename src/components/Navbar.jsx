@@ -31,7 +31,7 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           <Link href="/" className="flex items-center gap-2">
             <Image
-              src="/images/maganghub.png"
+              src="/images/maganghublogo.png"
               alt="MagangHub Logo"
               width={30}
               height={30}
