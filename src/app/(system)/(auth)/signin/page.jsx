@@ -8,12 +8,13 @@ import { auth } from "@/lib/auth";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { FcGoogle } from "react-icons/fc";
-import { Loader2, LogIn } from "lucide-react"; // Menggunakan LogIn icon agar mirip gambar
+import { Loader2, LogIn } from "lucide-react";
 
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
 
+  // Pastikan inisialisasi selalu string kosong agar tidak "uncontrolled"
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -30,21 +31,39 @@ function LoginForm() {
     setLoading(true);
     setError("");
 
+    const loginData = { email, password };
+    const fetchOptions = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(loginData),
+    };
+
+    // Tentukan URL Utama dan URL Fallback
+    const primaryUrl = `${
+      process.env.NEXT_PUBLIC_API_URL || ""
+    }/api/auth/login`;
+    const fallbackUrl = "/api/auth/login";
+
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
-        }
-      );
+      let res;
+      try {
+        // Upaya 1: Coba ke External API
+        res = await fetch(primaryUrl, fetchOptions);
+      } catch (connError) {
+        // Upaya 2: Jika gagal koneksi (server mati/CORS), coba ke API Lokal internal
+        console.warn(
+          "Gagal terhubung ke server utama, mencoba fallback ke API lokal..."
+        );
+        res = await fetch(fallbackUrl, fetchOptions);
+      }
 
       const data = res.ok ? await res.json() : null;
 
       if (!res.ok) {
         setLoading(false);
-        setError(data?.message || "Email atau password salah.");
+        // Ambil pesan error dari response jika ada, atau gunakan default
+        const errorMsg = data?.message || "Email atau password salah.";
+        setError(errorMsg);
         return;
       }
 
@@ -58,7 +77,8 @@ function LoginForm() {
       router.push(redirectTo);
     } catch (err) {
       setLoading(false);
-      setError("Gagal terhubung ke server.");
+      setError("Gagal terhubung ke server. Silakan coba lagi nanti.");
+      console.error("Login Error:", err);
     }
   };
 
@@ -66,22 +86,27 @@ function LoginForm() {
     <div className="flex min-h-screen w-full items-center justify-center bg-[#f8f9fa] p-4 font-sans selection:bg-[#F04E30] selection:text-white">
       <div className="w-full max-w-[450px] space-y-6">
         {/* Logo / Brand Name */}
-       <div className="flex items-center justify-center mb-4 space-x-3">
-  <Image src="/images/maganghub.png" alt="MagangHub Logo" width={48} height={48} className="w-10 h-10" />
-
-  <h2 className="text-3xl font-bold tracking-tight text-transparent bg-clip-text bg-linear-to-r from-[#F04E30] to-[#F9A01B]">
-    MagangHub
-  </h2>
-</div>
-
+        <Link href="/" className="flex justify-center">
+          <div className="flex items-center justify-center mb-4 space-x-3">
+            <Image
+              src="/images/maganghub.png"
+              alt="MagangHub Logo"
+              width={48}
+              height={48}
+              className="w-10 h-10"
+            />
+            <h2 className="text-3xl font-bold tracking-tight text-transparent bg-clip-text bg-linear-to-r from-[#F04E30] to-[#F9A01B]">
+              MagangHub
+            </h2>
+          </div>
+        </Link>
 
         {/* Card Container */}
-        <div className="bg-white p-8 md:p-10 rounded-[24px] shadow-xl shadow-gray-200/50 border border-gray-100  animate-in fade-in zoom-in-95 duration-500">
+        <div className="bg-white p-8 md:p-10 rounded-[24px] shadow-xl shadow-gray-200/50 border border-gray-100 animate-in fade-in zoom-in-95 duration-500">
           <h1 className="text-2xl font-bold text-gray-900 text-center mb-8">
             Masuk ke akun Anda
           </h1>
 
-          {/* Google Login Button */}
           <Button
             type="button"
             variant="outline"
@@ -91,7 +116,6 @@ function LoginForm() {
             <span className="text-gray-600">Masuk dengan Google</span>
           </Button>
 
-          {/* Separator */}
           <div className="relative my-8 text-center">
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t border-gray-100"></span>
@@ -102,7 +126,6 @@ function LoginForm() {
           </div>
 
           <form className="space-y-5" onSubmit={handleLogin}>
-            {/* Email Field */}
             <div className="space-y-2">
               <label className="text-sm font-bold text-gray-700 ml-1">
                 Email
@@ -111,12 +134,12 @@ function LoginForm() {
                 type="email"
                 placeholder="email@example.com"
                 className="h-12 bg-gray-50/50 border-gray-200 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] transition-all"
+                value={email} // Controlled component
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
 
-            {/* Password Field */}
             <div className="space-y-2">
               <div className="flex justify-between items-center px-1">
                 <label className="text-sm font-bold text-gray-700">
@@ -124,6 +147,7 @@ function LoginForm() {
                 </label>
                 <Link
                   href="/forgot-password"
+                  title="Lupa password"
                   className="text-xs font-semibold text-[#F04E30] hover:underline"
                 >
                   Lupa password?
@@ -133,6 +157,7 @@ function LoginForm() {
                 type="password"
                 placeholder="Password"
                 className="h-12 bg-gray-50/50 border-gray-200 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] transition-all"
+                value={password} // Controlled component
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
@@ -144,7 +169,6 @@ function LoginForm() {
               </p>
             )}
 
-            {/* Login Button */}
             <Button
               className="w-full h-12 text-base font-bold text-white rounded-xl bg-linear-to-r from-[#F04E30] to-[#F9A01B] hover:opacity-90 transition-opacity mt-2 flex items-center justify-center gap-2 shadow-lg shadow-orange-200"
               disabled={loading}
@@ -160,11 +184,13 @@ function LoginForm() {
             </Button>
           </form>
 
-          {/* Footer Card */}
           <div className="mt-8 text-center">
             <p className="text-sm text-gray-500">
               Belum punya akun?{" "}
-              <Link href="/signup" className="font-bold text-[#F04E30] hover:underline">
+              <Link
+                href="/signup"
+                className="font-bold text-[#F04E30] hover:underline"
+              >
                 Daftar sekarang
               </Link>
             </p>

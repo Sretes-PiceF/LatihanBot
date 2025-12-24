@@ -120,15 +120,21 @@ const ORG_MENUS = {
   // --- TYPE: INDUSTRY (Perusahaan) ---
   industry: {
     owner: [
-      { groupLabel: "Industri", items: [
-        { title: "Dashboard", url: "/org/dashboard", icon: LayoutDashboard },
-        { title: "Lowongan Kerja", url: "/org/jobs", icon: Briefcase },
-        { title: "Seleksi Pelamar", url: "/org/pelamar", icon: UserCheck },
-      ]},
-      { groupLabel: "Manajemen", items: [
-        { title: "Kelola Tim", url: "/org/team", icon: ShieldCheck },
-        { title: "Billing", url: "/org/billing", icon: CreditCard },
-      ]}
+      {
+        groupLabel: "Industri",
+        items: [
+          { title: "Dashboard", url: "/org/dashboard", icon: LayoutDashboard },
+          { title: "Lowongan Kerja", url: "/org/jobs", icon: Briefcase },
+          { title: "Seleksi Pelamar", url: "/org/pelamar", icon: UserCheck },
+        ],
+      },
+      {
+        groupLabel: "Manajemen",
+        items: [
+          { title: "Kelola Tim", url: "/org/team", icon: ShieldCheck },
+          { title: "Billing", url: "/org/billing", icon: CreditCard },
+        ],
+      },
     ],
     manager: [
       {
@@ -169,11 +175,14 @@ const ORG_MENUS = {
   // --- TYPE: EDUCATION (Sekolah/Kampus) ---
   education: {
     owner: [
-      { groupLabel: "Instansi Pendidikan", items: [
-        { title: "Dashboard", url: "/org/dashboard", icon: School },
-        { title: "Data Pelajar", url: "/org/students", icon: Users },
-        { title: "Mitra Industri", url: "/org/partners", icon: Building2 },
-      ]}
+      {
+        groupLabel: "Instansi Pendidikan",
+        items: [
+          { title: "Dashboard", url: "/org/dashboard", icon: School },
+          { title: "Data Pelajar", url: "/org/students", icon: Users },
+          { title: "Mitra Industri", url: "/org/partners", icon: Building2 },
+        ],
+      },
     ],
     manager: [
       // Kaprodi / Koordinator
@@ -241,6 +250,13 @@ const PERSONAL_MENU = [
       { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
       { title: "Cari Lowongan", url: "/lowongan", icon: Search },
       { title: "Tempat Magang", url: "/tempat-magang", icon: Building2 },
+      {
+        title: "Instansi Pendidikan",
+        url: "/instansi-pendidikan",
+        icon: School,
+      },
+      { title: "Anggota", url: "/anggota", icon: Users },
+      { title: "Blog", url: "/blog", icon: BookOpen },
     ],
   },
   {
@@ -525,8 +541,12 @@ export function AppSidebar({
                       className={menuButtonClass}
                     >
                       <Link href={item.url}>
-                        {item.icon && <item.icon className="size-5 shrink-0 dark:text-white" />}
-                        <span className="group-data-[collapsible=icon]:hidden dark:text-white">{item.title}</span>
+                        {item.icon && (
+                          <item.icon className="size-5 shrink-0 dark:text-white" />
+                        )}
+                        <span className="group-data-[collapsible=icon]:hidden dark:text-white">
+                          {item.title}
+                        </span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

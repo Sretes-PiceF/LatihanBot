@@ -51,14 +51,21 @@ export default function RegisterPage() {
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-[#f8f9fa] p-4 font-sans selection:bg-[#F04E30] selection:text-white">
       <div className="w-full max-w-[450px] space-y-6">
-        
         {/* Logo / Brand Name */}
-      <div className="flex items-center justify-center mb-4 space-x-3">
-  <Image src="/images/maganghub.png" alt="MagangHub Logo" width={48} height={48} className="w-10 h-10" />
-  <h2 className="text-3xl font-bold tracking-tight text-transparent bg-clip-text bg-linear-to-r from-[#F04E30] to-[#F9A01B]">
-    MagangHub
-  </h2>
-</div>
+        <Link href="/" className="flex justify-center">
+          <div className="flex items-center justify-center mb-4 space-x-3">
+            <Image
+              src="/images/maganghub.png"
+              alt="MagangHub Logo"
+              width={48}
+              height={48}
+              className="w-10 h-10"
+            />
+            <h2 className="text-3xl font-bold tracking-tight text-transparent bg-clip-text bg-linear-to-r from-[#F04E30] to-[#F9A01B]">
+              MagangHub
+            </h2>
+          </div>
+        </Link>
 
         {/* Card Container */}
         <div className="bg-white p-8 md:p-10 rounded-[24px] shadow-xl shadow-gray-200/50 border border-gray-100 animate-in fade-in zoom-in-95 duration-500">
@@ -155,7 +162,10 @@ export default function RegisterPage() {
           <div className="mt-8 text-center">
             <p className="text-sm text-gray-500">
               Sudah punya akun?{" "}
-              <Link href="/signin" className="font-bold text-[#F04E30] hover:underline">
+              <Link
+                href="/signin"
+                className="font-bold text-[#F04E30] hover:underline"
+              >
                 Masuk disini
               </Link>
             </p>

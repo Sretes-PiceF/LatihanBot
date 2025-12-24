@@ -6,9 +6,8 @@ import { users } from "@/data/users";
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
 
-  // Ambil query params
   const q = searchParams.get("q")?.toLowerCase() || "";
-  const category = searchParams.get("category") || "all";
+  const categoryParam = searchParams.get("category") || "all"; // Ambil string kategori
   const month = searchParams.get("month") || "all";
   const year = searchParams.get("year") || "all";
   const sort = searchParams.get("sort") || "newest";
@@ -16,7 +15,7 @@ export async function GET(request) {
   try {
     let filteredPosts = [...BLOG_POSTS];
 
-    // 1. Filter Berdasarkan Pencarian (Judul & Subtitle)
+    // 1. Filter Berdasarkan Pencarian
     if (q) {
       filteredPosts = filteredPosts.filter(
         (post) =>
@@ -25,10 +24,14 @@ export async function GET(request) {
       );
     }
 
-    // 2. Filter Berdasarkan Kategori
-    if (category !== "all") {
-      filteredPosts = filteredPosts.filter(
-        (post) => post.category === category
+    // 2. Filter Berdasarkan Kategori (MULTI-CATEGORY FIX)
+    if (categoryParam !== "all") {
+      // Pecah string "Engineering,UIUX" menjadi array ["Engineering", "UIUX"]
+      const selectedCategories = categoryParam.split(",");
+
+      filteredPosts = filteredPosts.filter((post) =>
+        // Cek apakah kategori artikel ada di dalam daftar kategori yang dipilih user
+        selectedCategories.includes(post.category)
       );
     }
 
@@ -48,7 +51,7 @@ export async function GET(request) {
       });
     }
 
-    // 5. Gabungkan Data Author dari file users.js
+    // 5. Gabungkan Data Author
     const postsWithAuthors = filteredPosts.map((post) => {
       const author = users.find((u) => u.id === post.authorId);
       return {
