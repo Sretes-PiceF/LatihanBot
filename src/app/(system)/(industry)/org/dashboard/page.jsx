@@ -1,264 +1,286 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { 
-  Users, Briefcase, FileText, Wallet, TrendingUp, 
-  BarChart3, Calendar, ChevronRight, UserPlus, Star, 
-  Building2, AlertCircle, ArrowUpRight, Plus, 
-  CheckCircle, Clock, PieChart, Activity
+import {
+  Briefcase,
+  Users,
+  Calendar,
+  Clock,
+  CheckCircle2,
+  MoreHorizontal,
+  Plus,
+  Building2,
+  Zap,
+  TrendingUp,
+  Sparkles,
+  BarChart3,
+  Bell,
+  Settings,
+  UserPlus,
+  ArrowUpRight
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 
-// --- EXTENDED MOCK DATA ---
+// --- DATA DUMMY INDUSTRY ---
 
-const COMPANY = {
-  name: "Klinik Gigi Mahameru",
-  owner: "Luqman Hakim",
-  batch: "Batch 4 - Winter 2025",
-  activeVacancies: 5,
-  pendingApplicants: 128,
-};
-
-const STATS = [
-  { label: "Total Interns", value: "24", sub: "4 Divisi", icon: Users, color: "text-blue-600", bg: "bg-blue-50", trend: "+2" },
-  { label: "Avg. Performance", value: "88%", sub: "Skala 100", icon: Activity, color: "text-green-600", bg: "bg-green-50", trend: "+5%" },
-  { label: "Attendance", value: "96.4%", sub: "Bulan ini", icon: CheckCircle, color: "text-purple-600", bg: "bg-purple-50", trend: "+0.2%" },
-  { label: "Monthly Budget", value: "45.5jt", sub: "Payroll", icon: Wallet, color: "text-orange-600", bg: "bg-orange-50", trend: "-2%" },
+const statsData = [
+  {
+    title: "Total Pelamar",
+    value: "342",
+    change: "+12% dari batch lalu",
+    icon: Users,
+    gradient: "from-[#F04E30] to-[#F9A01B]",
+  },
+  {
+    title: "Lowongan Aktif",
+    value: "8",
+    change: "3 Menunggu approval",
+    icon: Briefcase,
+    gradient: "from-[#F9A01B] to-[#FFD200]",
+  },
+  {
+    title: "Peserta Magang",
+    value: "24",
+    change: "Batch 4 - Terisi 80%",
+    icon: UserPlus,
+    gradient: "from-[#F04E30] to-[#F9A01B]",
+  },
+  {
+    title: "Employer Brand",
+    value: "4.8",
+    change: "Skala 5.0 (Sangat Baik)",
+    icon: Sparkles,
+    gradient: "from-[#F9A01B] to-[#FFD200]",
+  },
 ];
 
-const RECRUITMENT_DATA = [
-  { month: "Sep", value: 45 },
-  { month: "Okt", value: 52 },
-  { month: "Nov", value: 89 },
-  { month: "Des", value: 65 },
-  { month: "Jan", value: 78 },
+const applicants = [
+  { id: 1, name: "Andi Wijaya", university: "Univ. Indonesia", position: "UI/UX Designer", status: "Review", date: "2 Jam lalu", initial: "AW" },
+  { id: 2, name: "Siti Aminah", university: "ITB", position: "Frontend Dev", status: "Interview", date: "5 Jam lalu", initial: "SA" },
+  { id: 3, name: "Budi Santoso", university: "UGM", position: "Data Analyst", status: "Ditolak", date: "Kemarin", initial: "BS" },
 ];
 
-const DIVISIONS = [
-  { name: "Frontend Eng.", count: 8, color: "bg-blue-500", width: "w-[75%]" },
-  { name: "UI/UX Design", count: 4, color: "bg-purple-500", width: "w-[40%]" },
-  { name: "Digital Marketing", count: 12, color: "bg-orange-500", width: "w-[90%]" },
-];
-
-const RECENT_APPLICANTS = [
-  { id: 1, name: "Andi Wijaya", pos: "Mobile Dev", univ: "UI", status: "Interview", date: "2 Jam lalu" },
-  { id: 2, name: "Rina Putri", pos: "UI/UX Designer", univ: "ITB", status: "Review", date: "5 Jam lalu" },
-  { id: 3, name: "Dimas Pratama", pos: "Data Analyst", univ: "UGM", status: "Review", date: "Kemarin" },
-];
-
-const TOP_INTERNS = [
-  { name: "Luqman Hakim", score: 98, img: "https://i.pravatar.cc/150?u=1" },
-  { name: "Siti Aminah", score: 95, img: "https://i.pravatar.cc/150?u=2" },
-  { name: "Budi Santoso", score: 92, img: "https://i.pravatar.cc/150?u=3" },
-];
-
-export default function OwnerDashboard() {
+export default function IndustryDashboard() {
   return (
-    <div className="min-h-screen bg-slate-50 p-4 md:p-6 font-sans text-slate-900">
-      
-      {/* HEADER SECTION */}
-      <div className="max-w-7xl mx-auto mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div>
-            <h1 className="text-xl md:text-2xl font-semibold tracking-tight">
-              Dashboard
+    <div className="min-h-screen bg-[#FDFDFD] dark:bg-[#09090B] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+      <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-8">
+        
+        {/* 1. HEADER SECTION (Fokus HR/Owner) */}
+        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-6">
+          <div>
+            <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-yellow-500">Dashboard</span>
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Kelola lamaran magang dan pantau progres karirmu
+              Selamat datang kembali, Klinik Gigi Mahameru
             </p>
           </div>
-        
-        <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition-all shadow-sm">
-            <Plus size={18} /> Pasang Lowongan
-          </button>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* LEFT COLUMN (8 Units) */}
-        <div className="lg:col-span-8 space-y-6">
-          
-          {/* STATS GRID */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {STATS.map((stat, i) => (
-              <div key={i} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-200 transition-all group">
-                <div className="flex justify-between items-start mb-3">
-                  <div className={`p-2 rounded-lg ${stat.bg} ${stat.color}`}>
-                    <stat.icon size={20} />
-                  </div>
-                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${stat.trend.startsWith('+') ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}`}>
-                    {stat.trend}
-                  </span>
-                </div>
-                <p className="text-2xl font-bold tracking-tight group-hover:scale-105 transition-transform">{stat.value}</p>
-                <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* MAIN CHART & TREND */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="p-5 border-b border-slate-100 flex justify-between items-center">
-              <div>
-                <h3 className="font-bold text-sm uppercase tracking-wider text-slate-700">Tren Rekrutmen</h3>
-                <p className="text-xs text-slate-400 font-medium">Data volume pelamar masuk 5 bulan terakhir</p>
-              </div>
-              <select className="text-xs font-bold bg-slate-50 border-none rounded-lg focus:ring-0 cursor-pointer">
-                <option>Semester 1</option>
-                <option>Semester 2</option>
-              </select>
-            </div>
-            
-            <div className="p-6">
-              <div className="flex items-end justify-between gap-2 h-40">
-                {RECRUITMENT_DATA.map((item, i) => (
-                  <div key={i} className="flex-1 flex flex-col items-center gap-3 group">
-                    <div className="w-full relative flex items-end justify-center h-full group">
-                      {/* Tooltip on hover */}
-                      <div className="absolute -top-8 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-800 text-white text-[10px] py-1 px-2 rounded-md font-bold mb-1">
-                        {item.value}
-                      </div>
-                      <div 
-                        className="w-full max-w-[40px] bg-slate-100 rounded-t-lg group-hover:bg-blue-100 transition-colors absolute h-full" 
-                      />
-                      <div 
-                        className="w-full max-w-[40px] bg-gradient-to-t from-blue-600 to-blue-400 rounded-t-lg relative z-10 transition-all duration-1000 group-hover:from-blue-500"
-                        style={{ height: `${(item.value / 100) * 100}%` }}
-                      />
-                    </div>
-                    <span className="text-[10px] font-bold text-slate-400 group-hover:text-blue-600">{item.month}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* TABLE APPLICANTS */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm">
-            <div className="p-5 border-b border-slate-100 flex justify-between items-center">
-              <h3 className="font-bold text-sm uppercase tracking-wider text-slate-700">Pelamar Terbaru</h3>
-              <button className="text-xs font-bold text-blue-600 hover:text-blue-700">Lihat Semua</button>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="text-[10px] uppercase text-slate-400 font-bold border-b border-slate-50">
-                    <th className="px-6 py-4">Nama & Kampus</th>
-                    <th className="px-6 py-4">Posisi</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-50">
-                  {RECENT_APPLICANTS.map((app) => (
-                    <tr key={app.id} className="hover:bg-slate-50/50 transition-colors group">
-                      <td className="px-6 py-3">
-                        <div className="text-sm font-bold text-slate-800">{app.name}</div>
-                        <div className="text-[10px] text-slate-400 font-medium uppercase tracking-tight">{app.univ} • {app.date}</div>
-                      </td>
-                      <td className="px-6 py-3 text-sm font-medium text-slate-600">{app.pos}</td>
-                      <td className="px-6 py-3">
-                        <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${
-                          app.status === 'Interview' ? 'bg-blue-100 text-blue-600' : 'bg-orange-100 text-orange-600'
-                        }`}>
-                          {app.status}
-                        </span>
-                      </td>
-                      <td className="px-6 py-3 text-right">
-                        <button className="text-xs font-bold text-slate-400 hover:text-blue-600 border border-slate-200 hover:border-blue-200 px-3 py-1 rounded-lg transition-all">
-                          Review
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          <div className="flex items-center gap-3">
+            <Button variant="outline" size="icon" className="rounded-full dark:bg-slate-900 dark:border-slate-800">
+              <Bell className="w-4 h-4" />
+            </Button>
+            <Button variant="outline" size="icon" className="rounded-full dark:bg-slate-900 dark:border-slate-800">
+              <Settings className="w-4 h-4" />
+            </Button>
+            <div className="h-8 w-[1px] bg-slate-200 dark:bg-slate-800 mx-2 hidden md:block"></div>
+            <Button className="rounded-xl bg-gradient-to-r from-[#F04E30] to-[#F9A01B] hover:opacity-90 text-white border-0 shadow-md">
+              <Plus className="w-4 h-4 mr-2" />
+              Pasang Lowongan
+            </Button>
           </div>
         </div>
 
-        {/* RIGHT COLUMN (4 Units) */}
-        <div className="lg:col-span-4 space-y-6">
+        {/* 2. RECRUITMENT PROGRESS HERO */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1E293B] to-[#0F172A] p-6 md:p-10 text-white shadow-lg">
+          <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-[#F04E30]/20 blur-3xl"></div>
           
-          {/* TOP PERFORMERS WIDGET */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="font-bold text-sm uppercase tracking-wider text-slate-700 flex items-center gap-2">
-                <Star size={16} className="text-yellow-400 fill-yellow-400" /> Star Interns
-              </h3>
-              <PieChart size={16} className="text-slate-300" />
-            </div>
-            <div className="space-y-4">
-              {TOP_INTERNS.map((intern, i) => (
-                <div key={i} className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="relative">
-                      <img src={intern.img} alt="" className="size-10 rounded-full object-cover ring-2 ring-slate-50" />
-                      <div className="absolute -bottom-1 -right-1 size-4 bg-green-500 border-2 border-white rounded-full" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-slate-800">{intern.name}</p>
-                      <div className="flex items-center gap-1">
-                        <div className="h-1 w-12 bg-slate-100 rounded-full overflow-hidden">
-                          <div className="h-full bg-green-500" style={{ width: `${intern.score}%` }} />
-                        </div>
-                        <span className="text-[10px] font-bold text-slate-400">{intern.score}%</span>
-                      </div>
-                    </div>
-                  </div>
-                  <ChevronRight size={16} className="text-slate-300" />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* DISTRIBUTION CHART */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-             <h3 className="font-bold text-sm uppercase tracking-wider text-slate-700 mb-5">Distribusi Per Divisi</h3>
-             <div className="space-y-5">
-                {DIVISIONS.map((div, i) => (
-                  <div key={i}>
-                    <div className="flex justify-between items-end mb-1.5">
-                       <span className="text-xs font-bold text-slate-600">{div.name}</span>
-                       <span className="text-[10px] font-bold text-slate-400">{div.count} Orang</span>
-                    </div>
-                    <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                       <div className={`h-full ${div.color} transition-all duration-1000`} style={{ width: div.width.match(/\d+/)?.[0] + '%' }}></div>
-                    </div>
-                  </div>
-                ))}
-             </div>
-          </div>
-
-          {/* FINANCIAL CARD */}
-          <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-5 text-white shadow-lg relative overflow-hidden group">
-            <TrendingUp className="absolute -right-4 -top-4 size-24 opacity-20 group-hover:scale-110 transition-transform" />
-            <div className="relative z-10">
-              <p className="text-blue-100 text-[10px] font-bold uppercase tracking-widest mb-1">Estimasi ROI Magang</p>
-              <h4 className="text-2xl font-bold mb-1">+24.8%</h4>
-              <p className="text-xs text-blue-100/80 leading-relaxed mb-4">
-                Peningkatan output produksi dibandingkan periode sebelumnya.
+          <div className="relative z-10 flex flex-col lg:flex-row gap-8 items-center justify-between">
+            <div className="space-y-4 max-w-xl">
+              {/* <Badge className="bg-[#F04E30] text-white border-none px-3 py-1 rounded-lg text-[10px] uppercase font-bold tracking-widest">
+                <BarChart3 className="w-3 h-3 mr-2" /> Kuota Batch 4: Winter 2025
+              </Badge> */}
+              <h2 className="text-2xl md:text-3xl font-bold leading-tight">
+                Rekrutmen Hampir Selesai, <br className="hidden md:block" /> Sisa 5 Slot Peserta Magang
+              </h2>
+              <p className="text-white/60 text-sm md:text-base font-normal leading-relaxed">
+                Tingkatkan eksposur lowongan Anda untuk mendapatkan talenta terbaik dari universitas mitra sebelum periode batch berakhir.
               </p>
-              <button className="w-full py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-bold transition-all backdrop-blur-sm">
-                Lihat Laporan Efisiensi
-              </button>
+              <div className="flex gap-3 pt-2">
+                <Button className="bg-gradient-to-r from-[#F04E30] to-[#F9A01B] hover:opacity-90 rounded-xl font-semibold px-6 border-none shadow-sm">
+                  Review Pelamar
+                </Button>
+                <Button variant="outline" className="rounded-xl border-white/20 bg-white/5 hover:bg-white/10 text-white font-semibold">
+                  Lihat Report
+                </Button>
+              </div>
+            </div>
+
+            <div className="w-full lg:w-80 bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6">
+               <div className="flex justify-between items-center mb-4">
+                  <span className="text-sm font-medium text-slate-300">Target Rekrutmen</span>
+                  <span className="text-xl font-bold">82%</span>
+               </div>
+               <Progress value={82} className="h-2 bg-white/10 mb-6" />
+               <div className="space-y-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-slate-400">Total Kebutuhan</span>
+                    <span className="font-bold">30 Orang</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-slate-400">Tersertifikasi</span>
+                    <span className="font-bold text-green-400">25 Orang</span>
+                  </div>
+               </div>
             </div>
           </div>
+        </div>
 
-          {/* NOTIFICATION BOX */}
-          <div className="bg-orange-50 border border-orange-100 rounded-2xl p-4 flex gap-3">
-             <AlertCircle className="text-orange-600 shrink-0" size={18} />
-             <div>
-                <p className="text-xs font-bold text-orange-900">Perhatian Payroll</p>
-                <p className="text-[10px] text-orange-700 mt-0.5 font-medium">
-                  Ada 3 peserta magang belum melengkapi data rekening. Segera validasi sebelum tgl 25.
-                </p>
-             </div>
+        {/* 3. STATS SECTION */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {statsData.map((stat, index) => (
+            <div key={index} className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-5 rounded-2xl shadow-sm transition-all duration-300">
+              <div className="flex justify-between items-start">
+                <div className={`p-2.5 rounded-xl bg-gradient-to-br ${stat.gradient} text-white shadow-sm`}>
+                  <stat.icon className="w-5 h-5" />
+                </div>
+                <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Performa</div>
+              </div>
+              <div className="mt-4">
+                <h3 className="text-2xl font-bold dark:text-white">{stat.value}</h3>
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{stat.title}</p>
+              </div>
+              <p className="mt-3 text-[10px] text-[#F04E30] font-bold flex items-center gap-1">
+                <TrendingUp className="w-3 h-3" /> {stat.change}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* 4. MAIN CONTENT */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          <div className="lg:col-span-2 space-y-6">
+            {/* Recent Applicants */}
+            <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm">
+              <div className="p-5 border-b border-slate-50 dark:border-slate-800 flex justify-between items-center">
+                <h3 className="font-semibold text-base">Pelamar Perlu Review</h3>
+                <Button variant="link" size="sm" className="text-[#F04E30] font-bold p-0">Lihat Semua</Button>
+              </div>
+              <div className="divide-y divide-slate-50 dark:divide-slate-800">
+                {applicants.map((app) => (
+                  <div key={app.id} className="flex items-center justify-between p-5 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                    <div className="flex items-center gap-4">
+                      <Avatar className="h-10 w-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold text-sm border border-slate-200 dark:border-slate-700">
+                        <AvatarFallback>{app.initial}</AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <h4 className="font-semibold text-sm dark:text-white">{app.name}</h4>
+                        <p className="text-xs text-slate-500">{app.university} • {app.position}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <StatusBadge status={app.status} />
+                      <div className="text-[10px] text-slate-400 font-medium hidden md:block">
+                        {app.date}
+                      </div>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400">
+                        <MoreHorizontal className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Division Efficiency Mini
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+               {[
+                 { div: "Teknologi", slot: "8/10", color: "from-[#F04E30] to-[#F9A01B]" },
+                 { div: "Marketing", slot: "4/5", color: "from-[#F9A01B] to-[#FFD200]" }
+               ].map((item, i) => (
+                 <div key={i} className="p-5 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm">
+                    <div className="flex justify-between items-start mb-4">
+                      <div className="p-2 bg-slate-50 dark:bg-slate-800 rounded-lg text-slate-700 dark:text-slate-300">
+                        <Building2 className="w-5 h-5" />
+                      </div>
+                      <Badge variant="outline" className="text-[10px] font-bold border-slate-200">{item.slot} Slot</Badge>
+                    </div>
+                    <h4 className="font-semibold text-sm mb-1">Divisi {item.div}</h4>
+                    <Progress value={(i === 0 ? 80 : 75)} className="h-1.5 mb-4" />
+                    <Button className="w-full rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border-none transition-all text-xs font-bold shadow-none">
+                      Kelola Divisi
+                    </Button>
+                 </div>
+               ))}
+            </div> */}
+          </div>
+
+          <div className="space-y-6">
+            {/* Interview Sidebar */}
+            <div className="p-6 rounded-2xl bg-[#0F172A] text-white shadow-lg border border-slate-800">
+               <h3 className="font-semibold text-base mb-6 flex items-center gap-2 text-[#F9A01B]">
+                 <Calendar className="w-4 h-4" /> Jadwal Interview
+               </h3>
+               <div className="space-y-4">
+                 <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+                    <div className="flex justify-between items-start mb-2">
+                       <span className="text-[10px] font-bold text-[#F9A01B] uppercase tracking-wider">Interview User</span>
+                       <Badge className="bg-orange-500/20 text-orange-400 border-none text-[9px]">Online</Badge>
+                    </div>
+                    <h4 className="font-semibold text-sm mt-1">Andi Wijaya (UI/UX)</h4>
+                    <div className="flex items-center gap-2 mt-4 text-[10px] text-slate-400">
+                      <Clock className="w-3 h-3" /> Hari ini, 14:00 WIB
+                    </div>
+                    <Button className="w-full mt-4 bg-white text-slate-900 hover:bg-slate-100 border-none h-8 text-xs font-bold rounded-lg shadow-sm">
+                      Mulai Meeting
+                    </Button>
+                 </div>
+               </div>
+            </div>
+
+            {/* Industry Tips Section */}
+            <div className="p-6 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm">
+               <h3 className="font-semibold text-base mb-4 flex items-center gap-2">
+                 <Zap className="w-4 h-4 text-[#F04E30]" /> Industry Insights
+               </h3>
+               <div className="space-y-4">
+                  {[
+                    "Trend Kebutuhan Talenta Digital 2025",
+                    "Cara Membuat Program Magang Efektif",
+                    "Regulasi Terbaru Mengenai Peserta Magang"
+                  ].map((tip, i) => (
+                    <div key={i} className="flex gap-3 group cursor-pointer items-start">
+                      <div className="mt-1">
+                        <ArrowUpRight className="w-3 h-3 text-[#F04E30]" />
+                      </div>
+                      <p className="text-xs font-medium text-slate-600 dark:text-slate-400 group-hover:text-[#F04E30] transition-colors leading-relaxed">
+                        {tip}
+                      </p>
+                    </div>
+                  ))}
+               </div>
+               <Button variant="link" className="w-full mt-4 text-[#F9A01B] text-[10px] font-bold p-0 h-auto">Lihat Library HR</Button>
+            </div>
           </div>
 
         </div>
       </div>
     </div>
+  );
+}
+
+function StatusBadge({ status }) {
+  const styles = {
+    Interview: "bg-orange-50 text-orange-700 border-orange-100 dark:bg-orange-900/30 dark:text-orange-400 dark:border-orange-900/50",
+    Review: "bg-blue-50 text-blue-700 border-blue-100 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-900/50",
+    Ditolak: "bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700",
+  };
+  return (
+    <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-tight border ${styles[status]}`}>
+      {status}
+    </span>
   );
 }
