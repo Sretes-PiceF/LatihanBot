@@ -124,7 +124,7 @@ const ORG_MENUS = {
         groupLabel: "Industri",
         items: [
           { title: "Dashboard", url: "/org/dashboard", icon: LayoutDashboard },
-          { title: "Lowongan Kerja", url: "/org/jobs", icon: Briefcase },
+          { title: "Lowongan Kerja", url: "/org/lowongan", icon: Briefcase },
           { title: "Seleksi Pelamar", url: "/org/pelamar", icon: UserCheck },
         ],
       },

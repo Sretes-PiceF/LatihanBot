@@ -1,21 +1,22 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Sun, Moon } from "lucide-react";
+import { Sun, Moon, Menu, X, ArrowRight } from "lucide-react";
 
-// Import hooks kustom
 import { useTheme } from "@/hooks/use-theme";
 import { useLang } from "@/components/LanguageProvider";
 import LanguageSelector from "@/components/LanguageSelector";
 
 export default function Navbar() {
-  const { t } = useLang(); // Hook untuk translasi
-  const { isDark, toggleTheme } = useTheme(); // Hook untuk dark mode
+  const { t } = useLang();
+  const { isDark, toggleTheme } = useTheme();
   const pathname = usePathname();
 
-  // Daftar menu navigasi menggunakan fungsi t() agar teks berubah otomatis
+  const [open, setOpen] = useState(false);
+
   const navItems = [
     { label: t("navbar.menu.lowongan"), href: "/lowongan" },
     { label: t("navbar.menu.tempat_magang"), href: "/tempat-magang" },
@@ -25,38 +26,33 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="w-full h-16 bg-white border-b border-gray-200 flex items-center px-6 sticky top-0 z-50 dark:bg-gray-900 dark:border-gray-800 transition-colors">
-      <div className="container mx-auto max-w-screen-xl h-full flex items-center px-6">
-        {/* Logo Section */}
-        <div className="flex items-center gap-2">
-          <Link href="/" className="flex items-center gap-2">
-            <Image
-              src="/images/maganghublogo.png"
-              alt="MagangHub Logo"
-              width={30}
-              height={30}
-              className="cursor-pointer"
-            />
-            <h4 className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-500 font-extrabold text-xl tracking-tight">
-              MagangHub
-            </h4>
-          </Link>
-        </div>
+    <nav className="sticky top-0 z-50 w-full bg-white border-b border-gray-200 dark:bg-gray-900 dark:border-gray-800">
+      <div className="container mx-auto max-w-screen-xl px-4 h-16 flex items-center">
+        {/* Logo - TETAP */}
+        <Link href="/" className="flex items-center gap-2">
+          <Image
+            src="/images/maganghublogo.png"
+            alt="MagangHub Logo"
+            width={30}
+            height={30}
+          />
+          <span className="font-extrabold text-xl bg-gradient-to-r from-orange-600 to-amber-500 text-transparent bg-clip-text">
+            MagangHub
+          </span>
+        </Link>
 
-        {/* Menu Navigasi Tengah */}
-        <ul className="flex items-center gap-8 ml-10">
+        {/* Desktop Menu - TETAP */}
+        <ul className="hidden md:flex items-center gap-8 ml-10">
           {navItems.map((item) => {
-            // Cek apakah halaman aktif untuk memberikan warna highlight
             const isActive = pathname.startsWith(item.href);
-
             return (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={`text-xs font-bold tracking-wide transition-colors duration-200 uppercase ${
+                  className={`text-xs font-bold uppercase tracking-wide transition ${
                     isActive
                       ? "text-[#F04E30]"
-                      : "text-gray-700 hover:text-[#F04E30] dark:text-gray-300 dark:hover:text-[#F04E30]"
+                      : "text-gray-700 hover:text-[#F04E30] dark:text-gray-300"
                   }`}
                 >
                   {item.label}
@@ -66,42 +62,93 @@ export default function Navbar() {
           })}
         </ul>
 
-        {/* Spacer untuk memposisikan elemen kanan ke ujung */}
         <div className="flex-1" />
 
-        {/* Action Area: Theme Toggle, Language Selector, Auth */}
-        <div className="flex items-center">
-          {/* Tombol Toggle Dark Mode */}
+        {/* Desktop Actions - TETAP */}
+        <div className="hidden md:flex items-center">
           <button
             onClick={toggleTheme}
-            className="mr-2 p-2 rounded-full hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 transition-all active:scale-90"
-            aria-label="Toggle Theme"
+            className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
           >
-            {isDark ? (
-              <Moon className="w-5 h-5" />
-            ) : (
-              <Sun className="w-5 h-5" />
-            )}
+            {isDark ? <Moon size={18} /> : <Sun size={18} />}
           </button>
 
-          {/* Pemilih Bahasa (Flag Selector) */}
           <LanguageSelector />
 
-          {/* Auth Buttons Group */}
           <div className="flex items-center gap-4 text-xs font-bold px-6 border-l border-gray-200 dark:border-gray-700 ml-2">
-            <Link href="/signup">
-              <span className="cursor-pointer text-gray-700 hover:text-[#F04E30] dark:text-gray-300 dark:hover:text-[#F04E30] transition uppercase tracking-wider">
-                {t("navbar.auth.daftar")}
-              </span>
+            <Link href="/signup" className="hover:text-[#F04E30]">
+              {t("navbar.auth.daftar")}
             </Link>
+            <span className="w-px h-4 bg-gray-300 dark:bg-gray-600" />
+            <Link href="/signin" className="hover:text-[#F04E30]">
+              {t("navbar.auth.masuk")}
+            </Link>
+          </div>
+        </div>
 
-            <div className="w-px h-4 bg-gray-300 dark:bg-gray-600"></div>
+        {/* Mobile Button - DIPERBAGUS */}
+        <button
+          onClick={() => setOpen(!open)}
+          className="md:hidden p-2 ml-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+        >
+          {open ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
 
-            <Link href="/signin">
-              <span className="cursor-pointer text-gray-700 hover:text-[#F04E30] dark:text-gray-300 dark:hover:text-[#F04E30] transition uppercase tracking-wider">
+      {/* Mobile Menu - DESAIN RESPONSIF DIPERBARUI */}
+      <div 
+        className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out bg-white dark:bg-gray-900 border-b dark:border-gray-800 ${
+          open ? "max-h-[500px] border-t opacity-100" : "max-h-0 opacity-0 border-none"
+        }`}
+      >
+        <div className="px-5 py-6 space-y-2">
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className={`flex items-center justify-between p-3 rounded-xl font-bold uppercase text-xs tracking-wider transition-colors ${
+                pathname.startsWith(item.href)
+                  ? "bg-orange-50 dark:bg-orange-500/10 text-[#F04E30]"
+                  : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+              }`}
+            >
+              {item.label}
+              <ArrowRight size={14} className={pathname.startsWith(item.href) ? "opacity-100" : "opacity-0"} />
+            </Link>
+          ))}
+
+          {/* Mobile Bottom Actions */}
+          <div className="pt-6 mt-4 border-t border-gray-100 dark:border-gray-800">
+            <div className="flex items-center justify-between px-2 mb-6">
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={toggleTheme}
+                  className="p-3 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 transition-transform active:scale-95"
+                >
+                  {isDark ? <Moon size={20} /> : <Sun size={20} />}
+                </button>
+                <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">Mode</span>
+              </div>
+              <LanguageSelector />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Link 
+                href="/signin" 
+                onClick={() => setOpen(false)}
+                className="flex items-center justify-center p-3.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold text-xs uppercase tracking-widest active:scale-[0.98] transition-all"
+              >
                 {t("navbar.auth.masuk")}
-              </span>
-            </Link>
+              </Link>
+              <Link 
+                href="/signup" 
+                onClick={() => setOpen(false)}
+                className="flex items-center justify-center p-3.5 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 text-white font-bold text-xs uppercase tracking-widest shadow-lg shadow-orange-500/20 active:scale-[0.98] transition-all"
+              >
+                {t("navbar.auth.daftar")}
+              </Link>
+            </div>
           </div>
         </div>
       </div>
