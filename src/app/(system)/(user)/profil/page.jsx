@@ -1,390 +1,398 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
+  Briefcase,
+  GraduationCap,
   MapPin,
   Mail,
-  Phone,
-  Settings,
-  Download,
-  FileText,
-  Clock,
-  MoreHorizontal,
-  Globe,
-  Github,
+  Pencil,
   Plus,
   Trash2,
-  ExternalLink,
-  Upload,
-  User,
-  Edit3,
+  Save,
+  X,
+  Camera,
   CheckCircle2,
-  Linkedin,
-  Twitter
 } from "lucide-react";
 
-// UI Components
+// --- UI COMPONENTS ---
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
-  DialogTitle, 
-  DialogTrigger,
-  DialogFooter
-} from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
-// ================= DUMMY DATA MELIMPAH =================
-const SKILLS = [
-  "UI/UX Design", "Figma", "React.js", "Next.js", "Tailwind CSS", 
-  "TypeScript", "Node.js", "Laravel", "PostgreSQL", "Docker", 
-  "Prisma ORM", "Git/Github", "Rest API", "Zustand State Management"
-];
+export default function ProfileEditPage() {
+  const router = useRouter();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
-const PROJECTS = [
-  {
-    id: 1,
-    name: "MagangHub Dashboard",
-    role: "Fullstack Developer",
-    tech: ["Next.js", "Prisma"],
-    link: "https://maganghub.com",
-    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=500&q=80"
-  },
-  {
-    id: 2,
-    name: "Qurani App Redesign",
-    role: "UI/UX Designer",
-    tech: ["Figma", "React Native"],
-    link: "https://behance.net",
-    image: "https://images.unsplash.com/photo-1585241936939-be4099591252?w=500&q=80"
-  },
-  {
-    id: 3,
-    name: "E-Commerce API",
-    role: "Backend Engineer",
-    tech: ["Node.js", "Express"],
-    link: "https://github.com",
-    image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc51?w=500&q=80"
-  },
-  {
-    id: 4,
-    name: "Portfolio V2",
-    role: "Frontend Dev",
-    tech: ["React", "Framer Motion"],
-    link: "#",
-    image: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=500&q=80"
-  },
-  {
-    id: 5,
-    name: "Management System",
-    role: "Fullstack",
-    tech: ["Laravel", "Inertia"],
-    link: "#",
-    image: "https://images.unsplash.com/photo-1454165833767-027ffea9e77b?w=500&q=80"
-  },
-  {
-    id: 6,
-    name: "Chatting App",
-    role: "Frontend Engineer",
-    tech: ["Socket.io", "React"],
-    link: "#",
-    image: "https://images.unsplash.com/photo-1611606063065-ee7946f0787a?w=500&q=80"
-  }
-];
+  // State bantuan untuk form di dalam modal
+  const [tempExp, setTempExp] = useState({
+    title: "",
+    organization: "",
+    period: "",
+    desc: "",
+  });
+  const [newSkill, setNewSkill] = useState("");
 
-const ACTIVITIES = [
-  {
-    title: "Menyelesaikan Modul: Frontend Mastery",
-    date: "2 Desember 2025",
-    desc: "Berhasil menyelesaikan 20+ materi pembelajaran termasuk React Hooks dan State Management.",
-    type: "course",
-    tag: "Certificate"
-  },
-  {
-    title: "Upload Proyek: E-Commerce Dashboard",
-    date: "28 November 2025",
-    desc: "Desain dan implementasi dashboard admin menggunakan Shadcn UI dan Chart.js.",
-    type: "project",
-    tag: "Design"
-  },
-  {
-    title: "Update Informasi Profil",
-    date: "25 November 2025",
-    desc: "Memperbarui CV dan deskripsi pengalaman kerja terbaru.",
-    type: "info",
-    tag: "Profile"
-  },
-  {
-    title: "Mengajukan Magang di PT. Jaya Tech",
-    date: "20 November 2025",
-    desc: "Status lamaran saat ini: Dalam Peninjauan.",
-    type: "apply",
-    tag: "Internship"
-  }
-];
+  useEffect(() => {
+    const fetchInitialData = async () => {
+      setLoading(true);
+      try {
+        const sessionString = localStorage.getItem("session_user");
+        if (!sessionString) {
+          setLoading(false);
+          return;
+        }
+        const sessionUser = JSON.parse(sessionString);
+        const userId = sessionUser.id;
 
-const HISTORY = [
-  { item: "Paket Premium 1 Bulan", date: "12/10/2025", amount: "Rp 50.000", status: "paid" },
-  { item: "Sertifikasi Kompetensi React", date: "10/13/2025", amount: "Rp 150.000", status: "paid" },
-  { item: "E-Book Design System", date: "05/13/2025", amount: "Rp 90.000", status: "paid" },
-  { item: "Workshop Next.js 14", date: "01/13/2025", amount: "Rp 250.000", status: "failed" },
-];
+        const userRes = await fetch(`/api/users/${userId}`);
+        const userResult = await userRes.json();
 
-const CONNECTIONS = [
-  { name: "Sarah Wijaya", role: "HR at Tokopedia", avatar: "https://i.pravatar.cc/150?u=sarah", status: "connected" },
-  { name: "Budi Santoso", role: "Senior Dev at Gojek", avatar: "https://i.pravatar.cc/150?u=budi", status: "not_connected" },
-  { name: "Andi Pratama", role: "CEO at StartupX", avatar: "https://i.pravatar.cc/150?u=andi", status: "connected" },
-  { name: "Rina Sari", role: "UI Designer at Shopee", avatar: "https://i.pravatar.cc/150?u=rina", status: "not_connected" },
-  { name: "Doni Setiawan", role: "Project Manager", avatar: "https://i.pravatar.cc/150?u=doni", status: "connected" },
-];
+        if (userResult.status === "success") {
+          setData(userResult.data);
+        }
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchInitialData();
+  }, []);
 
-// ================= KOMPONEN UTAMA =================
-export default function ProfilePage() {
-  const [activeTab, setActiveTab] = useState("Overview");
-  const [cvFile, setCvFile] = useState(null);
-  const fileInputRef = useRef(null);
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      const response = await fetch(`/api/users/${data.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
 
-  const handleFileUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setCvFile({ name: file.name, size: (file.size / 1024).toFixed(1) + " KB" });
+      if (response.ok) {
+        alert("Profil berhasil diperbarui!");
+        const session = JSON.parse(localStorage.getItem("session_user"));
+        localStorage.setItem(
+          "session_user",
+          JSON.stringify({ ...session, name: data.name, avatar: data.avatar })
+        );
+      }
+    } catch (error) {
+      alert("Gagal menyimpan perubahan");
+    } finally {
+      setIsSaving(false);
     }
   };
 
+  const addItem = (field, newItem) => {
+    setData((prev) => ({
+      ...prev,
+      [field]: [newItem, ...(prev[field] || [])],
+    }));
+  };
+
+  const removeItem = (field, index) => {
+    setData((prev) => ({
+      ...prev,
+      [field]: prev[field].filter((_, i) => i !== index),
+    }));
+  };
+
+  if (loading)
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F3F2EF]">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-orange-600"></div>
+      </div>
+    );
+
+  if (!data)
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F3F2EF]">
+        <h2 className="text-xl font-bold">Sesi tidak ditemukan</h2>
+        <Button onClick={() => router.push("/login")} className="mt-4">
+          Ke Login
+        </Button>
+      </div>
+    );
+
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-black p-4 md:p-8 font-sans">
-      <div className="max-w-7xl mx-auto">
-        
-        {/* HEADER */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Pengaturan Profil</h1>
-            <p className="text-sm text-gray-500 mt-1">Kelola data magang dan portofolio profesional Anda.</p>
-          </div>
+    <div className="min-h-screen bg-[#F3F2EF] dark:bg-slate-950 font-sans pb-20">
+      {/* Floating Save Bar */}
 
-          <div className="flex gap-2">
-            <Dialog>
-              <DialogTrigger asChild>
-                {/* <Button variant="outline" className="rounded-xl border-gray-200">
-                  <Edit3 className="w-4 h-4 mr-2" /> Edit Profil
-                </Button> */}
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px] rounded-2xl">
-                <DialogHeader>
-                  <DialogTitle>Edit Profil</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="space-y-2">
-                    <Label>Nama Lengkap</Label>
-                    <Input defaultValue="Luqman Hakim" />
+      <div className="max-w-6xl mx-auto py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 px-4">
+        <div className="lg:col-span-8 space-y-4">
+          <Card className="border-none shadow-sm overflow-hidden bg-white dark:bg-gray-900 pt-0 gap-0">
+            <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0"></div>
+            <div
+              className="h-40 bg-cover bg-center"
+              style={{
+                backgroundImage: `url(${
+                  data.bannerUrl ||
+                  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=2073"
+                })`,
+              }}
+            ></div>
+
+            <div className="px-8 pb-10">
+              <div className="relative md:flex-row gap-6 -mt-20 mb-8 items-end">
+                <Avatar className="w-32 h-32 border-4 border-white dark:border-gray-900 shadow-lg">
+                  <AvatarImage src={data.avatar} className="object-cover" />
+                  <AvatarFallback className="bg-orange-100 text-orange-600 font-bold">
+                    {data.name?.substring(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+
+                <div className="flex-1 pb-2 pt-4">
+                  {/* Bagian ini Statis */}
+                  <h1 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">
+                    {data.name}
+                  </h1>
+                  <p className="text-lg font-bold text-orange-600">
+                    {data.role_display || "Member"}
+                  </p>
+                  <div className="flex flex-wrap gap-4 mt-2 text-sm text-gray-500 font-medium">
+                    <span className="flex items-center gap-1">
+                      <MapPin className="w-4 h-4" /> {data.city}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Mail className="w-4 h-4" /> {data.email}
+                    </span>
                   </div>
-                  <div className="space-y-2">
-                    <Label>Bio</Label>
-                    <Textarea placeholder="Tulis bio singkat kamu..." />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button className="bg-[#F04E30] hover:bg-[#d13e24] w-full">Simpan</Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-
-            <Link href="/profil/pengaturan">
-              <Button className="bg-black text-white rounded-xl">
-                <Settings className="w-4 h-4 mr-2" /> Pengaturan
-              </Button>
-            </Link>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* SIDEBAR (KIRI) */}
-          <div className="space-y-6">
-            {/* PROFILE CARD */}
-            <div className="bg-white dark:bg-gray-950 p-6 rounded-2xl border border-gray-100 shadow-sm text-center">
-              <Avatar className="w-24 h-24 mx-auto border-4 border-white shadow-lg">
-                <AvatarImage src="https://github.com/shadcn.png" />
-                <AvatarFallback>LH</AvatarFallback>
-              </Avatar>
-              <h2 className="text-xl font-bold mt-4">Luqman Hakim</h2>
-              <p className="text-sm text-gray-500">Fullstack Developer</p>
-              
-              <div className="mt-6 space-y-3 text-left border-t pt-6">
-                <div className="flex items-center gap-3 text-sm text-gray-600">
-                  <Mail className="w-4 h-4" /> luqman@example.com
-                </div>
-                <div className="flex items-center gap-3 text-sm text-gray-600">
-                  <MapPin className="w-4 h-4" /> Jakarta, Indonesia
-                </div>
-                <div className="flex items-center gap-3 text-sm text-gray-600">
-                  <Globe className="w-4 h-4" /> portfolio-luqman.com
                 </div>
               </div>
-            </div>
 
-            {/* UPLOAD CV SECTION */}
-            <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-              <h3 className="font-bold mb-4 flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#F04E30]" /> Curriculum Vitae
-              </h3>
-              {!cvFile ? (
-                <div 
-                  onClick={() => fileInputRef.current.click()}
-                  className="border-2 border-dashed border-gray-100 rounded-xl p-6 text-center hover:border-[#F04E30]/50 transition-all cursor-pointer"
-                >
-                  <Plus className="w-6 h-6 mx-auto text-gray-400 mb-2" />
-                  <p className="text-xs font-bold">Unggah CV (PDF)</p>
-                  <input type="file" ref={fileInputRef} className="hidden" accept=".pdf" onChange={handleFileUpload} />
+              <Separator className="my-8" />
+
+              {/* 1. Professional Summary + Edit Icon */}
+              <section className="mb-10">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
+                  <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400 flex items-center gap-2">
+                    Professional Summary
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Pencil className="w-4 h-4 text-orange-600 cursor-pointer hover:scale-110 transition-transform" />
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Edit Summary</DialogTitle>
+                        </DialogHeader>
+                        <Textarea
+                          className="min-h-[200px]"
+                          value={data.about}
+                          onChange={(e) =>
+                            setData({ ...data, about: e.target.value })
+                          }
+                        />
+                      </DialogContent>
+                    </Dialog>
+                  </h2>
                 </div>
-              ) : (
-                <div className="bg-orange-50 p-3 rounded-xl flex items-center justify-between">
-                  <div className="flex items-center gap-2 overflow-hidden">
-                    <FileText className="w-4 h-4 text-[#F04E30]" />
-                    <span className="text-xs font-bold truncate">{cvFile.name}</span>
-                  </div>
-                  <button onClick={() => setCvFile(null)}>
-                    <Trash2 className="w-4 h-4 text-red-500" />
-                  </button>
-                </div>
-              )}
-            </div>
+                <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-[15px] whitespace-pre-line">
+                  {data.about || "Belum ada informasi."}
+                </p>
+              </section>
 
-            {/* SKILLS */}
-            <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-              <h3 className="font-bold mb-4">Skills</h3>
-              <div className="flex flex-wrap gap-2">
-                {SKILLS.map(s => (
-                  <Badge key={s} variant="secondary" className="bg-gray-100 text-gray-600 hover:bg-[#F04E30]/10 hover:text-[#F04E30] transition-colors cursor-default">
-                    {s}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* MAIN CONTENT (KANAN) */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* TABS */}
-            <div className="bg-white p-2 rounded-2xl border border-gray-100 shadow-sm flex gap-2">
-              {['Overview', 'Projects', 'Activities'].map(tab => (
-                <button 
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`px-6 py-2 rounded-xl text-sm font-bold transition-all ${
-                    activeTab === tab 
-                      ? 'bg-[#F04E30] text-white' 
-                      : 'text-gray-500 hover:bg-gray-50'
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
-            </div>
-
-            {/* TAB CONTENT: OVERVIEW */}
-            {activeTab === 'Overview' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                  <h3 className="font-bold mb-4">Riwayat Transaksi</h3>
-                  <div className="space-y-4">
-                    {HISTORY.map((h, i) => (
-                      <div key={i} className="flex justify-between items-center text-sm">
-                        <div>
-                          <p className="font-bold">{h.item}</p>
-                          <p className="text-xs text-gray-400">{h.date}</p>
+              {/* 2. Work Experience + Edit Icon */}
+              <section className="mb-10">
+                <div className="flex items-center gap-2 mb-6">
+                  <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
+                  <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400 flex items-center gap-2">
+                    Work Experience
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Plus className="w-4 h-4 text-orange-600 cursor-pointer hover:scale-110 transition-transform" />
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Tambah Pengalaman</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-3 py-4">
+                          <Input
+                            placeholder="Jabatan"
+                            value={tempExp.title}
+                            onChange={(e) =>
+                              setTempExp({ ...tempExp, title: e.target.value })
+                            }
+                          />
+                          <Input
+                            placeholder="Perusahaan"
+                            value={tempExp.organization}
+                            onChange={(e) =>
+                              setTempExp({
+                                ...tempExp,
+                                organization: e.target.value,
+                              })
+                            }
+                          />
+                          <Input
+                            placeholder="Periode (Cth: 2020 - 2022)"
+                            value={tempExp.period}
+                            onChange={(e) =>
+                              setTempExp({ ...tempExp, period: e.target.value })
+                            }
+                          />
+                          <Textarea
+                            placeholder="Deskripsi"
+                            value={tempExp.desc}
+                            onChange={(e) =>
+                              setTempExp({ ...tempExp, desc: e.target.value })
+                            }
+                          />
+                          <Button
+                            className="w-full bg-orange-600"
+                            onClick={() => {
+                              addItem("experience", tempExp);
+                              setTempExp({
+                                title: "",
+                                organization: "",
+                                period: "",
+                                desc: "",
+                              });
+                            }}
+                          >
+                            Tambah
+                          </Button>
                         </div>
-                        <Badge className={`${h.status === 'paid' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'} border-none`}>
-                          {h.status}
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
+                      </DialogContent>
+                    </Dialog>
+                  </h2>
                 </div>
-                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                  <h3 className="font-bold mb-4">Koneksi Terbaru</h3>
-                  <div className="space-y-4">
-                    {CONNECTIONS.map((c, i) => (
-                      <div key={i} className="flex items-center justify-between">
-                        <div className="flex items-center gap-3 overflow-hidden">
-                          <Avatar className="h-9 w-9">
-                            <AvatarImage src={c.avatar} />
-                            <AvatarFallback>{c.name.charAt(0)}</AvatarFallback>
-                          </Avatar>
-                          <div className="overflow-hidden">
-                            <p className="text-xs font-bold truncate">{c.name}</p>
-                            <p className="text-[10px] text-gray-400 truncate">{c.role}</p>
-                          </div>
+
+                <div className="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:h-full before:w-0.5 before:bg-slate-200">
+                  {data.experience?.map((exp, i) => (
+                    <div key={i} className="relative flex items-start group">
+                      <div className="absolute left-0 w-10 h-10 bg-white dark:bg-gray-900 border-2 border-orange-600 rounded-full flex items-center justify-center z-10">
+                        <Briefcase className="w-5 h-5 text-orange-600" />
+                      </div>
+                      <div className="ml-14 w-full">
+                        <div className="flex justify-between">
+                          <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                            {exp.title}
+                          </h3>
+                          <button
+                            onClick={() => removeItem("experience", i)}
+                            className="text-red-400 hover:text-red-600"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </div>
-                        <Button variant={c.status === 'connected' ? 'outline' : 'default'} size="sm" className="h-7 text-[10px] px-3">
-                          {c.status === 'connected' ? 'Chat' : 'Connect'}
-                        </Button>
+                        <p className="text-sm font-semibold text-orange-600">
+                          {exp.organization}
+                        </p>
+                        <p className="text-xs font-bold text-slate-400">
+                          {exp.period}
+                        </p>
+                        <p className="text-sm text-gray-500 italic mt-1">
+                          {exp.desc}
+                        </p>
                       </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* TAB CONTENT: PROJECTS (KLIKABLE) */}
-            {activeTab === 'Projects' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                {PROJECTS.map(p => (
-                  <div key={p.id} className="group bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-lg transition-all">
-                    <div className="relative h-40">
-                      <img src={p.image} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all">
-                        <a href={p.link} target="_blank" className="bg-white p-3 rounded-full hover:bg-[#F04E30] hover:text-white transition-colors">
-                          <ExternalLink className="w-5 h-5" />
-                        </a>
-                      </div>
-                    </div>
-                    <div className="p-4">
-                      <h4 className="font-bold text-gray-900">{p.name}</h4>
-                      <p className="text-xs text-gray-500 mb-2">{p.role}</p>
-                      <div className="flex flex-wrap gap-1">
-                        {p.tech.map(t => <Badge key={t} variant="secondary" className="text-[9px] font-normal">{t}</Badge>)}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                <button className="border-2 border-dashed border-gray-200 rounded-2xl h-full min-h-[220px] flex flex-col items-center justify-center text-gray-400 hover:text-[#F04E30] hover:border-[#F04E30] transition-all bg-white hover:bg-orange-50/20">
-                  <Plus className="w-8 h-8 mb-2" />
-                  <span className="font-bold text-sm">Tambah Proyek</span>
-                </button>
-              </div>
-            )}
-
-            {/* TAB CONTENT: ACTIVITIES */}
-            {activeTab === 'Activities' && (
-              <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300">
-                <h3 className="font-bold mb-6">Aktivitas Terbaru</h3>
-                <div className="space-y-8 relative">
-                  <div className="absolute left-3 top-2 bottom-2 w-0.5 bg-gray-100"></div>
-                  {ACTIVITIES.map((a, i) => (
-                    <div key={i} className="relative pl-10">
-                      <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-2 border-[#F04E30] flex items-center justify-center z-10 shadow-sm">
-                        <div className="w-2 h-2 rounded-full bg-[#F04E30]"></div>
-                      </div>
-                      <div className="flex justify-between items-start">
-                        <h4 className="text-sm font-bold">{a.title}</h4>
-                        <Badge variant="outline" className="text-[9px] h-5">{a.tag}</Badge>
-                      </div>
-                      <p className="text-[10px] text-gray-400 mb-1">{a.date}</p>
-                      <p className="text-sm text-gray-600 leading-relaxed">{a.desc}</p>
                     </div>
                   ))}
                 </div>
-              </div>
-            )}
+              </section>
 
-          </div>
+              {/* 3. Skills + Edit Icon */}
+              <section className="mb-10">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
+                  <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400 flex items-center gap-2">
+                    Technical Skills
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Plus className="w-4 h-4 text-orange-600 cursor-pointer hover:scale-110 transition-transform" />
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Kelola Skill</DialogTitle>
+                        </DialogHeader>
+                        <div className="flex gap-2 py-4">
+                          <Input
+                            placeholder="Skill Baru"
+                            value={newSkill}
+                            onChange={(e) => setNewSkill(e.target.value)}
+                          />
+                          <Button
+                            className="bg-orange-600"
+                            onClick={() => {
+                              if (newSkill) addItem("skills", newSkill);
+                              setNewSkill("");
+                            }}
+                          >
+                            Add
+                          </Button>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {data.skills?.map((s, idx) => (
+                            <Badge
+                              key={idx}
+                              variant="secondary"
+                              className="flex items-center gap-1"
+                            >
+                              {s}{" "}
+                              <X
+                                className="w-3 h-3 cursor-pointer"
+                                onClick={() => removeItem("skills", idx)}
+                              />
+                            </Badge>
+                          ))}
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  </h2>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {data.skills?.map((skill, i) => (
+                    <Badge
+                      key={i}
+                      className="bg-slate-100 text-slate-700 border-none px-3 py-1"
+                    >
+                      {skill}
+                    </Badge>
+                  ))}
+                </div>
+              </section>
+            </div>
+          </Card>
+        </div>
+
+        {/* KOLOM KANAN */}
+        <div className="lg:col-span-4">
+          <Card className="border-none shadow-sm bg-white p-6">
+            <h4 className="font-black text-sm uppercase tracking-wider mb-4">
+              Status Profil
+            </h4>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-gray-500 font-bold">Kekuatan Profil</span>
+                <span className="font-bold text-orange-600">85%</span>
+              </div>
+              <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div className="h-full bg-orange-500 w-[85%]"></div>
+              </div>
+              <Separator />
+              <div className="flex items-center gap-2 text-xs font-bold text-gray-500">
+                <CheckCircle2 className="w-4 h-4 text-green-500" /> Sesi Aktif:{" "}
+                {data.name}
+              </div>
+            </div>
+          </Card>
         </div>
       </div>
     </div>

@@ -38,47 +38,62 @@ function LoginForm() {
       body: JSON.stringify(loginData),
     };
 
-    // Tentukan URL Utama dan URL Fallback
     const primaryUrl = `${
       process.env.NEXT_PUBLIC_API_URL || ""
     }/api/auth/login`;
     const fallbackUrl = "/api/auth/login";
 
-    try {
-      let res;
+    // Fungsi helper untuk membungkus fetch agar Promise.any bekerja dengan benar
+    // Kita ingin fetch ini "gagal" jika res.ok adalah false
+    const attemptLogin = async (url, label) => {
       try {
-        // Upaya 1: Coba ke External API
-        res = await fetch(primaryUrl, fetchOptions);
-      } catch (connError) {
-        // Upaya 2: Jika gagal koneksi (server mati/CORS), coba ke API Lokal internal
-        console.warn(
-          "Gagal terhubung ke server utama, mencoba fallback ke API lokal..."
-        );
-        res = await fetch(fallbackUrl, fetchOptions);
+        const res = await fetch(url, fetchOptions);
+        const data = await res.json();
+
+        if (!res.ok) {
+          // Jika server merespon tapi error (401/500), kita lempar error agar dicoba oleh target lain
+          throw new Error(data?.message || `Gagal di ${label}`);
+        }
+
+        console.log(`Berhasil login menggunakan: ${label}`);
+        return { data, res };
+      } catch (err) {
+        // Terjadi network error atau response !ok
+        throw err;
       }
+    };
 
-      const data = res.ok ? await res.json() : null;
+    try {
+      // MENJALANKAN KEDUANYA SEKALIGUS
+      // Promise.any akan mengambil yang PALING CEPAT yang BERHASIL (resolve)
+      const { data } = await Promise.any([
+        attemptLogin(primaryUrl, "Server Utama"),
+        attemptLogin(fallbackUrl, "Server Lokal"),
+      ]);
 
-      if (!res.ok) {
-        setLoading(false);
-        // Ambil pesan error dari response jika ada, atau gunakan default
-        const errorMsg = data?.message || "Email atau password salah.";
-        setError(errorMsg);
-        return;
-      }
-
-      auth.save({
+      // Jika sampai di sini, artinya salah satu API berhasil
+      const sessionData = {
         ...data.user,
+        id: data.user.id || data.user._id,
         token: data.token,
-      });
+      };
 
-      setLoading(false);
+      // Simpan ke auth helper & localStorage
+      auth.save(sessionData);
+      localStorage.setItem("session_user", JSON.stringify(sessionData));
+
       const redirectTo = params.get("redirect") || "/dashboard";
       router.push(redirectTo);
     } catch (err) {
+      // Jika SEMUA API gagal, maka akan masuk ke catch ini
       setLoading(false);
-      setError("Gagal terhubung ke server. Silakan coba lagi nanti.");
-      console.error("Login Error:", err);
+
+      // err.errors berisi kumpulan error dari semua promise jika menggunakan Promise.any
+      // Namun biasanya kita cukup menampilkan pesan umum
+      setError(
+        "Email/Password salah atau server sedang tidak dapat dijangkau."
+      );
+      console.error("Login All Failed:", err);
     }
   };
 

@@ -42,7 +42,8 @@ import { auth } from "@/lib/auth";
 
 export default function ClientGate({ children }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(null); // Data session dari localStorage
+  const [profileData, setProfileData] = useState(null); // Data lengkap dari API
   const [isDarkMode, setIsDarkMode] = useState(false);
 
   // STATE WORKSPACE
@@ -55,14 +56,29 @@ export default function ClientGate({ children }) {
   const isHomePage = pathname === "/";
   const isAuthPage = pathname === "/signin" || pathname === "/signup";
 
+  // 1. Cek Login (LocalStorage)
   const checkLogin = () => {
     const userData = auth.getUser();
     setIsLoggedIn(!!userData);
     setUser(userData);
   };
 
+  // 2. Fetch Data Lengkap (API)
+  const fetchUserProfile = async (userId) => {
+    try {
+      const res = await fetch(`/api/users/${userId}`);
+      const result = await res.json();
+      if (result.status === "success") {
+        setProfileData(result.data);
+      }
+    } catch (error) {
+      console.error("Gagal mengambil data profil dari API:", error);
+    }
+  };
+
   const handleLogout = () => {
     auth.logout();
+    setProfileData(null);
     router.push("/signin");
   };
 
@@ -74,12 +90,10 @@ export default function ClientGate({ children }) {
   const handleManageOrg = () => {
     const orgs = user?.organizations || [];
     if (orgs.length > 0) {
-      // Jika user punya org, otomatis pilih yang pertama dan masuk mode org
       setActiveOrg(orgs[0]);
       setIsOrgMode(true);
       router.push("/org/dashboard");
     } else {
-      // Jika tidak punya org, arahkan ke halaman pendaftaran org
       router.push("/pendaftaran-organisasi");
     }
   };
@@ -87,6 +101,13 @@ export default function ClientGate({ children }) {
   useEffect(() => {
     checkLogin();
   }, [pathname]);
+
+  // Trigger fetch API ketika user ID ditemukan dari localStorage
+  useEffect(() => {
+    if (user?.id) {
+      fetchUserProfile(user.id);
+    }
+  }, [user?.id]);
 
   if (!isLoggedIn || isHomePage || isAuthPage) {
     return (
@@ -97,6 +118,9 @@ export default function ClientGate({ children }) {
       </div>
     );
   }
+
+  // Gunakan profileData jika ada, jika tidak gunakan data session user
+  const displayUser = profileData || user;
 
   return (
     <SidebarProvider>
@@ -120,11 +144,6 @@ export default function ClientGate({ children }) {
                 className="pl-9 w-64"
               />
             </div>
-            {/* {isOrgMode && (
-               <div className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-bold hidden sm:block">
-                  Admin: {activeOrg?.name}
-               </div>
-            )} */}
           </div>
 
           <div className="flex items-center gap-3">
@@ -141,18 +160,24 @@ export default function ClientGate({ children }) {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Avatar className="cursor-pointer border-2 border-transparent hover:border-orange-500 transition-all">
-                  <AvatarImage src={user?.avatar} />
+                <Avatar className="cursor-pointer border-2 border-transparent hover:border-orange-500 transition-all overflow-hidden">
+                  {/* Avatar mengambil data dari displayUser (API data diprioritaskan) */}
+                  <AvatarImage
+                    src={displayUser?.avatar}
+                    className="object-cover"
+                  />
                   <AvatarFallback className="bg-orange-500 text-white font-bold">
-                    {user?.name?.charAt(0)?.toUpperCase()}
+                    {displayUser?.name?.charAt(0)?.toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
               </DropdownMenuTrigger>
 
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>
-                  <p className="font-bold">{user?.name}</p>
-                  <p className="text-xs text-muted-foreground">{user?.email}</p>
+                  <p className="font-bold">{displayUser?.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {displayUser?.email}
+                  </p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
@@ -166,7 +191,6 @@ export default function ClientGate({ children }) {
                     Profil Saya
                   </DropdownMenuItem>
 
-                  {/* KLIK KELOLA ORGANISASI */}
                   <DropdownMenuItem
                     onClick={handleManageOrg}
                     className="text-orange-600 font-semibold focus:text-orange-600 focus:bg-orange-50"

@@ -3,8 +3,8 @@ export const users = [
   {
     id: 1,
     name: "Muhammad Nur Rosyid",
-    email: "m.nur.rosyid@student.amikom.ac.id",
-    password: "hashed_password_123", // Simulasi password terenkripsi
+    email: "rosyid@gmail.com",
+    password: "password123", // Simulasi password terenkripsi
     role: ["member", "developer"],
     isActive: true,
     isPublic: true,

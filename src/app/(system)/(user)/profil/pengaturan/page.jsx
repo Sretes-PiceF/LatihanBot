@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   User,
   Lock,
@@ -16,68 +17,173 @@ import {
   CheckCircle2,
   AlertCircle,
   Eye,
-  EyeOff
+  EyeOff,
 } from "lucide-react";
-import { Button } from "@/components/ui/button"; // Asumsi shadcn components
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Switch } from "@/components/ui/switch"; // Asumsi shadcn switch
+import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 
-// --- DUMMY STATE ---
 export default function SettingsPage() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("general");
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // State untuk Preview Gambar
-  const [avatarPreview, setAvatarPreview] = useState("https://github.com/shadcn.png");
+  // State Utama Data User
+  const [formData, setFormData] = useState({
+    id: "",
+    name: "",
+    email: "",
+    role_display: "",
+    about: "",
+    city: "",
+    website: "",
+    avatar: "",
+    phone: "",
+  });
+
   const fileInputRef = useRef(null);
 
-  // Handle Ganti Foto
+  // 1. Ambil Data dari Session & API
+  useEffect(() => {
+    const fetchUserData = async () => {
+      setIsLoading(true);
+      try {
+        const sessionString = localStorage.getItem("session_user");
+        if (!sessionString) {
+          router.push("/login");
+          return;
+        }
+
+        const session = JSON.parse(sessionString);
+        const userId = session.id;
+
+        const res = await fetch(`/api/users/${userId}`);
+        const result = await res.json();
+
+        if (result.status === "success") {
+          setFormData({
+            ...result.data,
+            // Pastikan field tidak null agar input tidak "uncontrolled"
+            role_display: result.data.role_display || "",
+            about: result.data.about || "",
+            city: result.data.city || "",
+            website: result.data.website || "",
+            phone: result.data.phone || "",
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching user:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchUserData();
+  }, [router]);
+
+  // 2. Handle Ganti Foto
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setAvatarPreview(reader.result);
+        setFormData((prev) => ({ ...prev, avatar: reader.result }));
       };
       reader.readAsDataURL(file);
     }
   };
 
-  // Simulasi Save
-  const handleSave = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      // Di sini logika API update profile
-      alert("Perubahan berhasil disimpan!");
-    }, 1500);
+  // 3. Handle Input Change
+  const handleChange = (e) => {
+    const { id, value } = e.target;
+    setFormData((prev) => ({ ...prev, [id]: value }));
   };
 
-  // --- MENU NAVIGASI ---
+  // 4. Update Profile
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      const res = await fetch(`/api/users/${formData.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      if (res.ok) {
+        // Update LocalStorage agar Navbar sinkron
+        const session = JSON.parse(
+          localStorage.getItem("session_user") || "{}"
+        );
+        localStorage.setItem(
+          "session_user",
+          JSON.stringify({
+            ...session,
+            name: formData.name,
+            avatar: formData.avatar,
+          })
+        );
+
+        alert("Perubahan berhasil disimpan!");
+      } else {
+        alert("Gagal memperbarui profil.");
+      }
+    } catch (error) {
+      console.error("Save error:", error);
+      alert("Terjadi kesalahan server.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f8f9fa]">
+        <div className="w-10 h-10 border-4 border-[#F04E30] border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
   const menuItems = [
-    { id: "general", label: "Profil Umum", icon: User, desc: "Foto, Nama, Bio" },
-    { id: "account", label: "Akun & Keamanan", icon: Lock, desc: "Email, Password" },
-    { id: "notifications", label: "Notifikasi", icon: Bell, desc: "Email & Push" },
+    {
+      id: "general",
+      label: "Profil Umum",
+      icon: User,
+      desc: "Foto, Nama, Bio",
+    },
+    {
+      id: "account",
+      label: "Akun & Keamanan",
+      icon: Lock,
+      desc: "Email, Password",
+    },
+    {
+      id: "notifications",
+      label: "Notifikasi",
+      icon: Bell,
+      desc: "Email & Push",
+    },
   ];
 
   return (
     <div className="min-h-screen font-sans md:p-8 animate-in fade-in duration-500">
-      
       <div className="max-w-6xl mx-auto space-y-6">
-        
         {/* HEADER */}
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">Pengaturan Akun</h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1 text-sm">Kelola informasi profil dan preferensi akun Anda.</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
+            Pengaturan Akun
+          </h1>
+          <p className="text-gray-500 dark:text-gray-400 mt-1 text-sm">
+            Kelola informasi profil dan preferensi akun Anda.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
-          
           {/* SIDEBAR NAVIGATION */}
           <div className="lg:col-span-3 space-y-2">
             <div className="bg-white dark:bg-gray-900 rounded-2xl p-2 shadow-sm border border-gray-100 dark:border-gray-800 sticky top-24">
@@ -86,18 +192,29 @@ export default function SettingsPage() {
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-left group
-                    ${activeTab === item.id 
-                      ? "bg-orange-50 dark:bg-orange-900/20 text-[#F04E30]" 
-                      : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white"
+                    ${
+                      activeTab === item.id
+                        ? "bg-orange-50 dark:bg-orange-900/20 text-[#F04E30]"
+                        : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white"
                     }
                   `}
                 >
-                  <div className={`p-2 rounded-lg transition-colors ${activeTab === item.id ? "bg-white dark:bg-gray-900 shadow-sm" : "bg-gray-100 dark:bg-gray-800 group-hover:bg-white dark:group-hover:bg-gray-700"}`}>
+                  <div
+                    className={`p-2 rounded-lg transition-colors ${
+                      activeTab === item.id
+                        ? "bg-white dark:bg-gray-900 shadow-sm"
+                        : "bg-gray-100 dark:bg-gray-800 group-hover:bg-white dark:group-hover:bg-gray-700"
+                    }`}
+                  >
                     <item.icon className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="block text-sm font-bold">{item.label}</span>
-                    <span className="block text-[10px] opacity-70 font-medium">{item.desc}</span>
+                    <span className="block text-sm font-bold">
+                      {item.label}
+                    </span>
+                    <span className="block text-[10px] opacity-70 font-medium">
+                      {item.desc}
+                    </span>
                   </div>
                 </button>
               ))}
@@ -106,61 +223,75 @@ export default function SettingsPage() {
 
           {/* CONTENT AREA */}
           <div className="lg:col-span-9">
-            
             {/* --- TAB: GENERAL PROFILE --- */}
             {activeTab === "general" && (
               <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
                 <div className="p-6 md:p-8 border-b border-gray-100 dark:border-gray-800">
-                  <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Informasi Publik</h2>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Informasi ini akan ditampilkan di halaman profil publik Anda.</p>
+                  <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
+                    Informasi Publik
+                  </h2>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Informasi ini akan ditampilkan di halaman profil publik
+                    Anda.
+                  </p>
                 </div>
 
                 <div className="p-6 md:p-8 space-y-8">
-                  
-                  {/* UPLOAD FOTO (PP) */}
+                  {/* UPLOAD FOTO */}
                   <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">
-                    <div className="relative group cursor-pointer" onClick={() => fileInputRef.current.click()}>
+                    <div
+                      className="relative group cursor-pointer"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
                       <Avatar className="w-28 h-28 border-4 border-gray-50 dark:border-gray-800 shadow-md">
-                        <AvatarImage src={avatarPreview} className="object-cover" />
-                        <AvatarFallback>AD</AvatarFallback>
+                        <AvatarImage
+                          src={formData.avatar}
+                          className="object-cover"
+                        />
+                        <AvatarFallback className="bg-orange-100 text-[#F04E30] font-bold text-xl">
+                          {formData.name?.substring(0, 2).toUpperCase()}
+                        </AvatarFallback>
                       </Avatar>
-                      {/* Overlay Hover */}
                       <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                         <Camera className="w-8 h-8 text-white" />
                       </div>
                       <div className="absolute bottom-0 right-0 bg-[#F04E30] text-white p-1.5 rounded-full border-2 border-white dark:border-gray-900">
-                         <Upload className="w-3.5 h-3.5" />
+                        <Upload className="w-3.5 h-3.5" />
                       </div>
                     </div>
-                    
+
                     <div className="flex-1 space-y-3">
                       <div>
-                        <h3 className="font-bold text-gray-900 dark:text-white text-sm">Foto Profil</h3>
+                        <h3 className="font-bold text-gray-900 dark:text-white text-sm">
+                          Foto Profil
+                        </h3>
                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                          Disarankan menggunakan gambar berukuran 400x400px. Format: JPG, PNG, atau GIF. Max 2MB.
+                          Disarankan gambar 400x400px. Max 2MB.
                         </p>
                       </div>
                       <div className="flex gap-3">
-                        <input 
-                          type="file" 
-                          ref={fileInputRef} 
-                          className="hidden" 
+                        <input
+                          type="file"
+                          ref={fileInputRef}
+                          className="hidden"
                           accept="image/*"
                           onChange={handleImageChange}
                         />
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => fileInputRef.current.click()}
-                          className="h-9 text-xs border-gray-200 dark:border-gray-700 hover:text-[#F04E30] hover:bg-orange-50 dark:hover:bg-orange-900/10"
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="h-9 text-xs border-gray-200 hover:text-[#F04E30] hover:bg-orange-50"
                         >
                           Ganti Foto
                         </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          onClick={() => setAvatarPreview("")}
-                          className="h-9 text-xs text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10"
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setFormData({ ...formData, avatar: "" })
+                          }
+                          className="h-9 text-xs text-red-500 hover:bg-red-50"
                         >
                           Hapus
                         </Button>
@@ -168,64 +299,94 @@ export default function SettingsPage() {
                     </div>
                   </div>
 
-                  <Separator className="bg-gray-100 dark:bg-gray-800" />
+                  <Separator />
 
                   {/* FORM INPUTS */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="firstName">Nama Depan</Label>
-                      <Input id="firstName" defaultValue="Ahmad" className="bg-gray-50 dark:bg-gray-950 focus-visible:ring-[#F04E30]" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="lastName">Nama Belakang</Label>
-                      <Input id="lastName" defaultValue="Dhani" className="bg-gray-50 dark:bg-gray-950 focus-visible:ring-[#F04E30]" />
-                    </div>
-                    
                     <div className="col-span-full space-y-2">
-                      <Label htmlFor="headline">Headline / Posisi</Label>
-                      <Input id="headline" defaultValue="Fullstack Developer" placeholder="Contoh: UI/UX Designer at Tokopedia" className="bg-gray-50 dark:bg-gray-950 focus-visible:ring-[#F04E30]" />
-                    </div>
-
-                    <div className="col-span-full space-y-2">
-                      <Label htmlFor="bio">Bio Singkat</Label>
-                      <Textarea 
-                        id="bio" 
-                        rows={4} 
-                        placeholder="Ceritakan sedikit tentang diri Anda, keahlian, dan minat karir..." 
-                        className="bg-gray-50 dark:bg-gray-950 focus-visible:ring-[#F04E30] resize-none"
-                        defaultValue="Saya adalah pengembang web antusias yang suka membangun aplikasi modern dengan teknologi terbaru."
+                      <Label htmlFor="name">Nama Lengkap</Label>
+                      <Input
+                        id="name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        className="bg-gray-50 focus-visible:ring-[#F04E30]"
                       />
-                      <p className="text-[10px] text-gray-400 text-right">0 / 500 karakter</p>
+                    </div>
+
+                    <div className="col-span-full space-y-2">
+                      <Label htmlFor="role_display">Posisi</Label>
+                      <Input
+                        id="role_display"
+                        value={formData.role_display}
+                        onChange={handleChange}
+                        placeholder="Contoh: UI/UX Designer"
+                        className="bg-gray-50 focus-visible:ring-[#F04E30]"
+                      />
+                    </div>
+
+                    <div className="col-span-full space-y-2">
+                      <Label htmlFor="about">Bio Singkat</Label>
+                      <Textarea
+                        id="about"
+                        rows={4}
+                        value={formData.about}
+                        onChange={handleChange}
+                        className="bg-gray-50 focus-visible:ring-[#F04E30] resize-none"
+                      />
+                      <p className="text-[10px] text-gray-400 text-right">
+                        {formData.about.length} / 500 karakter
+                      </p>
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="location">Lokasi (Kota)</Label>
+                      <Label htmlFor="city">Lokasi (Kota)</Label>
                       <div className="relative">
                         <MapPin className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-                        <Input id="location" defaultValue="Jakarta Selatan" className="pl-9 bg-gray-50 dark:bg-gray-950 focus-visible:ring-[#F04E30]" />
+                        <Input
+                          id="city"
+                          value={formData.city}
+                          onChange={handleChange}
+                          className="pl-9 bg-gray-50 focus-visible:ring-[#F04E30]"
+                        />
                       </div>
                     </div>
-                    
+
                     <div className="space-y-2">
                       <Label htmlFor="website">Website / Portfolio</Label>
                       <div className="relative">
                         <Globe className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-                        <Input id="website" defaultValue="https://ahmad.dev" className="pl-9 bg-gray-50 dark:bg-gray-950 focus-visible:ring-[#F04E30]" />
+                        <Input
+                          id="website"
+                          value={formData.website}
+                          onChange={handleChange}
+                          className="pl-9 bg-gray-50 focus-visible:ring-[#F04E30]"
+                        />
                       </div>
                     </div>
                   </div>
                 </div>
-                
-                {/* FOOTER ACTION */}
-                <div className="p-6 bg-gray-50 dark:bg-gray-950 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3">
-                   <Button variant="ghost" className="text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Batal</Button>
-                   <Button onClick={handleSave} disabled={isLoading} className="bg-[#F04E30] hover:bg-[#d64225] text-white min-w-[140px]">
-                      {isLoading ? (
-                        <span className="flex items-center gap-2"><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"/> Menyimpan...</span>
-                      ) : (
-                        <span className="flex items-center gap-2"><Save className="w-4 h-4"/> Simpan Perubahan</span>
-                      )}
-                   </Button>
+
+                <div className="p-6 bg-gray-50 dark:bg-gray-950 border-t border-gray-100 flex justify-end gap-3">
+                  <Button
+                    variant="ghost"
+                    className="text-gray-500"
+                    onClick={() => window.location.reload()}
+                  >
+                    Batal
+                  </Button>
+                  <Button
+                    onClick={handleSave}
+                    disabled={isSaving}
+                    className="bg-[#F04E30] hover:bg-[#d64225] text-white min-w-[140px]"
+                  >
+                    {isSaving ? (
+                      "Menyimpan..."
+                    ) : (
+                      <>
+                        <Save className="w-4 h-4 mr-2" /> Simpan Perubahan
+                      </>
+                    )}
+                  </Button>
                 </div>
               </div>
             )}
@@ -233,119 +394,148 @@ export default function SettingsPage() {
             {/* --- TAB: ACCOUNT & SECURITY --- */}
             {activeTab === "account" && (
               <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800">
-                <div className="p-6 md:p-8 border-b border-gray-100 dark:border-gray-800">
-                  <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Akun & Keamanan</h2>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Kelola detail login dan keamanan akun Anda.</p>
+                <div className="p-6 md:p-8 border-b border-gray-100">
+                  <h2 className="text-lg font-bold text-gray-900 mb-1">
+                    Akun & Keamanan
+                  </h2>
+                  <p className="text-sm text-gray-500">
+                    Kelola login dan keamanan akun Anda.
+                  </p>
                 </div>
 
                 <div className="p-6 md:p-8 space-y-8">
-                  
-                  {/* EMAIL & PHONE */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <Label htmlFor="email">Alamat Email</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-                        <Input id="email" defaultValue="ahmad.dhani@example.com" className="pl-9 bg-gray-50 dark:bg-gray-950 focus-visible:ring-[#F04E30]" />
+                        <Input
+                          id="email"
+                          value={formData.email}
+                          disabled
+                          className="pl-9 bg-gray-100 cursor-not-allowed"
+                        />
                       </div>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="phone">Nomor Telepon</Label>
                       <div className="relative">
                         <Smartphone className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-                        <Input id="phone" defaultValue="+62 812 3456 7890" className="pl-9 bg-gray-50 dark:bg-gray-950 focus-visible:ring-[#F04E30]" />
+                        <Input
+                          id="phone"
+                          value={formData.phone}
+                          onChange={handleChange}
+                          className="pl-9 bg-gray-50"
+                        />
                       </div>
                     </div>
                   </div>
 
-                  <Separator className="bg-gray-100 dark:bg-gray-800" />
+                  <Separator />
 
-                  {/* CHANGE PASSWORD */}
                   <div className="space-y-4">
-                     <h3 className="font-bold text-gray-900 dark:text-white text-sm">Ubah Password</h3>
-                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-2">
-                           <Label htmlFor="currentPass">Password Saat Ini</Label>
-                           <Input id="currentPass" type="password" className="bg-gray-50 dark:bg-gray-950 focus-visible:ring-[#F04E30]" />
+                    <h3 className="font-bold text-sm">Ubah Password</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-2 col-span-full">
+                        <Label htmlFor="newPass">Password Baru</Label>
+                        <div className="relative">
+                          <Input
+                            id="newPass"
+                            type={showPassword ? "text" : "password"}
+                            className="bg-gray-50 pr-10"
+                            placeholder="••••••••"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-3 top-2.5 text-gray-400"
+                          >
+                            {showPassword ? (
+                              <EyeOff className="w-4 h-4" />
+                            ) : (
+                              <Eye className="w-4 h-4" />
+                            )}
+                          </button>
                         </div>
-                     </div>
-                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-2">
-                           <Label htmlFor="newPass">Password Baru</Label>
-                           <div className="relative">
-                             <Input id="newPass" type={showPassword ? "text" : "password"} className="bg-gray-50 dark:bg-gray-950 focus-visible:ring-[#F04E30] pr-10" />
-                             <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600">
-                                {showPassword ? <EyeOff className="w-4 h-4"/> : <Eye className="w-4 h-4"/>}
-                             </button>
-                           </div>
-                        </div>
-                        <div className="space-y-2">
-                           <Label htmlFor="confirmPass">Konfirmasi Password</Label>
-                           <Input id="confirmPass" type="password" className="bg-gray-50 dark:bg-gray-950 focus-visible:ring-[#F04E30]" />
-                        </div>
-                     </div>
+                      </div>
+                    </div>
                   </div>
 
-                  {/* DANGER ZONE */}
-                  <div className="mt-8 p-4 rounded-xl border border-red-100 bg-red-50 dark:bg-red-900/10 dark:border-red-900/30">
-                     <div className="flex items-start justify-between">
-                        <div>
-                           <h4 className="text-red-600 dark:text-red-400 font-bold text-sm flex items-center gap-2">
-                              <AlertCircle className="w-4 h-4"/> Hapus Akun
-                           </h4>
-                           <p className="text-xs text-red-500/80 dark:text-red-400/70 mt-1 max-w-md">
-                              Tindakan ini bersifat permanen. Semua data lamaran, riwayat, dan profil Anda akan dihapus dan tidak dapat dipulihkan.
-                           </p>
-                        </div>
-                        <Button variant="destructive" size="sm" className="bg-red-600 hover:bg-red-700 text-white text-xs">
-                           Hapus Akun Saya
-                        </Button>
-                     </div>
+                  <div className="mt-8 p-4 rounded-xl border border-red-100 bg-red-50">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h4 className="text-red-600 font-bold text-sm flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4" /> Hapus Akun
+                        </h4>
+                        <p className="text-xs text-red-500 mt-1 max-w-md">
+                          Tindakan ini permanen. Semua data akan dihapus.
+                        </p>
+                      </div>
+                      <Button variant="destructive" size="sm">
+                        Hapus Akun
+                      </Button>
+                    </div>
                   </div>
-
                 </div>
-                 {/* FOOTER ACTION */}
-                 <div className="p-6 bg-gray-50 dark:bg-gray-950 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3">
-                   <Button variant="ghost" className="text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Batal</Button>
-                   <Button onClick={handleSave} disabled={isLoading} className="bg-[#F04E30] hover:bg-[#d64225] text-white min-w-[140px]">
-                      {isLoading ? "Menyimpan..." : "Simpan Perubahan"}
-                   </Button>
+                <div className="p-6 bg-gray-50 border-t flex justify-end">
+                  <Button
+                    onClick={handleSave}
+                    className="bg-[#F04E30] hover:bg-[#d64225] text-white"
+                  >
+                    Simpan Perubahan
+                  </Button>
                 </div>
               </div>
             )}
 
-             {/* --- TAB: NOTIFICATIONS --- */}
-             {activeTab === "notifications" && (
-              <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800">
-                <div className="p-6 md:p-8 border-b border-gray-100 dark:border-gray-800">
-                  <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Preferensi Notifikasi</h2>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Atur bagaimana kami menghubungi Anda.</p>
+            {/* --- TAB: NOTIFICATIONS --- */}
+            {activeTab === "notifications" && (
+              <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100">
+                <div className="p-6 md:p-8 border-b border-gray-100">
+                  <h2 className="text-lg font-bold mb-1">
+                    Preferensi Notifikasi
+                  </h2>
                 </div>
-                
                 <div className="p-6 md:p-8 space-y-6">
-                   {[
-                     { title: "Status Lamaran", desc: "Beritahu saya ketika ada update status lamaran (Diterima/Ditolak)." },
-                     { title: "Chat & Pesan", desc: "Notifikasi ketika ada pesan masuk dari HR atau Mentor." },
-                     { title: "Lowongan Rekomendasi", desc: "Kirim email rekomendasi lowongan yang sesuai minat saya." },
-                     { title: "Newsletter Berita", desc: "Info event, webinar, dan tips karir mingguan." }
-                   ].map((notif, idx) => (
-                     <div key={idx} className="flex items-center justify-between py-2">
-                        <div className="pr-4">
-                           <h4 className="text-sm font-bold text-gray-900 dark:text-white">{notif.title}</h4>
-                           <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{notif.desc}</p>
-                        </div>
-                        <Switch className="data-[state=checked]:bg-[#F04E30]" defaultChecked={idx < 2} />
-                     </div>
-                   ))}
+                  {[
+                    {
+                      title: "Status Lamaran",
+                      desc: "Beritahu saya ketika ada update status lamaran.",
+                    },
+                    {
+                      title: "Chat & Pesan",
+                      desc: "Notifikasi ketika ada pesan masuk.",
+                    },
+                    {
+                      title: "Newsletter",
+                      desc: "Info event dan tips karir mingguan.",
+                    },
+                  ].map((notif, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between py-2"
+                    >
+                      <div className="pr-4">
+                        <h4 className="text-sm font-bold">{notif.title}</h4>
+                        <p className="text-xs text-gray-500">{notif.desc}</p>
+                      </div>
+                      <Switch
+                        className="data-[state=checked]:bg-[#F04E30]"
+                        defaultChecked
+                      />
+                    </div>
+                  ))}
                 </div>
-                <div className="p-6 bg-gray-50 dark:bg-gray-950 border-t border-gray-100 dark:border-gray-800 flex justify-end">
-                   <Button onClick={handleSave} className="bg-[#F04E30] hover:bg-[#d64225] text-white">
-                      Simpan Pengaturan
-                   </Button>
+                <div className="p-6 bg-gray-50 border-t flex justify-end">
+                  <Button
+                    onClick={handleSave}
+                    className="bg-[#F04E30] text-white"
+                  >
+                    Simpan Pengaturan
+                  </Button>
                 </div>
               </div>
-             )}
-
+            )}
           </div>
         </div>
       </div>
