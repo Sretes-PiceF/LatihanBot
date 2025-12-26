@@ -175,9 +175,9 @@ export default function ClientGate({ children }) {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>
                   <p className="font-bold">{displayUser?.name}</p>
-                  <p className="text-xs text-muted-foreground">
+                  {/* <p className="text-xs text-muted-foreground">
                     {displayUser?.email}
-                  </p>
+                  </p> */}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>

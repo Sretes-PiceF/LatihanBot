@@ -478,9 +478,9 @@ export function AppSidebar({
                       <p className="truncate text-sm font-medium">
                         {user.name}
                       </p>
-                      <p className="truncate text-[10px] text-gray-400">
+                      {/* <p className="truncate text-[10px] text-gray-400">
                         {user.email || "Personal Member"}
-                      </p>
+                      </p> */}
                     </div>
 
                     {viewMode === "personal" && (
