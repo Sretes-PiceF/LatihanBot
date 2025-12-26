@@ -101,10 +101,10 @@ export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
       <DialogContent className="sm:max-w-[500px] bg-white">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-gray-900">
-            Lamar Posisi
+            Ajukan Posisi
           </DialogTitle>
           <DialogDescription className="text-gray-500">
-            Melamar untuk posisi{" "}
+            Ajukan untuk posisi{" "}
             <span className="font-semibold text-orange-600">{jobTitle}</span>.
             Pastikan data Anda lengkap dan terbaru.
           </DialogDescription>
@@ -194,7 +194,7 @@ export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
                 </>
               ) : (
                 <>
-                  Kirim Lamaran <ArrowRight className="ml-2 w-4 h-4" />
+                  Kirim<ArrowRight className="ml-2 w-4 h-4" />
                 </>
               )}
             </Button>

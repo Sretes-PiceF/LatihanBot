@@ -23,7 +23,7 @@ import {
 
 // --- MOCK DATA JURNAL ---
 const JOURNAL_STATS = [
-  { label: "Total Jurnal", value: "45 Hari", icon: BookOpen, color: "text-blue-600", bg: "bg-blue-50" },
+  { label: "Jurnal", value: "45 Hari", icon: BookOpen, color: "text-blue-600", bg: "bg-blue-50" },
   { label: "Streak Menulis", value: "12 Hari", icon: Target, color: "text-orange-600", bg: "bg-orange-50" },
   { label: "Disetujui Mentor", value: "40", icon: CheckCircle2, color: "text-green-600", bg: "bg-green-50" },
 ];
@@ -270,7 +270,7 @@ export default function JurnalPage() {
                  Jangan hanya menulis apa yang kamu kerjakan, tapi tulislah apa yang kamu <b>pelajari</b> dari kesalahan hari ini.
               </p>
               <button className="w-full bg-white/20 hover:bg-white/30 text-white text-xs font-bold py-2 rounded-lg transition-colors relative z-10">
-                 Lihat Contoh Jurnal Baik
+                 Contoh Jurnal Baik
               </button>
            </div>
 

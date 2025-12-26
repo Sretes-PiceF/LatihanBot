@@ -33,7 +33,7 @@ const MY_APPLICATIONS = [
     status: "pending",
     applied_at: "2023-10-28",
     resume_url: "https://linkedin.com/in/fadhil-profile",
-    cover_letter: "Saya sangat antusias melamar posisi ini karena saya memiliki pengalaman menggunakan Figma dan riset pengguna yang mendalam...",
+    cover_letter: "Saya sangat antusias mendaftar posisi ini karena saya memiliki pengalaman menggunakan Figma dan riset pengguna yang mendalam...",
     logo_initial: "T",
     color: "from-[#F04E30] to-[#F9A01B]"
   },
@@ -131,10 +131,10 @@ export default function MyApplicationsPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-6 gap-4">
           <div>
             <h1 className="text-xl md:text-2xl font-semibold tracking-tight">
-              Daftar Lamaran Saya
+              Pengajuan Saya
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Pantau progres dan status lamaran magang yang telah Anda kirimkan.
+              Pantau progres dan status pengajuan magang yang telah Anda kirimkan.
             </p>
           </div>
 
@@ -163,7 +163,7 @@ export default function MyApplicationsPage() {
                   : "bg-white dark:bg-slate-900 text-slate-500 border border-slate-100 dark:border-slate-800 hover:border-orange-200 dark:hover:border-orange-900"}
               `}
             >
-              {tab === 'all' ? 'Semua Lamaran' : getStatusBadge(tab).label}
+              {tab === 'all' ? 'Semua Pengajuan' : getStatusBadge(tab).label}
             </button>
           ))}
         </div>
@@ -215,7 +215,7 @@ export default function MyApplicationsPage() {
           ) : (
             <div className="col-span-full py-20 text-center bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-200 dark:border-slate-800">
               <Filter className="w-10 h-10 text-slate-300 mx-auto mb-4" />
-              <h3 className="text-slate-900 dark:text-white font-semibold">Tidak Ada Lamaran</h3>
+              <h3 className="text-slate-900 dark:text-white font-semibold">Tidak Ada Pengajuan</h3>
               <p className="text-slate-500 text-sm mt-1">Coba ubah filter atau kata kunci pencarian Anda.</p>
             </div>
           )}
@@ -296,7 +296,7 @@ export default function MyApplicationsPage() {
 
             <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
               <Button variant="ghost" size="sm" className="text-xs text-slate-500 hover:text-red-600 font-bold">
-                <Trash2 className="w-4 h-4 mr-2" /> Tarik Lamaran
+                <Trash2 className="w-4 h-4 mr-2" /> Tarik Pengajuan
               </Button>
 
               <div className="flex gap-3">

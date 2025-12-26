@@ -41,7 +41,7 @@ export default function handler(req, res) {
 
     if (existing) {
       return res.status(400).json({
-        message: "Kamu sudah melamar lowongan ini!"
+        message: "Kamu sudah mengajukan lowongan ini!"
       });
     }
 
@@ -56,7 +56,7 @@ export default function handler(req, res) {
     applications.push(newApplication);
 
     return res.status(201).json({
-      message: "Lamaran berhasil dikirim!",
+      message: "Pengajuan berhasil dikirim!",
       data: newApplication
     });
   }

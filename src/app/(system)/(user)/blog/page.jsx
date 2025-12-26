@@ -393,7 +393,7 @@ export default function BlogListPage() {
               onClick={resetFilters}
               className="bg-orange-600 hover:bg-orange-700 text-white rounded-full px-8 font-bold"
             >
-              Lihat Semua Artikel
+              Semua Artikel
             </Button>
           </div>
         )}

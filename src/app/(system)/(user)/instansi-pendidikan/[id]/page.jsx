@@ -726,7 +726,7 @@ export default function CompanyDetailPage({ params }) {
                                 <div className="absolute bottom-full left-0 mb-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in zoom-in-95 duration-200">
                                   <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-3 text-xs space-y-2">
                                     <h4 className="font-bold text-gray-900 dark:text-gray-100 border-b border-gray-100 dark:border-gray-800 pb-1 mb-2">
-                                      Statistik Pelamar
+                                      Statistik Pengajuan
                                     </h4>
 
                                     <div className="flex justify-between items-center">
@@ -752,7 +752,7 @@ export default function CompanyDetailPage({ params }) {
                                     <div className="flex justify-between items-center">
                                       <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                                         <Target className="w-3 h-3 text-orange-500" />{" "}
-                                        Total Kuota
+                                        Kuota
                                       </span>
                                       <span className="font-bold text-gray-900 dark:text-gray-100">
                                         {job.quota}

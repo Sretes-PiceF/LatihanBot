@@ -16,7 +16,7 @@ export const chats = [
       { 
         id: 1, 
         sender: "me", 
-        text: "Halo Pak Budi, lamaran saya untuk posisi Frontend sudah dikirim ya.", 
+        text: "Halo Pak Budi, pendaftaran saya untuk posisi Frontend sudah dikirim ya.", 
         time: "09:00", 
         status: "read" 
       },
@@ -139,7 +139,7 @@ export const chats = [
       { 
         id: 1, 
         sender: "other", 
-        text: "Halo Luqman, terima kasih sudah melamar di TechNusa.", 
+        text: "Halo Luqman, terima kasih sudah mendaftar di TechNusa.", 
         time: "Minggu Lalu", 
         status: "read" 
       },

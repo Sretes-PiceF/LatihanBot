@@ -1,3 +1,5 @@
+"use client"; // Diubah ke client agar bisa menggunakan hook DateFormatter Anda
+
 import Link from "next/link";
 import {
   Calendar,
@@ -5,9 +7,8 @@ import {
   ArrowLeft,
   Share2,
   Bookmark,
-  Twitter,
-  Linkedin,
-  Facebook,
+  ChevronRight,
+  Home,
   MoreHorizontal,
   ThumbsUp,
   MessageSquare,
@@ -20,40 +21,58 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-// --- DATA HELPERS ---
-// Import BLOG_POSTS juga untuk melakukan filter tags secara manual
+// --- DATA HELPERS & HOOKS ---
 import { GET_BLOG_DETAIL, BLOG_POSTS } from "@/data/blog";
-import { notFound } from "next/navigation";
+import { useDateFormatter } from "@/utils/formatDate"; // Gunakan hook Anda
+import { notFound, useParams } from "next/navigation";
 
-export default async function BlogDetailPage({ params }) {
-  // 1. Ambil ID dari params (Next.js 15)
-  const { id } = await params;
+export default function BlogDetailPage() {
+  const { id } = useParams();
+  const { formatDate } = useDateFormatter();
 
-  // 2. Ambil data detail blog
+  // 1. Ambil data detail blog
   const post = GET_BLOG_DETAIL(id);
 
   if (!post) {
     notFound();
   }
 
-  // 3. LOGIKA FILTER BERDASARKAN TAGS YANG SAMA
+  // 2. LOGIKA FILTER BERDASARKAN TAGS YANG SAMA
   const relatedByTags = BLOG_POSTS.filter((p) => {
-    // A. Jangan masukkan artikel yang sedang dibuka
     if (p.id === post.id) return false;
-
-    // B. Cek apakah ada minimal satu tag yang sama antara artikel ini dengan artikel lainnya
-    // Menggunakan .some() untuk mengecek apakah ada elemen yang overlap
     return p.tags.some((tag) => post.tags.includes(tag));
   });
 
-  // 4. Acak hasil filter dan ambil 5 data
+  // 3. Acak hasil filter dan ambil 5 data
   const otherRandomBlogs = [...relatedByTags]
     .sort(() => 0.5 - Math.random())
     .slice(0, 5);
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 font-sans transition-colors duration-300 pb-20">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-12">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10">
+        {/* ================= BREADCRUMB ================= */}
+        <nav className="flex items-center gap-2 text-xs md:text-sm text-slate-500 dark:text-slate-400 mb-8 overflow-hidden whitespace-nowrap">
+          <Link
+            href="/blog"
+            className="hover:text-orange-600 transition-colors shrink-0"
+          >
+            Blog
+          </Link>
+
+          <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
+
+          <span className="text-slate-400 dark:text-slate-600 shrink-0">
+            {post.category}
+          </span>
+
+          <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
+
+          <span className="truncate font-medium text-slate-900 dark:text-white">
+            {post.title}
+          </span>
+        </nav>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* ================= LEFT CONTENT (ARTICLE) ================= */}
           <article className="lg:col-span-8">
@@ -63,7 +82,6 @@ export default async function BlogDetailPage({ params }) {
                   {post.category}
                 </Badge>
 
-                {/* Tombol Aksi Samping Kategori */}
                 <div className="flex gap-1">
                   <Button
                     variant="ghost"
@@ -85,6 +103,17 @@ export default async function BlogDetailPage({ params }) {
               <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight mb-4">
                 {post.title}
               </h1>
+
+              <div className="flex items-center gap-4 text-sm text-slate-500 mb-6">
+                <span className="flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4 text-orange-500" />
+                  {formatDate(post.date)}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-orange-500" />
+                  {post.readTime}
+                </span>
+              </div>
 
               <p className="text-lg md:text-xl text-slate-500 dark:text-slate-400 leading-relaxed mb-6">
                 {post.subtitle || post.excerpt}
@@ -169,12 +198,12 @@ export default async function BlogDetailPage({ params }) {
               </div>
             </div>
 
-            {/* 2. BLOG LAINNYA (BERDASARKAN TAGS) */}
+            {/* 2. BLOG LAINNYA */}
             {otherRandomBlogs.length > 0 && (
               <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight mb-5 flex items-center gap-2">
                   <LayoutGrid className="w-4 h-4 text-orange-500" />
-                  Blog Lainnya
+                  Blog Terkait
                 </h3>
                 <div className="space-y-5">
                   {otherRandomBlogs.map((item) => (
@@ -196,7 +225,8 @@ export default async function BlogDetailPage({ params }) {
                             {item.title}
                           </h5>
                           <div className="flex items-center gap-1 text-[10px] text-slate-400 mt-1 font-medium">
-                            <Calendar className="w-2.5 h-2.5" /> {item.date}
+                            <Calendar className="w-2.5 h-2.5" />{" "}
+                            {formatDate(item.date)}
                           </div>
                         </div>
                       </div>

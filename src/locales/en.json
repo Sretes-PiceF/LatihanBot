@@ -164,7 +164,7 @@
         "title": "Applicant Statistics",
         "processing": "In Progress",
         "hired": "Hired",
-        "quota": "Total Quota",
+        "quota": "Quota",
         "remaining": "{count} slots remaining",
         "full": "Quota Full"
       }

@@ -20,7 +20,7 @@ import {
 const ATTENDANCE_STATS = [
   { label: "Hadir", value: "18 Hari", icon: CheckCircle2, color: "text-green-600", bg: "bg-green-50" },
   { label: "Terlambat", value: "2 Hari", icon: AlertCircle, color: "text-orange-600", bg: "bg-orange-50" },
-  { label: "Total Jam", value: "144 Jam", icon: Timer, color: "text-blue-600", bg: "bg-blue-50" },
+  { label: "Jam", value: "144 Jam", icon: Timer, color: "text-blue-600", bg: "bg-blue-50" },
 ];
 
 const ATTENDANCE_HISTORY = [

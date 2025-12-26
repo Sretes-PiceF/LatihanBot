@@ -72,7 +72,7 @@ export default function RegisterOrganizationPage() {
         },
         body: JSON.stringify({ ...formData, type }),
       });
-      if (!res.ok) throw new Error("Gagal mendaftar");
+      if (!res.ok) throw new Error("Gagal mengajukan");
       router.push("/dashboard");
     } catch (err) {
       setError(err.message);

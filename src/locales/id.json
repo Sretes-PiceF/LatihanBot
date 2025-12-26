@@ -41,7 +41,7 @@
     },
     "features": {
       "section_title": "Platform Magang End-to-End",
-      "section_desc": "Kelola seluruh proses magang mulai dari lamaran, administrasi, hingga penilaian kinerja dalam satu dashboard terintegrasi.",
+      "section_desc": "Kelola seluruh proses magang mulai dari pengajun, administrasi, hingga penilaian kinerja dalam satu dashboard terintegrasi.",
       "items": {
         "admin": {
           "title": "Administrasi Fleksibel",
@@ -57,7 +57,7 @@
         },
         "award": {
           "title": "Sertifikat Digital Valid",
-          "desc": "Dapatkan bukti pengalaman magang resmi yang diakui industri untuk melamar magang di masa depan."
+          "desc": "Dapatkan bukti pengalaman magang resmi yang diakui industri untuk mengajukan magang di masa depan."
         }
       }
     },
@@ -72,11 +72,11 @@
         },
         "general": {
           "title": "Umum, Fresh Graduate & Career Switcher",
-          "desc": "Daftar tanpa sekolah. Cari pengalaman riil, bangun portofolio terverifikasi, dan dapatkan sertifikat untuk melamar magang."
+          "desc": "Ajukan tanpa sekolah. Cari pengalaman riil, bangun portofolio terverifikasi, dan dapatkan sertifikat untuk mengajukan magang."
         },
         "company": {
           "title": "Perusahaan & Industri",
-          "desc": "Satu pintu untuk merekrut talenta muda dari SMK, Kampus, maupun pelamar umum dengan sistem filter skill yang akurat."
+          "desc": "Satu pintu untuk merekrut kandidat muda dari SMK, Kampus, maupun kandidat umum dengan sistem filter skill yang akurat."
         }
       }
     },
@@ -93,7 +93,7 @@
         "desc": "Menyelesaikan Project: Redesign Landing Page dan mendapatkan sertifikat kompetensi.",
         "tag": "Jalur Mandiri / Umum"
       },
-      "view_more": "Lihat Selengkapnya"
+      "view_more": "Selengkapnya"
     },
     "cta_bottom": {
       "title": "Tingkatkan Karirmu Sekarang",
@@ -160,10 +160,10 @@
         "days_ago": "{count} hari yang lalu"
       },
       "stats": {
-        "title": "Statistik Pelamar",
+        "title": "Statistik Kandidat",
         "processing": "Sedang Proses",
         "hired": "Sudah Diterima",
-        "quota": "Total Kuota",
+        "quota": "Kuota",
         "remaining": "{count} kuota tersisa",
         "full": "Kuota Penuh"
       }
@@ -207,7 +207,7 @@
       "empty_related": "Belum ada lowongan serupa lainnya."
     },
     "messages": {
-      "apply_success": "Lamaran berhasil dikirim! Silakan cek status di dashboard Anda."
+      "apply_success": "Pengajuan berhasil dikirim! Silakan cek status di dashboard Anda."
     }
   }
 }

@@ -96,21 +96,21 @@ export default function PortofolioPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatsCard 
           icon={FolderGit2} 
-          label="Total Proyek" 
+          label="Proyek" 
           value={PORTFOLIO_ITEMS.length} 
           color="text-blue-600" 
           bg="bg-blue-50" 
         />
         <StatsCard 
           icon={Eye} 
-          label="Total Dilihat" 
+          label="Dilihat" 
           value="4.2k" 
           color="text-[#F04E30]" 
           bg="bg-orange-50" 
         />
         <StatsCard 
           icon={Star} 
-          label="Total Apresiasi" 
+          label="Apresiasi" 
           value="212" 
           color="text-amber-500" 
           bg="bg-amber-50" 

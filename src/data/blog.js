@@ -112,7 +112,7 @@ export const BLOG_POSTS = [
       ### Dokumen Penting
       Pastikan CV Anda mencantumkan link **GitHub** yang aktif. Startup ingin melihat bagaimana Anda menulis kode, bukan hanya daftar nilai di sekolah. Sertakan juga portfolio project meskipun itu hanya aplikasi sederhana seperti kalkulator atau landing page responsif.
 
-      Jangan pernah takut mengirim lamaran ke banyak tempat. Setiap interview adalah sarana latihan untuk memperkuat kepercayaan diri Anda di depan recruiter.
+      Jangan pernah takut mengirim pendaftaran ke banyak tempat. Setiap interview adalah sarana latihan untuk memperkuat kepercayaan diri Anda di depan recruiter.
     `,
   },
   {

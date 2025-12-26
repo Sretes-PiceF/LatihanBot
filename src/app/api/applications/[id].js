@@ -64,7 +64,7 @@ export default function handler(req, res) {
     }
 
     return res.status(200).json({
-      message: "Status Pendaftaran diperbarui",
+      message: "Status Pengajuan diperbarui",
       data: app,
     });
   }
@@ -77,7 +77,7 @@ export default function handler(req, res) {
     applications.splice(index, 1);
 
     return res.status(200).json({
-      message: "Pendaftaran dihapus",
+      message: "Pengajuan dihapus",
     });
   }
 

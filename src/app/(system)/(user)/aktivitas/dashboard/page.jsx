@@ -49,7 +49,7 @@ const activeInternship = {
 
 const statsData = [
   {
-    title: "Total Lamaran",
+    title: "Pengajuan Dikirim",
     value: "24",
     change: "+4 bulan ini",
     icon: FileText,
@@ -300,10 +300,10 @@ export default function UserDashboard() {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                  Aktivitas Lamaran
+                  Aktivitas Pengajuan
                 </h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Grafik performa lamaran & interview 6 bulan terakhir.
+                  Grafik performa pengajuan & interview 6 bulan terakhir.
                 </p>
               </div>
             </div>
@@ -356,7 +356,7 @@ export default function UserDashboard() {
                   <Area
                     type="monotone"
                     dataKey="applications"
-                    name="Lamaran"
+                    name="Pengajuan"
                     stroke="#F04E30"
                     strokeWidth={3}
                     fillOpacity={1}
@@ -381,12 +381,12 @@ export default function UserDashboard() {
             <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                  Riwayat Lamaran
+                  Riwayat Pengajuan
                 </h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400">Update status terakhir</p>
               </div>
               <Button variant="ghost" className="text-[#F04E30] hover:text-[#d64225] hover:bg-orange-50 dark:hover:bg-orange-900/20">
-                Lihat Semua <ArrowUpRight className="w-4 h-4 ml-1" />
+                 Semua <ArrowUpRight className="w-4 h-4 ml-1" />
               </Button>
             </div>
             <div className="overflow-x-auto">
@@ -457,7 +457,7 @@ export default function UserDashboard() {
                </div>
              </div>
              <div className="flex gap-2">
-                <Button variant="outline" className="flex-1 h-9 text-xs rounded-lg dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">Lihat Profil</Button>
+                <Button variant="outline" className="flex-1 h-9 text-xs rounded-lg dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"> Profil</Button>
                 <Button className="flex-1 h-9 text-xs rounded-lg bg-blue-600 hover:bg-blue-700 text-white">Chat Mentor</Button>
              </div>
           </div>
@@ -501,7 +501,7 @@ export default function UserDashboard() {
               ))}
             </div>
             <Button variant="ghost" className="w-full mt-4 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-[#F04E30] dark:hover:text-[#F04E30]">
-              Lihat Kalender Lengkap
+              Kalender Lengkap
             </Button>
           </div>
 

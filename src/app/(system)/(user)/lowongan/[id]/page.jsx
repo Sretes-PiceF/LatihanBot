@@ -7,6 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
   ArrowLeft,
   MapPin,
   CheckCircle2,
@@ -19,6 +26,7 @@ import {
   ScanLine,
   Laptop,
   Building,
+  Maximize2,
 } from "lucide-react";
 
 import { LoginDialog } from "@/components/LoginDialog";
@@ -37,6 +45,7 @@ export default function InternshipDetailPage({ params }) {
 
   const [isApplyOpen, setIsApplyOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [isQrOpen, setIsQrOpen] = useState(false); // State untuk maximize QR
 
   const handleApplyClick = () => {
     const userData = localStorage.getItem("session_user");
@@ -206,6 +215,44 @@ export default function InternshipDetailPage({ params }) {
         onSubmit={handleApplicationSuccess}
       />
 
+      {/* --- DIALOG UNTUK MAXIMIZE QR --- */}
+      <Dialog open={isQrOpen} onOpenChange={setIsQrOpen}>
+        <DialogContent className="sm:max-w-md flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-900 border-none">
+          <DialogHeader className="w-full text-center">
+            <DialogTitle className="text-xl font-bold dark:text-white">
+              Scan Lowongan
+            </DialogTitle>
+            <DialogDescription className="dark:text-slate-400">
+              Bagikan lowongan ini dengan memindai kode QR di bawah menggunakan
+              perangkat lain.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="mt-6 p-6 bg-white rounded-2xl shadow-inner border border-gray-100 flex items-center justify-center">
+            {currentUrl && (
+              <QRCode
+                value={currentUrl}
+                size={280}
+                style={{
+                  height: "auto",
+                  maxWidth: "100%",
+                  width: "100%",
+                }}
+                viewBox={`0 0 256 256`}
+              />
+            )}
+          </div>
+
+          <Button
+            className="mt-6 w-full rounded-xl bg-gray-100 text-gray-900 hover:bg-gray-200 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
+            variant="secondary"
+            onClick={() => setIsQrOpen(false)}
+          >
+            Tutup
+          </Button>
+        </DialogContent>
+      </Dialog>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           {/* --- KOLOM KIRI --- */}
@@ -271,13 +318,22 @@ export default function InternshipDetailPage({ params }) {
                       </div>
                     </div>
 
-                    <div className="hidden md:flex flex-col items-center justify-center p-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl shadow-sm flex-shrink-0 ml-2">
+                    {/* QR CLICKABLE WRAPPER */}
+                    <div
+                      onClick={() => setIsQrOpen(true)}
+                      className="hidden md:flex flex-col items-center justify-center p-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl shadow-sm flex-shrink-0 ml-2 cursor-pointer hover:border-orange-500 transition-all group relative"
+                    >
+                      {/* HOVER OVERLAY */}
+                      <div className="absolute inset-0 bg-orange-500/0 group-hover:bg-orange-500/5 rounded-xl transition-all flex items-center justify-center">
+                        <Maximize2 className="w-6 h-6 text-orange-500 opacity-0 group-hover:opacity-100 transition-all scale-75 group-hover:scale-100" />
+                      </div>
+
                       <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-slate-400 font-semibold mb-2">
                         <ScanLine className="w-3 h-3" />{" "}
                         <span>{t("internship_detail.header.scan_me")}</span>
                       </div>
                       {currentUrl && (
-                        <div className="p-1 bg-white rounded-md">
+                        <div className="p-1 bg-white rounded-md border border-gray-100">
                           <QRCode
                             value={currentUrl}
                             size={90}

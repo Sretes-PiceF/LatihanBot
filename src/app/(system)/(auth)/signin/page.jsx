@@ -206,7 +206,7 @@ function LoginForm() {
                 href="/signup"
                 className="font-bold text-[#F04E30] hover:underline"
               >
-                Daftar sekarang
+                Ajukan sekarang
               </Link>
             </p>
           </div>

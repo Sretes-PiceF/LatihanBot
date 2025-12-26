@@ -125,7 +125,7 @@ const ORG_MENUS = {
         items: [
           { title: "Dashboard", url: "/org/dashboard", icon: LayoutDashboard },
           { title: "Lowongan", url: "/org/lowongan", icon: Briefcase },
-          { title: "Seleksi Pelamar", url: "/org/pelamar", icon: UserCheck },
+          { title: "Seleksi Kandidat", url: "/org/pelamar", icon: UserCheck },
         ],
       },
       {

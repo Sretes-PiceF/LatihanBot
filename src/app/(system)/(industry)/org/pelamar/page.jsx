@@ -120,7 +120,7 @@ export default function DaftarPelamarCompact() {
               Daftar <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-yellow-500">Pengajuan</span>
             </h1>
             <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 font-medium">
-              Kelola dan review lamaran magang yang masuk ke organisasi
+              Kelola dan review pengajuanan magang yang masuk ke organisasi
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -128,7 +128,7 @@ export default function DaftarPelamarCompact() {
               <Download size={15} /> Export CSV
             </Button>
             <Button size="sm" className="rounded-xl bg-gradient-to-r from-orange-500 to-yellow-500 hover:opacity-90 text-white border-none shadow-md gap-2 font-bold h-9 px-4 text-xs">
-              <Search size={16} strokeWidth={3} /> Cari Pelamar
+              <Search size={16} strokeWidth={3} /> Cari Kandidat
             </Button>
           </div>
         </div>

@@ -175,10 +175,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                     <span className="flex items-center gap-1">
                       <MapPin className="w-4 h-4" /> {data.city}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Mail className="w-4 h-4" />{" "}
-                      {data.email?.replace(/(.{3}).+@/, "$1***@")}
-                    </span>
                   </div>
                 </div>
                 <div className="flex gap-2 pb-2">
@@ -430,7 +426,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 href="/anggota"
                 className="block text-center mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 text-xs font-bold text-gray-500 hover:text-orange-600 transition-colors"
               >
-                Lihat Semua Kandidat
+                Semua Kandidat
               </Link>
             </CardContent>
             <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-500"></div>

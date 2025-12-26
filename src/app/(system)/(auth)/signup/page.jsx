@@ -37,7 +37,7 @@ export default function RegisterPage() {
       setLoading(false);
 
       if (!res.ok) {
-        setError(data.message || "Gagal mendaftar. Silakan coba lagi.");
+        setError(data.message || "Gagal mengajukan. Silakan coba lagi.");
         return;
       }
 

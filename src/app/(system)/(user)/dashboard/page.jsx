@@ -28,7 +28,7 @@ import { Progress } from "@/components/ui/progress";
 
 const statsData = [
   {
-    title: "Total Lamaran",
+    title: "Pengajuan",
     value: "14",
     change: "+2 minggu ini",
     icon: FileText,
@@ -95,7 +95,7 @@ export default function SeekerDashboard() {
               Dashboard Member
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Kelola lamaran magang dan pantau progres karirmu
+              Kelola pengajuan magang dan pantau progres karirmu
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -202,14 +202,14 @@ export default function SeekerDashboard() {
             <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm">
               <div className="p-5 border-b border-slate-50 dark:border-slate-800 flex justify-between items-center">
                 <h3 className="font-semibold text-base">
-                  Status Lamaran Terakhir
+                  Status Pengajuan Terakhir
                 </h3>
                 <Button
                   variant="link"
                   size="sm"
                   className="text-[#F04E30] font-bold p-0"
                 >
-                  Lihat Semua
+                  Semua
                 </Button>
               </div>
               <div className="divide-y divide-slate-50 dark:divide-slate-800">

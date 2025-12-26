@@ -499,8 +499,8 @@ export default function SettingsPage() {
                 <div className="p-6 md:p-8 space-y-6">
                   {[
                     {
-                      title: "Status Lamaran",
-                      desc: "Beritahu saya ketika ada update status lamaran.",
+                      title: "Status Pengajuan",
+                      desc: "Beritahu saya ketika ada update status pengajuan.",
                     },
                     {
                       title: "Chat & Pesan",
