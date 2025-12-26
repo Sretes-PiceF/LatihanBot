@@ -47,7 +47,6 @@ export default function RootLayout({ children }) {
                 <main className="flex-grow">
                   {children}
                 </main>
-                <Footer />
               </div>
               
               {/* Meletakkan Cookie Banner agar melayang di atas segalanya */}

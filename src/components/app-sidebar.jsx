@@ -45,6 +45,7 @@ import {
   FileSignature,
   ClipboardCheck,
   Presentation,
+  InboxIcon,
 } from "lucide-react";
 
 import {
@@ -123,9 +124,9 @@ const ORG_MENUS = {
       {
         groupLabel: "Industri",
         items: [
-          { title: "Dashboard", url: "/org/dashboard", icon: LayoutDashboard },
-          { title: "Lowongan", url: "/org/lowongan", icon: Briefcase },
-          { title: "Seleksi Pelamar", url: "/org/pelamar", icon: UserCheck },
+          { title: "Dashboard", url: "/industri/dashboard", icon: LayoutDashboard },
+          { title: "Lowongan", url: "/industri/lowongan", icon: Briefcase },
+          { title: "Seleksi Pelamar", url: "/industri/pelamar", icon: UserCheck },
         ],
       },
       {
@@ -133,6 +134,13 @@ const ORG_MENUS = {
         items: [
           { title: "Kelola Tim", url: "/org/team", icon: ShieldCheck },
           { title: "Billing", url: "/org/billing", icon: CreditCard },
+        ],
+      },
+      {
+        groupLabel: "Aktivitas",
+        items: [
+          { title: "Pesan", url: "/pesan", icon: MessageSquare },
+          { title: "Kotak Masuk", url: "/kotak-masuk", icon: InboxIcon },
         ],
       },
     ],
@@ -222,9 +230,9 @@ const ORG_MENUS = {
       {
         groupLabel: "Organization",
         items: [
-          { title: "Dashboard", url: "/org/dashboard", icon: LayoutDashboard },
-          { title: "Program", url: "/org/programs", icon: Layers },
-          { title: "Anggota", url: "/org/members", icon: Users },
+          { title: "Dashboard", url: "/industri/dashboard", icon: LayoutDashboard },
+          { title: "Program", url: "/industri/programs", icon: Layers },
+          { title: "Anggota", url: "/industri/members", icon: Users },
         ],
       },
     ],
@@ -346,7 +354,7 @@ export function AppSidebar({
       setIsOrgMode(true);
       setActiveOrg(orgData);
       localStorage.setItem("maganghub_active_org", JSON.stringify(orgData));
-      router.push("/org/dashboard");
+      router.push("/industri/dashboard");
     } else if (mode === "global") {
       setIsOrgMode(false);
       router.push(`/${user?.role}/dashboard`);

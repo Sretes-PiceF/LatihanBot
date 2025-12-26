@@ -57,6 +57,12 @@ export default function PasangLowonganSingleForm() {
     const newList = formData[field].filter((_, i) => i !== index);
     setFormData({ ...formData, [field]: newList.length ? newList : [""] });
   };
+  const handleInputChange = (field, value) => {
+  setFormData(prev => ({
+    ...prev,
+    [field]: value
+  }));
+};
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#09090b] p-4 md:p-10 font-sans">
@@ -69,13 +75,13 @@ export default function PasangLowonganSingleForm() {
               Pasang <span className="text-orange-500">Lowongan</span>
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Satu formulir lengkap untuk mempublikasikan peluang magang Anda.
+              Isi formulir di bawah untuk memasang lowongan magang baru.
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" className="rounded-xl hidden sm:flex">Simpan Draft</Button>
-            <Button className="rounded-xl bg-gradient-to-r from-orange-500 to-yellow-500 hover:opacity-90 text-white border-none shadow-md gap-2 font-bold px-6">
-              <CheckCircle2 size={18} /> Publish Sekarang
+            <Button variant="outline" className="h-9 rounded-xl hidden sm:flex">Simpan Draft</Button>
+            <Button className="h-9 rounded-xl bg-gradient-to-r from-orange-500 to-yellow-500 hover:opacity-90 text-white border-none shadow-md gap-2 font-bold px-6">
+              <CheckCircle2 size={18} /> Publish
             </Button>
           </div>
         </div>
@@ -115,13 +121,77 @@ export default function PasangLowonganSingleForm() {
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Gaji Bulanan (IDR)</Label>
-                <div className="relative">
-                  <Wallet className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
-                  <Input type="number" placeholder="Contoh: 2000000" className="pl-9 rounded-xl bg-slate-50 dark:bg-slate-900/50" />
-                </div>
-              </div>
+      <div className="space-y-2">
+  <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">Informasi Gaji</Label>
+  <div className="flex flex-col gap-3">
+    {/* Pilihan Tipe Gaji */}
+    <Select 
+      value={formData.salary_type} 
+      onValueChange={(val) => handleInputChange('salary_type', val)}
+    >
+      <SelectTrigger className="h-10 px-3 text-sm bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:ring-2 focus:ring-orange-500/20">
+        <SelectValue placeholder="Pilih tipe gaji" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="unpaid">Tidak dibayar</SelectItem>
+        <SelectItem value="paid">Dibayar</SelectItem>
+      </SelectContent>
+    </Select>
+
+    {/* Input Nominal Muncul Hanya Jika Memilih 'Paid' */}
+  {formData.salary_type === "paid" && (
+  <div className="space-y-3 animate-in fade-in slide-in-from-top-1 duration-200">
+    {/* Input jumlah gaji */}
+    <div className="relative">
+      <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+        <Wallet className="text-slate-400" size={14} />
+        <span className="text-[10px] font-bold text-slate-400">IDR</span>
+      </div>
+      <Input
+        type="number"
+        placeholder="Contoh: 2000000"
+        className="pl-16 rounded-xl bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 focus-visible:ring-orange-500"
+        value={formData.salary_amount || ""}
+        onChange={(e) => handleInputChange("salary_amount", e.target.value)}
+      />
+    </div>
+
+    {/* Pilihan tampilkan / sembunyikan */}
+    <div className="flex items-center gap-4">
+      <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+        <input
+          type="radio"
+          name="salary_visibility"
+          value="show"
+          checked={formData.salary_visibility === "show"}
+          onChange={(e) => handleInputChange("salary_visibility", e.target.value)}
+        />
+        Tampilkan gaji
+      </label>
+
+      <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+        <input
+          type="radio"
+          name="salary_visibility"
+          value="hide"
+          checked={formData.salary_visibility === "hide"}
+          onChange={(e) => handleInputChange("salary_visibility", e.target.value)}
+        />
+        Jangan tampilkan gaji
+      </label>
+    </div>
+  </div>
+)}
+
+    
+    {/* Info Tambahan */}
+    {/* {formData.salary_type === 'unpaid' && (
+      <p className="text-[10px] text-slate-500 italic px-1">
+        * Lowongan akan ditandai sebagai magang sukarela.
+      </p>
+    )} */}
+  </div>
+</div>
             </div>
 
             <Separator className="bg-slate-100 dark:bg-slate-800" />
@@ -174,7 +244,7 @@ export default function PasangLowonganSingleForm() {
                       <Input 
                         value={val}
                         onChange={(e) => handleListChange(idx, e.target.value, 'benefits')}
-                        placeholder="Contoh: Makan siang gratis..."
+                        placeholder=""
                         className="rounded-xl bg-slate-50 dark:bg-slate-900/50"
                       />
                       <Button variant="ghost" size="icon" onClick={() => removeListItem(idx, 'benefits')} className="text-slate-400 hover:text-red-500">
@@ -269,11 +339,6 @@ export default function PasangLowonganSingleForm() {
         </p>
           </CardContent>
         </Card>
-
-        {/* Footer info */}
-        <p className="mt-6 text-center text-xs text-slate-400">
-          Dengan menekan tombol publish, Anda menyetujui <span className="underline cursor-pointer hover:text-orange-500">Syarat & Ketentuan</span> yang berlaku.
-        </p>
       </div>
     </div>
   );
