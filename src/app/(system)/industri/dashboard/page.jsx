@@ -75,7 +75,7 @@ export default function IndustryDashboard() {
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-yellow-500">Dashboard</span>
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Selamat datang kembali, Klinik Gigi Mahameru
+              Selamat datang kembali
             </p>
           </div>
           <div className="flex items-center gap-3">
