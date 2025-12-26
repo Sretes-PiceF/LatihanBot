@@ -248,7 +248,7 @@ const PERSONAL_MENU = [
     groupLabel: "Eksplorasi",
     items: [
       { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-      { title: "Cari Lowongan", url: "/lowongan", icon: Search },
+      { title: "Lowongan", url: "/lowongan", icon: Search },
       { title: "Tempat Magang", url: "/tempat-magang", icon: Building2 },
       {
         title: "Instansi Pendidikan",
@@ -429,7 +429,7 @@ export function AppSidebar({
               >
                 <div className="space-y-2">
                   <h3 className="px-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400">
-                    Workspace
+                    MEMBER
                   </h3>
 
                   {/* Switch to Global */}
@@ -481,7 +481,7 @@ export function AppSidebar({
                   </button>
 
                   <p className="mt-4 px-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400">
-                    Institusi Kamu
+                    ORGANISASI
                   </p>
                   <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
                     {user?.organizations?.map((org) => (
@@ -515,7 +515,7 @@ export function AppSidebar({
                     variant="ghost"
                     className="mt-3 w-full gap-2 rounded-xl border border-dashed text-xs text-gray-500 hover:bg-gray-50 dark:hover:bg-neutral-900"
                   >
-                    <Plus size={14} /> Daftar Institusi Baru
+                    <Plus size={14} /> Daftar Organisasi Baru
                   </Button>
                 </div>
               </PopoverContent>
