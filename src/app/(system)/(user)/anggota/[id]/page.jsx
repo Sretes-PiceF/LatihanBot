@@ -13,8 +13,9 @@ import {
   Clock,
   UserPlus,
   ArrowLeft,
-  MapPin, // Tambahkan jika perlu
-  Mail, // Tambahan icon untuk look resume
+  MapPin,
+  Mail,
+  Users, // Icon tambahan untuk card koneksi
 } from "lucide-react";
 
 // --- UI COMPONENTS ---
@@ -30,6 +31,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
   const [data, setData] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
+  const [connections, setConnections] = useState([]); // State baru untuk koneksi
   const [userBlogs, setUserBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -57,7 +59,10 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
           const allResult = await allRes.json();
 
           if (allResult.status === "success") {
-            const pool = allResult.data.filter(
+            const allUsers = allResult.data;
+
+            // --- LOGIKA TALENTA SERUPA ---
+            const pool = allUsers.filter(
               (u) =>
                 u.id !== currentUser.id &&
                 u.isPublic === true &&
@@ -86,6 +91,21 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
               .slice(0, 5);
 
             setSuggestions(finalSuggestions);
+
+            // --- LOGIKA KONEKSI (TAMBAHAN) ---
+            if (
+              currentUser.connectionList &&
+              currentUser.connectionList.length > 0
+            ) {
+              const matchedConnections = allUsers.filter((u) =>
+                currentUser.connectionList.includes(u.id)
+              );
+              // Acak dan ambil max 5
+              const finalConnections = matchedConnections
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 5);
+              setConnections(finalConnections);
+            }
           }
         }
       } catch (error) {
@@ -122,7 +142,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
       <div className="max-w-6xl mx-auto py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 px-4">
         {/* === LEFT COLUMN (MAIN - RESUME STYLE) === */}
         <div className="lg:col-span-8 space-y-4">
-          {/* Resume Header & Content Container */}
           <Card className="border-none shadow-sm overflow-hidden bg-white dark:bg-gray-900 pt-0 gap-0">
             <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0"></div>
             <div
@@ -138,7 +157,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
             </div>
 
             <div className="px-8 pb-10">
-              {/* Profile Intro Header */}
               <div className="relative md:flex-row gap-6 -mt-20 mb-8 items-end">
                 <Avatar className="w-32 h-32 border-4 border-white dark:border-gray-900 shadow-lg">
                   <AvatarImage src={data.avatar} className="object-cover" />
@@ -181,7 +199,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
               <Separator className="my-8" />
 
-              {/* 2. Professional Summary */}
               {data.about && (
                 <section className="mb-10">
                   <div className="flex items-center gap-2 mb-4">
@@ -196,7 +213,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 </section>
               )}
 
-              {/* 3. Experience (Timeline Look) */}
               {data.experience?.length > 0 && (
                 <section className="mb-10">
                   <div className="flex items-center gap-2 mb-6">
@@ -233,9 +249,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 </section>
               )}
 
-              {/* 4. Skills & Languages (Side by Side Grid) */}
-              <div className="grid grid-cols-1  gap-10 mb-10">
-                {/* Skills */}
+              <div className="grid grid-cols-1 gap-10 mb-10">
                 <section>
                   <div className="flex items-center gap-2 mb-4">
                     <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
@@ -255,7 +269,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   </div>
                 </section>
 
-                {/* Languages */}
                 <section>
                   <div className="flex items-center gap-2 mb-4">
                     <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
@@ -281,7 +294,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 </section>
               </div>
 
-              {/* 5. Education */}
               {data.education?.length > 0 && (
                 <section className="mb-10">
                   <div className="flex items-center gap-2 mb-6">
@@ -316,55 +328,65 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   </div>
                 </section>
               )}
-
-              {/* 6. Projects / Blogs */}
-              {userBlogs.length > 0 && (
-                <section>
-                  <div className="flex items-center gap-2 mb-6">
-                    <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
-                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
-                      Featured Articles
-                    </h2>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {userBlogs.slice(0, 4).map((post) => (
-                      <Link
-                        key={post.id}
-                        href={`/blog/${post.id}`}
-                        className="group p-4 rounded-xl border border-slate-100 dark:border-slate-800 hover:border-orange-500 transition-all"
-                      >
-                        <div className="flex items-start gap-4">
-                          <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0">
-                            <img
-                              src={post.image}
-                              className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"
-                              alt=""
-                            />
-                          </div>
-                          <div className="min-w-0">
-                            <h4 className="text-sm font-bold truncate group-hover:text-orange-600">
-                              {post.title}
-                            </h4>
-                            <p className="text-[10px] text-slate-400 mt-1 flex items-center gap-2">
-                              <Calendar className="w-3 h-3" /> {post.date}
-                            </p>
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </section>
-              )}
             </div>
           </Card>
         </div>
 
-        {/* === RIGHT COLUMN (SIDEBAR - TETAP SAMA) === */}
+        {/* === RIGHT COLUMN (SIDEBAR) === */}
         <div className="lg:col-span-4 space-y-3">
+          {/* --- CARD KONEKSI (PERSIS SEPERTI TALENTA SERUPA) --- */}
+          <Card className="border-none shadow-sm bg-white dark:bg-gray-900 overflow-hidden pb-0 pt-0">
+            <CardContent className="pt-6">
+              <h4 className="font-bold text-sm mb-4 text-gray-800 dark:text-gray-200 flex items-center gap-2">
+                <Users className="w-4 h-4 text-orange-600" />
+                Koneksi
+              </h4>
+
+              <div className="flex flex-col">
+                {connections.length > 0 ? (
+                  connections.map((person) => (
+                    <Link
+                      key={person.id}
+                      href={`/anggota/${person.id}`}
+                      className="group relative flex gap-3 items-start p-3 -mx-2 rounded-lg transition-all duration-200 hover:bg-orange-50 dark:hover:bg-orange-950/30 border-l-2 border-transparent hover:border-orange-500"
+                    >
+                      <Avatar className="w-12 h-12 flex-shrink-0 border border-gray-100 dark:border-gray-800">
+                        <AvatarImage
+                          src={person.avatar}
+                          className="object-cover"
+                        />
+                        <AvatarFallback className="bg-orange-100 text-orange-600 font-bold">
+                          {person.name.substring(0, 2).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+
+                      <div className="min-w-0 flex-1">
+                        <h5 className="text-sm font-bold text-gray-900 dark:text-gray-100 group-hover:text-orange-600 truncate">
+                          {person.name}
+                        </h5>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mt-0.5">
+                          {person.role_display || person.headline}
+                        </p>
+                      </div>
+                    </Link>
+                  ))
+                ) : (
+                  <div className="py-8 text-center">
+                    <p className="text-xs text-gray-400 italic">
+                      Belum memiliki koneksi publik.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+            <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-500"></div>
+          </Card>
+
+          {/* --- CARD TALENTA SERUPA --- */}
           <Card className="border-none shadow-sm bg-white dark:bg-gray-900 overflow-hidden pb-0 pt-0">
             <CardContent className="pt-6">
               <h4 className="font-bold text-sm mb-4 text-gray-800 dark:text-gray-200">
-                Talenta lain yang serupa
+                Kandidat lain yang serupa
               </h4>
 
               <div className="flex flex-col">

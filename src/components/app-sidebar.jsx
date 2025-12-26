@@ -248,7 +248,7 @@ const PERSONAL_MENU = [
     groupLabel: "Eksplorasi",
     items: [
       { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-      { title: "Cari Lowongan", url: "/lowongan", icon: Search },
+      { title: "Lowongan", url: "/lowongan", icon: Search },
       { title: "Tempat Magang", url: "/tempat-magang", icon: Building2 },
       {
         title: "Instansi Pendidikan",
