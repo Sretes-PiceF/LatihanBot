@@ -100,7 +100,7 @@ export default function IndustryDashboard() {
               </span>
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Selamat datang kembali, Klinik Gigi Mahameru
+              Selamat datang kembali
             </p>
           </div>
           <div className="flex items-center gap-3">

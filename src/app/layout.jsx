@@ -4,6 +4,7 @@ import ClientGate from "@/components/ClientGate";
 import Footer from "@/components/Footer";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import CookieBanner from "@/components/CookieBanner";
 
 export const metadata = {
   title: {
@@ -32,11 +33,27 @@ const geistMono = Geist_Mono({
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        <LanguageProvider>
-          <ClientGate>{children}</ClientGate>
-        </LanguageProvider>
+    <html lang="id" suppressHydrationWarning>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <LanguageProvider>
+            <ClientGate>
+              <div className="flex flex-col min-h-screen">
+                <main className="flex-grow">
+                  {children}
+                </main>
+              </div>
+              
+              {/* Meletakkan Cookie Banner agar melayang di atas segalanya */}
+              <CookieBanner />
+            </ClientGate>
+          </LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
