@@ -91,7 +91,7 @@ const APPLICANTS = [
     position: "Frontend Engineer Intern",
     dept: "Teknologi",
     date: "19 Okt 2023",
-    status: "Wawancara",
+    status: "Diterima",
     avatar: "https://i.pravatar.cc/150?u=michael",
     statusStyle: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 border-purple-200"
   }
@@ -103,6 +103,7 @@ const STATUS_FILTERS = [
   { label: "Review CV", count: 8, active: false, color: "bg-orange-400" },
   { label: "Wawancara", count: 15, active: false, color: "bg-purple-500" },
   { label: "Ditolak", count: 13, active: false, color: "bg-red-500" },
+  { label: "Diterima", count: 13, active: false, color: "bg-green-500" },
 ];
 
 export default function DaftarPelamarCompact() {
@@ -204,8 +205,8 @@ export default function DaftarPelamarCompact() {
             <TableHeader className="bg-slate-50/50 dark:bg-slate-900/40 font-bold">
               <TableRow className="hover:bg-transparent border-slate-100 dark:border-slate-800">
                 <TableHead className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Kandidat</TableHead>
-                <TableHead className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Target Posisi</TableHead>
-                <TableHead className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Tgl Masuk</TableHead>
+                <TableHead className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Lowongan</TableHead>
+                <TableHead className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Tgl Ajukan</TableHead>
                 <TableHead className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Status</TableHead>
                 <TableHead className="text-[10px] font-bold uppercase text-slate-400 tracking-wider text-right pr-6">Aksi</TableHead>
               </TableRow>
@@ -258,7 +259,7 @@ export default function DaftarPelamarCompact() {
                         <MoreVertical size={16} />
                       </Button>
                       <Button variant="secondary" size="sm" className="h-7 text-[10px] font-bold gap-1.5 rounded-lg bg-orange-50 dark:bg-orange-500/10 text-orange-600 hover:bg-orange-100 transition-all border border-orange-100 dark:border-orange-800 px-3">
-                        Profil <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
+                        Seleksi <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
                       </Button>
                     </div>
                   </TableCell>

@@ -124,7 +124,7 @@ const ORG_MENUS = {
         groupLabel: "Industri",
         items: [
           { title: "Dashboard", url: "/org/dashboard", icon: LayoutDashboard },
-          { title: "Lowongan Kerja", url: "/org/lowongan", icon: Briefcase },
+          { title: "Lowongan", url: "/org/lowongan", icon: Briefcase },
           { title: "Seleksi Pelamar", url: "/org/pelamar", icon: UserCheck },
         ],
       },
@@ -360,7 +360,7 @@ export function AppSidebar({
     font-medium transition-all duration-200 rounded-xl text-gray-600 dark:text-gray-400 
     hover:bg-orange-50 dark:hover:bg-neutral-900 hover:text-[#F04E30]
     data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#F04E30] data-[active=true]:to-[#F9A01B] 
-    data-[active=true]:text-white data-[active=true]:shadow-md data-[active=true]:shadow-orange-500/25 h-11 px-3
+    data-[active=true]:text-white data-[active=true]:shadow-md data-[active=true]:shadow-orange-500/25 h-9 px-3
   `;
 
   if (!isMounted || !user)
