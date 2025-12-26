@@ -130,7 +130,7 @@ export default function KelolaLowongan() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
              <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Daftar <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-yellow-500">Lowongan Kerja</span>
+              Daftar <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-yellow-500">Lowongan Magang</span>
             </h1>
             <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400 font-medium">
               Monitor performa dan publikasi lowongan magang organisasi Anda
@@ -323,7 +323,7 @@ export default function KelolaLowongan() {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-col">
-                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{item.quota} Slot</span>
+                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{item.quota} Kuota</span>
                       <span className="text-[9px] font-bold text-slate-400 uppercase flex items-center gap-1 mt-0.5">
                         <Users size={10} /> {item.type}
                       </span>
