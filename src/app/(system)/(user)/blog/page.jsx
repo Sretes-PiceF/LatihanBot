@@ -12,7 +12,11 @@ import {
   Loader2,
   Check,
   X,
+  Bookmark,
 } from "lucide-react";
+
+// --- IMPORT HOOK DATE FORMATTER ANDA ---
+import { useDateFormatter } from "@/utils/formatDate"; // Pastikan path ini benar
 
 // --- UI COMPONENTS ---
 import { Button } from "@/components/ui/button";
@@ -55,6 +59,9 @@ const MONTHS = [
 ];
 
 export default function BlogListPage() {
+  // --- INISIALISASI FORMATTER ANDA ---
+  const { formatDate } = useDateFormatter();
+
   // --- STATES ---
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -141,7 +148,7 @@ export default function BlogListPage() {
 
         {/* Toolbar: Search & Filters */}
         <div className="rounded-2xl mb-6 flex flex-col lg:flex-row gap-3 items-center">
-          <div className="relative w-full lg:flex-1">
+          <div className="relative w-full lg:w-[400px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <Input
               placeholder="Cari artikel berdasarkan judul atau konten..."
@@ -302,7 +309,7 @@ export default function BlogListPage() {
           </div>
         )}
 
-        {/* Blog Grid Content... (sisanya tetap sama) */}
+        {/* Blog Grid Content */}
         {loading ? (
           <div className="flex flex-col items-center justify-center py-32">
             <Loader2 className="w-12 h-12 text-orange-600 animate-spin mb-4" />
@@ -329,14 +336,11 @@ export default function BlogListPage() {
                     </Badge>
                   </div>
                   <CardHeader className="p-5 pb-2">
-                    <div className="flex items-center gap-4 text-[11px] text-gray-500 uppercase tracking-wider mb-2">
+                    <div className="flex items-center gap-4 text-[11px] text-gray-500 tracking-wider mb-2">
                       <span className="flex items-center gap-1 font-semibold">
                         <Calendar className="w-3 h-3 text-orange-600" />
-                        {new Date(post.date).toLocaleDateString("id-ID", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
+                        {/* --- MENGGUNAKAN FORMAT DATE ANDA --- */}
+                        {formatDate(post.date)}
                       </span>
                     </div>
                     <h3 className="text-lg font-bold text-gray-900 dark:text-white group-hover:text-orange-600 transition-colors line-clamp-2 leading-tight">
@@ -366,7 +370,7 @@ export default function BlogListPage() {
                       </div>
                     </div>
                     <div className="p-2 rounded-full bg-gray-50 dark:bg-slate-800 text-gray-400 group-hover:bg-orange-600 group-hover:text-white transition-all shadow-sm">
-                      <ArrowUpRight className="w-4 h-4" />
+                      <Bookmark className="w-4 h-4" />
                     </div>
                   </CardFooter>
                 </Card>

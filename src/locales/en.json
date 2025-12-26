@@ -12,6 +12,20 @@
       "masuk": "SIGN IN"
     }
   },
+  "formatdate": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    },
   "landingpage": {
     "hero": {
       "badge": "#1 Integrated & Trusted Internship Platform",
@@ -25,6 +39,7 @@
         "career_switcher": "Career Switcher"
       }
     },
+    
     "features": {
       "section_title": "End-to-End Internship Platform",
       "section_desc": "Manage the entire internship process from applications and administration to performance evaluation in one integrated dashboard.",
