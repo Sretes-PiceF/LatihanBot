@@ -270,6 +270,7 @@ const ORG_MENUS = {
 // 3. MENU PERSONAL (MEMBER BIASA)
 // ==========================================
 const PERSONAL_MENU = [
+  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   {
     groupLabel: "Member",
     items: [
@@ -282,7 +283,6 @@ const PERSONAL_MENU = [
   {
     groupLabel: "Eksplorasi",
     items: [
-      { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
       { title: "Lowongan", url: "/lowongan", icon: Search },
       { title: "Tempat Magang", url: "/tempat-magang", icon: Building2 },
       {
