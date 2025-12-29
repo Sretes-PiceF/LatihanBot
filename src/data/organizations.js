@@ -4,6 +4,7 @@ export const organizations = [
   {
     id: 1,
     user_id: 1, // Pemilik (HR Glints)
+    role: "OWNER",
     name: "Glints",
     type: "Perusahaan Teknologi",
     status: "Tempat Magang",
