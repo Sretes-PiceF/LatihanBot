@@ -269,8 +269,12 @@ const ORG_MENUS = {
 // ==========================================
 // 3. MENU PERSONAL (MEMBER BIASA)
 // ==========================================
+// PERBAIKAN: Struktur diubah agar selalu memiliki items []
 const PERSONAL_MENU = [
-  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+  {
+    groupLabel: "Utama",
+    items: [{ title: "Dashboard", url: "/dashboard", icon: LayoutDashboard }],
+  },
   {
     groupLabel: "Member",
     items: [
@@ -372,7 +376,7 @@ export function AppSidebar({
 
   const currentMenus = React.useMemo(() => {
     if (viewMode === "global") {
-      return GLOBAL_MENU[user?.role] || GLOBAL_MENU.support;
+      return GLOBAL_MENU[user?.role] || GLOBAL_MENU.support || [];
     }
 
     if (viewMode === "org" && activeOrg) {
@@ -561,7 +565,6 @@ export function AppSidebar({
                     ORGANISASI
                   </p>
 
-                  {/* LOGIKA FALLBACK DISINI */}
                   <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
                     {userOrganizations.length > 0
                       ? userOrganizations.map((org) => (
@@ -601,8 +604,7 @@ export function AppSidebar({
                             )}
                           </button>
                         ))
-                      : // --- BAGIAN FALLBACK (SESSION DATA) ---
-                        user?.organizations?.map((org) => (
+                      : user?.organizations?.map((org) => (
                           <button
                             key={org.id}
                             onClick={() => handleSwitchMode("org", org)}
@@ -646,13 +648,14 @@ export function AppSidebar({
 
       <SidebarContent className="bg-white dark:bg-black">
         <ScrollArea>
-          {currentMenus.map((group, idx) => (
+          {/* PERBAIKAN: Tambahkan optional chaining ?. agar lebih aman */}
+          {currentMenus?.map((group, idx) => (
             <SidebarGroup key={idx} className="py-2">
               <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase text-gray-400 dark:text-orange-400 group-data-[collapsible=icon]:hidden tracking-widest">
                 {group.groupLabel}
               </SidebarGroupLabel>
               <SidebarMenu>
-                {group.items.map((item) => (
+                {group.items?.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       asChild
