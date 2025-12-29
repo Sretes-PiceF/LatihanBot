@@ -72,6 +72,24 @@ import { Button } from "@/components/ui/button";
 // ==========================================
 // 1. MENU GLOBAL (ADMIN PLATFORM)
 // ==========================================
+const getInitial = (name) => {
+  if (!name) return "U"
+  return name.trim().charAt(0).toUpperCase()
+}
+const formatLabel = (text) => {
+  if (!text) return ""
+  return text
+    .toLowerCase()
+    .replace(/^\w/, (c) => c.toUpperCase())
+}
+const sentenceCase = (text) => {
+  if (!text) return ""
+  return text
+    .toLowerCase()
+    .replace(/^\w/, (char) => char.toUpperCase())
+}
+
+
 const GLOBAL_MENU = {
   admin: [
     {
@@ -390,144 +408,191 @@ export function AppSidebar({
         <SidebarMenu>
           <SidebarMenuItem>
             <Popover>
-              <PopoverTrigger asChild>
-                <SidebarMenuButton
-                  size="lg"
-                  className="group rounded-xl hover:bg-orange-50 dark:hover:bg-neutral-900 transition-all border dark:border-neutral-800"
-                >
-                  <div className="flex items-center gap-3 w-full">
-                    <div className="text-orange-600 dark:text-orange-400 shrink-0">
-                      {viewMode === "global" ? (
-                        <ShieldAlert size={20} />
-                      ) : viewMode === "org" ? (
-                        <Building2 size={20} />
-                      ) : (
-                        <Image
-                          src="/images/maganghublogo.png"
-                          width={40}
-                          height={40}
-                          alt="Logo"
-                        />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0 text-left group-data-[collapsible=icon]:hidden">
-                      <p className="truncate font-semibold text-sm text-gray-900 dark:text-white">
-                        {viewMode === "global"
-                          ? "Platform Control"
-                          : viewMode === "org"
-                          ? activeOrg?.name
-                          : user?.name || "User"}
-                      </p>
-                      <p className="truncate text-[10px] text-gray-400 dark:text-gray-500 tracking-widest">
-                        {viewMode === "global"
-                          ? user?.role
-                          : viewMode === "org"
-                          ? `${activeOrg?.type} • ${activeOrg?.role}`
-                          : user?.email || "Personal Member"}
-                      </p>
-                    </div>
-                    <ChevronsUpDown className="size-4 text-gray-400 group-data-[collapsible=icon]:hidden" />
-                  </div>
-                </SidebarMenuButton>
-              </PopoverTrigger>
-              <PopoverContent
-                side="right"
-                align="start"
-                className="w-80 p-4 ml-2 rounded-2xl border bg-white shadow-xl dark:bg-neutral-950 dark:border-neutral-800"
-              >
-                <div className="space-y-2">
-                  <h3 className="px-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400">
-                    MEMBER
-                  </h3>
+  <PopoverTrigger asChild>
+    <SidebarMenuButton
+      size="lg"
+      className="group rounded-xl border transition-all
+                 hover:bg-orange-50 dark:hover:bg-neutral-900
+                 dark:border-neutral-800"
+    >
+      <div className="flex w-full items-center gap-3">
+        {/* AVATAR */}
+        <div className="shrink-0">
+          {viewMode === "personal" && (
+            <div className="flex h-8 w-8 items-center justify-center
+                            rounded-full bg-gradient-to-br
+                            from-orange-500 to-orange-400
+                            text-sm font-semibold text-white shadow-sm">
+              {getInitial(user?.name)}
+            </div>
+          )}
 
-                  {/* Switch to Global */}
-                  {["admin", "support", "billing"].includes(user?.role) && (
-                    <button
-                      onClick={() => handleSwitchMode("global")}
-                      className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${
-                        viewMode === "global"
-                          ? "bg-orange-50 dark:bg-orange-950/30"
-                          : "hover:bg-gray-50 dark:hover:bg-neutral-900"
-                      }`}
-                    >
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 text-orange-600 dark:bg-orange-900/40">
-                        <Shield size={16} />
-                      </div>
-                      <div className="flex-1 text-left">
-                        <p className="text-sm font-semibold">Global Panel</p>
-                      </div>
-                      {viewMode === "global" && (
-                        <Check size={16} className="text-orange-500" />
-                      )}
-                    </button>
-                  )}
+          {viewMode === "org" && (
+             <div className="flex h-8 w-8 items-center justify-center
+                            rounded-full bg-gradient-to-br
+                            from-orange-500 to-orange-400
+                            text-sm font-semibold text-white shadow-sm">
+              {getInitial(activeOrg?.name)}
+            </div>
+          )}
 
-                  {/* Switch to Personal */}
-                  <button
-                    onClick={() => handleSwitchMode("personal")}
-                    className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${
-                      viewMode === "personal"
-                        ? "bg-orange-50 dark:bg-orange-950/30"
-                        : "hover:bg-gray-50 dark:hover:bg-neutral-900"
-                    }`}
-                  >
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-600 dark:bg-blue-900/40">
-                      <UserIcon size={16} />
-                    </div>
-                    <div className="flex-1 min-w-0 text-left">
-                      <p className="truncate text-sm font-medium">
-                        {user.name}
-                      </p>
-                      <p className="truncate text-[10px] text-gray-400">
-                        {user.email || "Personal Member"}
-                      </p>
-                    </div>
+          {viewMode === "global" && (
+            <div className="flex h-10 w-10 items-center justify-center
+                            rounded-full bg-orange-100 text-orange-600
+                            dark:bg-orange-900/40">
+              <ShieldAlert size={18} />
+            </div>
+          )}
+        </div>
 
-                    {viewMode === "personal" && (
-                      <Check size={16} className="text-orange-500" />
-                    )}
-                  </button>
+        {/* TEXT */}
+        <div className="flex-1 min-w-0 text-left group-data-[collapsible=icon]:hidden">
+          <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
+            {viewMode === "global"
+              ? "Platform control"
+              : viewMode === "org"
+              ? activeOrg?.name
+              : user?.name || "User"}
+          </p>
 
-                  <p className="mt-4 px-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400">
-                    ORGANISASI
-                  </p>
-                  <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
-                    {user?.organizations?.map((org) => (
-                      <button
-                        key={org.id}
-                        onClick={() => handleSwitchMode("org", org)}
-                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${
-                          viewMode === "org" && activeOrg?.id === org.id
-                            ? "bg-orange-50 dark:bg-orange-950/30"
-                            : "hover:bg-gray-50 dark:hover:bg-neutral-900"
-                        }`}
-                      >
-                        <div className="h-8 w-8 rounded-lg flex items-center justify-center bg-gray-100 text-gray-500 dark:bg-neutral-800">
-                          <Building size={16} />
-                        </div>
-                        <div className="flex-1 min-w-0 text-left">
-                          <p className="truncate text-sm font-medium">
-                            {org.name}
-                          </p>
-                          <p className="truncate text-[10px] text-gray-400 uppercase">
-                            {org.type} • {org.role}
-                          </p>
-                        </div>
-                        {viewMode === "org" && activeOrg?.id === org.id && (
-                          <Check size={16} className="text-orange-500" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                  <Button
-                    variant="ghost"
-                    className="mt-3 w-full gap-2 rounded-xl border border-dashed text-xs text-gray-500 hover:bg-gray-50 dark:hover:bg-neutral-900"
-                  >
-                    <Plus size={14} /> Daftar Organisasi Baru
-                  </Button>
-                </div>
-              </PopoverContent>
-            </Popover>
+        <p className="truncate text-[11px] text-gray-400 dark:text-gray-500 tracking-wide">
+  {viewMode === "global"
+    ? sentenceCase(user?.role)
+    : viewMode === "org"
+    ? `${sentenceCase(activeOrg?.type)} - ${sentenceCase(activeOrg?.role)}`
+    : user?.username || "luqmanhakim17"}
+</p>
+
+        </div>
+
+        <ChevronsUpDown className="size-4 text-gray-400 group-data-[collapsible=icon]:hidden" />
+      </div>
+    </SidebarMenuButton>
+  </PopoverTrigger>
+
+  {/* POPOVER CONTENT */}
+  <PopoverContent
+    side="right"
+    align="start"
+    className="ml-2 w-80 rounded-2xl border bg-white p-4 shadow-xl
+               dark:border-neutral-800 dark:bg-neutral-950"
+  >
+    <div className="space-y-2">
+      <h3 className="px-2 text-[11px] font-semibold tracking-wide text-gray-400">
+        Member
+      </h3>
+
+      {/* GLOBAL */}
+      {["admin", "support", "billing"].includes(user?.role) && (
+        <button
+          onClick={() => handleSwitchMode("global")}
+          className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 transition
+            ${
+              viewMode === "global"
+                ? "bg-orange-50 dark:bg-orange-950/30"
+                : "hover:bg-gray-50 dark:hover:bg-neutral-900"
+            }`}
+        >
+          <div className="flex h-8 w-8 items-center justify-center
+                          rounded-full bg-orange-100 text-orange-600
+                          dark:bg-orange-900/40">
+            <Shield size={16} />
+          </div>
+
+          <p className="flex-1 text-sm font-medium text-left">
+            Global panel
+          </p>
+
+          {viewMode === "global" && (
+            <Check size={16} className="text-orange-500" />
+          )}
+        </button>
+      )}
+
+      {/* PERSONAL */}
+      <button
+        onClick={() => handleSwitchMode("personal")}
+        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 transition
+          ${
+            viewMode === "personal"
+              ? "bg-orange-50 dark:bg-orange-950/30"
+              : "hover:bg-gray-50 dark:hover:bg-neutral-900"
+          }`}
+      >
+         <div className="flex h-8 w-8 items-center justify-center
+                            rounded-full bg-gradient-to-br
+                            from-orange-500 to-orange-400
+                            text-sm font-semibold text-white shadow-sm">
+              {getInitial(user?.name)}
+            </div>
+
+        <div className="flex-1 min-w-0 text-left">
+          <p className="truncate text-sm font-medium">
+            {user?.name}
+          </p>
+          <p className="truncate text-[11px] text-gray-400">
+            {user?.username || "luqmanhakim"}
+          </p>
+        </div>
+
+        {viewMode === "personal" && (
+          <Check size={16} className="text-orange-500" />
+        )}
+      </button>
+
+      {/* ORGANISASI */}
+      <p className="mt-4 px-2 text-[11px] font-semibold tracking-wide text-gray-400">
+        Organisasi
+      </p>
+
+      <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
+        {user?.organizations?.map((org) => (
+          <button
+            key={org.id}
+            onClick={() => handleSwitchMode("org", org)}
+            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 transition
+              ${
+                viewMode === "org" && activeOrg?.id === org.id
+                  ? "bg-orange-50 dark:bg-orange-950/30"
+                  : "hover:bg-gray-50 dark:hover:bg-neutral-900"
+              }`}
+          >
+              <div className="flex h-8 w-8 items-center justify-center
+                            rounded-full bg-gradient-to-br
+                            from-orange-500 to-orange-400
+                            text-sm font-semibold text-white shadow-sm">
+              {getInitial(org?.name)}
+            </div>
+
+            <div className="flex-1 min-w-0 text-left">
+              <p className="truncate text-sm font-medium">
+                {org.name}
+              </p>
+           <p className="truncate text-[11px] text-gray-400 tracking-wide">
+  {formatLabel(org.type)} - {formatLabel(org.role)}
+</p>
+
+            </div>
+
+            {viewMode === "org" && activeOrg?.id === org.id && (
+              <Check size={16} className="text-orange-500" />
+            )}
+          </button>
+        ))}
+      </div>
+
+      <Button
+        variant="ghost"
+        className="mt-3 w-full gap-2 rounded-xl border border-dashed
+                   text-xs text-gray-500 hover:bg-gray-50
+                   dark:hover:bg-neutral-900"
+      >
+        <Plus size={14} /> Tambah organisasi baru
+      </Button>
+    </div>
+  </PopoverContent>
+</Popover>
+
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
@@ -567,7 +632,7 @@ export function AppSidebar({
 
       <SidebarFooter className="border-t dark:border-neutral-800 p-4 bg-white dark:bg-black">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 dark:bg-neutral-800 shrink-0">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl shrink-0">
             <Image
               src="/images/maganghublogo.png"
               width={20}

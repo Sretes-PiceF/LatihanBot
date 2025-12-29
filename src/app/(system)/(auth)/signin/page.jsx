@@ -91,7 +91,7 @@ function LoginForm() {
       // err.errors berisi kumpulan error dari semua promise jika menggunakan Promise.any
       // Namun biasanya kita cukup menampilkan pesan umum
       setError(
-        "Email/Password salah atau server sedang tidak dapat dijangkau."
+        "Email atau password salah."
       );
       console.error("Login All Failed:", err);
     }
