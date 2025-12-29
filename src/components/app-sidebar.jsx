@@ -531,7 +531,7 @@ export function AppSidebar({
             {user?.name}
           </p>
           <p className="truncate text-[11px] text-gray-400">
-            {user?.username || "luqmanhakim"}
+            {user?.username || "luqmanhakim17"}
           </p>
         </div>
 
