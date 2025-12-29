@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react"; // Tambahkan ini
 import Link from "next/link";
 import {
   Calendar,
@@ -29,6 +30,9 @@ export default function BlogDetailPage() {
   const rawSlug = params.slug; // Ambil slug asli dari URL
   const { formatDate } = useDateFormatter();
 
+  // --- STATE UNTUK MENAMPUNG DATA PENULIS ---
+  const [authorData, setAuthorData] = useState(null);
+
   // --- HELPER: MENGUBAH TITLE MENJADI SLUG SECARA OTOMATIS ---
   const slugify = (text) => {
     if (!text) return "";
@@ -46,6 +50,20 @@ export default function BlogDetailPage() {
 
   // 1. CARI DATA BERDASARKAN JUDUL YANG DI-SLUGIFY
   const post = BLOG_POSTS.find((p) => slugify(p.title) === slug);
+
+  // --- FETCH DATA PENULIS BERDASARKAN authorId ---
+  useEffect(() => {
+    if (post?.authorId) {
+      fetch(`/api/users/${post.authorId}`)
+        .then((res) => res.json())
+        .then((result) => {
+          if (result.status === "success") {
+            setAuthorData(result.data);
+          }
+        })
+        .catch((err) => console.error("Gagal mengambil data penulis:", err));
+    }
+  }, [post?.authorId]);
 
   if (!post) {
     notFound();
@@ -175,34 +193,34 @@ export default function BlogDetailPage() {
 
           {/* ================= RIGHT SIDEBAR ================= */}
           <aside className="lg:col-span-4 space-y-8">
-            {/* 1. AUTHOR CARD */}
+            {/* 1. AUTHOR CARD - SEKARANG MENGAMBIL DARI authorData */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
               <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">
                 Penulis
               </h3>
               <div className="flex flex-col items-center text-center">
                 <Avatar className="h-24 w-24 mb-4 ring-4 ring-orange-500/10 shadow-lg">
-                  {/* TAMBAHKAN ?. DISINI */}
                   <AvatarImage
-                    src={post.author?.avatar}
+                    src={authorData?.avatar}
                     className="object-cover"
                   />
                   <AvatarFallback>
-                    {/* TAMBAHKAN ?. DISINI */}
-                    {post.author?.name?.substring(0, 2).toUpperCase() || "??"}
+                    {authorData?.name?.substring(0, 2).toUpperCase() || "..."}
                   </AvatarFallback>
                 </Avatar>
-                {/* TAMBAHKAN ?. DISINI */}
                 <h4 className="text-xl font-bold text-slate-900 dark:text-white">
-                  {post.author?.name}
+                  {authorData?.name || "Memuat..."}
                 </h4>
                 <p className="text-sm text-orange-600 dark:text-orange-400 font-bold mb-4 uppercase tracking-tight">
-                  {post.author?.role}
+                  {authorData?.role_display || authorData?.headline || "..."}
                 </p>
                 <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-6 italic">
-                  "{post.author?.bio}"
+                  "{authorData?.about || authorData?.bio || "..."}"
                 </p>
-                <Link href={`/anggota/${post.authorId}`} className="w-full">
+                <Link
+                  href={`/anggota/${authorData?.id || post.authorId}`}
+                  className="w-full"
+                >
                   <Button className="w-full bg-slate-900 dark:bg-slate-800 hover:bg-orange-600 dark:hover:bg-orange-600 text-white font-bold gap-2 transition-all">
                     <User className="w-4 h-4" /> Lihat Profil
                   </Button>

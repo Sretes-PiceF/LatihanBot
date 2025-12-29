@@ -62,7 +62,7 @@ export async function GET(request) {
               avatar: author.avatar,
               role: author.role_display || author.headline,
             }
-          : { name: "Orange Member", avatar: null, role: "Contributor" },
+          : { name: "Unknown", avatar: null, role: "Unknown" },
       };
     });
 

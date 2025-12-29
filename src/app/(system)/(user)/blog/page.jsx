@@ -173,16 +173,13 @@ export default function BlogListPage() {
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
-                  className="w-full sm:w-auto sm:min-w-[180px] h-11 bg-white dark:bg-slate-900 border-none shadow-sm px-3 justify-between font-medium"
+                  className="w-full sm:w-auto sm:min-w-[180px] h-9 bg-white dark:bg-slate-900 border-none shadow-sm px-3 justify-between font-medium"
                 >
                   <div className="flex items-center overflow-hidden">
                     <Tag className="w-4 h-4 mr-2 text-orange-600 shrink-0" />
-                    <span className="truncate text-sm">
-                      {selectedCategories.length === 0
-                        ? "Semua Kategori"
-                        : selectedCategories.join(", ")}
-                    </span>
+                    <span className="truncate text-sm">Kategori</span>
                   </div>
+                  {/* HANYA TAMPILKAN ANGKA DI SINI */}
                   {selectedCategories.length > 0 && (
                     <Badge
                       variant="secondary"
@@ -290,7 +287,6 @@ export default function BlogListPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {posts.map((post) => (
               <Link
-                // --- DIUBAH DARI post.id MENJADI SLUGIFY(post.title) ---
                 href={`/blog/${slugify(post.title)}`}
                 key={post.id}
                 className="group block h-full"
@@ -326,7 +322,10 @@ export default function BlogListPage() {
                   <CardFooter className="p-5 pt-4 border-t border-gray-50 dark:border-slate-800 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Avatar className="h-8 w-8 border border-gray-100 dark:border-gray-800">
-                        <AvatarImage src={post.author?.avatar} />
+                        <AvatarImage
+                          src={post.author?.avatar}
+                          className="object-cover"
+                        />
                         <AvatarFallback className="bg-orange-100 text-orange-600 text-[10px] font-bold">
                           {post.author?.name?.substring(0, 2).toUpperCase()}
                         </AvatarFallback>

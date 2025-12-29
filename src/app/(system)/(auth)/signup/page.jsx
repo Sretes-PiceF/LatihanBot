@@ -49,13 +49,13 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-[#f8f9fa] p-4 font-sans selection:bg-[#F04E30] selection:text-white">
+    <div className="flex min-h-screen w-full items-center justify-center bg-[#f8f9fa] dark:bg-slate-950 p-4 font-sans selection:bg-[#F04E30] selection:text-white transition-colors duration-300">
       <div className="w-full max-w-[450px] space-y-6">
         {/* Logo / Brand Name */}
         <Link href="/" className="flex justify-center">
           <div className="flex items-center justify-center mb-4 space-x-3">
             <Image
-              src="/images/maganghub.png"
+              src="/images/maganghublogo.png"
               alt="MagangHub Logo"
               width={48}
               height={48}
@@ -68,27 +68,26 @@ export default function RegisterPage() {
         </Link>
 
         {/* Card Container */}
-        <div className="bg-white p-8 md:p-10 rounded-[24px] shadow-xl shadow-gray-200/50 border border-gray-100 animate-in fade-in zoom-in-95 duration-500">
-          <h1 className="text-2xl font-bold text-gray-900 text-center mb-8">
+        <div className="bg-white dark:bg-slate-900 p-8 md:p-10 rounded-[24px] shadow-xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-500">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-8">
             Buat akun baru
           </h1>
 
           {/* Google Register Button */}
-          <Button
+          <button
             type="button"
-            variant="outline"
-            className="w-full h-12 text-sm font-medium flex items-center justify-center gap-3 border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+            className="w-full h-12 text-sm font-medium flex items-center justify-center gap-3 border border-gray-200 dark:border-slate-700 rounded-xl bg-transparent hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors text-gray-600 dark:text-slate-300"
           >
             <FcGoogle className="text-xl" />
-            <span className="text-gray-600">Daftar dengan Google</span>
-          </Button>
+            <span>Daftar dengan Google</span>
+          </button>
 
           {/* Separator */}
           <div className="relative my-8 text-center">
             <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-gray-100"></span>
+              <span className="w-full border-t border-gray-100 dark:border-slate-800"></span>
             </div>
-            <span className="relative bg-white px-4 text-xs font-medium text-gray-400 uppercase tracking-widest">
+            <span className="relative bg-white dark:bg-slate-900 px-4 text-xs font-medium text-gray-400 dark:text-slate-500 uppercase tracking-widest">
               Atau
             </span>
           </div>
@@ -96,13 +95,13 @@ export default function RegisterPage() {
           <form className="space-y-5" onSubmit={handleRegister}>
             {/* Name Field */}
             <div className="space-y-2">
-              <label className="text-sm font-bold text-gray-700 ml-1">
+              <label className="text-sm font-bold text-gray-700 dark:text-slate-300 ml-1">
                 Nama Lengkap
               </label>
               <Input
                 type="text"
                 placeholder="Masukkan nama lengkap"
-                className="h-12 bg-gray-50/50 border-gray-200 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] transition-all"
+                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] dark:text-white transition-all"
                 onChange={(e) => setName(e.target.value)}
                 required
               />
@@ -110,13 +109,13 @@ export default function RegisterPage() {
 
             {/* Email Field */}
             <div className="space-y-2">
-              <label className="text-sm font-bold text-gray-700 ml-1">
+              <label className="text-sm font-bold text-gray-700 dark:text-slate-300 ml-1">
                 Email
               </label>
               <Input
                 type="email"
                 placeholder="email@example.com"
-                className="h-12 bg-gray-50/50 border-gray-200 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] transition-all"
+                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] dark:text-white transition-all"
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
@@ -124,27 +123,27 @@ export default function RegisterPage() {
 
             {/* Password Field */}
             <div className="space-y-2">
-              <label className="text-sm font-bold text-gray-700 ml-1">
+              <label className="text-sm font-bold text-gray-700 dark:text-slate-300 ml-1">
                 Password
               </label>
               <Input
                 type="password"
                 placeholder="Buat password"
-                className="h-12 bg-gray-50/50 border-gray-200 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] transition-all"
+                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] dark:text-white transition-all"
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
             </div>
 
             {error && (
-              <p className="text-red-500 text-xs font-medium text-center bg-red-50 py-2 rounded-lg border border-red-100">
+              <p className="text-red-500 dark:text-red-400 text-xs font-medium text-center bg-red-50 dark:bg-red-900/20 py-2 rounded-lg border border-red-100 dark:border-red-900/30">
                 {error}
               </p>
             )}
 
             {/* Submit Button */}
             <Button
-              className="w-full h-12 text-base font-bold text-white rounded-xl bg-linear-to-r from-[#F04E30] to-[#F9A01B] hover:opacity-90 transition-opacity mt-2 flex items-center justify-center gap-2 shadow-lg shadow-orange-200"
+              className="w-full h-12 text-base font-bold text-white rounded-xl bg-linear-to-r from-[#F04E30] to-[#F9A01B] hover:opacity-90 transition-opacity mt-2 flex items-center justify-center gap-2 shadow-lg shadow-orange-200 dark:shadow-none"
               disabled={loading}
               type="submit"
             >
@@ -160,7 +159,7 @@ export default function RegisterPage() {
 
           {/* Footer Card */}
           <div className="mt-8 text-center">
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-500 dark:text-slate-400">
               Sudah punya akun?{" "}
               <Link
                 href="/signin"

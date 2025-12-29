@@ -85,10 +85,31 @@ export default function ClientGate({ children }) {
     router.push("/signin");
   };
 
+  // --- PERBAIKAN TOGGLE TEMA DENGAN LOCAL STORAGE ---
   const toggleTheme = () => {
-    setIsDarkMode(!isDarkMode);
-    document.documentElement.classList.toggle("dark");
+    const newMode = !isDarkMode;
+    setIsDarkMode(newMode);
+    if (newMode) {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+    }
   };
+
+  // Inisialisasi Tema saat pertama kali load
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "dark") {
+      setIsDarkMode(true);
+      document.documentElement.classList.add("dark");
+    } else {
+      setIsDarkMode(false);
+      document.documentElement.classList.remove("dark");
+    }
+  }, []);
+  // ------------------------------------------------
 
   const handleManageOrg = () => {
     const orgs = user?.organizations || [];
@@ -178,9 +199,6 @@ export default function ClientGate({ children }) {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>
                   <p className="font-bold">{displayUser?.name}</p>
-                  {/* <p className="text-xs text-muted-foreground">
-                    {displayUser?.email}
-                  </p> */}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
