@@ -27,16 +27,19 @@ import {
   Laptop,
   Building,
   Maximize2,
+  X, // Tambahkan X untuk close
+  ChevronLeft, // Untuk icon panah
+  ChevronRight,
 } from "lucide-react";
 
 import { LoginDialog } from "@/components/LoginDialog";
 import { ApplicationDialog } from "@/components/ApplicationDialog";
 import { cn } from "@/lib/utils";
-import { useLang } from "@/components/LanguageProvider"; // Import provider bahasa
+import { useLang } from "@/components/LanguageProvider";
 
 export default function InternshipDetailPage({ params }) {
   const { id } = use(params);
-  const { t, locale } = useLang(); // Ambil fungsi t dan locale aktif
+  const { t, locale } = useLang();
 
   const [job, setJob] = useState(null);
   const [relatedJobs, setRelatedJobs] = useState([]);
@@ -45,7 +48,19 @@ export default function InternshipDetailPage({ params }) {
 
   const [isApplyOpen, setIsApplyOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const [isQrOpen, setIsQrOpen] = useState(false); // State untuk maximize QR
+  const [isQrOpen, setIsQrOpen] = useState(false);
+
+  // LOGIKA BODY LOCK (Agar background tidak bisa di-scroll saat gallery terbuka)
+  useEffect(() => {
+    if (isQrOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [isQrOpen]);
 
   const handleApplyClick = () => {
     const userData = localStorage.getItem("session_user");
@@ -165,7 +180,6 @@ export default function InternshipDetailPage({ params }) {
 
   const getTimeAgo = (dateString) => {
     if (!dateString) return "";
-    // Sesuaikan locale format tanggal secara otomatis
     return new Date(dateString).toLocaleDateString(
       locale === "id" ? "id-ID" : "en-US",
       {
@@ -215,43 +229,49 @@ export default function InternshipDetailPage({ params }) {
         onSubmit={handleApplicationSuccess}
       />
 
-      {/* --- DIALOG UNTUK MAXIMIZE QR --- */}
-      <Dialog open={isQrOpen} onOpenChange={setIsQrOpen}>
-        <DialogContent className="sm:max-w-md flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-900 border-none">
-          <DialogHeader className="w-full text-center">
-            <DialogTitle className="text-xl font-bold dark:text-white">
-              Scan Lowongan
-            </DialogTitle>
-            <DialogDescription className="dark:text-slate-400">
-              Bagikan lowongan ini dengan memindai kode QR di bawah menggunakan
-              perangkat lain.
-            </DialogDescription>
-          </DialogHeader>
+      {/* --- REPLACEMENT: FULLSCREEN QR GALLERY OVERLAY (Identik dengan Gambar) --- */}
+      {isQrOpen && (
+        <div className="fixed inset-0 z-[100] bg-[#0a0a0a] flex flex-col items-center justify-center select-none animate-in fade-in duration-200">
+          {/* Header Area */}
+          <div className="absolute top-0 left-0 right-0 p-6 flex justify-between items-start pointer-events-none">
+            <div className="text-white">
+              <h2 className="text-lg font-bold leading-tight">{job.title}</h2>
+            </div>
 
-          <div className="mt-6 p-6 bg-white rounded-2xl shadow-inner border border-gray-100 flex items-center justify-center">
-            {currentUrl && (
-              <QRCode
-                value={currentUrl}
-                size={280}
-                style={{
-                  height: "auto",
-                  maxWidth: "100%",
-                  width: "100%",
-                }}
-                viewBox={`0 0 256 256`}
-              />
-            )}
+            {/* Close Button - Pojok Kanan Atas */}
+            <button
+              onClick={() => setIsQrOpen(false)}
+              className="pointer-events-auto p-2 text-white/70 hover:text-white transition-colors"
+            >
+              <X className="w-8 h-8" />
+            </button>
           </div>
 
-          <Button
-            className="mt-6 w-full rounded-xl bg-gray-100 text-gray-900 hover:bg-gray-200 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
-            variant="secondary"
-            onClick={() => setIsQrOpen(false)}
-          >
-            Tutup
-          </Button>
-        </DialogContent>
-      </Dialog>
+          {/* Kontainer Utama (QR Code) */}
+          <div className="relative group px-4">
+            <div className="bg-white p-10  rounded shadow-2xl transform transition-all duration-300 scale-100">
+              {currentUrl && (
+                <QRCode
+                  value={currentUrl}
+                  size={500}
+                  style={{
+                    height: "auto",
+                    maxWidth: "100%",
+                    width: "100%",
+                  }}
+                  viewBox={`0 0 256 256`}
+                />
+              )}
+            </div>
+            {/* Label bawah kecil */}
+            <div className="absolute -bottom-10 left-0 right-0 text-center">
+              <p className="text-gray-500 text-xs tracking-widest uppercase">
+                {t("internship_detail.header.scan_me")}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
@@ -323,7 +343,6 @@ export default function InternshipDetailPage({ params }) {
                       onClick={() => setIsQrOpen(true)}
                       className="hidden md:flex flex-col items-center justify-center p-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl shadow-sm flex-shrink-0 ml-2 cursor-pointer hover:border-orange-500 transition-all group relative"
                     >
-                      {/* HOVER OVERLAY */}
                       <div className="absolute inset-0 bg-orange-500/0 group-hover:bg-orange-500/5 rounded-xl transition-all flex items-center justify-center">
                         <Maximize2 className="w-6 h-6 text-orange-500 opacity-0 group-hover:opacity-100 transition-all scale-75 group-hover:scale-100" />
                       </div>
@@ -381,6 +400,7 @@ export default function InternshipDetailPage({ params }) {
                   </div>
                 </div>
 
+                {/* Konten sisa halaman (Sama seperti kode asli kamu) */}
                 <div className="p-6 md:p-8 space-y-8">
                   <section>
                     <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3 border-l-4 border-orange-500 pl-3">
@@ -661,7 +681,7 @@ export default function InternshipDetailPage({ params }) {
         </div>
       </div>
 
-      {/* --- STICKY BOTTOM BAR (Mobile Only) --- */}
+      {/* --- STICKY BOTTOM BAR --- */}
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-white dark:bg-slate-900 border-t border-gray-200 dark:border-slate-800 md:hidden z-50 flex items-center gap-3 shadow-[0_-4px_10px_-1px_rgba(0,0,0,0.1)] transition-colors">
         <Button
           variant="outline"

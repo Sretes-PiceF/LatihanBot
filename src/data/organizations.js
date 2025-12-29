@@ -1,9 +1,9 @@
 // data/organizations.js
 
 export const organizations = [
-  // ... (Data ID 1-37 yang sudah ada sebelumnya tetap ada di sini) ...
   {
     id: 1,
+    user_id: 1, // Pemilik (HR Glints)
     name: "Glints",
     type: "Perusahaan Teknologi",
     status: "Tempat Magang",
@@ -29,6 +29,7 @@ export const organizations = [
   },
   {
     id: 2,
+    user_id: 2, // Pemilik (HR Tokopedia)
     name: "Tokopedia",
     type: "Perusahaan E-Commerce",
     status: "Tempat Magang",
@@ -54,6 +55,7 @@ export const organizations = [
   },
   {
     id: 3,
+    user_id: 3, // Pemilik (HR Gojek)
     name: "Gojek",
     type: "Perusahaan Teknologi (Superapp)",
     status: "Tempat Magang",
@@ -79,6 +81,7 @@ export const organizations = [
   },
   {
     id: 4,
+    user_id: 4,
     name: "Ruangguru",
     type: "Perusahaan EdTech",
     status: "Pendidikan",
@@ -104,6 +107,7 @@ export const organizations = [
   },
   {
     id: 5,
+    user_id: 5,
     name: "Bukalapak",
     type: "Perusahaan E-Commerce",
     status: "Tempat Magang",
@@ -127,6 +131,7 @@ export const organizations = [
   },
   {
     id: 6,
+    user_id: 1, // Bisa dimiliki user yang sama (Multi-org)
     name: "AWS Indonesia",
     type: "Perusahaan Teknologi (Cloud)",
     status: "Tempat Magang",
@@ -149,8 +154,10 @@ export const organizations = [
     total_submissions: 5,
     internship_policies: ["Hybrid", "Onsite"],
   },
+  // ... (Data 7 - 37 mengikuti pola yang sama, user_id: 1 sampai 5)
   {
     id: 7,
+    user_id: 2,
     name: "Indosat Ooredoo",
     type: "Perusahaan Telekomunikasi",
     status: "Tempat Magang",
@@ -175,6 +182,7 @@ export const organizations = [
   },
   {
     id: 8,
+    user_id: 3,
     name: "Telkom Indonesia",
     type: "BUMN (Telekomunikasi)",
     status: "Tempat Magang",
@@ -199,6 +207,7 @@ export const organizations = [
   },
   {
     id: 9,
+    user_id: 4,
     name: "Agate Studio",
     type: "Perusahaan Game Developer",
     status: "Tempat Magang",
@@ -222,6 +231,7 @@ export const organizations = [
   },
   {
     id: 10,
+    user_id: 5,
     name: "Dicoding Indonesia",
     type: "Institusi Pendidikan & Tech",
     status: "Pendidikan",
@@ -246,6 +256,7 @@ export const organizations = [
   },
   {
     id: 11,
+    user_id: 1,
     name: "Traveloka",
     type: "Perusahaan Teknologi (OTA)",
     status: "Tempat Magang",
@@ -270,6 +281,7 @@ export const organizations = [
   },
   {
     id: 12,
+    user_id: 2,
     name: "Flip",
     type: "Perusahaan Fintech",
     status: "Tempat Magang",
@@ -280,12 +292,7 @@ export const organizations = [
     email: "hello@flip.id",
     phone: "+62 21 3000 0000",
     website: "https://career.flip.id",
-    addresses: [
-      {
-        label: "Head Office",
-        detail: "Blok M, Jakarta Selatan",
-      },
-    ],
+    addresses: [{ label: "Head Office", detail: "Blok M, Jakarta Selatan" }],
     gallery: [],
     total_alumni: 90,
     total_active_interns: 10,
@@ -294,6 +301,7 @@ export const organizations = [
   },
   {
     id: 13,
+    user_id: 3,
     name: "BCA",
     type: "Perusahaan Perbankan",
     status: "Tempat Magang",
@@ -318,6 +326,7 @@ export const organizations = [
   },
   {
     id: 14,
+    user_id: 4,
     name: "Shopee",
     type: "Perusahaan E-Commerce",
     status: "Tempat Magang",
@@ -342,6 +351,7 @@ export const organizations = [
   },
   {
     id: 15,
+    user_id: 5,
     name: "Tiket.com",
     type: "Perusahaan Teknologi (OTA)",
     status: "Tempat Magang",
@@ -352,10 +362,7 @@ export const organizations = [
     phone: "+62 21 2970 7600",
     website: "https://www.tiket.com/careers",
     addresses: [
-      {
-        label: "Tiket.com HQ",
-        detail: "Grha Niaga Thamrin, Jakarta Pusat",
-      },
+      { label: "Tiket.com HQ", detail: "Grha Niaga Thamrin, Jakarta Pusat" },
     ],
     gallery: [],
     total_alumni: 250,
@@ -365,6 +372,7 @@ export const organizations = [
   },
   {
     id: 16,
+    user_id: 1,
     name: "KG Media",
     type: "Perusahaan Media",
     status: "Tempat Magang",
@@ -389,6 +397,7 @@ export const organizations = [
   },
   {
     id: 17,
+    user_id: 2,
     name: "Sociolla",
     type: "Perusahaan E-Commerce (Beauty)",
     status: "Tempat Magang",
@@ -400,10 +409,7 @@ export const organizations = [
     phone: "+62 21 583 0000",
     website: "https://www.sociolla.com",
     addresses: [
-      {
-        label: "Head Office",
-        detail: "Lippo St. Moritz Tower, Jakarta Barat",
-      },
+      { label: "Head Office", detail: "Lippo St. Moritz Tower, Jakarta Barat" },
     ],
     gallery: [],
     total_alumni: 150,
@@ -413,6 +419,7 @@ export const organizations = [
   },
   {
     id: 18,
+    user_id: 3,
     name: "Vidio",
     type: "Perusahaan Media (Streaming)",
     status: "Tempat Magang",
@@ -437,6 +444,7 @@ export const organizations = [
   },
   {
     id: 19,
+    user_id: 4,
     name: "Blibli",
     type: "Perusahaan E-Commerce",
     status: "Tempat Magang",
@@ -448,10 +456,7 @@ export const organizations = [
     phone: "+62 21 2500 600",
     website: "https://careers.blibli.com",
     addresses: [
-      {
-        label: "Blibli Office",
-        detail: "Gedung Sarana Jaya, Jakarta Pusat",
-      },
+      { label: "Blibli Office", detail: "Gedung Sarana Jaya, Jakarta Pusat" },
     ],
     gallery: [],
     total_alumni: 350,
@@ -461,6 +466,7 @@ export const organizations = [
   },
   {
     id: 20,
+    user_id: 5,
     name: "Kompas",
     type: "Perusahaan Media",
     status: "Tempat Magang",
@@ -484,6 +490,7 @@ export const organizations = [
   },
   {
     id: 21,
+    user_id: 1,
     name: "Cimory",
     type: "Perusahaan FMCG",
     status: "Tempat Magang",
@@ -494,10 +501,7 @@ export const organizations = [
     phone: "+62 21 5890 4888",
     website: "https://cimory.com",
     addresses: [
-      {
-        label: "Head Office",
-        detail: "Rukan Taman Meruya, Jakarta Barat",
-      },
+      { label: "Head Office", detail: "Rukan Taman Meruya, Jakarta Barat" },
     ],
     gallery: [],
     total_alumni: 200,
@@ -507,6 +511,7 @@ export const organizations = [
   },
   {
     id: 22,
+    user_id: 2,
     name: "Halodoc",
     type: "Perusahaan HealthTech",
     status: "Tempat Magang",
@@ -518,10 +523,7 @@ export const organizations = [
     phone: "+62 21 3110 6999",
     website: "https://www.halodoc.com/career",
     addresses: [
-      {
-        label: "Halodoc HQ",
-        detail: "Menara Taspen, Jakarta Pusat",
-      },
+      { label: "Halodoc HQ", detail: "Menara Taspen, Jakarta Pusat" },
     ],
     gallery: [],
     total_alumni: 110,
@@ -531,6 +533,7 @@ export const organizations = [
   },
   {
     id: 23,
+    user_id: 3,
     name: "Bank Mandiri",
     type: "Perusahaan Perbankan (BUMN)",
     status: "Tempat Magang",
@@ -555,6 +558,7 @@ export const organizations = [
   },
   {
     id: 24,
+    user_id: 4,
     name: "Xendit",
     type: "Perusahaan Fintech",
     status: "Tempat Magang",
@@ -565,10 +569,7 @@ export const organizations = [
     phone: "+62 21 5098 6000",
     website: "https://www.xendit.co/en/careers",
     addresses: [
-      {
-        label: "Xendit HQ",
-        detail: "Cyborg Building, Jakarta Selatan",
-      },
+      { label: "Xendit HQ", detail: "Cyborg Building, Jakarta Selatan" },
     ],
     gallery: [],
     total_alumni: 80,
@@ -578,6 +579,7 @@ export const organizations = [
   },
   {
     id: 25,
+    user_id: 5,
     name: "Pertamina",
     type: "BUMN (Energi)",
     status: "Tempat Magang",
@@ -602,6 +604,7 @@ export const organizations = [
   },
   {
     id: 26,
+    user_id: 1,
     name: "Bibit",
     type: "Perusahaan Fintech",
     status: "Tempat Magang",
@@ -625,6 +628,7 @@ export const organizations = [
   },
   {
     id: 27,
+    user_id: 2,
     name: "Grab",
     type: "Perusahaan Teknologi (Superapp)",
     status: "Tempat Magang",
@@ -648,6 +652,7 @@ export const organizations = [
   },
   {
     id: 28,
+    user_id: 3,
     name: "Kopi Kenangan",
     type: "Perusahaan F&B",
     status: "Tempat Magang",
@@ -672,6 +677,7 @@ export const organizations = [
   },
   {
     id: 29,
+    user_id: 4,
     name: "Unilever",
     type: "Perusahaan FMCG",
     status: "Tempat Magang",
@@ -695,6 +701,7 @@ export const organizations = [
   },
   {
     id: 30,
+    user_id: 5,
     name: "J&T Express",
     type: "Perusahaan Logistik",
     status: "Tempat Magang",
@@ -719,6 +726,7 @@ export const organizations = [
   },
   {
     id: 31,
+    user_id: 1,
     name: "Dana",
     type: "Perusahaan Fintech",
     status: "Tempat Magang",
@@ -743,6 +751,7 @@ export const organizations = [
   },
   {
     id: 32,
+    user_id: 2,
     name: "OVO",
     type: "Perusahaan Fintech",
     status: "Tempat Magang",
@@ -766,6 +775,7 @@ export const organizations = [
   },
   {
     id: 33,
+    user_id: 3,
     name: "Paragon Corp",
     type: "Perusahaan Kosmetik",
     status: "Tempat Magang",
@@ -790,6 +800,7 @@ export const organizations = [
   },
   {
     id: 34,
+    user_id: 4,
     name: "Astra International",
     type: "Konglomerat",
     status: "Tempat Magang",
@@ -813,6 +824,7 @@ export const organizations = [
   },
   {
     id: 35,
+    user_id: 5,
     name: "Garuda Indonesia",
     type: "BUMN (Penerbangan)",
     status: "Tempat Magang",
@@ -836,6 +848,7 @@ export const organizations = [
   },
   {
     id: 36,
+    user_id: 1,
     name: "Telkomsel",
     type: "Perusahaan Telekomunikasi",
     status: "Tempat Magang",
@@ -859,6 +872,7 @@ export const organizations = [
   },
   {
     id: 37,
+    user_id: 2,
     name: "Line Webtoon",
     type: "Perusahaan Digital Creative",
     status: "Tempat Magang",
@@ -881,13 +895,14 @@ export const organizations = [
     internship_policies: ["Remote", "Hybrid"],
   },
 
-  // --- 10 DATA TAMBAHAN (PENDIDIKAN) ---
+  // --- DATA PENDIDIKAN (User ID 6-10 sebagai Admin Kampus/Sekolah) ---
   {
     id: 38,
+    user_id: 6, // Admin UI
     name: "Universitas Indonesia",
     type: "Universitas Negeri",
     status: "Pendidikan",
-    logo: "/images/ui.png", // Asumsi path logo
+    logo: "/images/ui.png",
     banner: "/images/banners/ui_banner.jpg",
     description:
       "Universitas Indonesia adalah kampus modern, komprehensif, terbuka, multi budaya, dan humanis.",
@@ -909,6 +924,7 @@ export const organizations = [
   },
   {
     id: 39,
+    user_id: 7, // Admin ITB
     name: "Institut Teknologi Bandung",
     type: "Institut Negeri",
     status: "Pendidikan",
@@ -932,6 +948,7 @@ export const organizations = [
   },
   {
     id: 40,
+    user_id: 8, // Admin UGM
     name: "Universitas Gadjah Mada",
     type: "Universitas Negeri",
     status: "Pendidikan",
@@ -956,6 +973,7 @@ export const organizations = [
   },
   {
     id: 41,
+    user_id: 9, // Admin PNJ
     name: "Politeknik Negeri Jakarta",
     type: "Politeknik Negeri",
     status: "Pendidikan",
@@ -980,6 +998,7 @@ export const organizations = [
   },
   {
     id: 42,
+    user_id: 10, // Admin SMK Telkom
     name: "SMK Telkom Malang",
     type: "Sekolah Menengah Kejuruan",
     status: "Pendidikan",
@@ -1003,6 +1022,7 @@ export const organizations = [
   },
   {
     id: 43,
+    user_id: 6,
     name: "Universitas Bina Nusantara",
     type: "Universitas Swasta",
     status: "Pendidikan",
@@ -1027,6 +1047,7 @@ export const organizations = [
   },
   {
     id: 44,
+    user_id: 7,
     name: "SMK Negeri 1 Jakarta",
     type: "Sekolah Menengah Kejuruan",
     status: "Pendidikan",
@@ -1050,6 +1071,7 @@ export const organizations = [
   },
   {
     id: 45,
+    user_id: 8,
     name: "Politeknik Elektronika Negeri Surabaya",
     type: "Politeknik Negeri",
     status: "Pendidikan",
@@ -1071,6 +1093,7 @@ export const organizations = [
   },
   {
     id: 46,
+    user_id: 9,
     name: "Universitas Airlangga",
     type: "Universitas Negeri",
     status: "Pendidikan",
@@ -1091,6 +1114,7 @@ export const organizations = [
   },
   {
     id: 47,
+    user_id: 10,
     name: "SMK Raden Umar Said Kudus",
     type: "Sekolah Menengah Kejuruan",
     status: "Pendidikan",

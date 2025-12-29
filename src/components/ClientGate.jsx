@@ -35,6 +35,9 @@ import {
   Moon,
   Building,
   LayoutDashboard,
+  Users,
+  School,
+  Building2,
 } from "lucide-react";
 
 import { AppSidebar } from "@/components/app-sidebar";
@@ -193,18 +196,25 @@ export default function ClientGate({ children }) {
 
                   <DropdownMenuItem
                     onClick={handleManageOrg}
-                    className="text-orange-600 font-semibold focus:text-orange-600 focus:bg-orange-50"
+                    className="focus:bg-orange-50"
                   >
-                    <Building className="mr-2 h-4 w-4" />
-                    Kelola Organisasi
+                    <Users className="mr-2 h-4 w-4" />
+                    Kelola Member
                   </DropdownMenuItem>
-
-                  {isOrgMode && (
-                    <DropdownMenuItem onClick={() => setIsOrgMode(false)}>
-                      <LayoutDashboard className="mr-2 h-4 w-4" />
-                      Balik ke Personal
-                    </DropdownMenuItem>
-                  )}
+                  <DropdownMenuItem
+                    onClick={handleManageOrg}
+                    className="focus:bg-orange-50"
+                  >
+                    <Building2 className="mr-2 h-4 w-4" />
+                    Kelola Industri
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={handleManageOrg}
+                    className="focus:bg-orange-50"
+                  >
+                    <School className="mr-2 h-4 w-4" />
+                    Kelola Instansi Pendidikan
+                  </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
