@@ -1,20 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useState, useRef } from "react"; // Tambah useRef
 import { useRouter } from "next/navigation";
 import {
   Briefcase,
-  GraduationCap,
   MapPin,
   Mail,
   Pencil,
   Plus,
   Trash2,
-  Save,
   X,
   Camera,
   CheckCircle2,
+  Loader2,
+  Edit, // Tambah Loader2 untuk indikator save
 } from "lucide-react";
 
 // --- UI COMPONENTS ---
@@ -31,7 +30,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogFooter,
 } from "@/components/ui/dialog";
 
 export default function ProfileEditPage() {
@@ -40,7 +38,10 @@ export default function ProfileEditPage() {
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
-  // State bantuan untuk form di dalam modal
+  // Ref untuk input file
+  const avatarInputRef = useRef(null);
+  const bannerInputRef = useRef(null);
+
   const [tempExp, setTempExp] = useState({
     title: "",
     organization: "",
@@ -76,42 +77,65 @@ export default function ProfileEditPage() {
     fetchInitialData();
   }, []);
 
-  const handleSave = async () => {
+  // Fungsi Auto-Save
+  const autoSave = async (updatedData) => {
     setIsSaving(true);
     try {
-      const response = await fetch(`/api/users/${data.id}`, {
+      const response = await fetch(`/api/users/${updatedData.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(updatedData),
       });
 
       if (response.ok) {
-        alert("Profil berhasil diperbarui!");
         const session = JSON.parse(localStorage.getItem("session_user"));
         localStorage.setItem(
           "session_user",
-          JSON.stringify({ ...session, name: data.name, avatar: data.avatar })
+          JSON.stringify({
+            ...session,
+            name: updatedData.name,
+            avatar: updatedData.avatar,
+          })
         );
       }
     } catch (error) {
-      alert("Gagal menyimpan perubahan");
+      console.error("Gagal menyimpan otomatis");
     } finally {
       setIsSaving(false);
     }
   };
 
+  // Handler Pilih File
+  const handleFileChange = (e, field) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result;
+        const newData = { ...data, [field]: base64String };
+        setData(newData);
+        autoSave(newData); // Save langsung setelah pilih foto
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const addItem = (field, newItem) => {
-    setData((prev) => ({
-      ...prev,
-      [field]: [newItem, ...(prev[field] || [])],
-    }));
+    const newData = {
+      ...data,
+      [field]: [newItem, ...(data[field] || [])],
+    };
+    setData(newData);
+    autoSave(newData); // Save langsung
   };
 
   const removeItem = (field, index) => {
-    setData((prev) => ({
-      ...prev,
-      [field]: prev[field].filter((_, i) => i !== index),
-    }));
+    const newData = {
+      ...data,
+      [field]: data[field].filter((_, i) => i !== index),
+    };
+    setData(newData);
+    autoSave(newData); // Save langsung
   };
 
   if (loading)
@@ -133,36 +157,96 @@ export default function ProfileEditPage() {
 
   return (
     <div className="min-h-screen bg-[#F3F2EF] dark:bg-slate-950 font-sans pb-20">
-      {/* Floating Save Bar */}
+      {/* Hidden File Inputs */}
+      <input
+        type="file"
+        ref={avatarInputRef}
+        hidden
+        accept="image/*"
+        onChange={(e) => handleFileChange(e, "avatar")}
+      />
+      <input
+        type="file"
+        ref={bannerInputRef}
+        hidden
+        accept="image/*"
+        onChange={(e) => handleFileChange(e, "bannerUrl")}
+      />
 
       <div className="max-w-6xl mx-auto py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 px-4">
         <div className="lg:col-span-8 space-y-4">
           <Card className="border-none shadow-sm overflow-hidden bg-white dark:bg-gray-900 pt-0 gap-0">
             <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0"></div>
+
+            {/* BANNER: Klik untuk ganti file */}
             <div
-              className="h-40 bg-cover bg-center"
+              className="h-48 bg-cover bg-center relative group cursor-pointer transition-all"
               style={{
                 backgroundImage: `url(${
                   data.bannerUrl ||
                   "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=2073"
                 })`,
               }}
-            ></div>
+              onClick={() => bannerInputRef.current.click()}
+            >
+              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                <Edit className="text-white w-8 h-8" />
+              </div>
+            </div>
 
             <div className="px-8 pb-10">
               <div className="relative md:flex-row gap-6 -mt-20 mb-8 items-end">
-                <Avatar className="w-32 h-32 border-4 border-white dark:border-gray-900 shadow-lg">
-                  <AvatarImage src={data.avatar} className="object-cover" />
-                  <AvatarFallback className="bg-orange-100 text-orange-600 font-bold">
-                    {data.name?.substring(0, 2).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                {/* AVATAR: Klik untuk ganti file */}
+                <div
+                  className="relative group cursor-pointer w-32 h-32 rounded-full border-4 border-white dark:border-gray-900 shadow-lg overflow-hidden"
+                  onClick={() => avatarInputRef.current.click()}
+                >
+                  <Avatar className="w-full h-full">
+                    <AvatarImage src={data.avatar} className="object-cover" />
+                    <AvatarFallback className="bg-orange-100 text-orange-600 font-bold text-2xl">
+                      {data.name?.substring(0, 2).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                    <Edit className="text-white w-6 h-6" />
+                  </div>
+                </div>
 
                 <div className="flex-1 pb-2 pt-4">
-                  {/* Bagian ini Statis */}
-                  <h1 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">
-                    {data.name}
-                  </h1>
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">
+                      {data.name}
+                    </h1>
+                    {/* Auto save saat dialog ditutup */}
+                    <Dialog onOpenChange={(open) => !open && autoSave(data)}>
+                      <DialogTrigger asChild>
+                        <Pencil className="w-4 h-4 text-gray-400 cursor-pointer hover:text-orange-600" />
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Edit Nama & Lokasi</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-3 py-4">
+                          <label className="text-sm font-bold">
+                            Nama Lengkap
+                          </label>
+                          <Input
+                            value={data.name}
+                            onChange={(e) =>
+                              setData({ ...data, name: e.target.value })
+                            }
+                          />
+                          <label className="text-sm font-bold">Kota</label>
+                          <Input
+                            value={data.city}
+                            onChange={(e) =>
+                              setData({ ...data, city: e.target.value })
+                            }
+                          />
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
                   <p className="text-lg font-bold text-orange-600">
                     {data.role_display || "Member"}
                   </p>
@@ -179,15 +263,15 @@ export default function ProfileEditPage() {
 
               <Separator className="my-8" />
 
-              {/* 1. Professional Summary + Edit Icon */}
+              {/* Summary dengan Auto-save */}
               <section className="mb-10">
                 <div className="flex items-center gap-2 mb-4">
                   <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
                   <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400 flex items-center gap-2">
                     Professional Summary
-                    <Dialog>
+                    <Dialog onOpenChange={(open) => !open && autoSave(data)}>
                       <DialogTrigger asChild>
-                        <Pencil className="w-4 h-4 text-orange-600 cursor-pointer hover:scale-110 transition-transform" />
+                        <Pencil className="w-4 h-4 text-orange-600 cursor-pointer" />
                       </DialogTrigger>
                       <DialogContent>
                         <DialogHeader>
@@ -209,7 +293,7 @@ export default function ProfileEditPage() {
                 </p>
               </section>
 
-              {/* 2. Work Experience + Edit Icon */}
+              {/* Work Experience */}
               <section className="mb-10">
                 <div className="flex items-center gap-2 mb-6">
                   <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
@@ -217,7 +301,7 @@ export default function ProfileEditPage() {
                     Work Experience
                     <Dialog>
                       <DialogTrigger asChild>
-                        <Plus className="w-4 h-4 text-orange-600 cursor-pointer hover:scale-110 transition-transform" />
+                        <Plus className="w-4 h-4 text-orange-600 cursor-pointer" />
                       </DialogTrigger>
                       <DialogContent>
                         <DialogHeader>
@@ -242,7 +326,7 @@ export default function ProfileEditPage() {
                             }
                           />
                           <Input
-                            placeholder="Periode (Cth: 2020 - 2022)"
+                            placeholder="Periode"
                             value={tempExp.period}
                             onChange={(e) =>
                               setTempExp({ ...tempExp, period: e.target.value })
@@ -274,7 +358,7 @@ export default function ProfileEditPage() {
                     </Dialog>
                   </h2>
                 </div>
-
+                {/* Item List */}
                 <div className="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:h-full before:w-0.5 before:bg-slate-200">
                   {data.experience?.map((exp, i) => (
                     <div key={i} className="relative flex items-start group">
@@ -299,16 +383,13 @@ export default function ProfileEditPage() {
                         <p className="text-xs font-bold text-slate-400">
                           {exp.period}
                         </p>
-                        <p className="text-sm text-gray-500 italic mt-1">
-                          {exp.desc}
-                        </p>
                       </div>
                     </div>
                   ))}
                 </div>
               </section>
 
-              {/* 3. Skills + Edit Icon */}
+              {/* Skills */}
               <section className="mb-10">
                 <div className="flex items-center gap-2 mb-4">
                   <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
@@ -316,7 +397,7 @@ export default function ProfileEditPage() {
                     Technical Skills
                     <Dialog>
                       <DialogTrigger asChild>
-                        <Plus className="w-4 h-4 text-orange-600 cursor-pointer hover:scale-110 transition-transform" />
+                        <Plus className="w-4 h-4 text-orange-600 cursor-pointer" />
                       </DialogTrigger>
                       <DialogContent>
                         <DialogHeader>
@@ -374,10 +455,15 @@ export default function ProfileEditPage() {
 
         {/* KOLOM KANAN */}
         <div className="lg:col-span-4">
-          <Card className="border-none shadow-sm bg-white p-6">
-            <h4 className="font-black text-sm uppercase tracking-wider mb-4">
-              Status Profil
-            </h4>
+          <Card className="border-none shadow-sm bg-white p-6 sticky top-5">
+            <div className="flex justify-between items-center mb-4">
+              <h4 className="font-black text-sm uppercase tracking-wider">
+                Status Profil
+              </h4>
+              {isSaving && (
+                <Loader2 className="w-4 h-4 animate-spin text-orange-600" />
+              )}
+            </div>
             <div className="space-y-4">
               <div className="flex justify-between items-center text-sm">
                 <span className="text-gray-500 font-bold">Kekuatan Profil</span>
@@ -387,9 +473,10 @@ export default function ProfileEditPage() {
                 <div className="h-full bg-orange-500 w-[85%]"></div>
               </div>
               <Separator />
-              <div className="flex items-center gap-2 text-xs font-bold text-gray-500">
-                <CheckCircle2 className="w-4 h-4 text-green-500" /> Sesi Aktif:{" "}
-                {data.name}
+              <div className="flex items-center gap-2 text-xs font-bold text-gray-500 italic">
+                {isSaving
+                  ? "Menyimpan perubahan..."
+                  : "Semua perubahan tersimpan otomatis"}
               </div>
             </div>
           </Card>

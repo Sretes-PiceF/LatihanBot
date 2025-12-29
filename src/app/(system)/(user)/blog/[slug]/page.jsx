@@ -1,17 +1,15 @@
-"use client"; // Diubah ke client agar bisa menggunakan hook DateFormatter Anda
+"use client";
 
 import Link from "next/link";
 import {
   Calendar,
   Clock,
-  ArrowLeft,
-  Share2,
-  Bookmark,
   ChevronRight,
-  Home,
-  MoreHorizontal,
+  Bookmark,
+  Share2,
   ThumbsUp,
   MessageSquare,
+  MoreHorizontal,
   LayoutGrid,
   User,
 } from "lucide-react";
@@ -22,25 +20,43 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 // --- DATA HELPERS & HOOKS ---
-import { GET_BLOG_DETAIL, BLOG_POSTS } from "@/data/blog";
-import { useDateFormatter } from "@/utils/formatDate"; // Gunakan hook Anda
+import { BLOG_POSTS } from "@/data/blog";
+import { useDateFormatter } from "@/utils/formatDate";
 import { notFound, useParams } from "next/navigation";
 
 export default function BlogDetailPage() {
-  const { id } = useParams();
+  const params = useParams();
+  const rawSlug = params.slug; // Ambil slug asli dari URL
   const { formatDate } = useDateFormatter();
 
-  // 1. Ambil data detail blog
-  const post = GET_BLOG_DETAIL(id);
+  // --- HELPER: MENGUBAH TITLE MENJADI SLUG SECARA OTOMATIS ---
+  const slugify = (text) => {
+    if (!text) return "";
+    return text
+      .toString()
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, "-") // Ganti spasi dengan -
+      .replace(/[^\w-]+/g, "") // Hapus karakter non-word
+      .replace(/--+/g, "-"); // Ganti multiple - dengan single -
+  };
+
+  // --- SOLUSI: DEKODE SLUG DARI URL AGAR COCOK DENGAN FORMAT SLUGIFY ---
+  const slug = typeof rawSlug === "string" ? decodeURIComponent(rawSlug) : "";
+
+  // 1. CARI DATA BERDASARKAN JUDUL YANG DI-SLUGIFY
+  const post = BLOG_POSTS.find((p) => slugify(p.title) === slug);
 
   if (!post) {
     notFound();
+    return null; // Tambahkan return null agar render berhenti jika tidak ada post
   }
 
-  // 2. LOGIKA FILTER BERDASARKAN TAGS YANG SAMA
+  // 2. LOGIKA FILTER BLOG TERKAIT (Berdasarkan tags)
   const relatedByTags = BLOG_POSTS.filter((p) => {
-    if (p.id === post.id) return false;
-    return p.tags.some((tag) => post.tags.includes(tag));
+    // Jangan tampilkan post yang sedang dibaca
+    if (slugify(p.title) === slug) return false;
+    return p.tags.some((tag) => post.tags?.includes(tag));
   });
 
   // 3. Acak hasil filter dan ambil 5 data
@@ -59,15 +75,7 @@ export default function BlogDetailPage() {
           >
             Blog
           </Link>
-
           <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
-
-          <span className="text-slate-400 dark:text-slate-600 shrink-0">
-            {post.category}
-          </span>
-
-          <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
-
           <span className="truncate font-medium text-slate-900 dark:text-white">
             {post.title}
           </span>
@@ -147,6 +155,7 @@ export default function BlogDetailPage() {
               </div>
             </div>
 
+            {/* Reactions */}
             <div className="mt-8 flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800">
               <div className="flex gap-4">
                 <Button variant="ghost" className="hover:text-orange-600 gap-2">
@@ -173,22 +182,25 @@ export default function BlogDetailPage() {
               </h3>
               <div className="flex flex-col items-center text-center">
                 <Avatar className="h-24 w-24 mb-4 ring-4 ring-orange-500/10 shadow-lg">
+                  {/* TAMBAHKAN ?. DISINI */}
                   <AvatarImage
-                    src={post.author.avatar}
+                    src={post.author?.avatar}
                     className="object-cover"
                   />
                   <AvatarFallback>
-                    {post.author.name.substring(0, 2).toUpperCase()}
+                    {/* TAMBAHKAN ?. DISINI */}
+                    {post.author?.name?.substring(0, 2).toUpperCase() || "??"}
                   </AvatarFallback>
                 </Avatar>
+                {/* TAMBAHKAN ?. DISINI */}
                 <h4 className="text-xl font-bold text-slate-900 dark:text-white">
-                  {post.author.name}
+                  {post.author?.name}
                 </h4>
                 <p className="text-sm text-orange-600 dark:text-orange-400 font-bold mb-4 uppercase tracking-tight">
-                  {post.author.role}
+                  {post.author?.role}
                 </p>
                 <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-6 italic">
-                  "{post.author.bio}"
+                  "{post.author?.bio}"
                 </p>
                 <Link href={`/anggota/${post.authorId}`} className="w-full">
                   <Button className="w-full bg-slate-900 dark:bg-slate-800 hover:bg-orange-600 dark:hover:bg-orange-600 text-white font-bold gap-2 transition-all">
@@ -198,7 +210,7 @@ export default function BlogDetailPage() {
               </div>
             </div>
 
-            {/* 2. BLOG LAINNYA */}
+            {/* 2. BLOG TERKAIT */}
             {otherRandomBlogs.length > 0 && (
               <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight mb-5 flex items-center gap-2">
@@ -208,7 +220,7 @@ export default function BlogDetailPage() {
                 <div className="space-y-5">
                   {otherRandomBlogs.map((item) => (
                     <Link
-                      href={`/blog/${item.id}`}
+                      href={`/blog/${slugify(item.title)}`}
                       key={item.id}
                       className="group block"
                     >

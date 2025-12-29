@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 
 // --- IMPORT HOOK DATE FORMATTER ANDA ---
-import { useDateFormatter } from "@/utils/formatDate"; // Pastikan path ini benar
+import { useDateFormatter } from "@/utils/formatDate";
 
 // --- UI COMPONENTS ---
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,6 @@ const MONTHS = [
 ];
 
 export default function BlogListPage() {
-  // --- INISIALISASI FORMATTER ANDA ---
   const { formatDate } = useDateFormatter();
 
   // --- STATES ---
@@ -70,6 +69,17 @@ export default function BlogListPage() {
   const [sortBy, setSortBy] = useState("newest");
   const [selectedMonth, setSelectedMonth] = useState("all");
   const [selectedYear, setSelectedYear] = useState("all");
+
+  // --- HELPER: MENGUBAH TITLE MENJADI SLUG ---
+  const slugify = (text) => {
+    return text
+      .toString()
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, "-") // Ganti spasi dengan -
+      .replace(/[^\w-]+/g, "") // Hapus karakter non-word
+      .replace(/--+/g, "-"); // Ganti multiple - dengan single -
+  };
 
   // --- FETCH DATA FROM API ---
   useEffect(() => {
@@ -119,7 +129,6 @@ export default function BlogListPage() {
   ];
   const yearOptions = ["2024", "2025", "2026"];
 
-  // --- HANDLERS ---
   const toggleCategory = (category) => {
     setSelectedCategories((prev) =>
       prev.includes(category)
@@ -159,12 +168,12 @@ export default function BlogListPage() {
           </div>
 
           <div className="flex flex-wrap gap-2 w-full lg:w-auto">
-            {/* MULTI-SELECT CATEGORY POPOVER */}
+            {/* Kategori Popover */}
             <Popover>
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
-                  className="w-full sm:w-auto sm:min-w-[180px] h-9 bg-white dark:bg-slate-900 border-none shadow-sm px-3 justify-between font-medium"
+                  className="w-full sm:w-auto sm:min-w-[180px] h-11 bg-white dark:bg-slate-900 border-none shadow-sm px-3 justify-between font-medium"
                 >
                   <div className="flex items-center overflow-hidden">
                     <Tag className="w-4 h-4 mr-2 text-orange-600 shrink-0" />
@@ -210,21 +219,10 @@ export default function BlogListPage() {
                     );
                   })}
                 </div>
-                {selectedCategories.length > 0 && (
-                  <div className="pt-1.5 mt-1.5 border-t border-gray-100 dark:border-slate-800">
-                    <Button
-                      variant="ghost"
-                      className="w-full h-8 text-[11px] text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 font-bold"
-                      onClick={() => setSelectedCategories([])}
-                    >
-                      Hapus Semua Pilihan
-                    </Button>
-                  </div>
-                )}
               </PopoverContent>
             </Popover>
 
-            {/* Bulan */}
+            {/* Bulan, Tahun, Sortir (Tetap sama) */}
             <Select value={selectedMonth} onValueChange={setSelectedMonth}>
               <SelectTrigger className="w-full sm:w-auto sm:min-w-[150px] h-11 bg-white dark:bg-slate-900 border-none shadow-sm px-3 font-medium">
                 <CalendarDays className="w-4 h-4 mr-2 text-orange-600 shrink-0" />
@@ -240,7 +238,6 @@ export default function BlogListPage() {
               </SelectContent>
             </Select>
 
-            {/* Tahun */}
             <Select value={selectedYear} onValueChange={setSelectedYear}>
               <SelectTrigger className="w-full sm:w-auto sm:min-w-[120px] h-11 bg-white dark:bg-slate-900 border-none shadow-sm px-3 font-medium">
                 <Calendar className="w-4 h-4 mr-2 text-orange-600 shrink-0" />
@@ -256,7 +253,6 @@ export default function BlogListPage() {
               </SelectContent>
             </Select>
 
-            {/* Urutkan */}
             <Select value={sortBy} onValueChange={setSortBy}>
               <SelectTrigger className="w-full sm:w-auto sm:min-w-[140px] h-11 bg-white dark:bg-slate-900 border-none shadow-sm px-3 font-medium">
                 <ArrowUpDown className="w-4 h-4 mr-2 text-orange-600 shrink-0" />
@@ -284,31 +280,6 @@ export default function BlogListPage() {
           </div>
         </div>
 
-        {/* Info Chip Filter Aktif */}
-        {selectedCategories.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-6">
-            {selectedCategories.map((cat) => (
-              <Badge
-                key={cat}
-                className="bg-white dark:bg-slate-800 text-gray-700 dark:text-gray-300 border-none shadow-sm flex items-center gap-1.5 px-3 py-1.5 pr-1"
-              >
-                {cat}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    toggleCategory(cat);
-                  }}
-                  className="p-0.5 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-full transition-colors group/x"
-                >
-                  <X className="w-3.5 h-3.5 text-gray-400 group-hover/x:text-orange-600" />
-                </button>
-              </Badge>
-            ))}
-          </div>
-        )}
-
         {/* Blog Grid Content */}
         {loading ? (
           <div className="flex flex-col items-center justify-center py-32">
@@ -319,7 +290,8 @@ export default function BlogListPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {posts.map((post) => (
               <Link
-                href={`/blog/${post.id}`}
+                // --- DIUBAH DARI post.id MENJADI SLUGIFY(post.title) ---
+                href={`/blog/${slugify(post.title)}`}
                 key={post.id}
                 className="group block h-full"
               >
@@ -339,7 +311,6 @@ export default function BlogListPage() {
                     <div className="flex items-center gap-4 text-[11px] text-gray-500 tracking-wider mb-2">
                       <span className="flex items-center gap-1 font-semibold">
                         <Calendar className="w-3 h-3 text-orange-600" />
-                        {/* --- MENGGUNAKAN FORMAT DATE ANDA --- */}
                         {formatDate(post.date)}
                       </span>
                     </div>
@@ -378,20 +349,15 @@ export default function BlogListPage() {
             ))}
           </div>
         ) : (
+          /* Empty State (Tetap sama) */
           <div className="text-center py-24 bg-white dark:bg-gray-900 rounded-3xl border border-dashed border-gray-200 dark:border-gray-800">
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-orange-50 dark:bg-orange-900/20 mb-6">
-              <Search className="w-10 h-10 text-orange-600" />
-            </div>
+            <Search className="w-10 h-10 text-orange-600 mx-auto mb-6" />
             <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
               Artikel tidak ditemukan
             </h3>
-            <p className="text-gray-500 dark:text-gray-400 max-w-xs mx-auto mb-8 text-sm">
-              Kami tidak dapat menemukan artikel yang sesuai dengan kriteria
-              filter Anda saat ini.
-            </p>
             <Button
               onClick={resetFilters}
-              className="bg-orange-600 hover:bg-orange-700 text-white rounded-full px-8 font-bold"
+              className="bg-orange-600 hover:bg-orange-700 text-white rounded-full px-8 font-bold mt-4"
             >
               Semua Artikel
             </Button>

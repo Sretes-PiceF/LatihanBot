@@ -15,7 +15,7 @@ import {
   ArrowLeft,
   MapPin,
   Mail,
-  Users, // Icon tambahan untuk card koneksi
+  Users,
 } from "lucide-react";
 
 // --- UI COMPONENTS ---
@@ -24,14 +24,16 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { useDateFormatter } from "@/utils/formatDate";
 
 export default function ProfileDetailPage({ params: paramsPromise }) {
   const params = use(paramsPromise);
   const id = params.id;
+  const { formatDate } = useDateFormatter();
 
   const [data, setData] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
-  const [connections, setConnections] = useState([]); // State baru untuk koneksi
+  const [connections, setConnections] = useState([]);
   const [userBlogs, setUserBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -49,6 +51,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
           const blogRes = await fetch(`/api/blog`);
           const blogResult = await blogRes.json();
           if (blogResult.status === "success") {
+            // Filter blog berdasarkan authorId yang sesuai dengan ID user ini
             const filteredBlogs = blogResult.data.filter(
               (b) => String(b.authorId) === String(id)
             );
@@ -61,7 +64,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
           if (allResult.status === "success") {
             const allUsers = allResult.data;
 
-            // --- LOGIKA TALENTA SERUPA ---
             const pool = allUsers.filter(
               (u) =>
                 u.id !== currentUser.id &&
@@ -92,7 +94,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
             setSuggestions(finalSuggestions);
 
-            // --- LOGIKA KONEKSI (TAMBAHAN) ---
             if (
               currentUser.connectionList &&
               currentUser.connectionList.length > 0
@@ -100,7 +101,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
               const matchedConnections = allUsers.filter((u) =>
                 currentUser.connectionList.includes(u.id)
               );
-              // Acak dan ambil max 5
               const finalConnections = matchedConnections
                 .sort(() => Math.random() - 0.5)
                 .slice(0, 5);
@@ -140,7 +140,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
   return (
     <div className="min-h-screen bg-[#F3F2EF] dark:bg-slate-950 font-sans transition-colors duration-300">
       <div className="max-w-6xl mx-auto py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 px-4">
-        {/* === LEFT COLUMN (MAIN - RESUME STYLE) === */}
+        {/* === LEFT COLUMN === */}
         <div className="lg:col-span-8 space-y-4">
           <Card className="border-none shadow-sm overflow-hidden bg-white dark:bg-gray-900 pt-0 gap-0">
             <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0"></div>
@@ -157,6 +157,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
             </div>
 
             <div className="px-8 pb-10">
+              {/* Header Profile */}
               <div className="relative md:flex-row gap-6 -mt-20 mb-8 items-end">
                 <Avatar className="w-32 h-32 border-4 border-white dark:border-gray-900 shadow-lg">
                   <AvatarImage src={data.avatar} className="object-cover" />
@@ -195,12 +196,13 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
               <Separator className="my-8" />
 
+              {/* Summary */}
               {data.about && (
                 <section className="mb-10">
                   <div className="flex items-center gap-2 mb-4">
                     <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
                     <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
-                      Professional Summary
+                      Summary
                     </h2>
                   </div>
                   <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-[15px]">
@@ -209,6 +211,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 </section>
               )}
 
+              {/* Experience */}
               {data.experience?.length > 0 && (
                 <section className="mb-10">
                   <div className="flex items-center gap-2 mb-6">
@@ -245,6 +248,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 </section>
               )}
 
+              {/* Skills & Languages */}
               <div className="grid grid-cols-1 gap-10 mb-10">
                 <section>
                   <div className="flex items-center gap-2 mb-4">
@@ -290,6 +294,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 </section>
               </div>
 
+              {/* Education */}
               {data.education?.length > 0 && (
                 <section className="mb-10">
                   <div className="flex items-center gap-2 mb-6">
@@ -324,20 +329,65 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   </div>
                 </section>
               )}
+
+              {/* === BAGIAN BLOG SAYA (DIBAWAH EDUCATION) === */}
+              {userBlogs.length > 0 && (
+                <section className="mb-10">
+                  <div className="flex items-center gap-2 mb-6">
+                    <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
+                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
+                      My Blogs
+                    </h2>
+                  </div>
+
+                  <div className="space-y-6">
+                    {userBlogs.map((blog) => (
+                      <Link
+                        key={blog.id}
+                        href={`/blog/${blog.id}`}
+                        className="group block"
+                      >
+                        <div className="flex gap-4 items-start">
+                          {/* Thumbnail Image */}
+                          <div className="w-16 h-16 md:w-20 md:h-20 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+                            <img
+                              src={blog.image || "/placeholder-blog.png"}
+                              alt={blog.title}
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            />
+                          </div>
+
+                          {/* Content */}
+                          <div className="flex flex-col gap-1.5 justify-center py-0.5">
+                            <h4 className="font-bold text-[15px] md:text-base leading-tight text-slate-900 dark:text-slate-100 group-hover:text-orange-600 transition-colors line-clamp-2">
+                              {blog.title}
+                            </h4>
+                            <div className="flex items-center gap-2 text-slate-400">
+                              <Calendar className="w-4 h-4" />
+                              <span className="text-xs font-medium">
+                                {formatDate(blog.date)}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
           </Card>
         </div>
 
         {/* === RIGHT COLUMN (SIDEBAR) === */}
         <div className="lg:col-span-4 space-y-3">
-          {/* --- CARD KONEKSI (PERSIS SEPERTI TALENTA SERUPA) --- */}
+          {/* Card Koneksi */}
           <Card className="border-none shadow-sm bg-white dark:bg-gray-900 overflow-hidden pb-0 pt-0">
             <CardContent className="pt-6">
               <h4 className="font-bold text-sm mb-4 text-gray-800 dark:text-gray-200 flex items-center gap-2">
                 <Users className="w-4 h-4 text-orange-600" />
                 Koneksi
               </h4>
-
               <div className="flex flex-col">
                 {connections.length > 0 ? (
                   connections.map((person) => (
@@ -355,7 +405,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                           {person.name.substring(0, 2).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
-
                       <div className="min-w-0 flex-1">
                         <h5 className="text-sm font-bold text-gray-900 dark:text-gray-100 group-hover:text-orange-600 truncate">
                           {person.name}
@@ -378,13 +427,12 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
             <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-500"></div>
           </Card>
 
-          {/* --- CARD TALENTA SERUPA --- */}
+          {/* Card Talenta Serupa */}
           <Card className="border-none shadow-sm bg-white dark:bg-gray-900 overflow-hidden pb-0 pt-0">
             <CardContent className="pt-6">
               <h4 className="font-bold text-sm mb-4 text-gray-800 dark:text-gray-200">
                 Kandidat lain yang serupa
               </h4>
-
               <div className="flex flex-col">
                 {suggestions.length > 0 ? (
                   suggestions.map((person) => (
@@ -402,7 +450,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                           {person.name.substring(0, 2).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
-
                       <div className="min-w-0 flex-1">
                         <h5 className="text-sm font-bold text-gray-900 dark:text-gray-100 group-hover:text-orange-600 truncate">
                           {person.name}
@@ -421,7 +468,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   </div>
                 )}
               </div>
-
               <Link
                 href="/anggota"
                 className="block text-center mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 text-xs font-bold text-gray-500 hover:text-orange-600 transition-colors"
