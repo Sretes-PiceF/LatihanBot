@@ -79,7 +79,7 @@ function LoginForm() {
     } catch (err) {
       setLoading(false);
       setError(
-        "Email/Password salah atau server sedang tidak dapat dijangkau."
+        "Email atau password salah."
       );
       console.error("Login All Failed:", err);
     }

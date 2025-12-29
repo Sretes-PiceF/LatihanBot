@@ -73,6 +73,19 @@ import { Button } from "@/components/ui/button";
 // ==========================================
 // 1. MENU GLOBAL (ADMIN PLATFORM)
 // ==========================================
+const getInitial = (name) => {
+  if (!name) return "U";
+  return name.trim().charAt(0).toUpperCase();
+};
+const formatLabel = (text) => {
+  if (!text) return "";
+  return text.toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+};
+const sentenceCase = (text) => {
+  if (!text) return "";
+  return text.toLowerCase().replace(/^\w/, (char) => char.toUpperCase());
+};
+
 const GLOBAL_MENU = {
   admin: [
     {
@@ -665,28 +678,18 @@ export function AppSidebar({
 
       <SidebarFooter className="border-t dark:border-neutral-800 p-4 bg-white dark:bg-black">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 dark:bg-neutral-800 shrink-0 overflow-hidden border">
-            {avatarUrl ? (
-              <Image
-                src={avatarUrl}
-                width={36}
-                height={36}
-                alt="Profile"
-                className="aspect-square object-cover"
-              />
-            ) : (
-              <span className="text-sm font-bold text-orange-600 dark:text-orange-400">
-                {getInitial(user?.name)}
-              </span>
-            )}
+          <div className="flex h-9 w-9 items-center justify-center bg-orange-50 dark:bg-neutral-800 shrink-0 overflow-hidden border">
+            <Image
+              src="/images/maganghublogo.png"
+              width={36}
+              height={36}
+              alt="Profile"
+              className="aspect-square object-cover"
+            />
           </div>
           <div className="flex-1 overflow-hidden group-data-[collapsible=icon]:hidden">
-            <p className="truncate font-bold text-sm bg-gradient-to-r from-orange-500 via-orange-400 to-yellow-400 bg-clip-text text-transparent">
-              {user?.name || "User"}
-            </p>
-            <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-gray-400">
-              Personal Profile
-            </p>
+            <h2>MagangHub.com</h2>
+            <p>Platform Magang</p>
           </div>
         </div>
       </SidebarFooter>
