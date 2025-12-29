@@ -564,8 +564,7 @@ export function AppSidebar({
                   {/* LOGIKA FALLBACK DISINI */}
                   <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
                     {userOrganizations.length > 0
-                      ? // Jika data API ada (menampilkan Logo Bulat)
-                        userOrganizations.map((org) => (
+                      ? userOrganizations.map((org) => (
                           <button
                             key={org.id}
                             onClick={() => handleSwitchMode("org", org)}
@@ -592,8 +591,9 @@ export function AppSidebar({
                               <p className="truncate text-sm font-medium">
                                 {org.name}
                               </p>
-                              <p className="truncate text-[10px] text-gray-400 uppercase">
-                                {org.type}
+                              <p className="truncate text-[10px] text-gray-400">
+                                {sentenceCase(org.status)} •{" "}
+                                {sentenceCase(org.role || "Anggota")}
                               </p>
                             </div>
                             {viewMode === "org" && activeOrg?.id === org.id && (
@@ -601,7 +601,7 @@ export function AppSidebar({
                             )}
                           </button>
                         ))
-                      : // FALLBACK: Jika data API kosong, pakai data dari session user
+                      : // --- BAGIAN FALLBACK (SESSION DATA) ---
                         user?.organizations?.map((org) => (
                           <button
                             key={org.id}
@@ -619,8 +619,9 @@ export function AppSidebar({
                               <p className="truncate text-sm font-medium">
                                 {org.name}
                               </p>
-                              <p className="truncate text-[10px] text-gray-400 uppercase">
-                                {org.type} • {org.role}
+                              <p className="truncate text-[10px] text-gray-400">
+                                {sentenceCase(org.type)} •{" "}
+                                {sentenceCase(org.role)}
                               </p>
                             </div>
                             {viewMode === "org" && activeOrg?.id === org.id && (
@@ -634,7 +635,7 @@ export function AppSidebar({
                     variant="ghost"
                     className="mt-3 w-full gap-2 rounded-xl border border-dashed text-xs text-gray-500 hover:bg-gray-50 dark:hover:bg-neutral-900"
                   >
-                    <Plus size={14} /> Daftar Organisasi Baru
+                    <Plus size={14} /> Tambah Organisasi
                   </Button>
                 </div>
               </PopoverContent>
@@ -678,18 +679,21 @@ export function AppSidebar({
 
       <SidebarFooter className="border-t dark:border-neutral-800 p-4 bg-white dark:bg-black">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center bg-orange-50 dark:bg-neutral-800 shrink-0 overflow-hidden border">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 dark:bg-neutral-800 shrink-0">
             <Image
               src="/images/maganghublogo.png"
-              width={36}
-              height={36}
-              alt="Profile"
-              className="aspect-square object-cover"
+              width={20}
+              height={20}
+              alt="MagangHub"
             />
           </div>
           <div className="flex-1 overflow-hidden group-data-[collapsible=icon]:hidden">
-            <h2>MagangHub.com</h2>
-            <p>Platform Magang</p>
+            <p className="truncate font-bold text-sm bg-gradient-to-r from-orange-500 via-orange-400 to-yellow-400 bg-clip-text text-transparent">
+              MagangHub
+            </p>
+            <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+              Platform Magang
+            </p>
           </div>
         </div>
       </SidebarFooter>
