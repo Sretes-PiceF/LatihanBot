@@ -253,7 +253,7 @@ export default function InternshipDetailPage({ params }) {
               {currentUrl && (
                 <QRCode
                   value={currentUrl}
-                  size={500}
+                  size={700}
                   style={{
                     height: "auto",
                     maxWidth: "100%",
@@ -265,8 +265,8 @@ export default function InternshipDetailPage({ params }) {
             </div>
             {/* Label bawah kecil */}
             <div className="absolute -bottom-10 left-0 right-0 text-center">
-              <p className="text-gray-500 text-xs tracking-widest uppercase">
-                {t("internship_detail.header.scan_me")}
+              <p className="text-gray-100 text-xs tracking-widest uppercase">
+                {currentUrl}
               </p>
             </div>
           </div>
