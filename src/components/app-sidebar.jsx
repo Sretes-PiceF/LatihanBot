@@ -587,7 +587,7 @@ export function AppSidebar({
                    text-xs text-gray-500 hover:bg-gray-50
                    dark:hover:bg-neutral-900"
       >
-        <Plus size={14} /> Tambah organisasi baru
+        <Plus size={14} /> Tambah Organisasi
       </Button>
     </div>
   </PopoverContent>
