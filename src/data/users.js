@@ -2,6 +2,7 @@ export const users = [
   {
     id: 1,
     name: "Muhammad Nur Rosyid",
+    username: "mnurrosyid",
     email: "rosyid@gmail.com",
     password: "password123", // Simulasi password terenkripsi
     role: ["member", "developer"],
@@ -125,6 +126,7 @@ export const users = [
   {
     id: 41,
     name: "Salsabila Putri",
+    username: "salsaputri",
     email: "salsabila@gmail.com",
     password: "password123",
     role: ["member"],
@@ -205,6 +207,7 @@ export const users = [
   {
     id: 42,
     name: "Aditya Pratama",
+    username: "adityap",
     email: "aditya.p@gmail.com",
     password: "password123",
     role: ["member", "developer"],
@@ -284,6 +287,7 @@ export const users = [
   {
     id: 43,
     name: "Dian Sastro",
+    username: "diansastro",
     email: "dian.s@gmail.com",
     password: "password123",
     role: ["member"],
@@ -359,6 +363,7 @@ export const users = [
   {
     id: 44,
     name: "Bagas Kara",
+    username: "bagaskara",
     email: "bagas@gmail.com",
     password: "password123",
     role: ["member"],
@@ -431,6 +436,7 @@ export const users = [
   {
     id: 45,
     name: "Fitriani",
+    username: "fitriani",
     email: "fitri@gmail.com",
     password: "password123",
     role: ["member"],
@@ -506,6 +512,7 @@ export const users = [
   {
     id: 46,
     name: "Eko Prasetyo",
+    username: "ekopras",
     email: "eko@gmail.com",
     password: "password123",
     role: ["member"],
@@ -577,6 +584,7 @@ export const users = [
   {
     id: 47,
     name: "Maya Sari",
+    username: "mayasari",
     email: "maya@gmail.com",
     password: "password123",
     role: ["member"],
@@ -651,6 +659,7 @@ export const users = [
   {
     id: 48,
     name: "Rizky Ramadhan",
+    username: "rizkyr",
     email: "rizky.r@gmail.com",
     password: "password123",
     role: ["member"],
@@ -721,6 +730,7 @@ export const users = [
   {
     id: 49,
     name: "Indah Permata",
+    username: "indahp",
     email: "indah@gmail.com",
     password: "password123",
     role: ["member"],
@@ -798,6 +808,7 @@ export const users = [
   {
     id: 50,
     name: "Taufik Hidayat",
+    username: "taufikh",
     email: "taufik@gmail.com",
     password: "password123",
     role: ["member"],

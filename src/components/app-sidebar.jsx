@@ -515,21 +515,21 @@ export function AppSidebar({
                       )}
                     </div>
                     <div className="flex-1 min-w-0 text-left group-data-[collapsible=icon]:hidden">
-                      <p className="truncate font-semibold text-sm text-gray-900 dark:text-white">
+                      <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
                         {viewMode === "global"
-                          ? "Platform Control"
+                          ? "Platform control"
                           : viewMode === "org"
                           ? activeOrg?.name
                           : user?.name || "User"}
                       </p>
-                      <p className="truncate text-[10px] text-gray-400 dark:text-gray-500">
+                      <p className="truncate text-[11px] text-gray-400 dark:text-gray-500 tracking-wide">
                         {viewMode === "global"
-                          ? user?.role
+                          ? sentenceCase(user?.role)
                           : viewMode === "org"
-                          ? `${sentenceCase(activeOrg?.type)} • ${sentenceCase(
+                          ? `${sentenceCase(activeOrg?.type)} - ${sentenceCase(
                               activeOrg?.role
                             )}`
-                          : "Personal"}
+                          : user?.username || "username"}
                       </p>
                     </div>
                     <ChevronsUpDown className="size-4 text-gray-400 group-data-[collapsible=icon]:hidden" />
@@ -589,8 +589,11 @@ export function AppSidebar({
                       )}
                     </div>
                     <div className="flex-1 min-w-0 text-left">
-                      <p className="truncate text-sm font-medium">
+                      <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
                         {user.name}
+                      </p>
+                      <p className="truncate text-[11px] text-gray-400 dark:text-gray-500 tracking-wide">
+                        {user?.username || "luqmanhakim17"}
                       </p>
                     </div>
                     {viewMode === "personal" && (
