@@ -11,10 +11,11 @@ import {
   Calendar,
   ArrowLeft,
   FileText,
-  Download,
+  Download, 
   Info,
   CheckCircle2,
   Clock,
+  MessageSquare,
   Settings2
 } from "lucide-react";
 
@@ -38,6 +39,7 @@ const STATUS_OPTIONS = [
   { label: "Baru", value: "Baru", color: "bg-blue-500" },
   { label: "Review CV", value: "Review CV", color: "bg-orange-400" },
   { label: "Seleksi", value: "Seleksi", color: "bg-purple-500" },
+  { label: "Interview", value: "Interview", color: "bg-indigo-500" },
   { label: "Diterima", value: "Diterima", color: "bg-green-500" },
   { label: "Ditolak", value: "Ditolak", color: "bg-red-500" },
 ];
@@ -93,7 +95,7 @@ export default function HalamanSeleksiPelamar({ params: paramsPromise }) {
   return (
     <div className="min-h-screen bg-[#F3F2EF] dark:bg-slate-950 font-sans transition-colors duration-300 pb-10">
       <div className="max-w-6xl mx-auto py-5 px-4">
-    
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           
           {/* === LEFT COLUMN: DATA ANGGOTA LENGKAP === */}
@@ -207,12 +209,11 @@ export default function HalamanSeleksiPelamar({ params: paramsPromise }) {
           </div>
 
           {/* === RIGHT COLUMN: PANEL SELEKSI === */}
-<div className="lg:col-span-4 space-y-4">
+    <div className="lg:col-span-4 space-y-4">
 
   {/* 1. INFORMASI LOWONGAN */}
   <Card className="relative border-none bg-white dark:bg-gray-900 shadow-sm rounded-xl">
-
-    <CardContent className="pt-3 space-y-2">
+    <CardContent className="pt-0 space-y-2">
       <div className="flex items-start justify-between">
         <div>
           <h3 className="text-sm font-extrabold leading-tight text-slate-900 dark:text-white">
@@ -244,45 +245,62 @@ export default function HalamanSeleksiPelamar({ params: paramsPromise }) {
   </Card>
 
   {/* 2. STATUS SELEKSI */}
-  <Card className="border-none bg-white dark:bg-gray-900 shadow-sm rounded-xl">
-    <CardContent className="pt-3 space-y-2">
-      <div className="flex items-center justify-between">
-        <label className="text-[10px] font-black  tracking-widest text-slate-400">
-          Status
-        </label>
-        <Settings2 size={12} className="text-slate-400" />
-      </div>
+ {/* 2. STATUS SELEKSI */}
+<Card className="border-none bg-white dark:bg-gray-900 shadow-sm rounded-xl">
+  <CardContent className="pt-0 space-y-2">
+    <div className="flex items-center justify-between">
+      <label className="text-[10px] font-black  tracking-widest text-slate-400">
+        Status
+      </label>
+      <Settings2 size={12} className="text-slate-400" />
+    </div>
 
-      <Select value={currentStatus} onValueChange={setCurrentStatus}>
-        <SelectTrigger className="h-9 w-full rounded-lg bg-slate-50 dark:bg-slate-800 border-none text-xs font-bold">
-          <SelectValue placeholder="Pilih Status" />
-        </SelectTrigger>
+    <Select value={currentStatus} onValueChange={setCurrentStatus}>
+      <SelectTrigger className="h-9 w-full rounded-lg bg-slate-50 dark:bg-slate-800 border-none text-xs font-bold">
+        <SelectValue placeholder="Pilih Status" />
+      </SelectTrigger>
 
-        <SelectContent>
-          {STATUS_OPTIONS.map(opt => (
-            <SelectItem
-              key={opt.value}
-              value={opt.value}
-              className="text-xs font-bold capitalize"
-            >
-              <div className="flex items-center gap-2">
-                <span className={`w-2 h-2 rounded-full ${opt.color}`} />
-                {opt.label}
-              </div>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <SelectContent>
+        {STATUS_OPTIONS.map(opt => (
+          <SelectItem
+            key={opt.value}
+            value={opt.value}
+            className="text-xs font-bold capitalize"
+          >
+            <div className="flex items-center gap-2">
+              <span className={`w-2 h-2 rounded-full ${opt.color}`} />
+              {opt.label}
+            </div>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
 
-      <Button className="w-full h-9 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-black">
-        Update Status
+    {/* ACTION BUTTON */}
+    <div className="grid grid-cols-2 gap-2 pt-1">
+      <Button className="h-9 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-black">
+        Update
       </Button>
-    </CardContent>
-  </Card>
+
+      <Button
+        variant="outline"
+        className="h-9 rounded-lg border-slate-200 dark:border-slate-700
+                   text-slate-700 dark:text-slate-200
+                   text-[11px] font-black
+                   hover:bg-slate-50 dark:hover:bg-slate-800
+                   flex items-center justify-center gap-1.5"
+      >
+        <MessageSquare size={13} className="text-orange-600" />
+        Chat
+      </Button>
+    </div>
+  </CardContent>
+</Card>
+
 
   {/* 3. DOKUMEN */}
   <Card className="border-none bg-white dark:bg-gray-900 shadow-sm rounded-xl">
-    <CardContent className="pt-3 space-y-2">
+    <CardContent className="0 space-y-2">
       <h4 className="text-[10px] font-black  tracking-widest text-slate-400">
         Dokumen
       </h4>
@@ -313,20 +331,7 @@ export default function HalamanSeleksiPelamar({ params: paramsPromise }) {
   </Card>
 
   {/* 4. RIWAYAT */}
-  <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 p-3">
-    <h4 className="mb-2 flex items-center gap-2 text-[10px] font-black  tracking-widest text-slate-400">
-      <Clock size={11} /> Aktivitas
-    </h4>
 
-    <div className="flex gap-2">
-      <CheckCircle2 size={11} className="text-green-500 mt-0.5" />
-      <p className="text-[10px] text-slate-500 dark:text-slate-400">
-        <b className="text-slate-700 dark:text-slate-200">Owner</b> → Status Baru
-        <br />
-        <span className="text-[9px] italic opacity-60">2 menit lalu</span>
-      </p>
-    </div>
-  </div>
 
 </div>
 
