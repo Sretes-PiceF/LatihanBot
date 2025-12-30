@@ -1,7 +1,7 @@
 // app/api/favorites/route.js
 import { NextResponse } from "next/server";
 import { users } from "@/data/users";
-import { internships } from "@/data/internships";
+import { internships } from "@/data/interships";
 import { organizations } from "@/data/organizations";
 import { BLOG_POSTS } from "@/data/blog"; // Import data blog
 import { favorites, addFavorite, removeFavorite } from "@/data/favorit";
