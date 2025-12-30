@@ -4,21 +4,21 @@ export let favorites = [
   // Favorit yang sudah ada sebelumnya
   {
     id: 1,
-    userId: 41,
+    userId: 1,
     targetId: 1,
     targetType: "internship",
     createdAt: "2024-03-20T10:00:00Z",
   },
   {
     id: 2,
-    userId: 41,
+    userId: 1,
     targetId: 1,
     targetType: "user",
     createdAt: "2024-03-22T08:30:00Z",
   },
   {
     id: 3,
-    userId: 41,
+    userId: 1,
     targetId: 1,
     targetType: "organization",
     createdAt: "2024-03-23T09:00:00Z",
@@ -28,7 +28,7 @@ export let favorites = [
   // Salsabila (41) menyimpan artikel tentang Microservices (Blog ID 1)
   {
     id: 8,
-    userId: 41,
+    userId: 1,
     targetId: 1,
     targetType: "blog",
     createdAt: "2025-12-26T10:00:00Z",
