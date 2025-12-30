@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { useRouter } from "next/navigation"; // Import router
+import { useRouter } from "next/navigation";
 import { 
   Search, 
   Download, 
@@ -38,62 +38,73 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-// --- MOCK DATA ---
-const APPLICANTS = [
+// Fungsi helper untuk mendapatkan warna status
+const getStatusStyles = (status) => {
+  switch (status) {
+    case "Baru": return "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border-blue-200";
+    case "Review CV": return "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 border-orange-200";
+    case "Seleksi": return "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 border-purple-200";
+    case "Ditolak": return "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 border-red-200";
+    case "Diterima": return "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 border-green-200";
+    default: return "bg-slate-100 text-slate-700 border-slate-200";
+  }
+};
+
+const INITIAL_APPLICANTS = [
   {
     id: 1,
     name: "Andi Pratama",
     email: "andi.pratama@gmail.com",
     position: "Frontend Engineer Intern",
+    positionId: "1", // ID untuk navigasi lowongan
     dept: "Teknologi",
     date: "2023-10-24",
     status: "Seleksi",
     avatar: "https://i.pravatar.cc/150?u=andi",
-    statusStyle: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 border-purple-200"
   },
   {
     id: 2,
     name: "Sarah Wijaya",
     email: "sarah.w@outlook.com",
     position: "UI/UX Designer Intern",
+    positionId: "job-102",
     dept: "Produk",
     date: "2023-10-23",
     status: "Baru",
     avatar: "https://i.pravatar.cc/150?u=sarah",
-    statusStyle: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border-blue-200"
   },
   {
     id: 3,
     name: "Budi Santoso",
     email: "budi.s@gmail.com",
     position: "Backend Engineer Intern",
+    positionId: "job-103",
     dept: "Teknologi",
     date: "2023-10-22",
     status: "Review CV",
     avatar: null,
-    statusStyle: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 border-orange-200"
   },
   {
     id: 4,
     name: "Jessica Tan",
     email: "jessica.tan@yahoo.com",
     position: "Digital Marketing Intern",
+    positionId: "job-104",
     dept: "Pemasaran",
     date: "2023-10-20",
     status: "Ditolak",
     avatar: "https://i.pravatar.cc/150?u=jessica",
-    statusStyle: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 border-red-200"
   },
   {
     id: 5,
     name: "Michael Wong",
     email: "michael.wong@dev.io",
     position: "Frontend Engineer Intern",
+    positionId: "job-101",
     dept: "Teknologi",
     date: "2023-10-19",
     status: "Diterima",
     avatar: "https://i.pravatar.cc/150?u=michael",
-    statusStyle: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 border-purple-200"
   }
 ];
 
@@ -106,18 +117,28 @@ const STATUS_FILTERS = [
   { label: "Diterima", count: 13, color: "bg-green-500" },
 ];
 
+const STATUS_OPTIONS = ["Baru", "Review CV", "Seleksi", "Ditolak", "Diterima"];
+
 export default function DaftarPelamarCompact() {
   const router = useRouter();
   
   // --- STATES ---
+  const [applicants, setApplicants] = useState(INITIAL_APPLICANTS);
   const [searchTerm, setSearchTerm] = useState("");
   const [activeStatus, setActiveStatus] = useState("Semua");
   const [posFilter, setPosFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("");
 
+  // --- HANDLERS ---
+  const handleStatusUpdate = (id, newStatus) => {
+    setApplicants(prev => 
+      prev.map(app => app.id === id ? { ...app, status: newStatus } : app)
+    );
+  };
+
   // --- LOGIKA FILTER ---
   const filteredApplicants = useMemo(() => {
-    return APPLICANTS.filter((app) => {
+    return applicants.filter((app) => {
       const matchesSearch = app.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
                            app.email.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = activeStatus === "Semua" || app.status === activeStatus;
@@ -126,7 +147,7 @@ export default function DaftarPelamarCompact() {
 
       return matchesSearch && matchesStatus && matchesPos && matchesDate;
     });
-  }, [searchTerm, activeStatus, posFilter, dateFilter]);
+  }, [applicants, searchTerm, activeStatus, posFilter, dateFilter]);
 
   return (
     <div className="flex-1 bg-slate-50 dark:bg-[#09090b] min-h-screen p-4 lg:p-8 font-sans">
@@ -157,7 +178,7 @@ export default function DaftarPelamarCompact() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
             {/* Search */}
             <div className="md:col-span-5">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 block">Nama Kandidat</label>
+              <label className="text-[10px] font-bold text-slate-400  tracking-widest mb-1.5 block">Nama Kandidat</label>
               <div className="relative group">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={16} />
                 <Input 
@@ -170,7 +191,7 @@ export default function DaftarPelamarCompact() {
             </div>
             {/* Position */}
             <div className="md:col-span-4">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 block">Posisi</label>
+              <label className="text-[10px] font-bold text-slate-400  tracking-widest mb-1.5 block">Posisi</label>
               <Select value={posFilter} onValueChange={setPosFilter}>
                 <SelectTrigger className="rounded-xl w-full bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-xs ">
                   <div className="flex items-center gap-2">
@@ -188,7 +209,7 @@ export default function DaftarPelamarCompact() {
             </div>
             {/* Date */}
             <div className="md:col-span-3">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 block">Periode</label>
+              <label className="text-[10px] font-bold text-slate-400  tracking-widest mb-1.5 block">Periode</label>
               <div className="relative">
                 <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                 <Input 
@@ -230,19 +251,19 @@ export default function DaftarPelamarCompact() {
           <Table>
             <TableHeader className="bg-slate-50/50 dark:bg-slate-900/40 font-bold">
               <TableRow className="hover:bg-transparent border-slate-100 dark:border-slate-800">
-                <TableHead className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Kandidat</TableHead>
-                <TableHead className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Lowongan</TableHead>
-                <TableHead className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Tgl Ajukan</TableHead>
-                <TableHead className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Status</TableHead>
-                <TableHead className="text-[10px] font-bold uppercase text-slate-400 tracking-wider text-right pr-6">Aksi</TableHead>
+                <TableHead className="text-[10px] font-bold  text-slate-400 tracking-wider">Kandidat</TableHead>
+                <TableHead className="text-[10px] font-bold  text-slate-400 tracking-wider">Lowongan</TableHead>
+                <TableHead className="text-[10px] font-bold  text-slate-400 tracking-wider">Tgl Ajukan</TableHead>
+                <TableHead className="text-[10px] font-bold  text-slate-400 tracking-wider">Status</TableHead>
+                <TableHead className="text-[10px] font-bold  text-slate-400 tracking-wider text-right pr-6">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredApplicants.map((applicant) => (
                 <TableRow 
                   key={applicant.id} 
-                  className="group border-slate-50 dark:border-slate-800 hover:bg-orange-50/30 dark:hover:bg-orange-500/5 transition-colors cursor-pointer"
-                  onClick={() => router.push(`/anggota/${applicant.id}`)} // Navigasi ke Profil
+                  className="group border-slate-50 dark:border-slate-800 hover:bg-orange-50/10 dark:hover:bg-orange-500/5 transition-colors cursor-pointer"
+                  onClick={() => router.push(`/anggota/${applicant.id}`)} // Ke Profil Anggota
                 >
                   <TableCell>
                     <div className="flex items-center gap-3 py-1">
@@ -262,36 +283,56 @@ export default function DaftarPelamarCompact() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell>
-                    <div className="flex flex-col">
-                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{applicant.position}</span>
-                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tight mt-0.5">
+                  
+                  {/* KOLOM LOWONGAN - Navigasi ke Lowongan/id & Hover Text Saja */}
+                  <TableCell onClick={(e) => {
+                    e.stopPropagation();
+                    router.push(`/lowongan/${applicant.positionId}`);
+                  }}>
+                    <div className="flex flex-col group/text w-fit">
+                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 group-hover/text:text-orange-500 group-hover/text:underline decoration-orange-500 underline-offset-2 transition-all">
+                        {applicant.position}
+                      </span>
+                      <span className="text-[9px] font-bold text-slate-400  tracking-tight mt-0.5">
                         {applicant.dept}
                       </span>
                     </div>
                   </TableCell>
+
                   <TableCell>
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       {applicant.date}
                     </span>
                   </TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className={`text-[9px] font-bold uppercase tracking-wider h-5 px-2 ${applicant.statusStyle}`}>
-                      {applicant.status}
-                    </Badge>
+
+                  {/* KOLOM STATUS - Bisa dirubah langsung */}
+                  <TableCell onClick={(e) => e.stopPropagation()}>
+                    <Select 
+                      defaultValue={applicant.status} 
+                      onValueChange={(val) => handleStatusUpdate(applicant.id, val)}
+                    >
+                      <SelectTrigger className={`h-6 w-fit min-w-[100px] text-[9px] font-bold  tracking-wider px-2 border-none rounded-lg shadow-none focus:ring-0 ${getStatusStyles(applicant.status)}`}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {STATUS_OPTIONS.map((opt) => (
+                          <SelectItem key={opt} value={opt} className="text-[10px] font-bold ">
+                            {opt}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </TableCell>
+
                   <TableCell className="text-right pr-6" onClick={(e) => e.stopPropagation()}> 
-                    {/* e.stopPropagation agar klik tombol tidak memicu navigasi row */}
                     <div className="flex items-center justify-end gap-1">
-                      <Button variant="ghost" size="icon" className="size-8 text-slate-400 hover:text-orange-600">
-                        <MoreVertical size={16} />
-                      </Button>
                       <Button 
+                        onClick={() => router.push(`/industri/pelamar/seleksi/${applicant.id}`)} // Ke Halaman Seleksi
                         variant="secondary" 
                         size="sm" 
-                        className="h-7 text-[10px] font-bold gap-1.5 rounded-lg bg-orange-50 dark:bg-orange-500/10 text-orange-600 hover:bg-orange-100 transition-all border border-orange-100 dark:border-orange-800 px-3"
+                        className="h-7 text-[10px] font-bold gap-1.5 rounded-lg bg-orange-50 dark:bg-orange-500/10 text-orange-600 hover:bg-orange-500 hover:text-white transition-all border border-orange-100 dark:border-orange-800 px-3 group/btn"
                       >
-                        Seleksi <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
+                        Seleksi <ArrowRight size={12} className="group-hover/btn:translate-x-0.5 transition-transform" />
                       </Button>
                     </div>
                   </TableCell>
@@ -309,8 +350,8 @@ export default function DaftarPelamarCompact() {
 
           {/* --- PAGINATION --- */}
           <div className="px-6 py-3 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/40 border-t border-slate-100 dark:border-slate-800">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-              Showing <span className="text-orange-600">1 - {filteredApplicants.length}</span> of {APPLICANTS.length}
+            <p className="text-[10px] font-bold text-slate-400  tracking-widest">
+              Showing <span className="text-orange-600">1 - {filteredApplicants.length}</span> of {applicants.length}
             </p>
             <div className="flex items-center gap-1">
               <Button variant="outline" size="icon" className="size-7 rounded-lg border-slate-200 dark:border-slate-800">
