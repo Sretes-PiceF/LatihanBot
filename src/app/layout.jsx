@@ -17,7 +17,6 @@ export const metadata = {
       { url: "/images/maganghublogo.png", sizes: "32x32", type: "image/png" },
     ],
     shortcut: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
   },
 };
 

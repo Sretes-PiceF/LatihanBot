@@ -47,7 +47,7 @@ const APPLICANTS = [
     position: "Frontend Engineer Intern",
     dept: "Teknologi",
     date: "2023-10-24",
-    status: "Wawancara",
+    status: "Seleksi",
     avatar: "https://i.pravatar.cc/150?u=andi",
     statusStyle: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 border-purple-200"
   },
@@ -101,7 +101,7 @@ const STATUS_FILTERS = [
   { label: "Semua", count: 48, color: "bg-orange-500" },
   { label: "Baru", count: 12, color: "bg-blue-400" },
   { label: "Review CV", count: 8, color: "bg-orange-400" },
-  { label: "Wawancara", count: 15, color: "bg-purple-500" },
+  { label: "Seleksi", count: 15, color: "bg-purple-500" },
   { label: "Ditolak", count: 13, color: "bg-red-500" },
   { label: "Diterima", count: 13, color: "bg-green-500" },
 ];
@@ -242,7 +242,7 @@ export default function DaftarPelamarCompact() {
                 <TableRow 
                   key={applicant.id} 
                   className="group border-slate-50 dark:border-slate-800 hover:bg-orange-50/30 dark:hover:bg-orange-500/5 transition-colors cursor-pointer"
-                  onClick={() => router.push(`/profil/${applicant.id}`)} // Navigasi ke Profil
+                  onClick={() => router.push(`/anggota/${applicant.id}`)} // Navigasi ke Profil
                 >
                   <TableCell>
                     <div className="flex items-center gap-3 py-1">

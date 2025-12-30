@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { FcGoogle } from "react-icons/fc";
-import { Loader2, UserPlus, ArrowRight } from "lucide-react";
+import { Loader2, ArrowRight } from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -37,7 +37,7 @@ export default function RegisterPage() {
       setLoading(false);
 
       if (!res.ok) {
-        setError(data.message || "Gagal mengajukan. Silakan coba lagi.");
+        setError(data.message || "Gagal mendaftar. Silakan coba lagi.");
         return;
       }
 
@@ -49,13 +49,13 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-[#f8f9fa] dark:bg-slate-950 p-4 font-sans selection:bg-[#F04E30] selection:text-white transition-colors duration-300">
+    <div className="flex min-h-screen w-full items-center justify-center bg-[#f8f9fa] dark:bg-[#0f172a] p-4 font-sans selection:bg-[#F04E30] selection:text-white transition-colors duration-300">
       <div className="w-full max-w-[450px] space-y-6">
         {/* Logo / Brand Name */}
         <Link href="/" className="flex justify-center">
           <div className="flex items-center justify-center mb-4 space-x-3">
             <Image
-              src="/images/maganghublogo.png"
+              src="/images/maganghub.png"
               alt="MagangHub Logo"
               width={48}
               height={48}
@@ -68,26 +68,27 @@ export default function RegisterPage() {
         </Link>
 
         {/* Card Container */}
-        <div className="bg-white dark:bg-slate-900 p-8 md:p-10 rounded-[24px] shadow-xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-500">
+        <div className="bg-white dark:bg-[#1e293b] p-8 md:p-10 rounded-[24px] shadow-xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-500">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-8">
             Buat akun baru
           </h1>
 
           {/* Google Register Button */}
-          <button
+          <Button
             type="button"
-            className="w-full h-12 text-sm font-medium flex items-center justify-center gap-3 border border-gray-200 dark:border-slate-700 rounded-xl bg-transparent hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors text-gray-600 dark:text-slate-300"
+            variant="outline"
+            className="w-full h-12 text-sm font-medium flex items-center justify-center gap-3 border-gray-200 dark:border-slate-700 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-800 dark:text-slate-300 transition-colors"
           >
             <FcGoogle className="text-xl" />
             <span>Daftar dengan Google</span>
-          </button>
+          </Button>
 
           {/* Separator */}
           <div className="relative my-8 text-center">
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t border-gray-100 dark:border-slate-800"></span>
             </div>
-            <span className="relative bg-white dark:bg-slate-900 px-4 text-xs font-medium text-gray-400 dark:text-slate-500 uppercase tracking-widest">
+            <span className="relative bg-white dark:bg-[#1e293b] px-4 text-xs font-medium text-gray-400 dark:text-slate-500 uppercase tracking-widest transition-colors">
               Atau
             </span>
           </div>
@@ -101,7 +102,7 @@ export default function RegisterPage() {
               <Input
                 type="text"
                 placeholder="Masukkan nama lengkap"
-                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] dark:text-white transition-all"
+                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] transition-all"
                 onChange={(e) => setName(e.target.value)}
                 required
               />
@@ -115,7 +116,7 @@ export default function RegisterPage() {
               <Input
                 type="email"
                 placeholder="email@example.com"
-                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] dark:text-white transition-all"
+                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] transition-all"
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
@@ -129,14 +130,14 @@ export default function RegisterPage() {
               <Input
                 type="password"
                 placeholder="Buat password"
-                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] dark:text-white transition-all"
+                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] transition-all"
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
             </div>
 
             {error && (
-              <p className="text-red-500 dark:text-red-400 text-xs font-medium text-center bg-red-50 dark:bg-red-900/20 py-2 rounded-lg border border-red-100 dark:border-red-900/30">
+              <p className="text-red-500 dark:text-red-400 text-xs font-medium text-center bg-red-50 dark:bg-red-900/20 py-2 rounded-lg border border-red-100 dark:border-red-900/30 transition-colors">
                 {error}
               </p>
             )}
@@ -158,7 +159,7 @@ export default function RegisterPage() {
           </form>
 
           {/* Footer Card */}
-          <div className="mt-8 text-center">
+          <div className="mt-2 text-center border-t border-gray-100 dark:border-slate-800 pt-6">
             <p className="text-sm text-gray-500 dark:text-slate-400">
               Sudah punya akun?{" "}
               <Link

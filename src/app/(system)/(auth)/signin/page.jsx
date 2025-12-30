@@ -14,7 +14,6 @@ function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
 
-  // Pastikan inisialisasi selalu string kosong agar tidak "uncontrolled"
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -38,21 +37,14 @@ function LoginForm() {
       body: JSON.stringify(loginData),
     };
 
-    const primaryUrl = `${
-      process.env.NEXT_PUBLIC_API_URL || ""
-    }/api/auth/login`;
+    const primaryUrl = `${process.env.NEXT_PUBLIC_API_URL || ""}/api/auth/login`;
     const fallbackUrl = "/api/auth/login";
 
     const attemptLogin = async (url, label) => {
       try {
         const res = await fetch(url, fetchOptions);
         const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data?.message || `Gagal di ${label}`);
-        }
-
-        console.log(`Berhasil login menggunakan: ${label}`);
+        if (!res.ok) throw new Error(data?.message || `Gagal di ${label}`);
         return { data, res };
       } catch (err) {
         throw err;
@@ -78,21 +70,19 @@ function LoginForm() {
       router.push(redirectTo);
     } catch (err) {
       setLoading(false);
-      setError(
-        "Email atau password salah."
-      );
+      setError("Email atau password salah.");
       console.error("Login All Failed:", err);
     }
   };
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-[#f8f9fa] dark:bg-slate-950 p-4 font-sans selection:bg-[#F04E30] selection:text-white transition-colors duration-300">
+    <div className="flex min-h-screen w-full items-center justify-center bg-[#f8f9fa] dark:bg-[#0f172a] p-4 font-sans selection:bg-[#F04E30] selection:text-white transition-colors duration-300">
       <div className="w-full max-w-[450px] space-y-6">
         {/* Logo / Brand Name */}
         <Link href="/" className="flex justify-center">
           <div className="flex items-center justify-center mb-4 space-x-3">
             <Image
-              src="/images/maganghublogo.png"
+              src="/images/maganghub.png"
               alt="MagangHub Logo"
               width={48}
               height={48}
@@ -105,7 +95,7 @@ function LoginForm() {
         </Link>
 
         {/* Card Container */}
-        <div className="bg-white dark:bg-slate-900 p-8 md:p-10 rounded-[24px] shadow-xl shadow-gray-200/50 dark:shadow-black/50 border border-gray-100 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-500">
+        <div className="bg-white dark:bg-[#1e293b] p-8 md:p-10 rounded-[24px] shadow-xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-500">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white text-center mb-8">
             Masuk ke akun Anda
           </h1>
@@ -113,19 +103,17 @@ function LoginForm() {
           <Button
             type="button"
             variant="outline"
-            className="w-full h-12 text-sm font-medium flex items-center justify-center gap-3 border-gray-200 dark:border-slate-700 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+            className="w-full h-12 text-sm font-medium flex items-center justify-center gap-3 border-gray-200 dark:border-slate-700 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-800 dark:text-slate-300 transition-colors"
           >
             <FcGoogle className="text-xl" />
-            <span className="text-gray-600 dark:text-slate-300">
-              Masuk dengan Google
-            </span>
+            <span>Masuk dengan Google</span>
           </Button>
 
           <div className="relative my-8 text-center">
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t border-gray-100 dark:border-slate-800"></span>
             </div>
-            <span className="relative bg-white dark:bg-slate-900 px-4 text-xs font-medium text-gray-400 dark:text-slate-500 uppercase tracking-widest">
+            <span className="relative bg-white dark:bg-[#1e293b] px-4 text-xs font-medium text-gray-400 dark:text-slate-500 uppercase tracking-widest">
               Atau
             </span>
           </div>
@@ -138,7 +126,7 @@ function LoginForm() {
               <Input
                 type="email"
                 placeholder="email@example.com"
-                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] dark:text-slate-100 transition-all"
+                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] transition-all"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -152,7 +140,6 @@ function LoginForm() {
                 </label>
                 <Link
                   href="/forgot-password"
-                  title="Lupa password"
                   className="text-xs font-semibold text-[#F04E30] hover:underline"
                 >
                   Lupa password?
@@ -161,7 +148,7 @@ function LoginForm() {
               <Input
                 type="password"
                 placeholder="Password"
-                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] dark:text-slate-100 transition-all"
+                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 dark:text-white rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] transition-all"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -169,13 +156,13 @@ function LoginForm() {
             </div>
 
             {error && (
-              <p className="text-red-500 dark:text-red-400 text-xs font-medium text-center bg-red-50 dark:bg-red-950/30 py-2 rounded-lg">
+              <p className="text-red-500 dark:text-red-400 text-xs font-medium text-center bg-red-50 dark:bg-red-900/20 py-2 rounded-lg">
                 {error}
               </p>
             )}
 
             <Button
-              className="w-full h-12 text-base font-bold text-white rounded-xl bg-linear-to-r from-[#F04E30] to-[#F9A01B] hover:opacity-90 transition-opacity mt-2 flex items-center justify-center gap-2 shadow-lg shadow-orange-200 dark:shadow-orange-900/20"
+              className="w-full h-12 text-base font-bold text-white rounded-xl bg-linear-to-r from-[#F04E30] to-[#F9A01B] hover:opacity-90 transition-opacity mt-2 flex items-center justify-center gap-2 shadow-lg shadow-orange-200 dark:shadow-none"
               disabled={loading}
               type="submit"
             >
@@ -210,7 +197,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex h-screen w-full items-center justify-center bg-white dark:bg-slate-950">
+        <div className="flex h-screen w-full items-center justify-center bg-[#f8f9fa] dark:bg-[#0f172a]">
           <Loader2 className="h-10 w-10 animate-spin text-[#F04E30]" />
         </div>
       }
