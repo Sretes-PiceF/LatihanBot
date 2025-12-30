@@ -155,7 +155,7 @@ const ORG_MENUS = {
       {
         groupLabel: "Manajemen",
         items: [
-          { title: "Kelola Tim", url: "/org/team", icon: ShieldCheck },
+          { title: "Kelola Anggota", url: "/industri/anggota", icon: ShieldCheck },
           { title: "Billing", url: "/org/billing", icon: CreditCard },
         ],
       },

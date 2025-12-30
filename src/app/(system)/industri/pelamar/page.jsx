@@ -311,10 +311,10 @@ export default function DaftarPelamarCompact() {
                       defaultValue={applicant.status} 
                       onValueChange={(val) => handleStatusUpdate(applicant.id, val)}
                     >
-                      <SelectTrigger className={`h-6 w-fit min-w-[100px] text-[9px] font-bold  tracking-wider px-2 border-none rounded-lg shadow-none focus:ring-0 ${getStatusStyles(applicant.status)}`}>
+                      <SelectTrigger className={`h-2 w-fit min-w-[100px] text-[9px] font-bold  tracking-wider px-2 border-none rounded-lg shadow-none focus:ring-0 ${getStatusStyles(applicant.status)}`}>
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent >
                         {STATUS_OPTIONS.map((opt) => (
                           <SelectItem key={opt} value={opt} className="text-[10px] font-bold ">
                             {opt}
