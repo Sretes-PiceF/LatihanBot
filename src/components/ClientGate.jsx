@@ -54,7 +54,7 @@ export default function ClientGate({ children }) {
   const router = useRouter();
 
   const isHomePage = pathname === "/";
-  const isAuthPage = pathname === "/signin" || pathname === "/signup";
+  const isAuthPage = pathname === "/signin" || pathname === "/signup" || pathname === "/forgot-password";
 
   // 1. Cek Login (LocalStorage)
   const checkLogin = () => {
