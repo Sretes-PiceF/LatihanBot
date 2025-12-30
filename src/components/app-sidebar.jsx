@@ -47,6 +47,8 @@ import {
   Presentation,
   InboxIcon,
   X,
+  BookMarked,
+  Bookmark,
 } from "lucide-react";
 
 import {
@@ -269,7 +271,6 @@ const ORG_MENUS = {
 // ==========================================
 // 3. MENU PERSONAL (MEMBER BIASA)
 // ==========================================
-// PERBAIKAN: Struktur diubah agar selalu memiliki items []
 const PERSONAL_MENU = [
   {
     groupLabel: "Utama",
@@ -296,6 +297,7 @@ const PERSONAL_MENU = [
       },
       { title: "Anggota", url: "/anggota", icon: Users },
       { title: "Blog", url: "/blog", icon: BookOpen },
+      { title: "Favorit", url: "/favorit", icon: Bookmark },
     ],
   },
 ];
@@ -333,27 +335,56 @@ export function AppSidebar({
         if (session) {
           const sessionUser = JSON.parse(session);
 
-          // 1. Fetch User Avatar
-          const userRes = await fetch("/api/users");
-          if (userRes.ok) {
-            const users = await userRes.json();
-            const usersArray = Array.isArray(users) ? users : users.data || [];
+          // 1. Fetch User dan Organizations secara pararel
+          const [userRes, orgRes] = await Promise.all([
+            fetch("/api/users"),
+            fetch("/api/organization"),
+          ]);
+
+          if (userRes.ok && orgRes.ok) {
+            const usersJson = await userRes.json();
+            const orgsJson = await orgRes.json();
+
+            const usersArray = usersJson.data || usersJson;
+            const allOrgsArray = orgsJson.data || orgsJson;
+
             const foundUser = usersArray.find((u) => u.id === sessionUser.id);
-            if (foundUser?.avatar) setAvatarUrl(foundUser.avatar);
-          }
 
-          // 2. Fetch Organizations by user_id
-          const orgRes = await fetch("/api/organization");
-          if (orgRes.ok) {
-            const result = await orgRes.json();
-            const orgsArray = Array.isArray(result)
-              ? result
-              : result.data || result.users || [];
+            if (foundUser) {
+              setUser(foundUser);
+              if (foundUser.avatar) setAvatarUrl(foundUser.avatar);
 
-            const filteredOrgs = orgsArray.filter(
-              (o) => o.user_id === sessionUser.id
-            );
-            setUserOrganizations(filteredOrgs);
+              // 2. LOGIKA MERGING: Satukan Role dari User API dengan Type (status) dari Org API
+              const mergedOrgs = (foundUser.organizations || [])
+                .map((rel) => {
+                  const orgDetail = allOrgsArray.find(
+                    (o) => o.id === rel.organizationId
+                  );
+                  return {
+                    ...orgDetail, // dapat Name, Logo, dan Field STATUS dari data asli
+                    role: rel.role, // dapat Role dari relasi user
+                    type: orgDetail?.status, // PENTING: Memetakan 'status' data asli ke 'type' agar sidebar berubah
+                    organizationId: rel.organizationId,
+                  };
+                })
+                .filter((org) => org.id); // Pastikan detail organisasinya ditemukan
+
+              setUserOrganizations(mergedOrgs);
+
+              // 3. Sinkronisasi ulang Active Org dari Storage dengan data hasil merge terbaru
+              const savedOrg = localStorage.getItem("maganghub_active_org");
+              const savedMode = localStorage.getItem("maganghub_view_mode");
+
+              if (savedOrg && savedMode === "org") {
+                const parsedSaved = JSON.parse(savedOrg);
+                const currentActive = mergedOrgs.find(
+                  (o) =>
+                    o.organizationId ===
+                    (parsedSaved.organizationId || parsedSaved.id)
+                );
+                if (currentActive) setActiveOrg(currentActive);
+              }
+            }
           }
         }
       } catch (err) {
@@ -363,14 +394,9 @@ export function AppSidebar({
     fetchData();
 
     const savedMode = localStorage.getItem("maganghub_view_mode");
-    const savedOrg = localStorage.getItem("maganghub_active_org");
-
     if (savedMode) {
       setViewMode(savedMode);
       setIsOrgMode(savedMode === "org");
-    }
-    if (savedOrg && savedMode === "org") {
-      setActiveOrg(JSON.parse(savedOrg));
     }
   }, [setIsOrgMode, setActiveOrg]);
 
@@ -380,6 +406,7 @@ export function AppSidebar({
     }
 
     if (viewMode === "org" && activeOrg) {
+      // Logic menggunakan properti 'type' yang sudah kita inject dari 'status' data asli
       const type = activeOrg.type?.toLowerCase() || "other";
       const role = activeOrg.role?.toLowerCase() || "owner";
       const typedMenus = ORG_MENUS[type] || ORG_MENUS.other;
@@ -408,7 +435,13 @@ export function AppSidebar({
       setIsOrgMode(true);
       setActiveOrg(orgData);
       localStorage.setItem("maganghub_active_org", JSON.stringify(orgData));
-      router.push("/industri/dashboard");
+
+      // Redirect cerdas berdasarkan type
+      router.push(
+        orgData.type === "education"
+          ? "/akademik/dashboard"
+          : "/industri/dashboard"
+      );
     } else if (mode === "global") {
       setIsOrgMode(false);
       router.push(`/${user?.role}/dashboard`);
@@ -489,10 +522,14 @@ export function AppSidebar({
                           ? activeOrg?.name
                           : user?.name || "User"}
                       </p>
-                      <p className="truncate text-[10px] text-gray-400 dark:text-gray-500 tracking-widest">
+                      <p className="truncate text-[10px] text-gray-400 dark:text-gray-500">
                         {viewMode === "global"
                           ? user?.role
-                          : viewMode === "org"}
+                          : viewMode === "org"
+                          ? `${sentenceCase(activeOrg?.type)} • ${sentenceCase(
+                              activeOrg?.role
+                            )}`
+                          : "Personal"}
                       </p>
                     </div>
                     <ChevronsUpDown className="size-4 text-gray-400 group-data-[collapsible=icon]:hidden" />
@@ -569,10 +606,11 @@ export function AppSidebar({
                     {userOrganizations.length > 0
                       ? userOrganizations.map((org) => (
                           <button
-                            key={org.id}
+                            key={`merged-${org.organizationId}`}
                             onClick={() => handleSwitchMode("org", org)}
                             className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${
-                              viewMode === "org" && activeOrg?.id === org.id
+                              viewMode === "org" &&
+                              activeOrg?.organizationId === org.organizationId
                                 ? "bg-orange-50 dark:bg-orange-950/30"
                                 : "hover:bg-gray-50 dark:hover:bg-neutral-900"
                             }`}
@@ -595,13 +633,15 @@ export function AppSidebar({
                                 {org.name}
                               </p>
                               <p className="truncate text-[10px] text-gray-400">
-                                {sentenceCase(org.status)} •{" "}
-                                {sentenceCase(org.role || "Anggota")}
+                                {sentenceCase(org.type)} •{" "}
+                                {sentenceCase(org.role)}
                               </p>
                             </div>
-                            {viewMode === "org" && activeOrg?.id === org.id && (
-                              <Check size={16} className="text-orange-500" />
-                            )}
+                            {viewMode === "org" &&
+                              activeOrg?.organizationId ===
+                                org.organizationId && (
+                                <Check size={16} className="text-orange-500" />
+                              )}
                           </button>
                         ))
                       : user?.organizations?.map((org) => (
@@ -648,15 +688,17 @@ export function AppSidebar({
 
       <SidebarContent className="bg-white dark:bg-black">
         <ScrollArea>
-          {/* PERBAIKAN: Tambahkan optional chaining ?. agar lebih aman */}
           {currentMenus?.map((group, idx) => (
-            <SidebarGroup key={idx} className="py-2">
+            <SidebarGroup
+              key={`group-${idx}-${group.groupLabel}`}
+              className="py-2"
+            >
               <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase text-gray-400 dark:text-orange-400 group-data-[collapsible=icon]:hidden tracking-widest">
                 {group.groupLabel}
               </SidebarGroupLabel>
               <SidebarMenu>
                 {group.items?.map((item) => (
-                  <SidebarMenuItem key={item.title}>
+                  <SidebarMenuItem key={`menu-${item.title}-${item.url}`}>
                     <SidebarMenuButton
                       asChild
                       isActive={pathname === item.url}

@@ -7,7 +7,7 @@ export const organizations = [
     role: "OWNER",
     name: "Glints",
     type: "Perusahaan Teknologi",
-    status: "Tempat Magang",
+    status: "INDUSTRY",
     logo: "/images/glints.png",
     banner: "/images/banners/glints_banner.jpg",
     description:

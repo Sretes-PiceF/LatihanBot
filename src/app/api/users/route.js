@@ -1,12 +1,11 @@
-// app/api/users/route.js
 import { users } from "@/data/users";
+import { organizationRoles } from "@/data/organization-role"; // 1. Import data relasi
 import { NextResponse } from "next/server";
 
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
 
-    // Ambil parameter filter dari URL
     const role = searchParams.get("role");
     const name = searchParams.get("name");
     const category = searchParams.get("category");
@@ -14,14 +13,13 @@ export async function GET(request) {
 
     let filteredUsers = [...users];
 
-    // 1. Filter berdasarkan Role (member, admin, industri)
+    // --- FILTERING LOGIC (Tetap sama) ---
     if (role) {
       filteredUsers = filteredUsers.filter((user) =>
         user.role.includes(role.toLowerCase())
       );
     }
 
-    // 2. Filter berdasarkan Nama (Search)
     if (name) {
       const searchName = name.toLowerCase();
       filteredUsers = filteredUsers.filter((user) =>
@@ -29,23 +27,31 @@ export async function GET(request) {
       );
     }
 
-    // 3. Filter berdasarkan Kategori (Mahasiswa, Siswa, Umum, dll)
     if (category) {
       filteredUsers = filteredUsers.filter(
         (user) => user.category === category
       );
     }
 
-    // 4. Filter isPublic (Secara default tampilkan yang public saja jika diminta)
     if (publicOnly === "true") {
       filteredUsers = filteredUsers.filter((user) => user.isPublic === true);
     }
 
-    // --- KEAMANAN ---
-    // Jangan pernah mengirimkan 'password' ke client melalui API
+    // --- LOGIC RELASI (JOINING DATA) ---
     const safeUsers = filteredUsers.map((user) => {
+      // Hapus password demi keamanan
       const { password, ...userWithoutPassword } = user;
-      return userWithoutPassword;
+
+      // Cari data organisasi yang memiliki userId yang sama dengan user.id
+      const userOrganizations = organizationRoles.filter(
+        (orgRole) => orgRole.userId === user.id
+      );
+
+      // Gabungkan data user dengan daftar organisasinya
+      return {
+        ...userWithoutPassword,
+        organizations: userOrganizations, // Field baru hasil relasi
+      };
     });
 
     return NextResponse.json(
@@ -57,6 +63,7 @@ export async function GET(request) {
       { status: 200 }
     );
   } catch (error) {
+    console.error(error);
     return NextResponse.json(
       {
         status: "error",
