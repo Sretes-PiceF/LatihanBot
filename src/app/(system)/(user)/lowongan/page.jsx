@@ -801,6 +801,8 @@ export default function InternshipsPage() {
                   >
                     <Link
                       href={`/lowongan/${job.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="absolute inset-0 z-10"
                     />
 

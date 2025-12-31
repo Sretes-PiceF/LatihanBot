@@ -17,6 +17,8 @@ import {
   CheckCircle2,
   Building,
   Laptop,
+  LayoutGrid,
+  List,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -33,10 +35,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/components/LanguageProvider";
+
 export default function FavoritesPage() {
   const [favorites, setFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState(null);
+  const [viewMode, setViewMode] = useState("grid");
+
   useEffect(() => {
     // Ambil ID dari localStorage
     const sessionData = localStorage.getItem("session_user");
@@ -51,13 +56,14 @@ export default function FavoritesPage() {
       setLoading(false); // Berhenti loading jika tidak ada user
     }
   }, []);
+
   useEffect(() => {
     if (userId) fetchFavorites();
   }, [userId]);
+
   const fetchFavorites = async () => {
     setLoading(true);
     try {
-      // Pastikan path "/api/favorit" sesuai dengan struktur folder app/api/favorit/route.js
       const response = await fetch(`/api/favorit?userId=${userId}`);
       if (!response.ok) throw new Error("Gagal mengambil data");
 
@@ -69,26 +75,24 @@ export default function FavoritesPage() {
       setLoading(false);
     }
   };
+
   const getFilteredData = (tab) => {
     return favorites.filter((f) => {
-      // Pastikan f.data ada agar tidak error saat filter
       if (!f.data) return false;
       const targetType = f.targetType?.toLowerCase();
       const status = f.data?.status?.toLowerCase();
 
       if (tab === "lowongan") return targetType === "internship";
-
       if (tab === "tempat-magang")
         return targetType === "organization" && status === "industry";
-
       if (tab === "pendidikan")
         return targetType === "organization" && status === "pendidikan";
-
       if (tab === "anggota") return targetType === "user";
       if (tab === "blog") return targetType === "blog";
       return false;
     });
   };
+
   if (!userId && !loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh]">
@@ -98,10 +102,11 @@ export default function FavoritesPage() {
       </div>
     );
   }
+
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20">
-      <div className="bg-white border-b sticky top-0 z-10 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-8">
+    <div className="min-h-screen bg-slate-50/50">
+      <div className="bg-white sticky top-0 z-10 shadow-sm min-h-screen">
+        <div className="max-w-full mx-auto px-10 py-8">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2 bg-red-50 rounded-lg">
               <Bookmark className="text-orange-500 fill-orange-500 w-6 h-6" />
@@ -111,28 +116,63 @@ export default function FavoritesPage() {
             </h1>
           </div>
           <Tabs defaultValue="lowongan" className="w-full">
-            <TabsList className="bg-slate-100 p-1 h-auto flex-wrap justify-start gap-1">
-              {[
-                { id: "lowongan", label: "Lowongan", icon: Briefcase },
-                {
-                  id: "tempat-magang",
-                  label: "Tempat Magang",
-                  icon: Building2,
-                },
-                { id: "pendidikan", label: "Pendidikan", icon: GraduationCap },
-                { id: "anggota", label: "Anggota", icon: Users },
-                { id: "blog", label: "Blog", icon: FileText },
-              ].map((tab) => (
-                <TabsTrigger
-                  key={tab.id}
-                  value={tab.id}
-                  className="px-4 py-2 flex items-center gap-2"
+            <div className="flex justify-between items-center">
+              <TabsList className="bg-slate-100 p-1 h-auto flex-wrap justify-start gap-1">
+                {[
+                  { id: "lowongan", label: "Lowongan", icon: Briefcase },
+                  {
+                    id: "tempat-magang",
+                    label: "Tempat Magang",
+                    icon: Building2,
+                  },
+                  {
+                    id: "pendidikan",
+                    label: "Pendidikan",
+                    icon: GraduationCap,
+                  },
+                  { id: "anggota", label: "Anggota", icon: Users },
+                  { id: "blog", label: "Blog", icon: FileText },
+                ].map((tab) => (
+                  <TabsTrigger
+                    key={tab.id}
+                    value={tab.id}
+                    className="px-4 py-2 flex items-center gap-2"
+                  >
+                    <tab.icon size={16} />
+                    {tab.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+
+              <div className="flex items-center bg-gray-100 dark:bg-slate-900 p-1 rounded-lg w-fit">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setViewMode("grid")}
+                  className={cn(
+                    "h-8 px-3 rounded-md transition-all",
+                    viewMode === "grid"
+                      ? "bg-white dark:bg-slate-800 shadow-sm text-orange-600"
+                      : "text-gray-500 hover:text-gray-700 dark:text-gray-400"
+                  )}
                 >
-                  <tab.icon size={16} />
-                  {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+                  <LayoutGrid className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setViewMode("list")}
+                  className={cn(
+                    "h-8 px-3 rounded-md transition-all",
+                    viewMode === "list"
+                      ? "bg-white dark:bg-slate-800 shadow-sm text-orange-600"
+                      : "text-gray-500 hover:text-gray-700 dark:text-gray-400"
+                  )}
+                >
+                  <List className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
 
             {["lowongan", "tempat-magang", "pendidikan", "anggota", "blog"].map(
               (tabId) => (
@@ -147,12 +187,20 @@ export default function FavoritesPage() {
                       ))}
                     </div>
                   ) : getFilteredData(tabId).length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div
+                      className={cn(
+                        "grid gap-6",
+                        viewMode === "grid"
+                          ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+                          : "grid-cols-1"
+                      )}
+                    >
                       {getFilteredData(tabId).map((item) => (
                         <FavoriteCard
                           key={item.id}
                           type={tabId}
                           item={item.data}
+                          viewMode={viewMode}
                         />
                       ))}
                     </div>
@@ -168,9 +216,10 @@ export default function FavoritesPage() {
     </div>
   );
 }
-function FavoriteCard({ type, item }) {
-  const [viewMode, setViewMode] = useState("grid");
+
+function FavoriteCard({ type, item, viewMode }) {
   const { t } = useLang();
+
   const getLocationTypeBadge = (type) => {
     switch (type) {
       case "Remote":
@@ -181,6 +230,7 @@ function FavoriteCard({ type, item }) {
         return "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300";
     }
   };
+
   const getTimeAgo = (dateString) => {
     if (!dateString) return "";
     const date = new Date(dateString);
@@ -193,15 +243,17 @@ function FavoriteCard({ type, item }) {
           Math.ceil(diffHours / 24)
         );
   };
+
   const getLogoUrl = (item) => {
     if (item?.company_logo && item.company_logo.trim() !== "")
       return item.company_logo;
     return "/images/company.png";
   };
+
   if (!item) return null;
-  // RENDER LOWONGAN (DENGAN LOGO PERUSAHAAN)
+
+  // RENDER LOWONGAN
   if (type === "lowongan") {
-    const org = item.organization;
     return (
       <Card
         className={cn(
@@ -226,7 +278,6 @@ function FavoriteCard({ type, item }) {
           {/* --- MODE LIST --- */}
           {viewMode === "list" ? (
             <div className="flex flex-col md:flex-row w-full items-start md:items-stretch gap-6">
-              {/* 1. KIRI: LOGO + PERUSAHAAN + LOKASI */}
               <div className="flex flex-col items-center text-center w-full md:w-32 shrink-0 relative z-20 pointer-events-none">
                 <div className="w-16 h-16 flex-shrink-0 bg-white rounded-lg border border-gray-100 shadow-sm flex items-center justify-center dark:bg-slate-950 dark:border-slate-800 mb-3">
                   <img
@@ -253,7 +304,6 @@ function FavoriteCard({ type, item }) {
                 </div>
               </div>
 
-              {/* 2. TENGAH: KATEGORI + NAMA LOWONGAN + TAGS/SKILLS */}
               <div className="flex-1 flex flex-col relative z-20">
                 {item.category && (
                   <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider mb-1 block dark:text-gray-500">
@@ -292,7 +342,6 @@ function FavoriteCard({ type, item }) {
                 <div className="mt-4 flex items-center gap-2">
                   {item.quota !== undefined && item.quota !== null && (
                     <div className="group/stats relative flex items-center">
-                      {/* Tampilan Angka Sederhana */}
                       <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 border border-gray-200 text-[11px] font-semibold text-gray-500 cursor-help hover:bg-gray-100 hover:text-gray-700 transition-colors dark:bg-slate-800 dark:border-slate-700 dark:text-gray-400 dark:hover:bg-slate-700 dark:hover:text-gray-200">
                         <Users className="w-3 h-3" />
                         <span>
@@ -301,13 +350,11 @@ function FavoriteCard({ type, item }) {
                         </span>
                       </div>
 
-                      {/* Badge Detail (Muncul di SAMPING KANAN saat Hover) */}
                       <div className="absolute left-full top-5 -translate-y-full ml-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in slide-in-from-bottom-1 zoom-in-95 duration-200">
                         <div className="bg-white border border-gray-200 rounded-lg shadow-xl p-3 text-xs space-y-2 dark:bg-slate-900 dark:border-slate-700">
                           <h4 className="font-bold text-gray-900 dark:text-gray-100 border-b border-gray-100 pb-1 dark:border-slate-800 mb-2">
                             {t("internships.card.stats.title")}
                           </h4>
-
                           <div className="flex justify-between items-center">
                             <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                               <Users className="w-3 h-3 text-blue-500" />
@@ -317,7 +364,6 @@ function FavoriteCard({ type, item }) {
                               {item.total_applicants}
                             </span>
                           </div>
-
                           <div className="flex justify-between items-center">
                             <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                               <UserCheck className="w-3 h-3 text-green-500" />
@@ -327,7 +373,6 @@ function FavoriteCard({ type, item }) {
                               {item.total_hired}
                             </span>
                           </div>
-
                           <div className="flex justify-between items-center">
                             <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                               <Target className="w-3 h-3 text-orange-500" />
@@ -337,8 +382,6 @@ function FavoriteCard({ type, item }) {
                               {item.quota}
                             </span>
                           </div>
-
-                          {/* Progress */}
                           <div className="pt-1">
                             <div className="w-full bg-gray-100 rounded-full h-1.5 dark:bg-slate-800">
                               <div
@@ -366,7 +409,6 @@ function FavoriteCard({ type, item }) {
                       </div>
                     </div>
                   )}
-                  {/* Akhir Fitur Statistik */}
 
                   {item.is_hiring && (
                     <div className="hidden sm:flex items-center w-15 gap-1 bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-sm text-[10px] font-bold dark:bg-green-900/30 dark:text-green-300 dark:border-green-800">
@@ -377,9 +419,7 @@ function FavoriteCard({ type, item }) {
                 </div>
               </div>
 
-              {/* 3. KANAN: GAJI (ATAS), KUOTA (TENGAH), JAM & BOOKMARK (BAWAH) */}
               <div className="flex flex-col items-end justify-between w-full md:w-auto shrink-0 relative z-30">
-                {/* Pojok Kanan Atas: Gaji */}
                 <div className="mb-2">
                   {item.stipend ? (
                     <span className="text-[14px] font-semibold text-[#0086b3] whitespace-nowrap bg-blue-50 px-3 py-1 rounded-md dark:bg-blue-900/30 dark:text-blue-300">
@@ -391,10 +431,6 @@ function FavoriteCard({ type, item }) {
                     </span>
                   )}
                 </div>
-
-                {/* Tengah Kanan: Kuota */}
-
-                {/* Pojok Kanan Bawah: Jam & Bookmark */}
                 <div className="flex items-center gap-3">
                   <span className="text-[11px] text-gray-400 font-medium dark:text-gray-500 whitespace-nowrap">
                     {getTimeAgo(item.posted_at)}
@@ -410,7 +446,7 @@ function FavoriteCard({ type, item }) {
               </div>
             </div>
           ) : (
-            /* --- MODE GRID (ORIGINAL LOGIC) --- */
+            /* --- MODE GRID --- */
             <div className="flex flex-col w-full">
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-3 relative z-20 pointer-events-none gap-1 sm:gap-0">
                 <div className="pr-4">
@@ -502,7 +538,6 @@ function FavoriteCard({ type, item }) {
                 <div className="flex items-center gap-2">
                   {item.quota !== undefined && item.quota !== null && (
                     <div className="group/stats relative flex items-center justify-center">
-                      {/* Tampilan Angka Sederhana */}
                       <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 border border-gray-200 text-[11px] font-semibold text-gray-500 cursor-help hover:bg-gray-100 hover:text-gray-700 transition-colors dark:bg-slate-800 dark:border-slate-700 dark:text-gray-400 dark:hover:bg-slate-700 dark:hover:text-gray-200">
                         <Users className="w-3 h-3" />
                         <span>
@@ -510,14 +545,11 @@ function FavoriteCard({ type, item }) {
                           / {item.quota || 0}
                         </span>
                       </div>
-
-                      {/* Badge Detail (Muncul saat Hover) */}
                       <div className="absolute bottom-full left-0 mb-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in zoom-in-95 duration-200">
                         <div className="bg-white border border-gray-200 rounded-lg shadow-xl p-3 text-xs space-y-2 dark:bg-slate-900 dark:border-slate-700">
                           <h4 className="font-bold text-gray-900 dark:text-gray-100 border-b border-gray-100 pb-1 dark:border-slate-800 mb-2">
                             {t("internships.card.stats.title")}
                           </h4>
-
                           <div className="flex justify-between items-center">
                             <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                               <Users className="w-3 h-3 text-blue-500" />{" "}
@@ -527,7 +559,6 @@ function FavoriteCard({ type, item }) {
                               {item.total_applicants}
                             </span>
                           </div>
-
                           <div className="flex justify-between items-center">
                             <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                               <UserCheck className="w-3 h-3 text-green-500" />{" "}
@@ -537,7 +568,6 @@ function FavoriteCard({ type, item }) {
                               {item.total_hired}
                             </span>
                           </div>
-
                           <div className="flex justify-between items-center">
                             <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                               <Target className="w-3 h-3 text-orange-500" />{" "}
@@ -547,8 +577,6 @@ function FavoriteCard({ type, item }) {
                               {item.quota}
                             </span>
                           </div>
-
-                          {/* Progress Bar Sederhana */}
                           <div className="pt-1">
                             <div className="w-full bg-gray-100 rounded-full h-1.5 dark:bg-slate-800">
                               <div
@@ -573,12 +601,10 @@ function FavoriteCard({ type, item }) {
                             </p>
                           </div>
                         </div>
-                        {/* Segitiga Panah Tooltip */}
                         <div className="w-2.5 h-2.5 bg-white border-r border-b border-gray-200 transform rotate-45 absolute left-4 -bottom-1 dark:bg-slate-900 dark:border-slate-700"></div>
                       </div>
                     </div>
                   )}
-                  {/* Akhir Fitur Statistik */}
 
                   {item.is_hiring && (
                     <div className="hidden sm:flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-sm text-[10px] font-bold dark:bg-green-900/30 dark:text-green-300 dark:border-green-800">
@@ -625,6 +651,7 @@ function FavoriteCard({ type, item }) {
       </Card>
     );
   }
+
   // RENDER ANGGOTA
   if (type === "anggota") {
     return (
@@ -648,6 +675,7 @@ function FavoriteCard({ type, item }) {
       </Card>
     );
   }
+
   // RENDER BLOG
   if (type === "blog") {
     return (

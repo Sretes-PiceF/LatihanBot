@@ -531,6 +531,8 @@ export default function InternshipDetailPage({ params }) {
                       <CardContent className="pl-6 md:pl-7 flex flex-col h-full relative">
                         <Link
                           href={`/lowongan/${job.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           className="absolute inset-0 z-10"
                         />
 
