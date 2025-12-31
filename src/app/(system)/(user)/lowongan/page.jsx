@@ -793,7 +793,7 @@ export default function InternshipsPage() {
 
                   <CardContent
                     className={cn(
-                      "pl-6 md:pl-7 flex relative py-5 w-full",
+                      "pl-6 md:pl-7 flex relative w-full",
                       viewMode === "grid"
                         ? "flex-col h-full"
                         : "flex-row gap-6 md:gap-8"
@@ -885,7 +885,7 @@ export default function InternshipsPage() {
                                 </div>
 
                                 {/* Badge Detail (Muncul di SAMPING KANAN saat Hover) */}
-                                <div className="absolute left-full top-5 -translate-y-full ml-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in slide-in-from-bottom-1 zoom-in-95 duration-200">
+                                <div className="absolute left-full top-10 -translate-y-full ml-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in slide-in-from-bottom-1 zoom-in-95 duration-200">
                                   <div className="bg-white border border-gray-200 rounded-lg shadow-xl p-3 text-xs space-y-2 dark:bg-slate-900 dark:border-slate-700">
                                     <h4 className="font-bold text-gray-900 dark:text-gray-100 border-b border-gray-100 pb-1 dark:border-slate-800 mb-2">
                                       {t("internships.card.stats.title")}

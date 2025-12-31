@@ -46,6 +46,8 @@ import {
   Clock,
   BookOpen,
   UserCheck,
+  LayoutGrid, // Icon baru
+  List, // Icon baru
 } from "lucide-react";
 
 // --- DATA SOURCE ---
@@ -241,6 +243,9 @@ export default function MemberSearchPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [showMobileFilter, setShowMobileFilter] = useState(false);
 
+  // State baru untuk Mode Tampilan
+  const [viewMode, setViewMode] = useState("grid"); // "grid" atau "list"
+
   const [activeFilters, setActiveFilters] = useState({
     category: "Semua Jenjang",
     districts: [],
@@ -260,7 +265,6 @@ export default function MemberSearchPage() {
     const fetchMembers = async () => {
       setLoading(true);
       try {
-        // Kita hanya mengambil role 'member' yang profilnya di-set 'isPublic: true'
         const response = await fetch("/api/users?role=member&publicOnly=true");
         const result = await response.json();
         if (result.status === "success") {
@@ -438,12 +442,45 @@ export default function MemberSearchPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-4">
-        <h1 className="text-xl md:text-2xl font-bold text-gray-800 mb-6 dark:text-white">
-          Kandidat & Talent{" "}
-          <span className="text-orange-600 dark:text-orange-500">
-            Siap Magang
-          </span>
-        </h1>
+        {/* Header Title & Toggle Mode */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <h1 className="text-xl md:text-2xl font-bold text-gray-800 dark:text-white">
+            Kandidat & Talent{" "}
+            <span className="text-orange-600 dark:text-orange-500">
+              Siap Magang
+            </span>
+          </h1>
+
+          {/* Toggle View Mode Buttons */}
+          <div className="flex items-center bg-gray-100 dark:bg-slate-900 p-1 rounded-lg w-fit">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setViewMode("grid")}
+              className={cn(
+                "h-8 px-3 rounded-md transition-all",
+                viewMode === "grid"
+                  ? "bg-white dark:bg-slate-800 shadow-sm text-orange-600"
+                  : "text-gray-500 hover:text-gray-700 dark:text-gray-400"
+              )}
+            >
+              <LayoutGrid className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setViewMode("list")}
+              className={cn(
+                "h-8 px-3 rounded-md transition-all",
+                viewMode === "list"
+                  ? "bg-white dark:bg-slate-800 shadow-sm text-orange-600"
+                  : "text-gray-500 hover:text-gray-700 dark:text-gray-400"
+              )}
+            >
+              <List className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
           <aside className="hidden lg:block lg:col-span-1 sticky top-24 self-start h-fit z-10">
@@ -498,18 +535,31 @@ export default function MemberSearchPage() {
                 <p className="text-gray-500">Tidak ada kandidat ditemukan.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              // Mengubah grid pembungkus berdasarkan viewMode
+              <div
+                className={cn(
+                  "grid gap-4",
+                  viewMode === "grid"
+                    ? "grid-cols-1 md:grid-cols-2"
+                    : "grid-cols-1"
+                )}
+              >
                 {filteredMembers.map((member) => (
                   <Card
                     key={member.id}
                     className="group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer h-full flex flex-col dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50"
                   >
-                    {/* GRADIENT SIDE BAR */}
                     <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
 
-                    <CardContent className="pl-6 md:pl-7 flex flex-col h-full relative">
+                    <CardContent
+                      className={cn(
+                        "pl-6 md:pl-7 flex flex-col h-full relative",
+                        // Jika mode list, ubah padding bottom agar tidak terlalu rapat
+                        viewMode === "list" ? "py-0" : "pt-0 pb-0"
+                      )}
+                    >
                       <Link
-                        href={`/anggota/${member.id}`}
+                        href={`/anggota/${member.username}`}
                         className="absolute inset-0 z-10"
                       />
 
@@ -530,54 +580,80 @@ export default function MemberSearchPage() {
                         </span>
                       </div>
 
-                      {/* Main Info */}
-                      <div className="flex gap-4 mb-4 relative z-20 pointer-events-none">
-                        <div className="h-14 w-14 flex-shrink-0">
-                          <img
-                            src={member.avatar} // Menggunakan properti 'avatar' sesuai API
-                            alt={member.name}
-                            className="h-full w-full rounded-full object-cover border border-gray-100 dark:border-slate-800"
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h2 className="text-[17px] font-bold text-gray-900 truncate group-hover:text-orange-600 transition-colors dark:text-gray-100 dark:hover:text-orange-400">
-                            {member.name}
-                          </h2>
-                          <p className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">
-                            {member.role_display}{" "}
-                            {/* Properti role_display dari API */}
-                          </p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-1 truncate">
-                            <BookOpen size={12} className="text-orange-500" />{" "}
-                            {member.institution} • {member.level}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Skills */}
-                      <div className="flex flex-wrap gap-2 mb-4 relative z-20 pointer-events-none">
-                        {member.skills?.slice(0, 3).map((s, i) => (
-                          <span
-                            key={i}
-                            className="bg-gray-100 text-gray-600 px-2 py-1 rounded-sm text-[10px] font-medium border border-gray-200 dark:bg-slate-800 dark:text-gray-400 dark:border-slate-700"
-                          >
-                            {s}
-                          </span>
-                        ))}
-                        {member.skills?.length > 3 && (
-                          <span className="text-[10px] text-gray-400 mt-1">
-                            +{member.skills.length - 3} lainnya
-                          </span>
+                      {/* Info pembungkus utama untuk mode List */}
+                      <div
+                        className={cn(
+                          "flex relative z-20 pointer-events-none gap-4",
+                          viewMode === "list"
+                            ? "flex-col md:flex-row md:items-center"
+                            : "flex-col"
                         )}
+                      >
+                        {/* Avatar & Identitas */}
+                        <div className="flex gap-4 flex-1 min-w-0">
+                          <div
+                            className={cn(
+                              "flex-shrink-0",
+                              viewMode === "list" ? "h-16 w-16" : "h-14 w-14"
+                            )}
+                          >
+                            <img
+                              src={member.avatar}
+                              alt={member.name}
+                              className="h-full w-full rounded-full object-cover border border-gray-100 dark:border-slate-800"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h2
+                              className={cn(
+                                "font-bold text-gray-900 truncate group-hover:text-orange-600 transition-colors dark:text-gray-100 dark:hover:text-orange-400",
+                                viewMode === "list" ? "text-lg" : "text-[17px]"
+                              )}
+                            >
+                              {member.name}
+                            </h2>
+                            <p className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">
+                              {member.role_display}
+                            </p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-1 truncate">
+                              <BookOpen size={12} className="text-orange-500" />{" "}
+                              {member.institution} • {member.level}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Skills (Diposisikan berbeda jika mode list) */}
+                        <div
+                          className={cn(
+                            "flex flex-wrap gap-2 relative z-20 pointer-events-none",
+                            viewMode === "list"
+                              ? "md:max-w-[40%] md:justify-end"
+                              : "mb-4"
+                          )}
+                        >
+                          {member.skills?.slice(0, 3).map((s, i) => (
+                            <span
+                              key={i}
+                              className="bg-gray-100 text-gray-600 px-2 py-1 rounded-sm text-[10px] font-medium border border-gray-200 dark:bg-slate-800 dark:text-gray-400 dark:border-slate-700"
+                            >
+                              {s}
+                            </span>
+                          ))}
+                          {member.skills?.length > 3 && (
+                            <span className="text-[10px] text-gray-400 mt-1">
+                              +{member.skills.length - 3} lainnya
+                            </span>
+                          )}
+                        </div>
                       </div>
 
-                      <div className="border-t border-gray-100 my-1 dark:border-slate-800"></div>
+                      <div className="border-t border-gray-100 my-4 dark:border-slate-800"></div>
 
                       {/* Footer */}
-                      <div className="flex justify-between items-center  relative z-30">
+                      <div className="flex justify-between items-center relative z-30">
                         <div className="flex items-center gap-1 text-[11px] text-gray-400">
                           <MapPin size={12} className="text-orange-500" />
-                          <span className="truncate max-w-[120px]">
+                          <span className="truncate max-w-[150px] md:max-w-none">
                             {member.district}, {member.city}
                           </span>
                         </div>

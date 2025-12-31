@@ -82,6 +82,20 @@ export const users = [
           "Lulus dengan fokus pada Infrastruktur Jaringan dan Administrasi Server.",
       },
     ],
+    portfolio: [
+      {
+        title: "Neo-Amikom VR Tour",
+        desc: "Aplikasi Virtual Reality untuk tur kampus interaktif. Fitur termasuk teleportasi, UI world-space, dan narasi audio otomatis.",
+        tools: ["Unity", "C#", "Oculus SDK", "Blender"],
+        link: "https://github.com/rosyid/vr-tour",
+      },
+      {
+        title: "Cursed Forest: 2D Platformer",
+        desc: "Game 2D dengan mekanik pertarungan menggunakan state machine. Mencapai 500+ unduhan dalam bulan pertama.",
+        tools: ["Unity", "C#", "Aseprite"],
+        link: "https://rosyid.itch.io/cursed-forest",
+      },
+    ],
     projects: [
       {
         name: "Neo-Amikom VR Tour",
@@ -180,6 +194,14 @@ export const users = [
         details: "IPK 3.92. Aktif dalam organisasi Computer Science Community.",
       },
     ],
+    portfolio: [
+      {
+        title: "E-Commerce Dashboard",
+        desc: "Dashboard admin untuk manajemen stok dan laporan penjualan real-time dengan integrasi grafik.",
+        tools: ["React", "Next.js", "Recharts", "Tailwind"],
+        link: "https://github.com/salsa/dash-shop",
+      },
+    ],
     projects: [
       {
         name: "E-Commerce Dashboard",
@@ -260,6 +282,14 @@ export const users = [
         details: "Fokus pada Sistem Komputer dan Jaringan.",
       },
     ],
+    portfolio: [
+      {
+        title: "Auto-Deploy Script",
+        desc: "Bash script untuk automasi deployment aplikasi Node.js ke VPS Linux dengan Docker Compose.",
+        tools: ["Bash", "Docker", "Linux", "CI/CD"],
+        link: "https://github.com/adit/deployer",
+      },
+    ],
     projects: [
       {
         name: "Auto-Deploy Script",
@@ -335,6 +365,14 @@ export const users = [
         year: "2021 - 2025",
         details:
           "Menerapkan prinsip psikologi kognitif ke dalam desain antarmuka.",
+      },
+    ],
+    portfolio: [
+      {
+        title: "Mental Health App Research",
+        desc: "Riset mendalam mengenai pola interaksi pengguna pada aplikasi kesehatan mental menggunakan metode usability testing.",
+        tools: ["Figma", "Maze", "Google Forms", "NVivo"],
+        link: "#",
       },
     ],
     projects: [
@@ -413,6 +451,14 @@ export const users = [
         details: "Peringkat 3 paralel di jurusan RPL.",
       },
     ],
+    portfolio: [
+      {
+        title: "School Attendance App",
+        desc: "Aplikasi absensi siswa berbasis koordinat GPS dan scan barcode untuk keamanan data presensi.",
+        tools: ["Kotlin", "Firebase", "Google Maps API"],
+        link: "github.com/bagas/absen",
+      },
+    ],
     projects: [
       {
         name: "School Attendance App",
@@ -486,6 +532,14 @@ export const users = [
         details: "Mendalami statistik bayesian dan komputasi modern.",
       },
     ],
+    portfolio: [
+      {
+        title: "Agriculture Yield Prediction",
+        desc: "Model Machine Learning untuk memprediksi hasil panen berdasarkan curah hujan dan kadar hara tanah.",
+        tools: ["Python", "Scikit-Learn", "Pandas", "Matplotlib"],
+        link: "#",
+      },
+    ],
     projects: [
       {
         name: "Agriculture Yield Prediction",
@@ -555,6 +609,14 @@ export const users = [
         degree: "S1 Sistem Informasi",
         year: "2021 - 2025",
         details: "Spesialisasi Enterprise Systems.",
+      },
+    ],
+    portfolio: [
+      {
+        title: "Koperasi Online",
+        desc: "Sistem simpan pinjam digital dengan audit trail lengkap dan dashboard keuangan otomatis.",
+        tools: ["Laravel", "Vue.js", "MySQL", "Tailwind"],
+        link: "github.com/eko/koperasi",
       },
     ],
     projects: [
@@ -633,6 +695,14 @@ export const users = [
         details: "Fokus pada Keamanan Siber dan Forensik Digital.",
       },
     ],
+    portfolio: [
+      {
+        title: "HoneyPot Script",
+        desc: "Script berbasis Python untuk mendeteksi upaya login SSH yang mencurigakan dan mencatat log penyerang.",
+        tools: ["Python", "Linux", "Networking"],
+        link: "github.com/maya/honeypot",
+      },
+    ],
     projects: [
       {
         name: "HoneyPot Script",
@@ -702,6 +772,14 @@ export const users = [
         degree: "S1 Informatika",
         year: "2022 - 2026",
         details: "IPK 3.85. Aktif di komunitas riset AI.",
+      },
+    ],
+    portfolio: [
+      {
+        title: "Traffic Counter AI",
+        desc: "Sistem penghitung jumlah kendaraan secara real-time menggunakan model YOLOv8 untuk manajemen lalu lintas.",
+        tools: ["Python", "YOLOv8", "OpenCV", "FastAPI"],
+        link: "#",
       },
     ],
     projects: [
@@ -781,6 +859,14 @@ export const users = [
         details: "Fokus pada Media Baru dan Interaktivitas.",
       },
     ],
+    portfolio: [
+      {
+        title: "The Silent Forest",
+        desc: "Game petualangan naratif dengan fokus pada atmosfer dan teka-teki lingkungan.",
+        tools: ["Unity", "Twine", "Photoshop"],
+        link: "itch.io/silent-forest",
+      },
+    ],
     projects: [
       {
         name: "The Silent Forest",
@@ -857,6 +943,14 @@ export const users = [
         degree: "S1 Teknologi Informasi",
         year: "2022 - 2026",
         details: "Fokus pada Rekayasa Perangkat Lunak.",
+      },
+    ],
+    portfolio: [
+      {
+        title: "Microservice Boilerplate",
+        desc: "Template backend menggunakan Go dengan prinsip Clean Architecture dan integrasi Docker.",
+        tools: ["Golang", "Docker", "PostgreSQL", "Redis"],
+        link: "github.com/taufik/go-base",
       },
     ],
     projects: [
