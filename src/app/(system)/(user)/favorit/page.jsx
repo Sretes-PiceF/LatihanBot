@@ -106,7 +106,7 @@ export default function FavoritesPage() {
   return (
     <div className="min-h-screen bg-slate-50/50">
       <div className="bg-white sticky top-0 z-10 shadow-sm min-h-screen">
-        <div className="max-w-full mx-auto px-10 py-8">
+        <div className="max-w-7xl mx-auto px-4 py-8">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2 bg-red-50 rounded-lg">
               <Bookmark className="text-orange-500 fill-orange-500 w-6 h-6" />
@@ -191,7 +191,7 @@ export default function FavoritesPage() {
                       className={cn(
                         "grid gap-6",
                         viewMode === "grid"
-                          ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+                          ? "grid-cols-1 md:grid-cols-2"
                           : "grid-cols-1"
                       )}
                     >
