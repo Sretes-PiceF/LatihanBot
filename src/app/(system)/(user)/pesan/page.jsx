@@ -132,12 +132,12 @@ export default function InboxPage() {
                 <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F04E30] to-[#d64225] flex items-center justify-center text-white shadow-lg shadow-orange-500/20">
                     <Inbox className="w-4 h-4" />
                 </div>
-                <span className="tracking-tight text-lg">Mailbox</span>
+                <span className="tracking-tight text-lg">Kotak Pesan</span>
              </div>
           </div>
           <ScrollArea className="flex-1 py-4">
             <div className="px-3 space-y-1">
-              <NavButton active={activeTab === 'inbox'} onClick={() => setActiveTab('inbox')} icon={<Inbox className="w-4 h-4" />} label="Inbox" count={totalUnread || null} />
+              <NavButton active={activeTab === 'inbox'} onClick={() => setActiveTab('inbox')} icon={<Inbox className="w-4 h-4" />} label="Pesan" count={totalUnread || null} />
               <NavButton active={activeTab === 'drafts'} onClick={() => setActiveTab('drafts')} icon={<FileIcon className="w-4 h-4" />} label="Drafts" count={2} />
               <NavButton active={activeTab === 'sent'} onClick={() => setActiveTab('sent')} icon={<SendIcon className="w-4 h-4" />} label="Sent" />
               <NavButton active={activeTab === 'junk'} onClick={() => setActiveTab('junk')} icon={<AlertOctagon className="w-4 h-4" />} label="Junk" count={5} />
