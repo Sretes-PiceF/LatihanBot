@@ -150,6 +150,8 @@ const ORG_MENUS = {
             url: "/industri/pelamar",
             icon: UserCheck,
           },
+          { title: "Pesan", url: "/pesan", icon: MessageSquare },
+          { title: "Surat", url: "/surat", icon: InboxIcon },
         ],
       },
       {
@@ -159,13 +161,13 @@ const ORG_MENUS = {
           { title: "Billing", url: "/org/billing", icon: CreditCard },
         ],
       },
-      {
-        groupLabel: "Aktivitas",
-        items: [
-          { title: "Pesan", url: "/pesan", icon: MessageSquare },
-          { title: "Kotak Masuk", url: "/kotak-masuk", icon: InboxIcon },
-        ],
-      },
+      // {
+      //   groupLabel: "Aktivitas",
+      //   items: [
+      //     { title: "Pesan", url: "/pesan", icon: MessageSquare },
+      //     { title: "Kotak Masuk", url: "/kotak-masuk", icon: InboxIcon },
+      //   ],
+      // },
     ],
     manager: [
       {
