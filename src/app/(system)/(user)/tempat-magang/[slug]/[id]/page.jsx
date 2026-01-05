@@ -57,7 +57,7 @@ import {
 import { LoginDialog } from "@/components/LoginDialog";
 
 export default function CompanyDetailPage({ params }) {
-  const { id } = use(params);
+  const { slug, id } = use(params);
 
   const router = useRouter();
   const [company, setCompany] = useState(null);

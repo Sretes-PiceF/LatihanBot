@@ -49,6 +49,18 @@ import {
 
 import { indonesiaLocations } from "@/data/indonesia-locations";
 
+const slugify = (text) => {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-") // Ganti spasi dengan -
+    .replace(/[^\w-]+/g, "") // Hapus karakter non-word
+    .replace(/--+/g, "-") // Ganti multiple - dengan single -
+    .replace(/^-+/, "") // Hapus - di awal
+    .replace(/-+$/, ""); // Hapus - di akhir
+};
+
 // --- KOMPONEN FILTER SIDEBAR ---
 const FilterContent = ({
   openSections,
@@ -301,6 +313,7 @@ export default function OrganizationPage() {
           fetch("/api/interships"),
         ]);
 
+        // --- DEKLARASI VARIABEL DI SINI ---
         let orgData = [];
         let jobData = [];
 
@@ -308,7 +321,7 @@ export default function OrganizationPage() {
           const allOrgs = await orgRes.json();
           orgData = allOrgs.filter((org) => org.status === "Tempat Magang");
         } else {
-          // Fallback Mock
+          // Fallback jika API gagal
           orgData = [
             {
               id: 1,
@@ -317,12 +330,7 @@ export default function OrganizationPage() {
               industry: "Technology & Recruitment",
               status: "Tempat Magang",
               logo: "/images/glints.png",
-              addresses: [
-                {
-                  detail:
-                    "Menara Standard Chartered, Setiabudi, Jakarta Selatan",
-                },
-              ],
+              addresses: [{ detail: "Jakarta Selatan" }],
               total_alumni: 120,
               total_active_interns: 15,
               internship_policies: ["Hybrid", "Onsite"],
@@ -334,7 +342,7 @@ export default function OrganizationPage() {
               industry: "Telecommunication",
               status: "Tempat Magang",
               logo: "/images/telkom.png",
-              addresses: [{ detail: "Coblong, Bandung, Jawa Barat" }],
+              addresses: [{ detail: "Bandung" }],
               total_alumni: 500,
               total_active_interns: 40,
               internship_policies: ["Onsite"],
@@ -354,8 +362,10 @@ export default function OrganizationPage() {
           }
         });
 
+        // --- SEKARANG orgData SUDAH TERDEFINISI ---
         const mergedOrganizations = orgData.map((org) => ({
           ...org,
+          slug: slugify(org.name), // Tambahkan slug
           calculated_vacancies: vacancyCounts[org.id] || 0,
           industry: org.industry || org.type || "General",
         }));
@@ -682,8 +692,9 @@ export default function OrganizationPage() {
               {filteredOrganizations.map((org) => (
                 <Link
                   key={org.id}
-                  href={`/tempat-magang/${org.id}`}
+                  href={`/tempat-magang/${org.slug}/${org.id}`}
                   className="block h-full"
+                  target="_blank"
                 >
                   <Card
                     className={cn(
