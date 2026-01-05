@@ -698,7 +698,7 @@ export default function OrganizationPage() {
                 >
                   <Card
                     className={cn(
-                      "group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50",
+                      "group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50 py-0",
                       viewMode === "grid"
                         ? "h-full flex flex-col"
                         : "flex flex-col md:flex-row md:items-center"
@@ -758,13 +758,13 @@ export default function OrganizationPage() {
                       <div
                         className={cn(
                           "flex flex-wrap gap-2 relative z-20 pointer-events-none",
-                          viewMode === "grid" ? "mb-5" : "flex-1"
+                          viewMode === "grid" ? "mb-4" : "flex-1"
                         )}
                       >
                         {org.internship_policies?.map((policy, idx) => (
                           <span
                             key={idx}
-                            className="text-xs px-2.5 py-1 bg-gray-100 text-gray-700 rounded-md border border-gray-200 font-medium dark:bg-slate-800 dark:text-gray-300 dark:border-slate-700"
+                            className="text-[10px] px-2 py-0.5 bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 rounded-sm border border-gray-200 dark:border-gray-700"
                           >
                             {policy}
                           </span>
@@ -793,7 +793,7 @@ export default function OrganizationPage() {
                               : ""
                           )}
                         >
-                          <div className="flex items-center gap-1.5 text-xs md:text-sm font-medium text-gray-600 dark:text-gray-400">
+                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-600 dark:text-gray-400">
                             <Briefcase className="w-4 h-4 text-orange-500" />
                             <span>
                               {org.calculated_vacancies || 0} Lowongan
@@ -806,7 +806,7 @@ export default function OrganizationPage() {
                             </span>
                           )}
 
-                          <div className="flex items-center gap-1.5 text-xs md:text-sm font-medium text-gray-500 dark:text-gray-400">
+                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400">
                             <Users className="w-4 h-4 text-gray-400 dark:text-slate-500" />
                             <span>{org.total_active_interns || 0} Aktif</span>
                           </div>
@@ -819,7 +819,7 @@ export default function OrganizationPage() {
 
                           <div
                             className={cn(
-                              "flex items-center gap-1.5 text-xs md:text-sm font-medium text-gray-500 dark:text-gray-400",
+                              "flex items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400",
                               viewMode === "list" ? "hidden md:flex" : ""
                             )}
                           >

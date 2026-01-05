@@ -57,8 +57,22 @@ import {
 // Pastikan komponen ini ada di project Anda, atau hapus jika belum ada
 import { LoginDialog } from "@/components/LoginDialog";
 
+// --- HELPER SLUGIFY ---
+const slugify = (text) => {
+  if (!text) return "detail";
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "")
+    .replace(/--+/g, "-")
+    .replace(/^-+/, "")
+    .replace(/-+$/, "");
+};
+
 export default function CompanyDetailPage({ params }) {
-  const { id } = use(params);
+  const { slug, id } = use(params);
 
   const router = useRouter();
   const [company, setCompany] = useState(null);
@@ -130,10 +144,6 @@ export default function CompanyDetailPage({ params }) {
   const handleRate = (star) => {
     if (!checkAuth()) return;
     setReviewForm({ ...reviewForm, rating: star });
-  };
-
-  const handleViewJob = (jobId) => {
-    router.push(`/lowongan/${jobId}`);
   };
 
   const handleSubmitReview = async (e) => {
@@ -276,6 +286,7 @@ export default function CompanyDetailPage({ params }) {
             jobs: relatedJobs.map((job, idx) => ({
               id: job.id,
               title: job.title,
+              slug: slugify(job.title),
               type: job.location_type || "Onsite",
               location: job.work_location,
               salary: job.stipend || "Gaji Tidak Ditampilkan",
@@ -657,162 +668,164 @@ export default function CompanyDetailPage({ params }) {
                 </div>
                 {company.jobs.length > 0 ? (
                   company.jobs.map((job) => (
-                    <Card
+                    <Link
+                      href={`/lowongan/${job.slug}/${job.id}`}
                       key={job.id}
-                      onClick={() => handleViewJob(job.id)}
-                      className="group relative border border-gray-200 dark:border-gray-800 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden bg-white dark:bg-slate-900"
+                      target="_blank"
                     >
-                      {/* Left Accent Border */}
-                      <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-orange-500 dark:bg-orange-600 rounded-l-lg"></div>
+                      <Card className="group relative border border-gray-200 dark:border-gray-800 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden bg-white dark:bg-slate-900">
+                        {/* Left Accent Border */}
+                        <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-orange-500 dark:bg-orange-600 rounded-l-lg"></div>
 
-                      <CardContent className="p-5 pl-7">
-                        {/* Header: Category & Salary */}
-                        <div className="flex justify-between items-start mb-2">
-                          <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
-                            {job.category}
-                          </span>
-                          <span className="text-sm font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded-md">
-                            {job.salary}
-                          </span>
-                        </div>
-
-                        {/* Title */}
-                        <h4 className="font-bold text-xl text-gray-900 dark:text-gray-100 mb-3 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
-                          {job.title}
-                        </h4>
-
-                        {/* Badges Row */}
-                        <div className="flex flex-wrap gap-2 mb-4">
-                          {job.is_premium && (
-                            <Badge className="bg-[#FFF8E1] dark:bg-yellow-900/30 hover:bg-[#FFF8E1] dark:hover:bg-yellow-900/40 text-[#F59E0B] dark:text-yellow-400 border border-[#F59E0B]/30 dark:border-yellow-700/50 rounded-md font-medium text-xs px-2 py-0.5">
-                              Premium
-                            </Badge>
-                          )}
-
-                          <Badge className="bg-[#ECFDF5] dark:bg-emerald-900/30 hover:bg-[#ECFDF5] dark:hover:bg-emerald-900/40 text-[#10B981] dark:text-emerald-400 border border-[#10B981]/30 dark:border-emerald-700/50 rounded-md font-medium text-xs px-2 py-0.5 flex items-center gap-1">
-                            <Laptop className="w-3 h-3" /> {job.type}
-                          </Badge>
-
-                          {job.skills &&
-                            job.skills.slice(0, 3).map((skill, i) => (
-                              <Badge
-                                key={i}
-                                variant="outline"
-                                className="text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-gray-700 rounded-md font-normal text-xs"
-                              >
-                                {skill}
-                              </Badge>
-                            ))}
-                        </div>
-
-                        <Separator className="bg-gray-100 dark:bg-gray-800 mb-3" />
-
-                        {/* Footer Card */}
-                        <div className="flex justify-between items-center mt-3">
-                          <div className="flex flex-wrap items-center gap-2 justify-between">
-                            {/* --- STATISTIK PELAMAR (HOVER BADGE) --- */}
-                            {job.quota !== undefined && (
-                              <div className="group/stats relative flex items-center justify-center">
-                                {/* Tampilan Angka Sederhana */}
-                                <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-gray-700 text-[11px] font-semibold text-gray-500 dark:text-gray-400 cursor-help hover:bg-gray-100 dark:hover:bg-slate-700 hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
-                                  <Users className="w-3 h-3" />
-                                  <span>
-                                    {job.total_applicants} / {job.total_hired} /{" "}
-                                    {job.quota}
-                                  </span>
-                                </div>
-
-                                {/* Badge Detail (Muncul saat Hover) */}
-                                <div className="absolute bottom-full left-0 mb-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in zoom-in-95 duration-200">
-                                  <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-3 text-xs space-y-2">
-                                    <h4 className="font-bold text-gray-900 dark:text-gray-100 border-b border-gray-100 dark:border-gray-800 pb-1 mb-2">
-                                      Statistik Pengajuan
-                                    </h4>
-
-                                    <div className="flex justify-between items-center">
-                                      <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
-                                        <Users className="w-3 h-3 text-blue-500" />{" "}
-                                        Sedang Proses
-                                      </span>
-                                      <span className="font-bold text-gray-900 dark:text-gray-100">
-                                        {job.total_applicants}
-                                      </span>
-                                    </div>
-
-                                    <div className="flex justify-between items-center">
-                                      <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
-                                        <UserCheck className="w-3 h-3 text-green-500" />{" "}
-                                        Sudah Diterima
-                                      </span>
-                                      <span className="font-bold text-gray-900 dark:text-gray-100">
-                                        {job.total_hired}
-                                      </span>
-                                    </div>
-
-                                    <div className="flex justify-between items-center">
-                                      <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
-                                        <Target className="w-3 h-3 text-orange-500" />{" "}
-                                        Kuota
-                                      </span>
-                                      <span className="font-bold text-gray-900 dark:text-gray-100">
-                                        {job.quota}
-                                      </span>
-                                    </div>
-
-                                    {/* Progress Bar Sederhana */}
-                                    <div className="pt-1">
-                                      <div className="w-full bg-gray-100 dark:bg-slate-800 rounded-full h-1.5">
-                                        <div
-                                          className="bg-green-500 h-1.5 rounded-full"
-                                          style={{
-                                            width: `${Math.min(
-                                              ((job.total_hired || 0) /
-                                                (job.quota || 1)) *
-                                                100,
-                                              100
-                                            )}%`,
-                                          }}
-                                        ></div>
-                                      </div>
-                                      <p className="text-[10px] text-right text-gray-400 mt-1">
-                                        {job.quota - job.total_hired > 0
-                                          ? `${
-                                              job.quota - job.total_hired
-                                            } slot tersisa`
-                                          : "Kuota Penuh"}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  {/* Segitiga Panah Tooltip */}
-                                  <div className="w-2.5 h-2.5 bg-white dark:bg-slate-900 border-r border-b border-gray-200 dark:border-gray-700 transform rotate-45 absolute left-4 -bottom-1"></div>
-                                </div>
-                              </div>
-                            )}
-                            {/* ------------------------------------------- */}
-
-                            {job.is_hiring && (
-                              <div className="hidden sm:flex items-center gap-1 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800/50 px-2 py-0.5 rounded-sm text-[10px] font-bold">
-                                <ClipboardList className="w-3 h-3" />
-                                <span>Aktif</span>
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="flex items-center gap-3">
-                            <span className="text-[10px] md:text-[11px] text-gray-400 dark:text-gray-500 font-medium">
-                              {job.posted_at}
+                        <CardContent className="p-5 pl-7">
+                          {/* Header: Category & Salary */}
+                          <div className="flex justify-between items-start mb-2">
+                            <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                              {job.category}
                             </span>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-7 w-7 text-gray-400 dark:text-gray-500 hover:text-orange-500 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/20 p-0 rounded-full transition-colors"
-                            >
-                              <Bookmark className="w-5 h-5" />
-                            </Button>
+                            <span className="text-sm font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded-md">
+                              {job.salary}
+                            </span>
                           </div>
-                        </div>
-                      </CardContent>
-                    </Card>
+
+                          {/* Title */}
+                          <h4 className="font-bold text-xl text-gray-900 dark:text-gray-100 mb-3 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
+                            {job.title}
+                          </h4>
+
+                          {/* Badges Row */}
+                          <div className="flex flex-wrap gap-2 mb-4">
+                            {job.is_premium && (
+                              <Badge className="bg-[#FFF8E1] dark:bg-yellow-900/30 hover:bg-[#FFF8E1] dark:hover:bg-yellow-900/40 text-[#F59E0B] dark:text-yellow-400 border border-[#F59E0B]/30 dark:border-yellow-700/50 rounded-md font-medium text-xs px-2 py-0.5">
+                                Premium
+                              </Badge>
+                            )}
+
+                            <Badge className="bg-[#ECFDF5] dark:bg-emerald-900/30 hover:bg-[#ECFDF5] dark:hover:bg-emerald-900/40 text-[#10B981] dark:text-emerald-400 border border-[#10B981]/30 dark:border-emerald-700/50 rounded-md font-medium text-xs px-2 py-0.5 flex items-center gap-1">
+                              <Laptop className="w-3 h-3" /> {job.type}
+                            </Badge>
+
+                            {job.skills &&
+                              job.skills.slice(0, 3).map((skill, i) => (
+                                <Badge
+                                  key={i}
+                                  variant="outline"
+                                  className="text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-gray-700 rounded-md font-normal text-xs"
+                                >
+                                  {skill}
+                                </Badge>
+                              ))}
+                          </div>
+
+                          <Separator className="bg-gray-100 dark:bg-gray-800 mb-3" />
+
+                          {/* Footer Card */}
+                          <div className="flex justify-between items-center mt-3">
+                            <div className="flex flex-wrap items-center gap-2 justify-between">
+                              {/* --- STATISTIK PELAMAR (HOVER BADGE) --- */}
+                              {job.quota !== undefined && (
+                                <div className="group/stats relative flex items-center justify-center">
+                                  {/* Tampilan Angka Sederhana */}
+                                  <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-gray-700 text-[11px] font-semibold text-gray-500 dark:text-gray-400 cursor-help hover:bg-gray-100 dark:hover:bg-slate-700 hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
+                                    <Users className="w-3 h-3" />
+                                    <span>
+                                      {job.total_applicants} / {job.total_hired}{" "}
+                                      / {job.quota}
+                                    </span>
+                                  </div>
+
+                                  {/* Badge Detail (Muncul saat Hover) */}
+                                  <div className="absolute bottom-full left-0 mb-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in zoom-in-95 duration-200">
+                                    <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-3 text-xs space-y-2">
+                                      <h4 className="font-bold text-gray-900 dark:text-gray-100 border-b border-gray-100 dark:border-gray-800 pb-1 mb-2">
+                                        Statistik Pengajuan
+                                      </h4>
+
+                                      <div className="flex justify-between items-center">
+                                        <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
+                                          <Users className="w-3 h-3 text-blue-500" />{" "}
+                                          Sedang Proses
+                                        </span>
+                                        <span className="font-bold text-gray-900 dark:text-gray-100">
+                                          {job.total_applicants}
+                                        </span>
+                                      </div>
+
+                                      <div className="flex justify-between items-center">
+                                        <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
+                                          <UserCheck className="w-3 h-3 text-green-500" />{" "}
+                                          Sudah Diterima
+                                        </span>
+                                        <span className="font-bold text-gray-900 dark:text-gray-100">
+                                          {job.total_hired}
+                                        </span>
+                                      </div>
+
+                                      <div className="flex justify-between items-center">
+                                        <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
+                                          <Target className="w-3 h-3 text-orange-500" />{" "}
+                                          Kuota
+                                        </span>
+                                        <span className="font-bold text-gray-900 dark:text-gray-100">
+                                          {job.quota}
+                                        </span>
+                                      </div>
+
+                                      {/* Progress Bar Sederhana */}
+                                      <div className="pt-1">
+                                        <div className="w-full bg-gray-100 dark:bg-slate-800 rounded-full h-1.5">
+                                          <div
+                                            className="bg-green-500 h-1.5 rounded-full"
+                                            style={{
+                                              width: `${Math.min(
+                                                ((job.total_hired || 0) /
+                                                  (job.quota || 1)) *
+                                                  100,
+                                                100
+                                              )}%`,
+                                            }}
+                                          ></div>
+                                        </div>
+                                        <p className="text-[10px] text-right text-gray-400 mt-1">
+                                          {job.quota - job.total_hired > 0
+                                            ? `${
+                                                job.quota - job.total_hired
+                                              } slot tersisa`
+                                            : "Kuota Penuh"}
+                                        </p>
+                                      </div>
+                                    </div>
+                                    {/* Segitiga Panah Tooltip */}
+                                    <div className="w-2.5 h-2.5 bg-white dark:bg-slate-900 border-r border-b border-gray-200 dark:border-gray-700 transform rotate-45 absolute left-4 -bottom-1"></div>
+                                  </div>
+                                </div>
+                              )}
+                              {/* ------------------------------------------- */}
+
+                              {job.is_hiring && (
+                                <div className="hidden sm:flex items-center gap-1 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800/50 px-2 py-0.5 rounded-sm text-[10px] font-bold">
+                                  <ClipboardList className="w-3 h-3" />
+                                  <span>Aktif</span>
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-3">
+                              <span className="text-[10px] md:text-[11px] text-gray-400 dark:text-gray-500 font-medium">
+                                {job.posted_at}
+                              </span>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7 text-gray-400 dark:text-gray-500 hover:text-orange-500 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/20 p-0 rounded-full transition-colors"
+                              >
+                                <Bookmark className="w-5 h-5" />
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </Link>
                   ))
                 ) : (
                   <div className="text-center py-10 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-lg">

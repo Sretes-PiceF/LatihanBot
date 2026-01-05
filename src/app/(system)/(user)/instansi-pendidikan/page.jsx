@@ -35,6 +35,8 @@ import {
   ChevronsUpDown,
   Check,
   X,
+  List,
+  LayoutGrid,
 } from "lucide-react";
 
 import { indonesiaLocations } from "@/data/indonesia-locations";
@@ -478,12 +480,44 @@ export default function OrganizationPage() {
 
       {/* --- CONTENT AREA --- */}
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-4 md:py-6">
-        <h1 className="text-xl md:text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4 md:mb-6">
-          Instansi Pendidikan{" "}
-          <span className="text-orange-600 dark:text-orange-500">
-            Terverifikasi
-          </span>
-        </h1>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 md:mb-6">
+          <h1 className="text-xl md:text-2xl font-bold text-gray-800 dark:text-white">
+            Instansi Pendidikan{" "}
+            <span className="text-orange-600 dark:text-orange-500">
+              Terverifikasi
+            </span>
+          </h1>
+
+          {/* TOGGLE VIEW BUTTONS */}
+          <div className="flex items-center gap-1 bg-gray-100 dark:bg-slate-900 p-1 rounded-lg border border-gray-200 dark:border-slate-800 w-fit self-end md:self-auto">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setViewMode("grid")}
+              className={cn(
+                "h-8 w-10 p-0 transition-all",
+                viewMode === "grid"
+                  ? "bg-white shadow-sm text-orange-600 dark:bg-slate-800 dark:text-orange-400"
+                  : "text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
+              )}
+            >
+              <LayoutGrid className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setViewMode("list")}
+              className={cn(
+                "h-8 w-10 p-0 transition-all",
+                viewMode === "list"
+                  ? "bg-white shadow-sm text-orange-600 dark:bg-slate-800 dark:text-orange-400"
+                  : "text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
+              )}
+            >
+              <List className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
           {/* --- SIDEBAR FILTER --- */}
@@ -553,20 +587,49 @@ export default function OrganizationPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div
+              className={cn(
+                "grid gap-4",
+                viewMode === "grid"
+                  ? "grid-cols-1 md:grid-cols-2"
+                  : "grid-cols-1"
+              )}
+            >
               {filteredOrganizations.map((org) => (
                 <Link
                   key={org.id}
-                  href={`/instansi-pendidikan/${org.slug}/${org.id}`}
-                  target="_blank"
+                  href={`/tempat-magang/${org.slug}/${org.id}`}
                   className="block h-full"
+                  target="_blank"
                 >
-                  <Card className="group relative border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-lg dark:hover:shadow-slate-900/50 transition-all duration-300 rounded-xl bg-white dark:bg-slate-900 overflow-hidden cursor-pointer h-full flex flex-col">
+                  <Card
+                    className={cn(
+                      "group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50 py-0",
+                      viewMode === "grid"
+                        ? "h-full flex flex-col"
+                        : "flex flex-col md:flex-row md:items-center"
+                    )}
+                  >
                     <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
 
-                    <CardContent className=" pl-7 flex flex-col h-full relative">
-                      <div className="flex items-start gap-3 mt-auto mb-4 relative z-20 pointer-events-none">
-                        <div className="w-12 h-12 flex-shrink-0 border border-gray-100 dark:border-gray-700 rounded-lg overflow-hidden bg-white p-0.5 flex items-center justify-center shadow-sm mb-2">
+                    <CardContent
+                      className={cn(
+                        "flex relative w-full",
+                        viewMode === "grid"
+                          ? "flex-col h-full py-5"
+                          : "flex-col md:flex-row md:items-center md:py-6 gap-4 md:gap-6"
+                      )}
+                    >
+                      {/* Logo Area */}
+                      <div
+                        className={cn(
+                          "flex shrink-0 relative z-20 pointer-events-none items-center",
+                          viewMode === "grid"
+                            ? "items-start gap-4 mb-5"
+                            : "gap-4 md:w-1/3"
+                        )}
+                      >
+                        <div className="w-14 h-14 md:w-16 md:h-16 flex-shrink-0 border border-gray-100 rounded-xl overflow-hidden bg-white p-0.5 flex items-center justify-center shadow-sm dark:bg-slate-950 dark:border-slate-800">
                           <img
                             src={getLogoUrl(org)}
                             alt={org.name}
@@ -580,16 +643,16 @@ export default function OrganizationPage() {
 
                         <div className="flex flex-col min-w-0 justify-center">
                           <div className="pr-2 mb-1">
-                            <span className="inline-flex items-center gap-1 text-[9px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-0.5">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1 dark:text-slate-500">
                               {org.type}
                             </span>
-                            <h2 className="text-[17px] font-bold text-gray-900 dark:text-gray-100 leading-tight group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors line-clamp-1">
+                            <h2 className="text-lg md:text-xl font-bold text-gray-900 leading-tight group-hover:text-orange-600 transition-colors line-clamp-1 dark:text-white dark:group-hover:text-orange-400">
                               {org.name}
                             </h2>
                           </div>
-                          <div className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-400 mt-0.5">
-                            <MapPin className="w-3 h-3 flex-shrink-0 text-orange-500" />
-                            <span className="truncate max-w-[200px] leading-tight">
+                          <div className="flex items-center gap-1.5 text-sm text-gray-600 mt-1 dark:text-gray-400">
+                            <MapPin className="w-4 h-4 flex-shrink-0 text-orange-500 dark:text-orange-500" />
+                            <span className="truncate max-w-[220px] leading-tight">
                               {org.addresses?.[0]?.detail ||
                                 "Lokasi belum tersedia"}
                             </span>
@@ -597,7 +660,13 @@ export default function OrganizationPage() {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap gap-2 mb-4">
+                      {/* Info & Policy Area */}
+                      <div
+                        className={cn(
+                          "flex flex-wrap gap-2 relative z-20 pointer-events-none",
+                          viewMode === "grid" ? "mb-4" : "flex-1"
+                        )}
+                      >
                         {org.internship_policies?.map((policy, idx) => (
                           <span
                             key={idx}
@@ -608,28 +677,59 @@ export default function OrganizationPage() {
                         ))}
                       </div>
 
-                      <div className="border-t border-gray-100 dark:border-gray-800 my-1"></div>
+                      {/* Grid Mode Separator */}
+                      {viewMode === "grid" && (
+                        <div className="border-t border-gray-100 dark:border-slate-800"></div>
+                      )}
 
-                      <div className="flex justify-between items-center mt-3 relative z-30">
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      {/* Stats Area */}
+                      <div
+                        className={cn(
+                          "flex justify-between items-center relative z-30",
+                          viewMode === "grid"
+                            ? "mt-2"
+                            : "md:w-auto md:border-l md:border-gray-100 md:pl-6 dark:md:border-slate-800"
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            "flex flex-wrap items-center gap-x-4 gap-y-1",
+                            viewMode === "list"
+                              ? "md:flex-col md:items-end md:gap-y-2"
+                              : ""
+                          )}
+                        >
                           <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-600 dark:text-gray-400">
-                            <Briefcase className="w-3.5 h-3.5 text-orange-500" />
+                            <Briefcase className="w-4 h-4 text-orange-500" />
                             <span>
                               {org.calculated_vacancies || 0} Lowongan
                             </span>
                           </div>
-                          <span className="text-gray-300 dark:text-gray-600 hidden sm:inline">
-                            •
-                          </span>
+
+                          {viewMode === "grid" && (
+                            <span className="text-gray-300 hidden sm:inline dark:text-slate-700">
+                              •
+                            </span>
+                          )}
+
                           <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400">
-                            <Users className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
+                            <Users className="w-4 h-4 text-gray-400 dark:text-slate-500" />
                             <span>{org.total_active_interns || 0} Aktif</span>
                           </div>
-                          <span className="text-gray-300 dark:text-gray-600 hidden sm:inline">
-                            •
-                          </span>
-                          <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-green-600 dark:text-green-500" />
+
+                          {viewMode === "grid" && (
+                            <span className="text-gray-300 hidden sm:inline dark:text-slate-700">
+                              •
+                            </span>
+                          )}
+
+                          <div
+                            className={cn(
+                              "flex items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400",
+                              viewMode === "list" ? "hidden md:flex" : ""
+                            )}
+                          >
+                            <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-500" />
                             <span>{org.total_alumni || 0} Alumni</span>
                           </div>
                         </div>
@@ -637,7 +737,7 @@ export default function OrganizationPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7 text-gray-400 dark:text-gray-500 hover:text-orange-500 dark:hover:text-orange-400 hover:bg-transparent p-0"
+                          className="h-8 w-8 text-gray-400 hover:text-orange-500 hover:bg-transparent p-0 dark:text-slate-500 dark:hover:text-orange-400 ml-4"
                         >
                           <Bookmark className="w-5 h-5" />
                         </Button>
