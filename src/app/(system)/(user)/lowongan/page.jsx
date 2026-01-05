@@ -54,6 +54,18 @@ import {
 
 import { indonesiaLocations } from "@/data/indonesia-locations";
 
+const slugify = (text) => {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-") // Ganti spasi dengan -
+    .replace(/[^\w-]+/g, "") // Hapus karakter non-word
+    .replace(/--+/g, "-") // Ganti multiple - dengan single -
+    .replace(/^-+/, "") // Hapus - di awal
+    .replace(/-+$/, ""); // Hapus - di akhir
+};
+
 // --- KOMPONEN FILTER ---
 const FilterContent = ({
   openSections,
@@ -375,8 +387,15 @@ export default function InternshipsPage() {
         } else {
           data = await res.json();
         }
-        setAllInternships(data);
-        setFilteredInternships(data);
+
+        // TAMBAHKAN PROSES INI:
+        const processedData = data.map((job) => ({
+          ...job,
+          slug: slugify(job.title), // Membuat slug dari title
+        }));
+
+        setAllInternships(processedData);
+        setFilteredInternships(processedData);
       } catch (err) {
         console.error("Error fetching data:", err);
       } finally {
@@ -800,7 +819,7 @@ export default function InternshipsPage() {
                     )}
                   >
                     <Link
-                      href={`/lowongan/${job.id}`}
+                      href={`/lowongan/${job.slug}/${job.id}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="absolute inset-0 z-10"

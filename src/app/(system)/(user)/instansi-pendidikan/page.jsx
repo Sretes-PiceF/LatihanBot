@@ -39,6 +39,18 @@ import {
 
 import { indonesiaLocations } from "@/data/indonesia-locations";
 
+const slugify = (text) => {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-") // Ganti spasi dengan -
+    .replace(/[^\w-]+/g, "") // Hapus karakter non-word
+    .replace(/--+/g, "-") // Ganti multiple - dengan single -
+    .replace(/^-+/, "") // Hapus - di awal
+    .replace(/-+$/, ""); // Hapus - di akhir
+};
+
 // --- KOMPONEN FILTER SIDEBAR ---
 const FilterContent = ({
   openSections,
@@ -159,6 +171,7 @@ export default function OrganizationPage() {
   const [filteredOrganizations, setFilteredOrganizations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [viewMode, setViewMode] = useState("grid");
 
   // --- STATE PENCARIAN & LOKASI ---
   const [openLocation, setOpenLocation] = useState(false);
@@ -274,6 +287,7 @@ export default function OrganizationPage() {
 
         const mergedOrganizations = orgData.map((org) => ({
           ...org,
+          slug: slugify(org.name), // Tambahkan slug
           calculated_vacancies: vacancyCounts[org.id] || 0,
         }));
 
@@ -543,7 +557,8 @@ export default function OrganizationPage() {
               {filteredOrganizations.map((org) => (
                 <Link
                   key={org.id}
-                  href={`/instansi-pendidikan/${org.id}`}
+                  href={`/instansi-pendidikan/${org.slug}/${org.id}`}
+                  target="_blank"
                   className="block h-full"
                 >
                   <Card className="group relative border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-lg dark:hover:shadow-slate-900/50 transition-all duration-300 rounded-xl bg-white dark:bg-slate-900 overflow-hidden cursor-pointer h-full flex flex-col">

@@ -36,9 +36,21 @@ import { LoginDialog } from "@/components/LoginDialog";
 import { ApplicationDialog } from "@/components/ApplicationDialog";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/components/LanguageProvider";
+// Tambahkan helper ini di paling atas (di luar export default)
+const slugify = (text) => {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "")
+    .replace(/--+/g, "-")
+    .replace(/^-+/, "")
+    .replace(/-+$/, "");
+};
 
 export default function InternshipDetailPage({ params }) {
-  const { id } = use(params);
+  const { slug, id } = use(params);
   const { t, locale } = useLang();
 
   const [job, setJob] = useState(null);
@@ -152,6 +164,7 @@ export default function InternshipDetailPage({ params }) {
               ...o,
               company_name: mapOrg.name,
               company_logo: mapOrg.logo,
+              slug: slugify(o.title),
             };
           });
 
@@ -530,7 +543,7 @@ export default function InternshipDetailPage({ params }) {
 
                       <CardContent className="pl-6 md:pl-7 flex flex-col h-full relative">
                         <Link
-                          href={`/lowongan/${job.id}`}
+                          href={`/lowongan/${job.slug}/${job.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="absolute inset-0 z-10"

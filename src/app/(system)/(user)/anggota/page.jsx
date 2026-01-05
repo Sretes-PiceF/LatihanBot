@@ -55,6 +55,19 @@ import { indonesiaLocations } from "@/data/indonesia-locations";
 
 const STANDARD_STATUSES = ["Siap Magang", "Siap Magang (PKL)", "Sedang Magang"];
 
+const slugify = (text) => {
+  if (!text) return "user";
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-") // Ganti spasi dengan -
+    .replace(/[^\w-]+/g, "") // Hapus karakter non-word
+    .replace(/--+/g, "-") // Ganti multiple - dengan single -
+    .replace(/^-+/, "") // Hapus - di awal
+    .replace(/-+$/, ""); // Hapus - di akhir
+};
+
 // --- KOMPONEN FILTER ---
 const FilterContent = ({
   openSections,
@@ -268,7 +281,12 @@ export default function MemberSearchPage() {
         const response = await fetch("/api/users?role=member&publicOnly=true");
         const result = await response.json();
         if (result.status === "success") {
-          setMembers(result.data);
+          // TAMBAHKAN PROSES MAPPING SLUG DI SINI
+          const dataWithSlugs = result.data.map((member) => ({
+            ...member,
+            slug: slugify(member.name),
+          }));
+          setMembers(dataWithSlugs);
         }
       } catch (error) {
         console.error("Gagal memuat data kandidat:", error);
@@ -559,8 +577,9 @@ export default function MemberSearchPage() {
                       )}
                     >
                       <Link
-                        href={`/anggota/${member.username}`}
+                        href={`/anggota/${member.slug}/${member.id}`}
                         className="absolute inset-0 z-10"
+                        target="_blank"
                       />
 
                       {/* Header: Category & Status */}
