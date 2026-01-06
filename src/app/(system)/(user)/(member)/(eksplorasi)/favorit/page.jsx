@@ -19,6 +19,9 @@ import {
   Laptop,
   LayoutGrid,
   List,
+  BookOpen,
+  School,
+  Calendar,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -35,6 +38,19 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/components/LanguageProvider";
+import { useDateFormatter } from "@/utils/formatDate";
+
+const slugify = (text) => {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-") // Ganti spasi dengan -
+    .replace(/[^\w-]+/g, "") // Hapus karakter non-word
+    .replace(/--+/g, "-") // Ganti multiple - dengan single -
+    .replace(/^-+/, "") // Hapus - di awal
+    .replace(/-+$/, ""); // Hapus - di akhir
+};
 
 export default function FavoritesPage() {
   const [favorites, setFavorites] = useState([]);
@@ -191,8 +207,10 @@ export default function FavoritesPage() {
                       className={cn(
                         "grid gap-6",
                         viewMode === "grid"
-                          ? "grid-cols-1 md:grid-cols-2"
-                          : "grid-cols-1"
+                          ? tabId === "blog"
+                            ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" // 4 Kolom khusus blog
+                            : "grid-cols-1 md:grid-cols-2" // 2 Kolom untuk tab lain
+                          : "grid-cols-1" // List mode tetap 1 kolom
                       )}
                     >
                       {getFilteredData(tabId).map((item) => (
@@ -219,6 +237,28 @@ export default function FavoritesPage() {
 
 function FavoriteCard({ type, item, viewMode }) {
   const { t } = useLang();
+  const { formatDate } = useDateFormatter();
+
+  // Helper untuk navigasi aman
+  const getDetailUrl = () => {
+    const id = item.id;
+    // Gunakan item.slug jika ada, jika tidak buat slug dari title/name
+    const slug = item.slug || slugify(item.title || item.name || "detail");
+
+    switch (type) {
+      case "lowongan":
+        return `/lowongan/${slug}/${id}`;
+      case "tempat-magang":
+      case "pendidikan":
+        return `/tempat-magang/${slug}/${id}`;
+      case "anggota":
+        return `/anggota/${slug}/${id}`;
+      case "blog":
+        return `/blog/${slug}/${id}`;
+      default:
+        return "#";
+    }
+  };
 
   const getLocationTypeBadge = (type) => {
     switch (type) {
@@ -247,6 +287,7 @@ function FavoriteCard({ type, item, viewMode }) {
   const getLogoUrl = (item) => {
     if (item?.company_logo && item.company_logo.trim() !== "")
       return item.company_logo;
+    if (item?.logo && item.logo.trim() !== "") return item.logo;
     return "/images/company.png";
   };
 
@@ -256,6 +297,7 @@ function FavoriteCard({ type, item, viewMode }) {
   if (type === "lowongan") {
     return (
       <Card
+        key={item.id}
         className={cn(
           "group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50",
           viewMode === "grid"
@@ -264,20 +306,24 @@ function FavoriteCard({ type, item, viewMode }) {
         )}
       >
         <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
+
         <CardContent
           className={cn(
-            "pl-6 md:pl-7 flex relative py-5 w-full",
+            "pl-6 md:pl-7 flex relative w-full",
             viewMode === "grid" ? "flex-col h-full" : "flex-row gap-6 md:gap-8"
           )}
         >
           <Link
-            href={`/lowongan/${item.id}`}
+            href={getDetailUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
             className="absolute inset-0 z-10"
           />
 
           {/* --- MODE LIST --- */}
           {viewMode === "list" ? (
             <div className="flex flex-col md:flex-row w-full items-start md:items-stretch gap-6">
+              {/* 1. KIRI: LOGO + PERUSAHAAN + LOKASI */}
               <div className="flex flex-col items-center text-center w-full md:w-32 shrink-0 relative z-20 pointer-events-none">
                 <div className="w-16 h-16 flex-shrink-0 bg-white rounded-lg border border-gray-100 shadow-sm flex items-center justify-center dark:bg-slate-950 dark:border-slate-800 mb-3">
                   <img
@@ -304,6 +350,7 @@ function FavoriteCard({ type, item, viewMode }) {
                 </div>
               </div>
 
+              {/* 2. TENGAH: KATEGORI + NAMA LOWONGAN + TAGS/SKILLS */}
               <div className="flex-1 flex flex-col relative z-20">
                 {item.category && (
                   <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider mb-1 block dark:text-gray-500">
@@ -342,6 +389,7 @@ function FavoriteCard({ type, item, viewMode }) {
                 <div className="mt-4 flex items-center gap-2">
                   {item.quota !== undefined && item.quota !== null && (
                     <div className="group/stats relative flex items-center">
+                      {/* Tampilan Angka Sederhana */}
                       <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 border border-gray-200 text-[11px] font-semibold text-gray-500 cursor-help hover:bg-gray-100 hover:text-gray-700 transition-colors dark:bg-slate-800 dark:border-slate-700 dark:text-gray-400 dark:hover:bg-slate-700 dark:hover:text-gray-200">
                         <Users className="w-3 h-3" />
                         <span>
@@ -350,11 +398,13 @@ function FavoriteCard({ type, item, viewMode }) {
                         </span>
                       </div>
 
-                      <div className="absolute left-full top-5 -translate-y-full ml-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in slide-in-from-bottom-1 zoom-in-95 duration-200">
+                      {/* Badge Detail (Muncul di SAMPING KANAN saat Hover) */}
+                      <div className="absolute left-full top-10 -translate-y-full ml-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in slide-in-from-bottom-1 zoom-in-95 duration-200">
                         <div className="bg-white border border-gray-200 rounded-lg shadow-xl p-3 text-xs space-y-2 dark:bg-slate-900 dark:border-slate-700">
                           <h4 className="font-bold text-gray-900 dark:text-gray-100 border-b border-gray-100 pb-1 dark:border-slate-800 mb-2">
                             {t("internships.card.stats.title")}
                           </h4>
+
                           <div className="flex justify-between items-center">
                             <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                               <Users className="w-3 h-3 text-blue-500" />
@@ -364,6 +414,7 @@ function FavoriteCard({ type, item, viewMode }) {
                               {item.total_applicants}
                             </span>
                           </div>
+
                           <div className="flex justify-between items-center">
                             <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                               <UserCheck className="w-3 h-3 text-green-500" />
@@ -373,6 +424,7 @@ function FavoriteCard({ type, item, viewMode }) {
                               {item.total_hired}
                             </span>
                           </div>
+
                           <div className="flex justify-between items-center">
                             <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                               <Target className="w-3 h-3 text-orange-500" />
@@ -382,6 +434,8 @@ function FavoriteCard({ type, item, viewMode }) {
                               {item.quota}
                             </span>
                           </div>
+
+                          {/* Progress */}
                           <div className="pt-1">
                             <div className="w-full bg-gray-100 rounded-full h-1.5 dark:bg-slate-800">
                               <div
@@ -409,6 +463,7 @@ function FavoriteCard({ type, item, viewMode }) {
                       </div>
                     </div>
                   )}
+                  {/* Akhir Fitur Statistik */}
 
                   {item.is_hiring && (
                     <div className="hidden sm:flex items-center w-15 gap-1 bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-sm text-[10px] font-bold dark:bg-green-900/30 dark:text-green-300 dark:border-green-800">
@@ -419,7 +474,9 @@ function FavoriteCard({ type, item, viewMode }) {
                 </div>
               </div>
 
+              {/* 3. KANAN: GAJI (ATAS), KUOTA (TENGAH), JAM & BOOKMARK (BAWAH) */}
               <div className="flex flex-col items-end justify-between w-full md:w-auto shrink-0 relative z-30">
+                {/* Pojok Kanan Atas: Gaji */}
                 <div className="mb-2">
                   {item.stipend ? (
                     <span className="text-[14px] font-semibold text-[#0086b3] whitespace-nowrap bg-blue-50 px-3 py-1 rounded-md dark:bg-blue-900/30 dark:text-blue-300">
@@ -431,9 +488,13 @@ function FavoriteCard({ type, item, viewMode }) {
                     </span>
                   )}
                 </div>
+
+                {/* Tengah Kanan: Kuota */}
+
+                {/* Pojok Kanan Bawah: Jam & Bookmark */}
                 <div className="flex items-center gap-3">
                   <span className="text-[11px] text-gray-400 font-medium dark:text-gray-500 whitespace-nowrap">
-                    {getTimeAgo(item.posted_at)}
+                    {getTimeAgo(item.itemed_at)}
                   </span>
                   <Button
                     variant="ghost"
@@ -446,7 +507,7 @@ function FavoriteCard({ type, item, viewMode }) {
               </div>
             </div>
           ) : (
-            /* --- MODE GRID --- */
+            /* --- MODE GRID (ORIGINAL LOGIC) --- */
             <div className="flex flex-col w-full">
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-3 relative z-20 pointer-events-none gap-1 sm:gap-0">
                 <div className="pr-4">
@@ -538,6 +599,7 @@ function FavoriteCard({ type, item, viewMode }) {
                 <div className="flex items-center gap-2">
                   {item.quota !== undefined && item.quota !== null && (
                     <div className="group/stats relative flex items-center justify-center">
+                      {/* Tampilan Angka Sederhana */}
                       <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 border border-gray-200 text-[11px] font-semibold text-gray-500 cursor-help hover:bg-gray-100 hover:text-gray-700 transition-colors dark:bg-slate-800 dark:border-slate-700 dark:text-gray-400 dark:hover:bg-slate-700 dark:hover:text-gray-200">
                         <Users className="w-3 h-3" />
                         <span>
@@ -545,11 +607,14 @@ function FavoriteCard({ type, item, viewMode }) {
                           / {item.quota || 0}
                         </span>
                       </div>
+
+                      {/* Badge Detail (Muncul saat Hover) */}
                       <div className="absolute bottom-full left-0 mb-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in zoom-in-95 duration-200">
                         <div className="bg-white border border-gray-200 rounded-lg shadow-xl p-3 text-xs space-y-2 dark:bg-slate-900 dark:border-slate-700">
                           <h4 className="font-bold text-gray-900 dark:text-gray-100 border-b border-gray-100 pb-1 dark:border-slate-800 mb-2">
                             {t("internships.card.stats.title")}
                           </h4>
+
                           <div className="flex justify-between items-center">
                             <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                               <Users className="w-3 h-3 text-blue-500" />{" "}
@@ -559,6 +624,7 @@ function FavoriteCard({ type, item, viewMode }) {
                               {item.total_applicants}
                             </span>
                           </div>
+
                           <div className="flex justify-between items-center">
                             <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                               <UserCheck className="w-3 h-3 text-green-500" />{" "}
@@ -568,6 +634,7 @@ function FavoriteCard({ type, item, viewMode }) {
                               {item.total_hired}
                             </span>
                           </div>
+
                           <div className="flex justify-between items-center">
                             <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                               <Target className="w-3 h-3 text-orange-500" />{" "}
@@ -577,6 +644,8 @@ function FavoriteCard({ type, item, viewMode }) {
                               {item.quota}
                             </span>
                           </div>
+
+                          {/* Progress Bar Sederhana */}
                           <div className="pt-1">
                             <div className="w-full bg-gray-100 rounded-full h-1.5 dark:bg-slate-800">
                               <div
@@ -601,10 +670,12 @@ function FavoriteCard({ type, item, viewMode }) {
                             </p>
                           </div>
                         </div>
+                        {/* Segitiga Panah Tooltip */}
                         <div className="w-2.5 h-2.5 bg-white border-r border-b border-gray-200 transform rotate-45 absolute left-4 -bottom-1 dark:bg-slate-900 dark:border-slate-700"></div>
                       </div>
                     </div>
                   )}
+                  {/* Akhir Fitur Statistik */}
 
                   {item.is_hiring && (
                     <div className="hidden sm:flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-sm text-[10px] font-bold dark:bg-green-900/30 dark:text-green-300 dark:border-green-800">
@@ -615,7 +686,7 @@ function FavoriteCard({ type, item, viewMode }) {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-[10px] text-gray-400 font-medium">
-                    {getTimeAgo(item.posted_at)}
+                    {getTimeAgo(item.itemed_at)}
                   </span>
                   <Button
                     variant="ghost"
@@ -636,42 +707,283 @@ function FavoriteCard({ type, item, viewMode }) {
   // RENDER ORGANISASI
   if (type === "tempat-magang" || type === "pendidikan") {
     return (
-      <Card className="hover:shadow-md transition-all border-slate-200 flex items-center p-4 gap-4">
-        <Avatar className="w-14 h-14 rounded-lg border">
-          <AvatarImage src={item.logo} />
-          <AvatarFallback className="rounded-lg">
-            {item.name?.charAt(0)}
-          </AvatarFallback>
-        </Avatar>
-        <div className="flex-1 min-w-0">
-          <h3 className="font-bold text-slate-900 truncate">{item.name}</h3>
-          <p className="text-xs text-blue-600 font-semibold">{item.type}</p>
-        </div>
-        <ChevronRight size={20} className="text-slate-300" />
-      </Card>
+      <Link
+        key={item.id}
+        href={getDetailUrl()}
+        className="block h-full"
+        target="_blank"
+      >
+        <Card
+          className={cn(
+            "group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50 py-0",
+            viewMode === "grid"
+              ? "h-full flex flex-col"
+              : "flex flex-col md:flex-row md:items-center"
+          )}
+        >
+          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
+
+          <CardContent
+            className={cn(
+              "flex relative w-full",
+              viewMode === "grid"
+                ? "flex-col h-full py-5"
+                : "flex-col md:flex-row md:items-center md:py-6 gap-4 md:gap-6"
+            )}
+          >
+            {/* Logo Area */}
+            <div
+              className={cn(
+                "flex shrink-0 relative z-20 pointer-events-none items-center",
+                viewMode === "grid"
+                  ? "items-start gap-4 mb-5"
+                  : "gap-4 md:w-1/3"
+              )}
+            >
+              <div className="w-14 h-14 md:w-16 md:h-16 flex-shrink-0 border border-gray-100 rounded-xl overflow-hidden bg-white p-0.5 flex items-center justify-center shadow-sm dark:bg-slate-950 dark:border-slate-800">
+                <img
+                  src={getLogoUrl(item)}
+                  alt={item.name}
+                  className="w-full h-full object-contain rounded-lg"
+                  onError={(e) => {
+                    e.target.src = "/images/company.png";
+                    e.target.onerror = null;
+                  }}
+                />
+              </div>
+
+              <div className="flex flex-col min-w-0 justify-center">
+                <div className="pr-2 mb-1">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1 dark:text-slate-500">
+                    {item.type}
+                  </span>
+                  <h2 className="text-lg md:text-xl font-bold text-gray-900 leading-tight group-hover:text-orange-600 transition-colors line-clamp-1 dark:text-white dark:group-hover:text-orange-400">
+                    {item.name}
+                  </h2>
+                </div>
+                <div className="flex items-center gap-1.5 text-sm text-gray-600 mt-1 dark:text-gray-400">
+                  <MapPin className="w-4 h-4 flex-shrink-0 text-orange-500 dark:text-orange-500" />
+                  <span className="truncate max-w-[220px] leading-tight">
+                    {item.addresses?.[0]?.detail || "Lokasi belum tersedia"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Info & Policy Area */}
+            <div
+              className={cn(
+                "flex flex-wrap gap-2 relative z-20 pointer-events-none",
+                viewMode === "grid" ? "mb-4" : "flex-1"
+              )}
+            >
+              {item.internship_policies?.map((policy, idx) => (
+                <span
+                  key={idx}
+                  className="text-[10px] px-2 py-0.5 bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 rounded-sm border border-gray-200 dark:border-gray-700"
+                >
+                  {policy}
+                </span>
+              ))}
+            </div>
+
+            {/* Grid Mode Separator */}
+            {viewMode === "grid" && (
+              <div className="border-t border-gray-100 dark:border-slate-800"></div>
+            )}
+
+            {/* Stats Area */}
+            <div
+              className={cn(
+                "flex justify-between items-center relative z-30",
+                viewMode === "grid"
+                  ? "mt-2"
+                  : "md:w-auto md:border-l md:border-gray-100 md:pl-6 dark:md:border-slate-800"
+              )}
+            >
+              <div
+                className={cn(
+                  "flex flex-wrap items-center gap-x-4 gap-y-1",
+                  viewMode === "list"
+                    ? "md:flex-col md:items-end md:gap-y-2"
+                    : ""
+                )}
+              >
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-600 dark:text-gray-400">
+                  <Briefcase className="w-4 h-4 text-orange-500" />
+                  <span>{item.calculated_vacancies || 0} Lowongan</span>
+                </div>
+
+                {viewMode === "grid" && (
+                  <span className="text-gray-300 hidden sm:inline dark:text-slate-700">
+                    •
+                  </span>
+                )}
+
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                  <Users className="w-4 h-4 text-gray-400 dark:text-slate-500" />
+                  <span>{item.total_active_interns || 0} Aktif</span>
+                </div>
+
+                {viewMode === "grid" && (
+                  <span className="text-gray-300 hidden sm:inline dark:text-slate-700">
+                    •
+                  </span>
+                )}
+
+                <div
+                  className={cn(
+                    "flex items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400",
+                    viewMode === "list" ? "hidden md:flex" : ""
+                  )}
+                >
+                  <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-500" />
+                  <span>{item.total_alumni || 0} Alumni</span>
+                </div>
+              </div>
+
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-gray-400 hover:text-orange-500 hover:bg-transparent p-0 dark:text-slate-500 dark:hover:text-orange-400 ml-4"
+              >
+                <Bookmark className="w-5 h-5" />
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </Link>
     );
   }
 
   // RENDER ANGGOTA
   if (type === "anggota") {
     return (
-      <Card className="hover:shadow-md transition-all border-slate-200 text-center overflow-hidden">
-        <CardHeader className="pb-2 flex flex-col items-center">
-          <Avatar className="w-20 h-20 border-4 border-white shadow-sm">
-            <AvatarImage src={item.avatar} className="object-cover" />
-            <AvatarFallback>{item.name?.charAt(0)}</AvatarFallback>
-          </Avatar>
-          <CardTitle className="text-base mt-2">{item.name}</CardTitle>
-          <p className="text-xs text-blue-600 font-bold">{item.role_display}</p>
-        </CardHeader>
-        <CardFooter className="p-0 border-t">
-          <Button
-            variant="ghost"
-            className="w-full h-11 text-blue-600 text-xs font-bold hover:bg-blue-50 rounded-none"
+      <Card
+        key={item.id}
+        className="group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer h-full flex flex-col dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50"
+      >
+        <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
+
+        <CardContent
+          className={cn(
+            "pl-6 md:pl-7 flex flex-col h-full relative",
+            // Jika mode list, ubah padding bottom agar tidak terlalu rapat
+            viewMode === "list" ? "py-0" : "pt-0 pb-0"
+          )}
+        >
+          <Link
+            href={getDetailUrl()}
+            className="absolute inset-0 z-10"
+            target="_blank"
+          />
+
+          {/* Header: Category & Status */}
+          <div className="flex justify-between items-start mb-3 relative z-20 pointer-events-none">
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+              {item.category === "Siswa" ? (
+                <School size={12} />
+              ) : item.category === "Mahasiswa" ? (
+                <GraduationCap size={12} />
+              ) : (
+                <Briefcase size={12} />
+              )}
+              {item.category}
+            </span>
+            <span className="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md border border-orange-100 dark:bg-orange-900/30 dark:border-orange-800 dark:text-orange-400">
+              {item.status}
+            </span>
+          </div>
+
+          {/* Info pembungkus utama untuk mode List */}
+          <div
+            className={cn(
+              "flex relative z-20 pointer-events-none gap-4",
+              viewMode === "list"
+                ? "flex-col md:flex-row md:items-center"
+                : "flex-col"
+            )}
           >
-            Lihat Profil
-          </Button>
-        </CardFooter>
+            {/* Avatar & Identitas */}
+            <div className="flex gap-4 flex-1 min-w-0">
+              <div
+                className={cn(
+                  "flex-shrink-0",
+                  viewMode === "list" ? "h-16 w-16" : "h-14 w-14"
+                )}
+              >
+                <img
+                  src={item.avatar}
+                  alt={item.name}
+                  className="h-full w-full rounded-full object-cover border border-gray-100 dark:border-slate-800"
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h2
+                  className={cn(
+                    "font-bold text-gray-900 truncate group-hover:text-orange-600 transition-colors dark:text-gray-100 dark:hover:text-orange-400",
+                    viewMode === "list" ? "text-lg" : "text-[17px]"
+                  )}
+                >
+                  {item.name}
+                </h2>
+                <p className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">
+                  {item.role_display}
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-1 truncate">
+                  <BookOpen size={12} className="text-orange-500" />{" "}
+                  {item.institution} • {item.level}
+                </p>
+              </div>
+            </div>
+
+            {/* Skills (Diposisikan berbeda jika mode list) */}
+            <div
+              className={cn(
+                "flex flex-wrap gap-2 relative z-20 pointer-events-none",
+                viewMode === "list" ? "md:max-w-[40%] md:justify-end" : "mb-4"
+              )}
+            >
+              {item.skills?.slice(0, 3).map((s, i) => (
+                <span
+                  key={i}
+                  className="bg-gray-100 text-gray-600 px-2 py-1 rounded-sm text-[10px] font-medium border border-gray-200 dark:bg-slate-800 dark:text-gray-400 dark:border-slate-700"
+                >
+                  {s}
+                </span>
+              ))}
+              {item.skills?.length > 3 && (
+                <span className="text-[10px] text-gray-400 mt-1">
+                  +{item.skills.length - 3} lainnya
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="border-t border-gray-100 my-4 dark:border-slate-800"></div>
+
+          {/* Footer */}
+          <div className="flex justify-between items-center relative z-30">
+            <div className="flex items-center gap-1 text-[11px] text-gray-400">
+              <MapPin size={12} className="text-orange-500" />
+              <span className="truncate max-w-[150px] md:max-w-none">
+                {item.district}, {item.city}
+              </span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-[10px] text-gray-400 flex items-center gap-1">
+                <Clock size={12} /> {item.updatedAt}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 text-gray-400 hover:text-orange-500 hover:bg-orange-50 p-0 rounded-full dark:hover:bg-orange-900/20"
+              >
+                <Bookmark className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        </CardContent>
       </Card>
     );
   }
@@ -679,21 +991,61 @@ function FavoriteCard({ type, item, viewMode }) {
   // RENDER BLOG
   if (type === "blog") {
     return (
-      <Card className="hover:shadow-md transition-all border-slate-200 overflow-hidden group">
-        <div className="relative aspect-video overflow-hidden">
-          <img
-            src={item.image}
-            alt={item.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-        </div>
-        <CardContent className="p-4">
-          <Badge className="mb-2 text-[10px]">{item.category}</Badge>
-          <h3 className="font-bold text-slate-900 line-clamp-2 group-hover:text-blue-600 transition-colors">
-            {item.title}
-          </h3>
-        </CardContent>
-      </Card>
+      <Link href={getDetailUrl()} key={item.id} className="group block h-full">
+        <Card className="flex flex-col h-full border-none bg-white dark:bg-gray-900 group-hover:shadow-xl transition-all duration-300 overflow-hidden shadow-sm pt-0 pb-0 gap-0">
+          <div className="h-1.5 w-full bg-gradient-to-r from-orange-600 to-amber-400"></div>
+          <div className="relative h-48 overflow-hidden">
+            <img
+              src={item.image}
+              alt={item.title}
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <Badge className="absolute top-3 left-3 bg-white/90 dark:bg-black/60 text-gray-900 dark:text-white backdrop-blur border-none font-bold">
+              {item.category}
+            </Badge>
+          </div>
+          <CardHeader className="p-5 pb-2">
+            <div className="flex items-center gap-4 text-[11px] text-gray-500 tracking-wider mb-2">
+              <span className="flex items-center gap-1 font-semibold">
+                <Calendar className="w-3 h-3 text-orange-600" />
+                {formatDate(item.date)}
+              </span>
+            </div>
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white group-hover:text-orange-600 transition-colors line-clamp-2 leading-tight">
+              {item.title}
+            </h3>
+          </CardHeader>
+          <CardContent className="px-5 py-2 flex-grow">
+            <p className="text-gray-600 dark:text-gray-400 text-sm line-clamp-3 leading-relaxed">
+              {item.subtitle || item.excerpt}
+            </p>
+          </CardContent>
+          <CardFooter className="p-5 pt-4 border-t border-gray-50 dark:border-slate-800 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Avatar className="h-8 w-8 border border-gray-100 dark:border-gray-800">
+                <AvatarImage
+                  src={item.author?.avatar}
+                  className="object-cover"
+                />
+                <AvatarFallback className="bg-orange-100 text-orange-600 text-[10px] font-bold">
+                  {item.author?.name?.substring(0, 2).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col">
+                <span className="text-xs font-bold text-gray-900 dark:text-white line-clamp-1">
+                  {item.author?.name}
+                </span>
+                <span className="text-[10px] text-gray-500 line-clamp-1">
+                  {item.author?.role}
+                </span>
+              </div>
+            </div>
+            <div className="p-2 rounded-full bg-gray-50 dark:bg-slate-800 text-gray-400 group-hover:bg-orange-600 group-hover:text-white transition-all shadow-sm">
+              <Bookmark className="w-4 h-4" />
+            </div>
+          </CardFooter>
+        </Card>
+      </Link>
     );
   }
   return null;
