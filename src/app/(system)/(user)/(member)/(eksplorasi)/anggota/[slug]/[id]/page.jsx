@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useState, use, useRef } from "react";
 import Link from "next/link";
 import {
   Briefcase,
@@ -16,6 +16,14 @@ import {
   MapPin,
   Mail,
   Users,
+  Building2,
+  ShieldCheck,
+  Medal,
+  Heart,
+  Download,
+  Globe,
+  Github,
+  Linkedin,
 } from "lucide-react";
 
 // --- UI COMPONENTS ---
@@ -25,7 +33,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useDateFormatter } from "@/utils/formatDate";
-// Tambahan komponen Dialog (Asumsi Anda menggunakan struktur Shadcn UI)
 import {
   Dialog,
   DialogContent,
@@ -34,8 +41,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-// Tambahkan helper slugify jika data dari API belum memiliki slug
+// IMPORT UNTUK PDF
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
+
 const slugify = (text) => {
+  if (!text) return "user";
   return text
     .toString()
     .toLowerCase()
@@ -47,23 +58,22 @@ const slugify = (text) => {
 
 export default function ProfileDetailPage({ params: paramsPromise }) {
   const params = use(paramsPromise);
-  const { slug, id } = params; // Mengubah dari params.id ke params.slug
+  const { slug, id } = params;
   const { formatDate } = useDateFormatter();
+  const resumeRef = useRef(null);
 
   const [data, setData] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
   const [connections, setConnections] = useState([]);
   const [userBlogs, setUserBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  // State tambahan untuk menyimpan semua user (untuk keperluan list di modal)
+  const [isDownloading, setIsDownloading] = useState(false);
   const [allUsers, setAllUsers] = useState([]);
 
   useEffect(() => {
     const fetchInitialData = async () => {
       setLoading(true);
       try {
-        // Fetch user berdasarkan slug
         const userRes = await fetch(`/api/users/${id}`);
         const userResult = await userRes.json();
 
@@ -74,7 +84,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
           const blogRes = await fetch(`/api/blog`);
           const blogResult = await blogRes.json();
           if (blogResult.status === "success") {
-            // Filter blog berdasarkan authorId yang sesuai dengan ID (bukan slug) user ini
             const filteredBlogs = blogResult.data.filter(
               (b) => String(b.authorId) === String(currentUser.id)
             );
@@ -86,15 +95,15 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
           if (allResult.status === "success") {
             const usersData = allResult.data;
-            setAllUsers(usersData); // Simpan semua data user
+            setAllUsers(usersData);
 
             const pool = usersData.filter(
               (u) => u.id !== currentUser.id && u.isPublic
             );
             const scoredPool = pool.map((u) => ({
               ...u,
-              slug: slugify(u.name), // Pastikan ada properti slug
-              score: 0, // ... (logic scoring Anda)
+              slug: slugify(u.name),
+              score: 0,
             }));
 
             const finalSuggestions = scoredPool
@@ -123,12 +132,56 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
     fetchInitialData();
   }, [id]);
 
-  // Helper untuk mendapatkan list user Diikuti
+  // --- FUNGSI DOWNLOAD PDF FIX ---
+  const downloadCV = async () => {
+    if (!data) return;
+    setIsDownloading(true);
+
+    const element = resumeRef.current;
+    element.style.display = "block"; // Tampilkan sementara untuk diproses
+
+    try {
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: "#ffffff",
+        onclone: (clonedDoc) => {
+          const styleSheets = clonedDoc.querySelectorAll(
+            'style, link[rel="stylesheet"]'
+          );
+          styleSheets.forEach((sheet) => sheet.remove());
+
+          const clonedResume = clonedDoc.getElementById("pdf-resume-container");
+          if (clonedResume) {
+            clonedResume.style.display = "block";
+            clonedResume.style.position = "static";
+          }
+        },
+      });
+
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF("p", "mm", "a4");
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+      pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+      pdf.save(`CV_${data.name.replace(/\s+/g, "_")}.pdf`);
+    } catch (error) {
+      console.error("Gagal mendownload PDF", error);
+      alert(
+        "Gagal membuat PDF. Coba gunakan browser lain atau update browser Anda."
+      );
+    } finally {
+      element.style.display = "none"; // Sembunyikan kembali
+      setIsDownloading(false);
+    }
+  };
+
   const followingList = allUsers.filter((u) =>
     data?.connectionList?.includes(u.id)
   );
 
-  // Komponen list user untuk di dalam Dialog
   const UserListModal = ({ title, users }) => (
     <DialogContent className="sm:max-w-[425px] max-h-[80vh] overflow-y-auto">
       <DialogHeader>
@@ -218,14 +271,38 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 pb-2 pt-4">
-                  <h1 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">
-                    {data.name}
-                  </h1>
-                  <p className="text-lg font-bold text-orange-600">
-                    {data.role_display || data.headline}
-                  </p>
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h1 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">
+                        {data.name}
+                      </h1>
+                      <p className="text-lg font-bold text-orange-600">
+                        {data.role_display || data.headline}
+                      </p>
+                    </div>
+                    {/* TOMBOL DOWNLOAD CV */}
+                    <Button
+                      onClick={downloadCV}
+                      disabled={isDownloading}
+                      variant="outline"
+                      className="border-orange-600 text-orange-600 hover:bg-orange-50 rounded-full font-bold gap-2"
+                    >
+                      {isDownloading ? (
+                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-orange-600 border-t-transparent"></div>
+                      ) : (
+                        <Download className="w-4 h-4" />
+                      )}
+                      {isDownloading ? "Generating..." : "Download CV"}
+                    </Button>
+                  </div>
 
-                  {/* Statistik: Blog, Pengikut, Diikuti */}
+                  {data.currentOrg && (
+                    <div className="flex items-center gap-2 mt-1 text-sm text-blue-600 dark:text-blue-400 font-bold">
+                      <Building2 className="w-4 h-4" />
+                      {data.currentOrg.role} @ {data.currentOrg.name}
+                    </div>
+                  )}
+
                   <div className="flex gap-6 mt-4 mb-4 text-sm">
                     <div className="flex gap-1.5">
                       <span className="font-bold">{userBlogs.length}</span>
@@ -241,7 +318,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                           <span className="text-gray-500">Pengikut</span>
                         </button>
                       </DialogTrigger>
-                      {/* Menggunakan sugesti sebagai simulasi list pengikut jika tidak ada field followersList */}
                       <UserListModal title="Pengikut" users={suggestions} />
                     </Dialog>
 
@@ -260,23 +336,11 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
                   <div className="flex flex-wrap gap-4 mt-2 text-sm text-gray-500 font-medium">
                     <span className="flex items-center gap-1">
-                      <MapPin className="w-4 h-4" /> {data.city}
+                      <MapPin className="w-4 h-4" />{" "}
+                      {data.district ? `${data.district}, ` : ""}
+                      {data.city}
                     </span>
                   </div>
-                </div>
-                <div className="flex gap-2 pb-2">
-                  <Button
-                    size="sm"
-                    className="rounded-full bg-orange-600 hover:bg-orange-700 font-bold"
-                  >
-                    Ikuti
-                  </Button>
-                  <Button
-                    size="sm"
-                    className="rounded-full bg-orange-600 hover:bg-orange-700 font-bold"
-                  >
-                    Kirim Pesan
-                  </Button>
                 </div>
               </div>
 
@@ -294,6 +358,42 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-[15px]">
                     {data.about}
                   </p>
+                </section>
+              )}
+
+              {/* Internship Activity */}
+              {data.internship_activity?.length > 0 && (
+                <section className="mb-10">
+                  <div className="flex items-center gap-2 mb-6">
+                    <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
+                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
+                      Internship Activity
+                    </h2>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4">
+                    {data.internship_activity.map((intern, i) => (
+                      <div
+                        key={i}
+                        className="flex gap-4 p-4 rounded-xl border border-orange-100 dark:border-orange-900/30 bg-orange-50/30 dark:bg-orange-950/10"
+                      >
+                        <Calendar className="w-5 h-5 text-orange-600 flex-shrink-0" />
+                        <div>
+                          <h4 className="font-bold text-gray-900 dark:text-white">
+                            {intern.place}
+                          </h4>
+                          <p className="text-xs text-gray-500 font-medium">
+                            {intern.startDate} s/d {intern.endDate}
+                          </p>
+                          <Badge
+                            variant="outline"
+                            className="mt-2 text-[10px] border-orange-200 text-orange-600"
+                          >
+                            Status: {intern.status}
+                          </Badge>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </section>
               )}
 
@@ -322,7 +422,8 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                             </span>
                           </div>
                           <p className="text-sm font-semibold text-orange-600 mb-2">
-                            {exp.organization}
+                            {exp.organization}{" "}
+                            {exp.location && `• ${exp.location}`}
                           </p>
                           <p className="text-sm text-gray-500 leading-relaxed italic">
                             {exp.desc}
@@ -366,7 +467,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                     {data.languages?.map((lang, i) => (
                       <div
                         key={i}
-                        className="flex justify-between items-center text-sm border-b border-dotted border-slate-200 pb-2"
+                        className="flex justify-between items-center text-sm border-b border-dotted border-slate-200 dark:border-slate-700 pb-2"
                       >
                         <span className="font-bold text-slate-700 dark:text-slate-200">
                           {lang.name}
@@ -379,6 +480,39 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   </div>
                 </section>
               </div>
+
+              {/* Licenses & Certifications */}
+              {data.licenses?.length > 0 && (
+                <section className="mb-10">
+                  <div className="flex items-center gap-2 mb-6">
+                    <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
+                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
+                      Licenses & Certifications
+                    </h2>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {data.licenses.map((license, i) => (
+                      <div
+                        key={i}
+                        className="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex gap-3"
+                      >
+                        <ShieldCheck className="w-6 h-6 text-green-500 flex-shrink-0" />
+                        <div>
+                          <h4 className="font-bold text-sm text-gray-900 dark:text-white leading-tight">
+                            {license.title}
+                          </h4>
+                          <p className="text-xs text-gray-500 mt-1">
+                            {license.provider}
+                          </p>
+                          <p className="text-[10px] text-gray-400 font-medium mt-1 uppercase tracking-wider">
+                            ID: {license.credentialId}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
 
               {/* Education */}
               {data.education?.length > 0 && (
@@ -410,6 +544,74 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                             {edu.details}
                           </p>
                         )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Honors & Awards */}
+              {data.honors_awards?.length > 0 && (
+                <section className="mb-10">
+                  <div className="flex items-center gap-2 mb-6">
+                    <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
+                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
+                      Honors & Awards
+                    </h2>
+                  </div>
+                  <div className="space-y-4">
+                    {data.honors_awards.map((award, i) => (
+                      <div
+                        key={i}
+                        className="flex gap-4 p-4 rounded-xl border border-amber-100 dark:border-amber-900/30 bg-amber-50/20 dark:bg-amber-950/10"
+                      >
+                        <Medal className="w-6 h-6 text-amber-500 flex-shrink-0" />
+                        <div>
+                          <h4 className="font-bold text-gray-900 dark:text-white">
+                            {award.title}
+                          </h4>
+                          <p className="text-xs text-amber-600 font-bold">
+                            {award.issuer} • {award.date}
+                          </p>
+                          <p className="text-sm text-gray-500 mt-2 italic">
+                            {award.description}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Volunteering */}
+              {data.volunteering?.length > 0 && (
+                <section className="mb-10">
+                  <div className="flex items-center gap-2 mb-6">
+                    <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
+                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
+                      Volunteering
+                    </h2>
+                  </div>
+                  <div className="space-y-6">
+                    {data.volunteering.map((vol, i) => (
+                      <div key={i} className="flex gap-4">
+                        <div className="w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950/30 flex items-center justify-center flex-shrink-0">
+                          <Heart className="w-5 h-5 text-rose-500" />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-gray-900 dark:text-white">
+                            {vol.role}
+                          </h4>
+                          <p className="text-sm text-rose-600 font-semibold">
+                            {vol.organization}
+                          </p>
+                          <p className="text-xs text-gray-400 mb-2">
+                            {vol.period}
+                          </p>
+                          <p className="text-sm text-gray-500 leading-relaxed">
+                            {vol.desc}
+                          </p>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -464,7 +666,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 </section>
               )}
 
-              {/* === BAGIAN BLOG SAYA (DIBAWAH EDUCATION) === */}
+              {/* === BAGIAN BLOG SAYA === */}
               {userBlogs.length > 0 && (
                 <section className="mb-10">
                   <div className="flex items-center gap-2 mb-6">
@@ -478,7 +680,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                     {userBlogs.map((blog) => (
                       <Link
                         key={blog.id}
-                        href={`/blog/${blog.slug || blog.id}`} // Navigasi blog menggunakan slug jika tersedia
+                        href={`/blog/${blog.slug || blog.id}`}
                         className="group block"
                       >
                         <div className="flex gap-4 items-start">
@@ -526,7 +728,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                     {connections.map((person) => (
                       <Link
                         key={person.id}
-                        href={`/anggota/${slugify(person.name)}/${person.id}`} // Menggunakan slug untuk link
+                        href={`/anggota/${slugify(person.name)}/${person.id}`}
                         target="_blank"
                         className="group relative flex gap-3 items-start p-3 -mx-2 rounded-lg transition-all duration-200 hover:bg-orange-50 dark:hover:bg-orange-950/30 border-l-2 border-transparent hover:border-orange-500"
                       >
@@ -550,7 +752,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                       </Link>
                     ))}
 
-                    {/* Tombol Lihat Semua Koneksi */}
                     {data.connectionList?.length > 0 && (
                       <Dialog>
                         <DialogTrigger asChild>
@@ -574,7 +775,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
             <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-500"></div>
           </Card>
 
-          {/* Card Talenta Serupa tetap sama... */}
+          {/* Card Talenta Serupa */}
           <Card className="border-none shadow-sm bg-white dark:bg-gray-900 overflow-hidden pb-0 pt-0">
             <CardContent className="pt-6">
               <h4 className="font-bold text-sm mb-4 text-gray-800 dark:text-gray-200">
@@ -625,6 +826,397 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
             </CardContent>
             <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-500"></div>
           </Card>
+        </div>
+      </div>
+
+      {/* ========================================================== */}
+      {/* PROFESSIONAL RESUME TEMPLATE FOR PDF GENERATION */}
+      {/* ========================================================== */}
+      <div
+        id="pdf-resume-container"
+        ref={resumeRef}
+        style={{
+          display: "none",
+          width: "210mm",
+          minHeight: "297mm",
+          backgroundColor: "#ffffff",
+          color: "#1f2937",
+          fontFamily: "'Helvetica', 'Arial', sans-serif",
+          position: "absolute",
+          left: "-9999px",
+        }}
+      >
+        {/* TOP BAR ACCENT */}
+        <div
+          style={{ height: "8px", backgroundColor: "#ea580c", width: "100%" }}
+        ></div>
+
+        <div style={{ padding: "15mm" }}>
+          {/* HEADER */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
+              marginBottom: "30px",
+            }}
+          >
+            <div style={{ flex: 1 }}>
+              <h1
+                style={{
+                  fontSize: "32pt",
+                  fontWeight: "900",
+                  margin: "0 0 5px 0",
+                  color: "#111827",
+                  letterSpacing: "-0.5px",
+                }}
+              >
+                {data.name.toUpperCase()}
+              </h1>
+              <p
+                style={{
+                  fontSize: "14pt",
+                  fontWeight: "700",
+                  color: "#ea580c",
+                  margin: "0 0 15px 0",
+                }}
+              >
+                {data.role_display || data.headline}
+              </p>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "15px",
+                  fontSize: "10pt",
+                  color: "#4b5563",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <span style={{ marginRight: "5px" }}>📍</span> {data.district}
+                  , {data.city}
+                </div>
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <span style={{ marginRight: "5px" }}>✉️</span> {data.email}
+                </div>
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <span style={{ marginRight: "5px" }}>🔗</span> {data.username}
+                </div>
+              </div>
+            </div>
+            <img
+              src={data.avatar}
+              alt="Profile"
+              style={{
+                width: "40mm",
+                height: "40mm",
+                borderRadius: "12px",
+                objectFit: "cover",
+                border: "1px solid #e5e7eb",
+              }}
+            />
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "135mm 45mm",
+              gap: "10mm",
+            }}
+          >
+            {/* LEFT COLUMN */}
+            <div>
+              {/* SUMMARY */}
+              <div style={{ marginBottom: "25px" }}>
+                <h2
+                  style={{
+                    fontSize: "12pt",
+                    fontWeight: "900",
+                    color: "#111827",
+                    borderBottom: "1.5pt solid #ea580c",
+                    paddingBottom: "5px",
+                    marginBottom: "10px",
+                  }}
+                >
+                  PROFESSIONAL SUMMARY
+                </h2>
+                <p
+                  style={{
+                    fontSize: "10.5pt",
+                    lineHeight: "1.6",
+                    textAlign: "justify",
+                  }}
+                >
+                  {data.about}
+                </p>
+              </div>
+
+              {/* EXPERIENCE */}
+              <div style={{ marginBottom: "25px" }}>
+                <h2
+                  style={{
+                    fontSize: "12pt",
+                    fontWeight: "900",
+                    color: "#111827",
+                    borderBottom: "1.5pt solid #ea580c",
+                    paddingBottom: "5px",
+                    marginBottom: "15px",
+                  }}
+                >
+                  WORK EXPERIENCE
+                </h2>
+                {data.experience?.map((exp, idx) => (
+                  <div key={idx} style={{ marginBottom: "15px" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        fontWeight: "800",
+                        fontSize: "11pt",
+                      }}
+                    >
+                      <span>{exp.title}</span>
+                      <span style={{ color: "#6b7280", fontSize: "10pt" }}>
+                        {exp.period}
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        color: "#ea580c",
+                        fontWeight: "700",
+                        fontSize: "10pt",
+                        marginBottom: "5px",
+                      }}
+                    >
+                      {exp.organization} | {exp.location}
+                    </div>
+                    <p
+                      style={{
+                        fontSize: "10pt",
+                        lineHeight: "1.5",
+                        margin: 0,
+                        color: "#374151",
+                      }}
+                    >
+                      • {exp.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* EDUCATION */}
+              <div style={{ marginBottom: "25px" }}>
+                <h2
+                  style={{
+                    fontSize: "12pt",
+                    fontWeight: "900",
+                    color: "#111827",
+                    borderBottom: "1.5pt solid #ea580c",
+                    paddingBottom: "5px",
+                    marginBottom: "15px",
+                  }}
+                >
+                  EDUCATION
+                </h2>
+                {data.education?.map((edu, idx) => (
+                  <div key={idx} style={{ marginBottom: "12px" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        fontWeight: "800",
+                      }}
+                    >
+                      <span style={{ fontSize: "11pt" }}>{edu.school}</span>
+                      <span style={{ color: "#6b7280", fontSize: "10pt" }}>
+                        {edu.year}
+                      </span>
+                    </div>
+                    <p
+                      style={{
+                        margin: "2px 0",
+                        fontSize: "10pt",
+                        color: "#4b5563",
+                      }}
+                    >
+                      {edu.degree}
+                    </p>
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: "9pt",
+                        fontStyle: "italic",
+                        color: "#6b7280",
+                      }}
+                    >
+                      {edu.details}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* RIGHT COLUMN (SIDEBAR) */}
+            <div>
+              {/* SKILLS */}
+              <div style={{ marginBottom: "25px" }}>
+                <h2
+                  style={{
+                    fontSize: "11pt",
+                    fontWeight: "900",
+                    color: "#111827",
+                    borderBottom: "1.5pt solid #ea580c",
+                    paddingBottom: "5px",
+                    marginBottom: "10px",
+                  }}
+                >
+                  TECHNICAL SKILLS
+                </h2>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                  {data.skills?.map((skill, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        fontSize: "8.5pt",
+                        backgroundColor: "#f3f4f6",
+                        padding: "4px 8px",
+                        borderRadius: "4px",
+                        border: "0.5pt solid #d1d5db",
+                        fontWeight: "600",
+                      }}
+                    >
+                      {skill}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* LANGUAGES */}
+              <div style={{ marginBottom: "25px" }}>
+                <h2
+                  style={{
+                    fontSize: "11pt",
+                    fontWeight: "900",
+                    color: "#111827",
+                    borderBottom: "1.5pt solid #ea580c",
+                    paddingBottom: "5px",
+                    marginBottom: "10px",
+                  }}
+                >
+                  LANGUAGES
+                </h2>
+                {data.languages?.map((lang, idx) => (
+                  <div key={idx} style={{ marginBottom: "6px" }}>
+                    <div
+                      style={{
+                        fontSize: "9.5pt",
+                        fontWeight: "700",
+                        color: "#374151",
+                      }}
+                    >
+                      {lang.name}
+                    </div>
+                    <div style={{ fontSize: "8.5pt", color: "#6b7280" }}>
+                      {lang.level}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* CERTIFICATIONS */}
+              {data.licenses?.length > 0 && (
+                <div style={{ marginBottom: "25px" }}>
+                  <h2
+                    style={{
+                      fontSize: "11pt",
+                      fontWeight: "900",
+                      color: "#111827",
+                      borderBottom: "1.5pt solid #ea580c",
+                      paddingBottom: "5px",
+                      marginBottom: "10px",
+                    }}
+                  >
+                    CERTIFICATIONS
+                  </h2>
+                  {data.licenses.map((lic, idx) => (
+                    <div key={idx} style={{ marginBottom: "8px" }}>
+                      <div
+                        style={{
+                          fontSize: "9pt",
+                          fontWeight: "700",
+                          color: "#374151",
+                          lineHeight: "1.2",
+                        }}
+                      >
+                        {lic.title}
+                      </div>
+                      <div style={{ fontSize: "8pt", color: "#6b7280" }}>
+                        {lic.provider}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* AWARDS */}
+              {data.honors_awards?.length > 0 && (
+                <div style={{ marginBottom: "25px" }}>
+                  <h2
+                    style={{
+                      fontSize: "11pt",
+                      fontWeight: "900",
+                      color: "#111827",
+                      borderBottom: "1.5pt solid #ea580c",
+                      paddingBottom: "5px",
+                      marginBottom: "10px",
+                    }}
+                  >
+                    AWARDS
+                  </h2>
+                  {data.honors_awards.map((aw, idx) => (
+                    <div key={idx} style={{ marginBottom: "8px" }}>
+                      <div
+                        style={{
+                          fontSize: "9pt",
+                          fontWeight: "700",
+                          color: "#374151",
+                        }}
+                      >
+                        {aw.title}
+                      </div>
+                      <div style={{ fontSize: "8pt", color: "#6b7280" }}>
+                        {aw.issuer} | {aw.date}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* FOOTER */}
+          <div
+            style={{
+              marginTop: "40px",
+              borderTop: "1px solid #e5e7eb",
+              paddingTop: "10px",
+              textAlign: "center",
+              fontSize: "8pt",
+              color: "#9ca3af",
+              fontStyle: "italic",
+            }}
+          >
+            "I hereby declare that the information provided is true to the best
+            of my knowledge."
+            <div style={{ marginTop: "5px" }}>
+              Generated via Professional Talent Network —{" "}
+              {new Date().toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </div>

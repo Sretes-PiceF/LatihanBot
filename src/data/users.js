@@ -4,17 +4,29 @@ export const users = [
     name: "Muhammad Nur Rosyid",
     username: "mnurrosyid",
     email: "rosyid@gmail.com",
-    password: "password123", // Simulasi password terenkripsi
+    password: "password123",
+    phone: "+6281234567890", // Tambahan: Nomor telepon aktif
     role: ["member", "developer"],
     isActive: true,
     isPublic: true,
+
+    // --- Data Verifikasi & Identitas (Tambahan Baru) ---
+    isProfileVerified: true,
+    isCVVerified: true,
+    isIdentityVerified: true,
+    ktp_url: "https://storage.amikom.ac.id/verify/ktp/rosyid-identity.jpg", // Simulasi link dokumen KTP
+    student_card_url: "https://storage.amikom.ac.id/verify/ktm/22-11-xxxx.jpg", // Simulasi link KTM
+    cv_url: "https://rosyid.dev/files/cv-muhammad-nur-rosyid-2026.pdf", // Link CV yang terverifikasi
+    verificationDate: "2026-01-05", // Tanggal verifikasi terakhir oleh admin
+
     role_display: "Technical Unity Game Developer",
     headline:
       "Unity Game Developer | AR/VR Enthusiast | Specialized in Gameplay Programming & Optimization | Informatics Engineering Student",
     about:
       "Mahasiswa Teknik Informatika tahun ke-3 dengan spesialisasi pengembangan Game Engine Unity. Berpengalaman dalam membangun mekanik gameplay yang kompleks, optimasi performa pada perangkat mobile, serta pengembangan teknologi imersif (AR/VR). Memiliki antusiasme tinggi pada Clean Code (C#), Design Patterns, dan integrasi Artificial Intelligence dalam game. Terbiasa bekerja dalam tim dengan metodologi Agile/Scrum.",
+
     connections: 420,
-    connectionList: [46, 4, 5, 42, 45], // Terhubung dengan Rosyid, Siti Aminah, Budi, dll.
+    connectionList: [46, 4, 5, 42, 45, 101, 202],
     institution: "Universitas Amikom Yogyakarta",
     level: "Semester 6",
     category: "Mahasiswa",
@@ -29,6 +41,9 @@ export const users = [
       "Blender 3D Modeling",
       "Shader Graph",
       "Object-Oriented Programming (OOP)",
+      "Agile/Scrum Methodology",
+      "Unit Testing in Unity",
+      "Mobile Optimization (Android/iOS)",
     ],
     status: "Siap Magang",
     avatar:
@@ -37,12 +52,32 @@ export const users = [
       "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2070",
     city: "Sleman",
     district: "Depok",
+    address:
+      "Jl. Ring Road Utara, Condongcatur, Kec. Depok, Kabupaten Sleman, DIY", // Tambahan: Alamat lengkap
     updatedAt: "1 jam lalu",
+
+    internship_activity: [
+      {
+        place: "PT Orbit Nasional Edukasi (Indibiz)",
+        startDate: "2025-02-01",
+        endDate: "2025-06-30",
+        status: "Completed",
+      },
+      {
+        place: "Amikom Game Dev (Internal)",
+        startDate: "2024-09-15",
+        endDate: "2025-01-20",
+        status: "Completed",
+      },
+    ],
+
     currentOrg: {
       name: "Amikom Game Dev (AGD)",
       logo: "AGD",
       role: "Lead Programmer Intern",
+      department: "Technical Development",
     },
+
     experience: [
       {
         title: "Unity Game Programmer Intern",
@@ -50,6 +85,13 @@ export const users = [
         period: "Februari 2025 - Juni 2025",
         location: "Yogyakarta (Hybrid)",
         desc: "Bertanggung jawab atas pengembangan modul edukasi interaktif berbasis VR. Mengoptimalkan aset 3D untuk performa Meta Quest 2 dan mengimplementasikan sistem interaksi SDK Oculus.",
+      },
+      {
+        title: "Technical Game Developer Mentor",
+        organization: "Amikom Computer Club (AMCC)",
+        period: "Oktober 2024 - Sekarang",
+        location: "Sleman, Yogyakarta",
+        desc: "Menyusun silabus dan mengajar materi Unity Fundamental serta C# dasar kepada 50+ anggota komunitas.",
       },
       {
         title: "Freelance Unity Developer",
@@ -66,6 +108,7 @@ export const users = [
         desc: "Membimbing 40+ mahasiswa dalam memahami konsep dasar logika pemrograman, struktur data, dan OOP menggunakan bahasa C++.",
       },
     ],
+
     education: [
       {
         school: "Universitas Amikom Yogyakarta",
@@ -75,6 +118,13 @@ export const users = [
           "IPK: 3.88 / 4.00. Fokus pada mata kuliah Game Development, Computer Graphics, dan Computer Vision.",
       },
       {
+        school: "Bangkit Academy by Google, GoTo, Traveloka",
+        degree: "Mobile Development Path",
+        year: "2024 - 2024",
+        details:
+          "Lulusan program MSIB dengan fokus pada pengembangan aplikasi mobile kelas industri.",
+      },
+      {
         school: "SMK Negeri 2 Depok Sleman (Stembayo)",
         degree: "Teknik Komputer dan Jaringan",
         year: "2019 - 2022",
@@ -82,6 +132,7 @@ export const users = [
           "Lulus dengan fokus pada Infrastruktur Jaringan dan Administrasi Server.",
       },
     ],
+
     portfolio: [
       {
         title: "Neo-Amikom VR Tour",
@@ -90,24 +141,27 @@ export const users = [
         link: "https://github.com/rosyid/vr-tour",
       },
       {
+        title: "Smart City AR Simulation",
+        desc: "Simulasi tata kota menggunakan Augmented Reality yang memungkinkan user memanipulasi objek gedung di atas marker.",
+        tools: ["Unity", "ARFoundation", "C#"],
+        link: "https://github.com/rosyid/smart-city-ar",
+      },
+      {
         title: "Cursed Forest: 2D Platformer",
         desc: "Game 2D dengan mekanik pertarungan menggunakan state machine. Mencapai 500+ unduhan dalam bulan pertama.",
         tools: ["Unity", "C#", "Aseprite"],
         link: "https://rosyid.itch.io/cursed-forest",
       },
     ],
+
     projects: [
       {
-        name: "Neo-Amikom VR Tour",
-        link: "https://github.com/rosyid/vr-tour",
-        desc: "Aplikasi Virtual Reality untuk tur kampus interaktif. Fitur termasuk teleportasi, UI world-space, dan narasi audio otomatis.",
-      },
-      {
-        name: "Cursed Forest: 2D Platformer",
-        link: "https://rosyid.itch.io/cursed-forest",
-        desc: "Game 2D dengan mekanik pertarungan menggunakan state machine. Mencapai 500+ unduhan dalam bulan pertama.",
+        name: "Global Game Jam 2024 Participant",
+        link: "https://globalgamejam.org/",
+        desc: "Berkontribusi sebagai programmer utama dalam pembuatan game bertema 'Make Me Laugh' dalam waktu 48 jam.",
       },
     ],
+
     licenses: [
       {
         title: "Unity Certified User: Programmer",
@@ -116,12 +170,13 @@ export const users = [
         credentialId: "UC-5592-XYZ",
       },
       {
-        title: "Google IT Support Professional Certificate",
-        provider: "Coursera",
-        issueDate: "Mei 2023",
-        credentialId: "COURSERA-990-ABC",
+        title: "Dicoding: Menjadi Game Developer Expert",
+        provider: "Dicoding Indonesia",
+        issueDate: "Agustus 2023",
+        credentialId: "DICODING-GD-101",
       },
     ],
+
     languages: [
       { name: "Bahasa Indonesia", level: "Native / Bilingual Proficiency" },
       {
@@ -130,12 +185,32 @@ export const users = [
       },
       { name: "Japanese", level: "Elementary (N5 Proficiency)" },
     ],
+
     socials: {
       github: "github.com/mnurrosyid",
       linkedin: "linkedin.com/in/mnurrosyid",
       portfolio: "rosyid.dev",
       itchio: "rosyid.itch.io",
+      medium: "medium.com/@mnurrosyid",
     },
+
+    honors_awards: [
+      {
+        title: "Winner of Amikom Game Jam",
+        issuer: "Universitas Amikom Yogyakarta",
+        date: "2024",
+        description:
+          "Juara 1 dalam kategori Gameplay Mechanic terbaik untuk proyek game 3D Puzzle.",
+      },
+    ],
+    volunteering: [
+      {
+        role: "Core Team Member",
+        organization: "Google Developer Student Clubs (GDSC)",
+        period: "2023 - 2024",
+        desc: "Membantu koordinasi event teknis dan workshop programming di lingkungan kampus.",
+      },
+    ],
   },
   {
     id: 41,
