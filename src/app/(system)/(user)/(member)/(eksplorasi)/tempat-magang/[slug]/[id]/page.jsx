@@ -669,7 +669,6 @@ export default function CompanyDetailPage({ params }) {
                     <Link
                       key={job.id}
                       href={`/lowongan/${job.slug}/${job.id}`}
-                      target="_blank"
                       rel="noopener noreferrer"
                     >
                       <Card className="group relative border border-gray-200 dark:border-gray-800 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden bg-white dark:bg-slate-900">

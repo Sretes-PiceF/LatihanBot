@@ -5,19 +5,17 @@ export const users = [
     username: "mnurrosyid",
     email: "rosyid@gmail.com",
     password: "password123",
-    phone: "+6281234567890", // Tambahan: Nomor telepon aktif
+    phone: "+6281234567890",
     role: ["member", "developer"],
     isActive: true,
     isPublic: true,
-
-    // --- Data Verifikasi & Identitas (Tambahan Baru) ---
     isProfileVerified: true,
     isCVVerified: true,
     isIdentityVerified: true,
-    ktp_url: "https://storage.amikom.ac.id/verify/ktp/rosyid-identity.jpg", // Simulasi link dokumen KTP
-    student_card_url: "https://storage.amikom.ac.id/verify/ktm/22-11-xxxx.jpg", // Simulasi link KTM
-    cv_url: "https://rosyid.dev/files/cv-muhammad-nur-rosyid-2026.pdf", // Link CV yang terverifikasi
-    verificationDate: "2026-01-05", // Tanggal verifikasi terakhir oleh admin
+    ktp_url: "https://storage.amikom.ac.id/verify/ktp/rosyid-identity.jpg",
+    student_card_url: "https://storage.amikom.ac.id/verify/ktm/22-11-xxxx.jpg",
+    cv_url: "https://rosyid.dev/files/cv-muhammad-nur-rosyid-2026.pdf",
+    verificationDate: "2026-01-05",
 
     role_display: "Technical Unity Game Developer",
     headline:
@@ -53,27 +51,27 @@ export const users = [
     city: "Sleman",
     district: "Depok",
     address:
-      "Jl. Ring Road Utara, Condongcatur, Kec. Depok, Kabupaten Sleman, DIY", // Tambahan: Alamat lengkap
+      "Jl. Ring Road Utara, Condongcatur, Kec. Depok, Kabupaten Sleman, DIY",
     updatedAt: "1 jam lalu",
 
     internship_activity: [
       {
-        place: "PT Orbit Nasional Edukasi (Indibiz)",
-        startDate: "2025-02-01",
-        endDate: "2025-06-30",
+        place: "Amikom Game Dev (Internal)",
+        startDate: "15 Sep 2025",
+        endDate: "Sekarang",
         status: "Completed",
       },
       {
-        place: "Amikom Game Dev (Internal)",
-        startDate: "2024-09-15",
-        endDate: "2025-01-20",
+        place: "PT Orbit Nasional Edukasi (Indibiz)",
+        startDate: "1 Jan 2025",
+        endDate: "30 Jun 2025",
         status: "Completed",
       },
     ],
 
     currentOrg: {
       name: "Amikom Game Dev (AGD)",
-      logo: "AGD",
+      logo: "/images/amikom.png",
       role: "Lead Programmer Intern",
       department: "Technical Development",
     },

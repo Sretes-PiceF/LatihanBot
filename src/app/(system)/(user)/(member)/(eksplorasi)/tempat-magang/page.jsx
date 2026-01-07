@@ -694,7 +694,6 @@ export default function OrganizationPage() {
                   key={org.id}
                   href={`/tempat-magang/${org.slug}/${org.id}`}
                   className="block h-full"
-                  target="_blank"
                 >
                   <Card
                     className={cn(

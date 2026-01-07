@@ -315,7 +315,6 @@ function FavoriteCard({ type, item, viewMode }) {
         >
           <Link
             href={getDetailUrl()}
-            target="_blank"
             rel="noopener noreferrer"
             className="absolute inset-0 z-10"
           />
@@ -711,7 +710,7 @@ function FavoriteCard({ type, item, viewMode }) {
         key={item.id}
         href={getDetailUrl()}
         className="block h-full"
-        target="_blank"
+        
       >
         <Card
           className={cn(
@@ -875,7 +874,7 @@ function FavoriteCard({ type, item, viewMode }) {
           <Link
             href={getDetailUrl()}
             className="absolute inset-0 z-10"
-            target="_blank"
+            
           />
 
           {/* Header: Category & Status */}
