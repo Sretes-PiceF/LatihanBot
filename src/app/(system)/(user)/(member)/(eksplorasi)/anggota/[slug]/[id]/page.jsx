@@ -158,62 +158,65 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
     if (!element) return;
 
     try {
-      // 1. Tampilkan elemen di koordinat yang bisa dibaca tapi tidak terlihat user
       element.style.display = "block";
       element.style.position = "fixed";
-      element.style.left = "0";
-      element.style.top = "0";
-      element.style.zIndex = "-100";
-      element.style.opacity = "1";
+      element.style.left = "-9999px";
 
-      // 2. Ubah Foto Profil ke Base64 secara manual
+      // 1. Konversi foto profil ke Base64
       const avatarImg = element.querySelector("#pdf-avatar");
       if (avatarImg && data.avatar) {
-        const base64Data = await getBase64Image(data.avatar);
-        avatarImg.src = base64Data;
+        avatarImg.src = await getBase64Image(data.avatar);
       }
+      await new Promise((resolve) => setTimeout(resolve, 800));
 
-      // 3. Jeda untuk memastikan browser merender ulang gambar Base64
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // 4. Ambil snapshot menggunakan html-to-image
-      const dataUrl = await toPng(element, {
-        quality: 0.95,
-        pixelRatio: 2,
-        cacheBust: true,
-        backgroundColor: "#ffffff",
-      });
-
-      if (!dataUrl || dataUrl.length < 1000)
-        throw new Error("Image data empty");
-
-      // 5. Konversi ke PDF
+      // 2. Inisialisasi PDF
       const pdf = new jsPDF("p", "mm", "a4");
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
+      const margin = 15; // Padding sisi (top, bottom, left, right)
+      const contentWidth = pdfWidth - margin * 2;
 
-      const imgProps = pdf.getImageProperties(dataUrl);
-      const imgHeightInMm = (imgProps.height * pdfWidth) / imgProps.width;
+      let currentY = margin; // Posisi awal di halaman 1
 
-      let heightLeft = imgHeightInMm;
-      let position = 0;
+      // 3. Ambil semua elemen section (Header + Section-section)
+      const sections = element.querySelectorAll(".pdf-section");
 
-      pdf.addImage(dataUrl, "PNG", 0, position, pdfWidth, imgHeightInMm);
-      heightLeft -= pdfHeight;
+      for (let i = 0; i < sections.length; i++) {
+        const section = sections[i];
 
-      while (heightLeft > 0) {
-        position = heightLeft - imgHeightInMm;
-        pdf.addPage();
-        pdf.addImage(dataUrl, "PNG", 0, position, pdfWidth, imgHeightInMm);
-        heightLeft -= pdfHeight;
+        // Ambil snapshot section tersebut
+        const canvas = await toPng(section, {
+          pixelRatio: 2,
+          backgroundColor: "#ffffff",
+        });
+        const imgProps = pdf.getImageProperties(canvas);
+        const sectionHeightInMm =
+          (imgProps.height * contentWidth) / imgProps.width;
+
+        // CEK: Apakah section ini akan melewati batas bawah halaman?
+        if (currentY + sectionHeightInMm > pdfHeight - margin) {
+          pdf.addPage();
+          currentY = margin; // Reset ke atas dengan padding untuk halaman baru
+        }
+
+        // Tambahkan gambar section ke PDF
+        pdf.addImage(
+          canvas,
+          "PNG",
+          margin,
+          currentY,
+          contentWidth,
+          sectionHeightInMm
+        );
+
+        // Update posisi Y untuk section berikutnya (tambah sedikit gap)
+        currentY += sectionHeightInMm + 5;
       }
 
       pdf.save(`CV_${data.name.replace(/\s+/g, "_")}.pdf`);
     } catch (error) {
-      console.error("Gagal mendownload PDF:", error);
-      alert("Terjadi kesalahan. Pastikan Anda menggunakan Chrome/Edge.");
+      console.error("Gagal cetak PDF:", error);
     } finally {
-      // Sembunyikan kembali
       element.style.display = "none";
       setIsDownloading(false);
     }
@@ -958,44 +961,41 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
       {/* --- RENDER PDF (HIDDEN) --- */}
       {/* --- RENDER PDF (HIDDEN) --- */}
+      {/* --- RENDER PDF (HIDDEN) --- */}
+      {/* --- RENDER PDF (HIDDEN) --- */}
       <div
-        id="pdf-resume-container"
         ref={resumeRef}
         style={{
           display: "none",
-          width: "210mm",
+          width: "180mm", // Lebar konten sedikit lebih kecil dari A4 (210mm) agar aman
           backgroundColor: "#ffffff",
-          color: "#333333",
-          fontFamily: "'Segoe UI', Roboto, Arial, sans-serif",
-          boxSizing: "border-box",
+          fontFamily: "'Helvetica', Arial, sans-serif",
+          color: "#333",
         }}
       >
+        {/* 1. HEADER SECTION */}
         <div
+          className="pdf-section"
           style={{
-            padding: "15mm",
-            minHeight: "297mm",
-            backgroundColor: "#ffffff",
+            paddingBottom: "15px",
+            borderBottom: "3px solid #ea580c",
+            marginBottom: "20px",
           }}
         >
-          {/* HEADER */}
           <div
             style={{
               display: "flex",
               justifyContent: "space-between",
-              marginBottom: "25px",
-              alignItems: "center",
-              borderBottom: "3px solid #ea580c",
-              paddingBottom: "20px",
+              alignItems: "flex-end",
             }}
           >
             <div style={{ flex: 1 }}>
               <h1
                 style={{
                   fontSize: "26pt",
-                  fontWeight: "900",
-                  color: "#111111",
+                  fontWeight: "bold",
                   margin: 0,
-                  letterSpacing: "-1px",
+                  color: "#111",
                 }}
               >
                 {data.name.toUpperCase()}
@@ -1003,432 +1003,442 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
               <p
                 style={{
                   fontSize: "14pt",
-                  fontWeight: "bold",
                   color: "#ea580c",
+                  fontWeight: "bold",
                   margin: "5px 0",
                 }}
               >
                 {data.role_display || data.headline}
               </p>
               <div
-                style={{
-                  fontSize: "9pt",
-                  color: "#666666",
-                  marginTop: "10px",
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "10px",
-                }}
+                style={{ fontSize: "9pt", color: "#666", marginTop: "10px" }}
               >
                 <span>
                   📍 {data.district ? `${data.district}, ` : ""}
                   {data.city}
                 </span>
-                <span>| ✉️ {data.email || "N/A"}</span>
-                {data.portfolio_url && <span>| 🔗 {data.portfolio_url}</span>}
+                <span style={{ margin: "0 8px" }}>|</span>
+                <span>✉️ {data.email || "N/A"}</span>
+                {data.portfolio_url && (
+                  <>
+                    <span style={{ margin: "0 8px" }}>|</span>
+                    <span>🔗 {data.portfolio_url}</span>
+                  </>
+                )}
               </div>
             </div>
-
-            {/* FOTO PROFIL */}
-            <div
+            <img
+              id="pdf-avatar"
+              src={data.avatar}
               style={{
-                width: "35mm",
-                height: "35mm",
-                borderRadius: "12px",
-                overflow: "hidden",
-                border: "3px solid #ea580c",
-                marginLeft: "20px",
+                width: "30mm",
+                height: "30mm",
+                borderRadius: "8px",
+                objectFit: "cover",
+                border: "1px solid #eee",
+              }}
+            />
+          </div>
+        </div>
+
+        {/* 2. SUMMARY (About) */}
+        {data.about && (
+          <div className="pdf-section" style={{ marginBottom: "20px" }}>
+            <h2
+              style={{
+                fontSize: "12pt",
+                fontWeight: "bold",
+                color: "#ea580c",
+                borderBottom: "1px solid #eee",
+                paddingBottom: "3px",
+                marginBottom: "8px",
+                textTransform: "uppercase",
               }}
             >
-              <img
-                id="pdf-avatar"
-                src={data.avatar}
-                alt="Avatar"
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
-              />
-            </div>
-          </div>
-
-          <div style={{ display: "flex", gap: "10mm" }}>
-            {/* --- KOLOM KIRI (UTAMA) --- */}
-            <div style={{ width: "125mm" }}>
-              {/* SUMMARY */}
-              {data.about && (
-                <div style={{ marginBottom: "20px" }}>
-                  <h2
-                    style={{
-                      fontSize: "11pt",
-                      fontWeight: "bold",
-                      color: "#ea580c",
-                      borderBottom: "1px solid #eee",
-                      paddingBottom: "3px",
-                      marginBottom: "8px",
-                    }}
-                  >
-                    PROFESSIONAL SUMMARY
-                  </h2>
-                  <p
-                    style={{
-                      fontSize: "9pt",
-                      lineHeight: "1.5",
-                      textAlign: "justify",
-                      margin: 0,
-                    }}
-                  >
-                    {data.about}
-                  </p>
-                </div>
-              )}
-
-              {/* EXPERIENCE */}
-              {data.experience?.length > 0 && (
-                <div style={{ marginBottom: "20px" }}>
-                  <h2
-                    style={{
-                      fontSize: "11pt",
-                      fontWeight: "bold",
-                      color: "#ea580c",
-                      borderBottom: "1px solid #eee",
-                      paddingBottom: "3px",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    WORK EXPERIENCE
-                  </h2>
-                  {data.experience.map((exp, i) => (
-                    <div key={i} style={{ marginBottom: "12px" }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyBetween: "space-between",
-                          fontWeight: "bold",
-                          fontSize: "10pt",
-                        }}
-                      >
-                        <span style={{ flex: 1 }}>{exp.title}</span>
-                        <span style={{ color: "#666", fontSize: "8pt" }}>
-                          {exp.period}
-                        </span>
-                      </div>
-                      <div
-                        style={{
-                          color: "#444",
-                          fontSize: "9pt",
-                          fontWeight: "600",
-                          marginBottom: "3px",
-                        }}
-                      >
-                        {exp.organization} {exp.location && `| ${exp.location}`}
-                      </div>
-                      <p
-                        style={{
-                          fontSize: "8.5pt",
-                          color: "#555",
-                          marginTop: "2px",
-                          lineHeight: "1.4",
-                        }}
-                      >
-                        • {exp.desc}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* INTERNSHIP */}
-              {data.internship_activity?.length > 0 && (
-                <div style={{ marginBottom: "20px" }}>
-                  <h2
-                    style={{
-                      fontSize: "11pt",
-                      fontWeight: "bold",
-                      color: "#ea580c",
-                      borderBottom: "1px solid #eee",
-                      paddingBottom: "3px",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    INTERNSHIP ACTIVITY
-                  </h2>
-                  {data.internship_activity.map((intern, i) => (
-                    <div
-                      key={i}
-                      style={{ marginBottom: "8px", fontSize: "9pt" }}
-                    >
-                      <div style={{ fontWeight: "bold" }}>{intern.place}</div>
-                      <div style={{ color: "#666", fontSize: "8pt" }}>
-                        {intern.startDate} - {intern.endDate}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* PROJECTS / PORTFOLIO */}
-              {data.portfolio?.length > 0 && (
-                <div style={{ marginBottom: "20px" }}>
-                  <h2
-                    style={{
-                      fontSize: "11pt",
-                      fontWeight: "bold",
-                      color: "#ea580c",
-                      borderBottom: "1px solid #eee",
-                      paddingBottom: "3px",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    PROJECTS & PORTFOLIO
-                  </h2>
-                  {data.portfolio.map((proj, i) => (
-                    <div key={i} style={{ marginBottom: "10px" }}>
-                      <div style={{ fontWeight: "bold", fontSize: "9.5pt" }}>
-                        {proj.title}
-                      </div>
-                      <p
-                        style={{
-                          fontSize: "8.5pt",
-                          color: "#555",
-                          margin: "2px 0",
-                        }}
-                      >
-                        {proj.desc}
-                      </p>
-                      {proj.tools && (
-                        <div
-                          style={{
-                            fontSize: "7.5pt",
-                            color: "#ea580c",
-                            fontWeight: "bold",
-                          }}
-                        >
-                          Tools: {proj.tools.join(", ")}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* VOLUNTEERING */}
-              {data.volunteering?.length > 0 && (
-                <div style={{ marginBottom: "20px" }}>
-                  <h2
-                    style={{
-                      fontSize: "11pt",
-                      fontWeight: "bold",
-                      color: "#ea580c",
-                      borderBottom: "1px solid #eee",
-                      paddingBottom: "3px",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    VOLUNTEERING
-                  </h2>
-                  {data.volunteering.map((vol, i) => (
-                    <div key={i} style={{ marginBottom: "8px" }}>
-                      <div style={{ fontWeight: "bold", fontSize: "9.5pt" }}>
-                        {vol.role}
-                      </div>
-                      <div style={{ fontSize: "8.5pt" }}>
-                        {vol.organization} |{" "}
-                        <span style={{ color: "#666" }}>{vol.period}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* --- KOLOM KANAN (SIDEBAR) --- */}
-            <div
+              Summary
+            </h2>
+            <p
               style={{
-                flex: 1,
-                borderLeft: "1px solid #eee",
-                paddingLeft: "10mm",
+                fontSize: "10pt",
+                lineHeight: "1.5",
+                textAlign: "justify",
+                margin: 0,
               }}
             >
-              {/* SKILLS */}
-              <div style={{ marginBottom: "20px" }}>
-                <h2
-                  style={{
-                    fontSize: "10pt",
-                    fontWeight: "bold",
-                    color: "#111",
-                    borderBottom: "1px solid #ccc",
-                    paddingBottom: "3px",
-                    marginBottom: "10px",
-                  }}
-                >
-                  TECHNICAL SKILLS
-                </h2>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
-                  {data.skills?.map((s, i) => (
-                    <span
-                      key={i}
-                      style={{
-                        fontSize: "8pt",
-                        padding: "3px 8px",
-                        backgroundColor: "#f3f4f6",
-                        borderRadius: "4px",
-                        color: "#333",
-                      }}
-                    >
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* EDUCATION */}
-              {data.education?.length > 0 && (
-                <div style={{ marginBottom: "20px" }}>
-                  <h2
-                    style={{
-                      fontSize: "10pt",
-                      fontWeight: "bold",
-                      color: "#111",
-                      borderBottom: "1px solid #ccc",
-                      paddingBottom: "3px",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    EDUCATION
-                  </h2>
-                  {data.education.map((edu, i) => (
-                    <div key={i} style={{ marginBottom: "10px" }}>
-                      <div
-                        style={{
-                          fontWeight: "bold",
-                          fontSize: "9pt",
-                          lineHeight: "1.2",
-                        }}
-                      >
-                        {edu.school}
-                      </div>
-                      <div style={{ fontSize: "8.5pt", color: "#444" }}>
-                        {edu.degree}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: "8pt",
-                          color: "#ea580c",
-                          fontWeight: "bold",
-                        }}
-                      >
-                        {edu.year}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* LICENSES & CERTIFICATIONS */}
-              {data.licenses?.length > 0 && (
-                <div style={{ marginBottom: "20px" }}>
-                  <h2
-                    style={{
-                      fontSize: "10pt",
-                      fontWeight: "bold",
-                      color: "#111",
-                      borderBottom: "1px solid #ccc",
-                      paddingBottom: "3px",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    CERTIFICATIONS
-                  </h2>
-                  {data.licenses.map((lic, i) => (
-                    <div key={i} style={{ marginBottom: "8px" }}>
-                      <div style={{ fontWeight: "bold", fontSize: "8.5pt" }}>
-                        {lic.title}
-                      </div>
-                      <div style={{ fontSize: "8pt", color: "#666" }}>
-                        {lic.provider}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* AWARDS */}
-              {data.honors_awards?.length > 0 && (
-                <div style={{ marginBottom: "20px" }}>
-                  <h2
-                    style={{
-                      fontSize: "10pt",
-                      fontWeight: "bold",
-                      color: "#111",
-                      borderBottom: "1px solid #ccc",
-                      paddingBottom: "3px",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    AWARDS
-                  </h2>
-                  {data.honors_awards.map((award, i) => (
-                    <div key={i} style={{ marginBottom: "8px" }}>
-                      <div style={{ fontWeight: "bold", fontSize: "8.5pt" }}>
-                        {award.title}
-                      </div>
-                      <div style={{ fontSize: "8pt", color: "#666" }}>
-                        {award.issuer} ({award.date})
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* LANGUAGES */}
-              {data.languages?.length > 0 && (
-                <div style={{ marginBottom: "20px" }}>
-                  <h2
-                    style={{
-                      fontSize: "10pt",
-                      fontWeight: "bold",
-                      color: "#111",
-                      borderBottom: "1px solid #ccc",
-                      paddingBottom: "3px",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    LANGUAGES
-                  </h2>
-                  {data.languages.map((lang, i) => (
-                    <div
-                      key={i}
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        fontSize: "8.5pt",
-                        marginBottom: "4px",
-                      }}
-                    >
-                      <span style={{ fontWeight: "bold" }}>{lang.name}</span>
-                      <span style={{ color: "#666" }}>{lang.level}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* FOOTER */}
-          <div
-            style={{
-              position: "absolute",
-              bottom: "15mm",
-              left: "15mm",
-              right: "15mm",
-              borderTop: "1px solid #eee",
-              paddingTop: "5px",
-              textAlign: "center",
-            }}
-          >
-            <p style={{ fontSize: "7pt", color: "#aaa" }}>
-              Generated via TalentNet Profile -{" "}
-              {new Date().toLocaleDateString()}
+              {data.about}
             </p>
           </div>
+        )}
+
+        {/* 3. INTERNSHIP ACTIVITY */}
+        {data.internship_activity?.length > 0 && (
+          <div className="pdf-section" style={{ marginBottom: "20px" }}>
+            <h2
+              style={{
+                fontSize: "12pt",
+                fontWeight: "bold",
+                color: "#ea580c",
+                borderBottom: "1px solid #eee",
+                paddingBottom: "3px",
+                marginBottom: "10px",
+                textTransform: "uppercase",
+              }}
+            >
+              Internship Activity
+            </h2>
+            {data.internship_activity.map((intern, i) => (
+              <div
+                key={i}
+                style={{
+                  marginBottom: "8px",
+                  padding: "8px",
+                  backgroundColor: "#fff7ed",
+                  borderRadius: "6px",
+                }}
+              >
+                <div style={{ fontWeight: "bold", fontSize: "10.5pt" }}>
+                  {intern.place}
+                </div>
+                <div style={{ fontSize: "9pt", color: "#ea580c" }}>
+                  {intern.startDate} - {intern.endDate}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* 4. EXPERIENCE */}
+        {data.experience?.length > 0 && (
+          <div className="pdf-section" style={{ marginBottom: "20px" }}>
+            <h2
+              style={{
+                fontSize: "12pt",
+                fontWeight: "bold",
+                color: "#ea580c",
+                borderBottom: "1px solid #eee",
+                paddingBottom: "3px",
+                marginBottom: "10px",
+                textTransform: "uppercase",
+              }}
+            >
+              Experience
+            </h2>
+            {data.experience.map((exp, i) => (
+              <div key={i} style={{ marginBottom: "15px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    fontWeight: "bold",
+                    fontSize: "11pt",
+                  }}
+                >
+                  <span>{exp.title}</span>
+                  <span style={{ color: "#666", fontSize: "9pt" }}>
+                    {exp.period}
+                  </span>
+                </div>
+                <div
+                  style={{
+                    color: "#444",
+                    fontSize: "10pt",
+                    fontWeight: "bold",
+                  }}
+                >
+                  {exp.organization} {exp.location && `| ${exp.location}`}
+                </div>
+                <p
+                  style={{
+                    fontSize: "9.5pt",
+                    color: "#555",
+                    marginTop: "4px",
+                    lineHeight: "1.4",
+                  }}
+                >
+                  • {exp.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* 5. TECHNICAL SKILLS */}
+        <div className="pdf-section" style={{ marginBottom: "20px" }}>
+          <h2
+            style={{
+              fontSize: "12pt",
+              fontWeight: "bold",
+              color: "#ea580c",
+              borderBottom: "1px solid #eee",
+              paddingBottom: "3px",
+              marginBottom: "10px",
+              textTransform: "uppercase",
+            }}
+          >
+            Technical Skills
+          </h2>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+            {data.skills?.map((s, i) => (
+              <span
+                key={i}
+                style={{
+                  fontSize: "8.5pt",
+                  padding: "3px 10px",
+                  backgroundColor: "#f3f4f6",
+                  borderRadius: "4px",
+                  border: "1px solid #e5e7eb",
+                }}
+              >
+                {s}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* 6. LANGUAGES */}
+        {data.languages?.length > 0 && (
+          <div className="pdf-section" style={{ marginBottom: "20px" }}>
+            <h2
+              style={{
+                fontSize: "12pt",
+                fontWeight: "bold",
+                color: "#ea580c",
+                borderBottom: "1px solid #eee",
+                paddingBottom: "3px",
+                marginBottom: "10px",
+                textTransform: "uppercase",
+              }}
+            >
+              Languages
+            </h2>
+            {data.languages.map((lang, i) => (
+              <div
+                key={i}
+                style={{
+                  fontSize: "10pt",
+                  marginBottom: "5px",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  borderBottom: "1px dotted #ddd",
+                  paddingBottom: "2px",
+                }}
+              >
+                <span style={{ fontWeight: "bold" }}>{lang.name}</span>
+                <span style={{ color: "#666" }}>{lang.level}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* 7. LICENSES & CERTIFICATIONS */}
+        {data.licenses?.length > 0 && (
+          <div className="pdf-section" style={{ marginBottom: "20px" }}>
+            <h2
+              style={{
+                fontSize: "12pt",
+                fontWeight: "bold",
+                color: "#ea580c",
+                borderBottom: "1px solid #eee",
+                paddingBottom: "3px",
+                marginBottom: "10px",
+                textTransform: "uppercase",
+              }}
+            >
+              Licenses & Certifications
+            </h2>
+            {data.licenses.map((lic, i) => (
+              <div key={i} style={{ marginBottom: "10px" }}>
+                <div style={{ fontWeight: "bold", fontSize: "10.5pt" }}>
+                  {lic.title}
+                </div>
+                <div style={{ fontSize: "9pt", color: "#555" }}>
+                  {lic.provider}{" "}
+                  {lic.credentialId && `| ID: ${lic.credentialId}`}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* 8. EDUCATION */}
+        {data.education?.length > 0 && (
+          <div className="pdf-section" style={{ marginBottom: "20px" }}>
+            <h2
+              style={{
+                fontSize: "12pt",
+                fontWeight: "bold",
+                color: "#ea580c",
+                borderBottom: "1px solid #eee",
+                paddingBottom: "3px",
+                marginBottom: "10px",
+                textTransform: "uppercase",
+              }}
+            >
+              Education
+            </h2>
+            {data.education.map((edu, i) => (
+              <div key={i} style={{ marginBottom: "10px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    fontWeight: "bold",
+                    fontSize: "11pt",
+                  }}
+                >
+                  <span>{edu.school}</span>
+                  <span style={{ color: "#ea580c", fontSize: "10pt" }}>
+                    {edu.year}
+                  </span>
+                </div>
+                <div style={{ fontSize: "10pt" }}>{edu.degree}</div>
+                {edu.details && (
+                  <p
+                    style={{ fontSize: "9pt", color: "#777", marginTop: "2px" }}
+                  >
+                    {edu.details}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* 9. HONORS & AWARDS */}
+        {data.honors_awards?.length > 0 && (
+          <div className="pdf-section" style={{ marginBottom: "20px" }}>
+            <h2
+              style={{
+                fontSize: "12pt",
+                fontWeight: "bold",
+                color: "#ea580c",
+                borderBottom: "1px solid #eee",
+                paddingBottom: "3px",
+                marginBottom: "10px",
+                textTransform: "uppercase",
+              }}
+            >
+              Honors & Awards
+            </h2>
+            {data.honors_awards.map((award, i) => (
+              <div
+                key={i}
+                style={{
+                  marginBottom: "8px",
+                  padding: "8px",
+                  borderLeft: "3px solid #f59e0b",
+                  backgroundColor: "#fffbeb",
+                }}
+              >
+                <div style={{ fontWeight: "bold", fontSize: "10pt" }}>
+                  {award.title}
+                </div>
+                <div style={{ fontSize: "9pt", color: "#666" }}>
+                  {award.issuer} • {award.date}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* 10. VOLUNTEERING */}
+        {data.volunteering?.length > 0 && (
+          <div className="pdf-section" style={{ marginBottom: "20px" }}>
+            <h2
+              style={{
+                fontSize: "12pt",
+                fontWeight: "bold",
+                color: "#ea580c",
+                borderBottom: "1px solid #eee",
+                paddingBottom: "3px",
+                marginBottom: "10px",
+                textTransform: "uppercase",
+              }}
+            >
+              Volunteering
+            </h2>
+            {data.volunteering.map((vol, i) => (
+              <div key={i} style={{ marginBottom: "10px" }}>
+                <div style={{ fontWeight: "bold", fontSize: "10.5pt" }}>
+                  {vol.role}
+                </div>
+                <div style={{ fontSize: "9pt", color: "#555" }}>
+                  {vol.organization} | {vol.period}
+                </div>
+                <p style={{ fontSize: "9pt", color: "#666", margin: "2px 0" }}>
+                  {vol.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* 11. PORTFOLIO / PROJECTS */}
+        {data.portfolio?.length > 0 && (
+          <div className="pdf-section" style={{ marginBottom: "20px" }}>
+            <h2
+              style={{
+                fontSize: "12pt",
+                fontWeight: "bold",
+                color: "#ea580c",
+                borderBottom: "1px solid #eee",
+                paddingBottom: "3px",
+                marginBottom: "10px",
+                textTransform: "uppercase",
+              }}
+            >
+              Portfolio / Projects
+            </h2>
+            {data.portfolio.map((proj, i) => (
+              <div key={i} style={{ marginBottom: "15px" }}>
+                <div
+                  style={{
+                    fontWeight: "bold",
+                    fontSize: "11pt",
+                    color: "#111",
+                  }}
+                >
+                  {proj.title}
+                </div>
+                <p
+                  style={{ fontSize: "9.5pt", color: "#555", margin: "3px 0" }}
+                >
+                  {proj.desc}
+                </p>
+                {proj.tools && (
+                  <div
+                    style={{
+                      fontSize: "8.5pt",
+                      color: "#ea580c",
+                      fontWeight: "bold",
+                    }}
+                  >
+                    Tools: {proj.tools.join(", ")}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* FOOTER SECTION */}
+        <div
+          className="pdf-section"
+          style={{
+            marginTop: "40px",
+            borderTop: "1px solid #eee",
+            paddingTop: "10px",
+            textAlign: "center",
+          }}
+        >
+          <p style={{ fontSize: "8pt", color: "#999" }}>
+            Generated via TalentNet Profile -{" "}
+            {new Date().toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </p>
         </div>
       </div>
     </div>
