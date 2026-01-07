@@ -545,6 +545,7 @@ export default function InternshipDetailPage({ params }) {
                         <Link
                           href={`/lowongan/${job.slug}/${job.id}`}
                           rel="noopener noreferrer"
+                          target="_blank"
                           className="absolute inset-0 z-10"
                         />
 

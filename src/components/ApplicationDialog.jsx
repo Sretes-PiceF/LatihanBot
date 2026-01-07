@@ -131,7 +131,7 @@ export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
       <DialogContent className="sm:max-w-[500px] bg-white border-none shadow-2xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-gray-900 tracking-tight">
-            Konfirmasi Lamaran
+            Konfirmasi Pengajuan
           </DialogTitle>
           <DialogDescription className="text-gray-500 text-sm">
             Anda melamar sebagai{" "}
@@ -233,11 +233,11 @@ export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
             {isSubmitting ? (
               <div className="flex items-center gap-2">
                 <Loader2 className="h-5 w-5 animate-spin" />
-                Mengirim Lamaran...
+                Mengirim Pengajuan...
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                Ajukan Sekarang
+                Ajukan
                 <ArrowRight className="w-5 h-5" />
               </div>
             )}
