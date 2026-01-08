@@ -803,7 +803,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   </div>
                   {isOwner && (
                     <div className="flex gap-1">
-                      <Link href="/pengaturan/pendidikan">
+                      <Link href={`${id}/detail/pendidikan`}>
                         <Button
                           size="sm"
                           variant="ghost"
@@ -871,7 +871,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   </div>
                   {isOwner && (
                     <div className="flex gap-1">
-                      <Link href="/pengaturan/penghargaan">
+                      <Link href={`${id}/detail/penghargaan`}>
                         <Button
                           size="sm"
                           variant="ghost"
@@ -937,7 +937,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   </div>
                   {isOwner && (
                     <div className="flex gap-1">
-                      <Link href="/pengaturan/volunteer">
+                      <Link href={`${id}/detail/volunteer`}>
                         <Button
                           size="sm"
                           variant="ghost"
@@ -1004,7 +1004,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                     </div>
                     {isOwner && (
                       <div className="flex gap-1">
-                        <Link href="/pengaturan/bahasa">
+                        <Link href={`${id}/detail/skill`}>
                           <Button
                             size="sm"
                             variant="ghost"
@@ -1046,7 +1046,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                     </div>
                     {isOwner && (
                       <div className="flex gap-1">
-                        <Link href="/pengaturan/bahasa">
+                        <Link href={`${id}/detail/bahasa`}>
                           <Button
                             size="sm"
                             variant="ghost"
@@ -1095,7 +1095,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   </div>
                   {isOwner && (
                     <div className="flex gap-1">
-                      <Link href="/pengaturan/sertifikat">
+                      <Link href={`${id}/detail/license`}>
                         <Button
                           size="sm"
                           variant="ghost"
@@ -1153,7 +1153,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   </div>
                   {isOwner && (
                     <div className="flex gap-1">
-                      <Link href="/pengaturan/portfolio">
+                      <Link href={`${id}/detail/portfolio`}>
                         <Button
                           size="sm"
                           variant="ghost"

@@ -276,16 +276,16 @@ export default function ExperienceDetailPage({ params: paramsPromise }) {
               />
             </div>
           </div>
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-between gap-3">
             <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
-              Batal
+              Hapus
             </Button>
             <Button
               className="bg-orange-600 hover:bg-orange-700 text-white font-bold px-6"
               onClick={handleSaveExperience}
               disabled={isSaving || !formData.title || !formData.organization}
             >
-              {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
+              {isSaving ? "Menyimpan..." : "Simpan"}
             </Button>
           </div>
         </DialogContent>
