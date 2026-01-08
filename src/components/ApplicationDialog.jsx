@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import {
   Dialog,
@@ -10,8 +10,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-// Menggunakan sonner untuk alert/toast yang profesional
 import { toast } from "sonner";
 import {
   CheckCircle2,
@@ -28,91 +26,102 @@ import {
 
 export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
   const [userData, setUserData] = useState(null);
-  const [isLoadingData, setIsLoadingData] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoadingData, setIsLoadingData] = useState(false); // Loading awal saat dialog buka
+  const [isVerifying, setIsVerifying] = useState(false); // Loading saat cek per syarat
+  const [isSubmitting, setIsSubmitting] = useState(false); // Loading pengiriman akhir
 
-  // --- KONFIGURASI ROUTE EDIT ---
   const EDIT_URL = "/dashboard/profile/edit";
 
-  // --- AMBIL DATA DARI API BERDASARKAN SESSION ---
-  useEffect(() => {
-    const fetchUserData = async () => {
-      if (!open) return;
+  const fetchLatestUserData = useCallback(async () => {
+    try {
+      const session = localStorage.getItem("session_user");
+      if (!session) return null;
 
-      setIsLoadingData(true);
-      try {
-        const session = localStorage.getItem("session_user");
-        if (!session) {
-          toast.error("Sesi tidak ditemukan, silakan login kembali.");
-          return;
-        }
+      const sessionUser = JSON.parse(session);
+      const userId = sessionUser.id;
 
-        const sessionUser = JSON.parse(session);
-        const userId = sessionUser.id;
+      const response = await fetch(`/api/users/${userId}`);
+      const result = await response.json();
 
-        const response = await fetch(`/api/users/${userId}`);
-        const result = await response.json();
-
-        if (result.status === "success") {
-          setUserData(result.data);
-        } else {
-          setUserData(sessionUser); // Fallback
-        }
-      } catch (error) {
-        console.error("Error:", error);
-        toast.error("Gagal sinkronisasi data profil.");
-      } finally {
-        setIsLoadingData(false);
+      if (result.status === "success") {
+        setUserData(result.data);
+        return result.data;
       }
-    };
+      return null;
+    } catch (error) {
+      console.error("Fetch Error:", error);
+      return null;
+    }
+  }, []);
 
-    fetchUserData();
-  }, [open]);
+  useEffect(() => {
+    if (open) {
+      setIsLoadingData(true);
+      fetchLatestUserData().finally(() => setIsLoadingData(false));
+    }
+  }, [open, fetchLatestUserData]);
 
-  // --- DEFINISI REQUIREMENTS (Menggunakan data verifikasi jika ada) ---
-  const requirements = [
+  const getRequirementsStatus = (data) => [
     {
       id: "profile",
       label: "Profil Diri Lengkap",
       icon: User,
-      // Valid jika nama, email, dan telepon terisi
-      isValid: !!(userData?.name && userData?.email && userData?.phone),
+      isValid: !!(data?.name && data?.email && data?.phone),
     },
     {
       id: "cv",
       label: "Curriculum Vitae (CV)",
       icon: FileText,
-      // Mengecek apakah CV sudah diupload atau diverifikasi
-      isValid: userData?.isCVVerified || !!userData?.cv_url,
+      isValid: data?.isCVVerified || !!data?.cv_url,
     },
     {
       id: "ktp",
       label: "KTP / Identitas",
       icon: CreditCard,
-      isValid: userData?.isIdentityVerified || !!userData?.ktp_url,
+      isValid: data?.isIdentityVerified || !!data?.ktp_url,
     },
     {
       id: "student_card",
       label: "Kartu Pelajar / Mahasiswa",
       icon: School,
-      isValid: !!userData?.student_card_url,
+      isValid: !!data?.student_card_url,
     },
   ];
 
-  const isComplete = requirements.every((req) => req.isValid);
+  const currentRequirements = getRequirementsStatus(userData);
+  const isComplete = currentRequirements.every((req) => req.isValid);
 
   const handleSubmit = async () => {
-    if (!isComplete) {
-      toast.warning("Mohon lengkapi semua dokumen persyaratan.");
-      return;
-    }
+    // 1. Mulai proses verifikasi individual
+    setIsVerifying(true);
 
-    setIsSubmitting(true);
     try {
-      // Simulasi API pengiriman lamaran
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      // Simulasi delay sedikit agar user melihat proses pengecekan ("feel" aplikasi lebih nyata)
+      await new Promise((resolve) => setTimeout(resolve, 1000));
 
-      // Menggunakan toast sebagai ganti alert biasa
+      const latestData = await fetchLatestUserData();
+      const latestRequirements = getRequirementsStatus(latestData);
+      const stillValid = latestRequirements.every((req) => req.isValid);
+
+      // Selesai verifikasi
+      setIsVerifying(false);
+
+      if (!stillValid) {
+        const missing = latestRequirements
+          .filter((r) => !r.isValid)
+          .map((r) => r.label)
+          .join(", ");
+
+        toast.error("Validasi Gagal", {
+          description: `Data belum lengkap: ${missing}`,
+        });
+        return;
+      }
+
+      // 2. Jika valid, mulai proses pengiriman lamaran
+      setIsSubmitting(true);
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+
       toast.success("Berhasil!", {
         description: `Lamaran Anda untuk posisi ${jobTitle} telah terkirim.`,
       });
@@ -120,8 +129,9 @@ export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
       if (onSubmit) onSubmit();
       onOpenChange(false);
     } catch (error) {
-      toast.error("Terjadi kesalahan saat mengirim lamaran.");
+      toast.error("Terjadi kesalahan sistem.");
     } finally {
+      setIsVerifying(false);
       setIsSubmitting(false);
     }
   };
@@ -149,24 +159,20 @@ export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
             </div>
           ) : (
             <>
-              {/* Pesan Error (Custom UI Alert, bukan browser alert) */}
-              {!isComplete && (
+              {!isComplete && !isVerifying && (
                 <div className="bg-red-50 border border-red-100 p-3 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
                   <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
                   <div className="text-xs text-red-800 leading-snug">
                     <p className="font-bold mb-0.5">
                       Persyaratan Belum Lengkap
                     </p>
-                    <p>
-                      Beberapa dokumen belum terverifikasi. Silakan perbarui
-                      profil Anda.
-                    </p>
+                    <p>Silakan lengkapi dokumen yang bertanda merah.</p>
                   </div>
                 </div>
               )}
 
               <div className="space-y-2">
-                {requirements.map((req) => (
+                {currentRequirements.map((req) => (
                   <div
                     key={req.id}
                     className={`flex items-center justify-between p-3 rounded-xl border transition-all duration-300 ${
@@ -190,7 +196,12 @@ export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
                           {req.label}
                         </p>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          {req.isValid ? (
+                          {isVerifying ? (
+                            <span className="text-[10px] font-medium text-blue-500 flex items-center gap-1.5">
+                              <Loader2 className="w-3 h-3 animate-spin" />{" "}
+                              Mengecek...
+                            </span>
+                          ) : req.isValid ? (
                             <span className="text-[10px] font-medium text-green-600 flex items-center gap-0.5">
                               <CheckCircle2 className="w-3 h-3" /> Terverifikasi
                             </span>
@@ -206,12 +217,17 @@ export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      asChild
+                      asChild={!isVerifying}
+                      disabled={isVerifying}
                       className="h-9 w-9 rounded-full text-gray-400 hover:text-orange-600 hover:bg-orange-50 transition-colors"
                     >
-                      <Link href={EDIT_URL}>
-                        <Pencil className="w-4 h-4" />
-                      </Link>
+                      {isVerifying ? (
+                        <Loader2 className="w-4 h-4 animate-spin text-gray-300" />
+                      ) : (
+                        <Link href={EDIT_URL}>
+                          <Pencil className="w-4 h-4" />
+                        </Link>
+                      )}
                     </Button>
                   </div>
                 ))}
@@ -223,17 +239,24 @@ export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
         <div className="pt-2">
           <Button
             onClick={handleSubmit}
-            disabled={isSubmitting || !isComplete || isLoadingData}
+            disabled={
+              isSubmitting || isVerifying || !isComplete || isLoadingData
+            }
             className={`w-full h-12 rounded-xl text-white font-bold transition-all shadow-lg ${
-              isComplete && !isLoadingData
+              isComplete && !isLoadingData && !isVerifying
                 ? "bg-gradient-to-r from-orange-500 to-amber-500 hover:shadow-orange-200 active:scale-[0.98]"
                 : "bg-gray-200 text-gray-400 cursor-not-allowed"
             }`}
           >
-            {isSubmitting ? (
+            {isVerifying ? (
               <div className="flex items-center gap-2">
                 <Loader2 className="h-5 w-5 animate-spin" />
-                Mengirim Pengajuan...
+                Memverifikasi Data...
+              </div>
+            ) : isSubmitting ? (
+              <div className="flex items-center gap-2">
+                <Loader2 className="h-5 w-5 animate-spin" />
+                Mengirim Lamaran...
               </div>
             ) : (
               <div className="flex items-center gap-2">
@@ -242,10 +265,6 @@ export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
               </div>
             )}
           </Button>
-          <p className="text-center text-[10px] text-gray-400 mt-4">
-            Data Anda akan dijaga kerahasiaannya dan hanya diberikan kepada
-            perusahaan terkait.
-          </p>
         </div>
       </DialogContent>
     </Dialog>

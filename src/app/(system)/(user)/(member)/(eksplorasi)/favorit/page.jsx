@@ -22,6 +22,7 @@ import {
   BookOpen,
   School,
   Calendar,
+  Layers, // Icon tambahan untuk tab Semua
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -92,7 +93,25 @@ export default function FavoritesPage() {
     }
   };
 
+  // Fungsi pembantu untuk menentukan tipe kartu saat di tab "Semua"
+  const getItemType = (f) => {
+    if (!f.data) return null;
+    const targetType = f.targetType?.toLowerCase();
+    const status = f.data?.status?.toLowerCase();
+
+    if (targetType === "internship") return "lowongan";
+    if (targetType === "organization" && status === "industry")
+      return "tempat-magang";
+    if (targetType === "organization" && status === "pendidikan")
+      return "pendidikan";
+    if (targetType === "user") return "anggota";
+    if (targetType === "blog") return "blog";
+    return null;
+  };
+
   const getFilteredData = (tab) => {
+    if (tab === "semua") return favorites.filter((f) => f.data);
+
     return favorites.filter((f) => {
       if (!f.data) return false;
       const targetType = f.targetType?.toLowerCase();
@@ -131,10 +150,11 @@ export default function FavoritesPage() {
               Favorit
             </h1>
           </div>
-          <Tabs defaultValue="lowongan" className="w-full">
+          <Tabs defaultValue="semua" className="w-full">
             <div className="flex justify-between items-center">
               <TabsList className="bg-slate-100 p-1 h-auto flex-wrap justify-start gap-1">
                 {[
+                  { id: "semua", label: "Semua", icon: Layers },
                   { id: "lowongan", label: "Lowongan", icon: Briefcase },
                   {
                     id: "tempat-magang",
@@ -190,44 +210,49 @@ export default function FavoritesPage() {
               </div>
             </div>
 
-            {["lowongan", "tempat-magang", "pendidikan", "anggota", "blog"].map(
-              (tabId) => (
-                <TabsContent key={tabId} value={tabId} className="mt-8">
-                  {loading ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
-                      {[1, 2, 3].map((i) => (
-                        <Skeleton
-                          key={i}
-                          className="h-[200px] w-full rounded-xl"
-                        />
-                      ))}
-                    </div>
-                  ) : getFilteredData(tabId).length > 0 ? (
-                    <div
-                      className={cn(
-                        "grid gap-6",
-                        viewMode === "grid"
-                          ? tabId === "blog"
-                            ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" // 4 Kolom khusus blog
-                            : "grid-cols-1 md:grid-cols-2" // 2 Kolom untuk tab lain
-                          : "grid-cols-1" // List mode tetap 1 kolom
-                      )}
-                    >
-                      {getFilteredData(tabId).map((item) => (
-                        <FavoriteCard
-                          key={item.id}
-                          type={tabId}
-                          item={item.data}
-                          viewMode={viewMode}
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <EmptyState label={tabId} />
-                  )}
-                </TabsContent>
-              )
-            )}
+            {[
+              "semua",
+              "lowongan",
+              "tempat-magang",
+              "pendidikan",
+              "anggota",
+              "blog",
+            ].map((tabId) => (
+              <TabsContent key={tabId} value={tabId} className="mt-8">
+                {loading ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                    {[1, 2, 3].map((i) => (
+                      <Skeleton
+                        key={i}
+                        className="h-[200px] w-full rounded-xl"
+                      />
+                    ))}
+                  </div>
+                ) : getFilteredData(tabId).length > 0 ? (
+                  <div
+                    className={cn(
+                      "grid gap-6",
+                      viewMode === "grid"
+                        ? tabId === "blog"
+                          ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" // Tab blog atau semua pakai 3-4 kolom
+                          : "grid-cols-1 md:grid-cols-2" // 2 Kolom untuk tab lain
+                        : "grid-cols-1" // List mode tetap 1 kolom
+                    )}
+                  >
+                    {getFilteredData(tabId).map((item) => (
+                      <FavoriteCard
+                        key={item.id}
+                        type={tabId === "semua" ? getItemType(item) : tabId}
+                        item={item.data}
+                        viewMode={viewMode}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState label={tabId} />
+                )}
+              </TabsContent>
+            ))}
           </Tabs>
         </div>
       </div>
@@ -507,7 +532,7 @@ function FavoriteCard({ type, item, viewMode }) {
             </div>
           ) : (
             /* --- MODE GRID (ORIGINAL LOGIC) --- */
-            <div className="flex flex-col w-full">
+            <div className="flex flex-col w-full py-4">
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-3 relative z-20 pointer-events-none gap-1 sm:gap-0">
                 <div className="pr-4">
                   {item.category && (
@@ -706,12 +731,7 @@ function FavoriteCard({ type, item, viewMode }) {
   // RENDER ORGANISASI
   if (type === "tempat-magang" || type === "pendidikan") {
     return (
-      <Link
-        key={item.id}
-        href={getDetailUrl()}
-        className="block h-full"
-        
-      >
+      <Link key={item.id} href={getDetailUrl()} className="block h-full">
         <Card
           className={cn(
             "group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50 py-0",
@@ -865,17 +885,9 @@ function FavoriteCard({ type, item, viewMode }) {
         <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
 
         <CardContent
-          className={cn(
-            "pl-6 md:pl-7 flex flex-col h-full relative",
-            // Jika mode list, ubah padding bottom agar tidak terlalu rapat
-            viewMode === "list" ? "py-0" : "pt-0 pb-0"
-          )}
+          className={cn("pl-6 md:pl-7 flex flex-col h-full relative py-4")}
         >
-          <Link
-            href={getDetailUrl()}
-            className="absolute inset-0 z-10"
-            
-          />
+          <Link href={getDetailUrl()} className="absolute inset-0 z-10" />
 
           {/* Header: Category & Status */}
           <div className="flex justify-between items-start mb-3 relative z-20 pointer-events-none">
@@ -894,7 +906,7 @@ function FavoriteCard({ type, item, viewMode }) {
             </span>
           </div>
 
-          {/* Info pembungkus utama untuk mode List */}
+          {/* Info pembungkus utama */}
           <div
             className={cn(
               "flex relative z-20 pointer-events-none gap-4",
@@ -936,7 +948,7 @@ function FavoriteCard({ type, item, viewMode }) {
               </div>
             </div>
 
-            {/* Skills (Diposisikan berbeda jika mode list) */}
+            {/* Skills */}
             <div
               className={cn(
                 "flex flex-wrap gap-2 relative z-20 pointer-events-none",
@@ -951,11 +963,6 @@ function FavoriteCard({ type, item, viewMode }) {
                   {s}
                 </span>
               ))}
-              {item.skills?.length > 3 && (
-                <span className="text-[10px] text-gray-400 mt-1">
-                  +{item.skills.length - 3} lainnya
-                </span>
-              )}
             </div>
           </div>
 
@@ -989,11 +996,106 @@ function FavoriteCard({ type, item, viewMode }) {
 
   // RENDER BLOG
   if (type === "blog") {
+    if (type === "semua") {
+      return (
+        <Card
+          key={item.id}
+          className="group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer h-full flex flex-col dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50"
+        >
+          {/* Garis Vertikal di Kiri */}
+          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
+
+          <CardContent className="pl-6 md:pl-7 flex flex-col h-full relative py-4">
+            <Link href={getDetailUrl()} className="absolute inset-0 z-10" />
+
+            {/* Header: Category & Date Badge */}
+            <div className="flex justify-between items-start mb-3 relative z-20 pointer-events-none">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                <FileText size={12} className="text-orange-500" />
+                BLOG
+              </span>
+              <span className="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md border border-orange-100 dark:bg-orange-900/30 dark:border-orange-800 dark:text-orange-400">
+                {item.category}
+              </span>
+            </div>
+
+            {/* Info Utama (Selalu Row/List) */}
+            <div className="flex flex-row items-center relative z-20 pointer-events-none gap-4">
+              {/* Thumbnail Blog (Ukuran Tetap Versi List) */}
+              <div className="h-16 w-16 md:h-20 md:w-20 flex-shrink-0 overflow-hidden rounded-xl border border-gray-100 dark:border-slate-800">
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                />
+              </div>
+
+              {/* Judul & Detail Penulis */}
+              <div className="flex-1 min-w-0">
+                <h2 className="text-base md:text-lg font-bold text-gray-900 truncate group-hover:text-orange-600 transition-colors dark:text-gray-100 dark:hover:text-orange-400">
+                  {item.title}
+                </h2>
+                <p className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">
+                  {item.subtitle || item.excerpt}
+                </p>
+                <div className="flex items-center gap-1 mt-1 truncate">
+                  <UserCheck size={12} className="text-orange-500" />
+                  <span className="text-xs text-gray-500 dark:text-gray-400">
+                    {item.author?.name}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-gray-100 my-4 dark:border-slate-800"></div>
+
+            {/* Footer: Date & Clock */}
+            <div className="flex justify-between items-center relative z-30">
+              <div className="flex items-center gap-1 text-[11px] text-gray-400">
+                <Calendar size={12} className="text-orange-500" />
+                <span className="truncate">{formatDate(item.date)}</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-[10px] text-gray-400 flex items-center gap-1">
+                  <Clock size={12} /> {item.reading_time || "5 min read"}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-gray-400 hover:text-orange-500 hover:bg-orange-50 p-0 rounded-full dark:hover:bg-orange-900/20"
+                >
+                  <Bookmark className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      );
+    }
+
     return (
       <Link href={getDetailUrl()} key={item.id} className="group block h-full">
-        <Card className="flex flex-col h-full border-none bg-white dark:bg-gray-900 group-hover:shadow-xl transition-all duration-300 overflow-hidden shadow-sm pt-0 pb-0 gap-0">
-          <div className="h-1.5 w-full bg-gradient-to-r from-orange-600 to-amber-400"></div>
-          <div className="relative h-48 overflow-hidden">
+        <Card
+          className={cn(
+            "flex h-full border-none bg-white dark:bg-gray-900 group-hover:shadow-xl transition-all duration-300 overflow-hidden shadow-sm pt-0 pb-0 gap-0 relative",
+            viewMode === "grid" ? "flex-col" : "flex-col md:flex-row"
+          )}
+        >
+          {/* Garis Oranye: Di atas kalau Grid, di kiri kalau List */}
+          <div
+            className={cn(
+              "bg-gradient-to-r from-orange-600 to-amber-400 shrink-0",
+              viewMode === "grid" ? "h-1.5 w-full" : "h-1.5 md:h-auto md:w-1.5"
+            )}
+          ></div>
+
+          {/* Image Section */}
+          <div
+            className={cn(
+              "relative overflow-hidden shrink-0",
+              viewMode === "grid" ? "h-48 w-full" : "h-48 md:h-auto md:w-64"
+            )}
+          >
             <img
               src={item.image}
               alt={item.title}
@@ -1003,46 +1105,52 @@ function FavoriteCard({ type, item, viewMode }) {
               {item.category}
             </Badge>
           </div>
-          <CardHeader className="p-5 pb-2">
-            <div className="flex items-center gap-4 text-[11px] text-gray-500 tracking-wider mb-2">
-              <span className="flex items-center gap-1 font-semibold">
-                <Calendar className="w-3 h-3 text-orange-600" />
-                {formatDate(item.date)}
-              </span>
-            </div>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white group-hover:text-orange-600 transition-colors line-clamp-2 leading-tight">
-              {item.title}
-            </h3>
-          </CardHeader>
-          <CardContent className="px-5 py-2 flex-grow">
-            <p className="text-gray-600 dark:text-gray-400 text-sm line-clamp-3 leading-relaxed">
-              {item.subtitle || item.excerpt}
-            </p>
-          </CardContent>
-          <CardFooter className="p-5 pt-4 border-t border-gray-50 dark:border-slate-800 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Avatar className="h-8 w-8 border border-gray-100 dark:border-gray-800">
-                <AvatarImage
-                  src={item.author?.avatar}
-                  className="object-cover"
-                />
-                <AvatarFallback className="bg-orange-100 text-orange-600 text-[10px] font-bold">
-                  {item.author?.name?.substring(0, 2).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col">
-                <span className="text-xs font-bold text-gray-900 dark:text-white line-clamp-1">
-                  {item.author?.name}
-                </span>
-                <span className="text-[10px] text-gray-500 line-clamp-1">
-                  {item.author?.role}
+
+          {/* Wrapper Konten agar List & Grid tetap rapi */}
+          <div className="flex flex-col flex-grow">
+            <CardHeader className="p-5 pb-2">
+              <div className="flex items-center gap-4 text-[11px] text-gray-500 tracking-wider mb-2">
+                <span className="flex items-center gap-1 font-semibold">
+                  <Calendar className="w-3 h-3 text-orange-600" />
+                  {formatDate(item.date)}
                 </span>
               </div>
-            </div>
-            <div className="p-2 rounded-full bg-gray-50 dark:bg-slate-800 text-gray-400 group-hover:bg-orange-600 group-hover:text-white transition-all shadow-sm">
-              <Bookmark className="w-4 h-4" />
-            </div>
-          </CardFooter>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white group-hover:text-orange-600 transition-colors line-clamp-2 leading-tight">
+                {item.title}
+              </h3>
+            </CardHeader>
+
+            <CardContent className="px-5 py-2 flex-grow">
+              <p className="text-gray-600 dark:text-gray-400 text-sm line-clamp-3 leading-relaxed">
+                {item.subtitle || item.excerpt}
+              </p>
+            </CardContent>
+
+            <CardFooter className="p-5 pt-4 border-t border-gray-50 dark:border-slate-800 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Avatar className="h-8 w-8 border border-gray-100 dark:border-gray-800">
+                  <AvatarImage
+                    src={item.author?.avatar}
+                    className="object-cover"
+                  />
+                  <AvatarFallback className="bg-orange-100 text-orange-600 text-[10px] font-bold">
+                    {item.author?.name?.substring(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-gray-900 dark:text-white line-clamp-1">
+                    {item.author?.name}
+                  </span>
+                  <span className="text-[10px] text-gray-500 line-clamp-1">
+                    {item.author?.role}
+                  </span>
+                </div>
+              </div>
+              <div className="p-2 rounded-full bg-gray-50 dark:bg-slate-800 text-gray-400 group-hover:bg-orange-600 group-hover:text-white transition-all shadow-sm">
+                <Bookmark className="w-4 h-4" />
+              </div>
+            </CardFooter>
+          </div>
         </Card>
       </Link>
     );
@@ -1051,6 +1159,7 @@ function FavoriteCard({ type, item, viewMode }) {
 }
 
 function EmptyState({ label }) {
+  const labelText = label === "semua" ? "apapun" : label;
   return (
     <Card className="border-2 border-dashed bg-transparent shadow-none">
       <CardContent className="flex flex-col items-center justify-center py-20">
@@ -1059,7 +1168,7 @@ function EmptyState({ label }) {
           Belum ada yang disimpan
         </h3>
         <p className="text-sm text-slate-500">
-          Cari dan simpan {label} favoritmu sekarang.
+          Cari dan simpan {labelText} favoritmu sekarang.
         </p>
       </CardContent>
     </Card>

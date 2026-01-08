@@ -25,6 +25,10 @@ import {
   Github,
   Linkedin,
   BadgeCheck,
+  Plus,
+  Pencil,
+  Settings,
+  Camera,
 } from "lucide-react";
 
 // --- UI COMPONENTS ---
@@ -70,6 +74,25 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
   const [loading, setLoading] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
   const [allUsers, setAllUsers] = useState([]);
+  const [isOwner, setIsOwner] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState(null);
+  const [activeSection, setActiveSection] = useState(null);
+  const [isSavingForm, setIsSavingForm] = useState(false);
+  const [newItem, setNewItem] = useState({});
+
+  const openAddDialog = (section, initialData = {}) => {
+    setActiveSection(section);
+    setNewItem(initialData);
+  };
+
+  useEffect(() => {
+    const session = JSON.parse(localStorage.getItem("session_user"));
+    // Cek jika ID di session sama dengan ID di URL
+    if (session && String(session.id) === String(id)) {
+      setIsOwner(true);
+    }
+  }, [id]);
 
   const getBase64Image = async (url) => {
     try {
@@ -148,6 +171,44 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
     fetchInitialData();
   }, [id]);
+
+  const handleAddItem = async () => {
+    setIsSavingForm(true);
+    try {
+      // Buat salinan data terbaru
+      const updatedData = { ...data };
+
+      // Inisialisasi array jika belum ada
+      if (!updatedData[activeSection]) {
+        updatedData[activeSection] = [];
+      }
+
+      // Khusus Portfolio, tool string ke array
+      if (activeSection === "portfolio" && typeof newItem.tools === "string") {
+        newItem.tools = newItem.tools.split(",").map((t) => t.trim());
+      }
+
+      // Tambahkan item baru ke array section terkait
+      updatedData[activeSection] = [...updatedData[activeSection], newItem];
+
+      const res = await fetch(`/api/users/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedData),
+      });
+
+      if (res.ok) {
+        setData(updatedData);
+        setActiveSection(null);
+        setNewItem({});
+        toast.success("Data berhasil ditambahkan"); // Jika pakai sonner
+      }
+    } catch (error) {
+      console.error("Gagal menambah data:", error);
+    } finally {
+      setIsSavingForm(false);
+    }
+  };
 
   const downloadCV = async () => {
     if (!data) return;
@@ -277,6 +338,187 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
     );
   }
 
+  const DynamicFormDialog = () => {
+    if (!activeSection) return null;
+
+    const configs = {
+      internship_activity: [
+        {
+          key: "place",
+          label: "Nama Perusahaan/Instansi",
+          type: "input",
+          placeholder: "Contoh: Google Indonesia",
+        },
+        {
+          key: "startDate",
+          label: "Tanggal Mulai",
+          type: "input",
+          placeholder: "Contoh: Jan 2023",
+        },
+        {
+          key: "endDate",
+          label: "Tanggal Selesai",
+          type: "input",
+          placeholder: "Contoh: Des 2023",
+        },
+      ],
+      experience: [
+        {
+          key: "title",
+          label: "Posisi/Jabatan",
+          type: "input",
+          placeholder: "Contoh: Senior Developer",
+        },
+        {
+          key: "organization",
+          label: "Nama Perusahaan",
+          type: "input",
+          placeholder: "Contoh: PT. Maju Jaya",
+        },
+        {
+          key: "period",
+          label: "Periode",
+          type: "input",
+          placeholder: "Contoh: 2022 - Sekarang",
+        },
+        {
+          key: "location",
+          label: "Lokasi (Opsional)",
+          type: "input",
+          placeholder: "Contoh: Jakarta / Remote",
+        },
+        {
+          key: "desc",
+          label: "Deskripsi Pekerjaan",
+          type: "textarea",
+          placeholder: "Jelaskan tanggung jawab dan pencapaian Anda...",
+        },
+      ],
+      education: [
+        {
+          key: "school",
+          label: "Nama Sekolah/Kampus",
+          type: "input",
+          placeholder: "Contoh: Universitas Indonesia",
+        },
+        {
+          key: "degree",
+          label: "Jurusan/Gelar",
+          type: "input",
+          placeholder: "Contoh: S1 Teknik Informatika",
+        },
+        {
+          key: "year",
+          label: "Tahun",
+          type: "input",
+          placeholder: "Contoh: 2019 - 2023",
+        },
+        {
+          key: "details",
+          label: "Detail Tambahan",
+          type: "textarea",
+          placeholder: "IPK, Organisasi, atau Konsentrasi...",
+        },
+      ],
+      portfolio: [
+        {
+          key: "title",
+          label: "Nama Proyek",
+          type: "input",
+          placeholder: "Contoh: E-Commerce App",
+        },
+        {
+          key: "link",
+          label: "Link Proyek",
+          type: "input",
+          placeholder: "https://github.com/...",
+        },
+        {
+          key: "desc",
+          label: "Deskripsi Proyek",
+          type: "textarea",
+          placeholder: "Jelaskan tentang proyek ini...",
+        },
+        {
+          key: "tools",
+          label: "Tools (Pisahkan dengan koma)",
+          type: "input",
+          placeholder: "React, Tailwind, Node.js",
+        },
+      ],
+    };
+
+    const fields = configs[activeSection] || [];
+
+    return (
+      <Dialog
+        open={!!activeSection}
+        onOpenChange={() => setActiveSection(null)}
+      >
+        <DialogContent className="sm:max-w-[550px] p-0 overflow-hidden border-none shadow-2xl">
+          {/* Header dengan Background Tipis */}
+          <DialogHeader className="px-6 pt-6 pb-4 bg-gray-50/50 dark:bg-gray-900/50 border-b border-gray-100 dark:border-gray-800">
+            <DialogTitle className="text-xl font-bold flex items-center gap-2">
+              <div className="h-6 w-1 bg-orange-600 rounded-full"></div>
+              <span className="capitalize">
+                Tambah {activeSection.replace("_", " ")}
+              </span>
+            </DialogTitle>
+          </DialogHeader>
+
+          {/* Form Body */}
+          <div className="px-6 py-6 space-y-5 max-h-[70vh] overflow-y-auto">
+            {fields.map((field) => (
+              <div key={field.key} className="space-y-1.5">
+                <label className="text-sm font-bold text-gray-700 dark:text-gray-300 ml-0.5">
+                  {field.label}
+                </label>
+
+                {field.type === "textarea" ? (
+                  <textarea
+                    className="flex min-h-[120px] w-full rounded-xl border border-gray-200 dark:border-gray-800 bg-background px-4 py-3 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-600/20 focus-visible:border-orange-600 transition-all resize-none disabled:cursor-not-allowed disabled:opacity-50"
+                    placeholder={field.placeholder}
+                    value={newItem[field.key] || ""}
+                    onChange={(e) =>
+                      setNewItem({ ...newItem, [field.key]: e.target.value })
+                    }
+                  />
+                ) : (
+                  <input
+                    className="flex h-11 w-full rounded-xl border border-gray-200 dark:border-gray-800 bg-background px-4 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-600/20 focus-visible:border-orange-600 transition-all disabled:cursor-not-allowed disabled:opacity-50"
+                    placeholder={field.placeholder}
+                    value={newItem[field.key] || ""}
+                    onChange={(e) =>
+                      setNewItem({ ...newItem, [field.key]: e.target.value })
+                    }
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Footer dengan Tombol */}
+          <div className="px-6 py-4 bg-gray-50/50 dark:bg-gray-900/50 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3">
+            <Button
+              className="bg-orange-600 hover:bg-orange-700 text-white rounded-full font-bold px-8 shadow-lg shadow-orange-600/20 transition-all active:scale-95"
+              onClick={handleAddItem}
+              disabled={isSavingForm}
+            >
+              {isSavingForm ? (
+                <div className="flex items-center gap-2">
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                  <span>Menyimpan...</span>
+                </div>
+              ) : (
+                "Simpan Data"
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-[#F3F2EF] dark:bg-slate-950 font-sans transition-colors duration-300">
       <div className="max-w-7xl mx-auto py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 px-4">
@@ -284,8 +526,10 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
         <div className="lg:col-span-8 space-y-4">
           <Card className="border-none shadow-sm overflow-hidden bg-white dark:bg-gray-900 pt-0 gap-0">
             <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0"></div>
+
+            {/* BANNER SECTION */}
             <div
-              className="h-40 bg-cover bg-center"
+              className="h-40 bg-cover bg-center relative group"
               style={{
                 backgroundImage: `url(${
                   data.bannerUrl ||
@@ -294,20 +538,43 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
               }}
             >
               <div className="w-full h-full bg-black/20 backdrop-blur-[2px]"></div>
+              {isOwner && (
+                <button
+                  onClick={() => {
+                    /* Tambahkan fungsi trigger upload banner di sini */
+                  }}
+                  className="absolute top-4 right-4 p-2 bg-white/80 dark:bg-gray-800/80 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
+                >
+                  <Camera className="w-5 h-5 text-gray-700 dark:text-gray-200" />
+                </button>
+              )}
             </div>
 
             <div className="px-8 pb-10">
               {/* Header Profile */}
               <div className="relative md:flex-row gap-6 -mt-20 mb-8 items-end">
-                <Avatar className="w-32 h-32 border-4 border-white dark:border-gray-900 shadow-lg">
-                  <AvatarImage src={data.avatar} className="object-cover" />
-                  <AvatarFallback className="text-2xl font-bold bg-orange-100 text-orange-600">
-                    {data.name.substring(0, 2).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <div className="relative inline-block group">
+                  <Avatar className="w-32 h-32 border-4 border-white dark:border-gray-900 shadow-lg">
+                    <AvatarImage src={data.avatar} className="object-cover" />
+                    <AvatarFallback className="text-2xl font-bold bg-orange-100 text-orange-600">
+                      {data.name.substring(0, 2).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  {isOwner && (
+                    <button
+                      onClick={() => {
+                        /* Tambahkan fungsi trigger upload avatar di sini */
+                      }}
+                      className="absolute bottom-2 right-2 p-1.5 bg-orange-600 text-white rounded-full border-2 border-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-orange-700"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
                 <div className="flex flex-col md:flex-row justify-between items-start gap-6 pb-2 pt-4">
                   <div className="flex-1 space-y-4">
-                    <div>
+                    <div className="group relative">
                       <div className="flex items-center gap-2">
                         <h1 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">
                           {data.name}
@@ -357,15 +624,25 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                     </div>
 
                     <div className="flex gap-2 pt-2">
-                      <Button className="bg-orange-600 hover:bg-orange-700 text-white rounded-full font-bold px-6">
-                        Ikuti
-                      </Button>
-                      <Button
-                        variant="outline"
-                        className="border-orange-600 text-orange-600 hover:bg-orange-50 rounded-full font-bold px-6"
-                      >
-                        Kirim Pesan
-                      </Button>
+                      {isOwner ? (
+                        <Link href="/pengaturan/profil">
+                          <Button className="bg-blue-600 hover:bg-blue-700 text-white rounded-full font-bold px-6 gap-2">
+                            <Settings className="w-4 h-4" /> Edit Profil Utama
+                          </Button>
+                        </Link>
+                      ) : (
+                        <>
+                          <Button className="bg-orange-600 hover:bg-orange-700 text-white rounded-full font-bold px-6">
+                            Ikuti
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="border-orange-600 text-orange-600 hover:bg-orange-50 rounded-full font-bold px-6"
+                          >
+                            Kirim Pesan
+                          </Button>
+                        </>
+                      )}
                     </div>
                   </div>
 
@@ -389,235 +666,363 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
               <Separator className="my-8" />
 
-              {/* Summary */}
-              {data.about && (
-                <section className="mb-10">
-                  <div className="flex items-center gap-2 mb-4">
+              {/* Summary Section */}
+              <section className="mb-10 group relative">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
                     <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
                     <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
                       Summary
                     </h2>
                   </div>
-                  <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-[15px]">
-                    {data.about}
-                  </p>
-                </section>
-              )}
-
-              {/* STANDARDIZED SECTIONS (Internship, Experience, Education, Awards, Volunteering) */}
+                  {isOwner && (
+                    <Link href="/pengaturan/profil">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+                <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-[15px]">
+                  {data.about || "Belum ada informasi ringkasan."}
+                </p>
+              </section>
 
               {/* Internship Activity */}
-              {data.internship_activity?.length > 0 && (
-                <section className="mb-10">
-                  <div className="flex items-center gap-2 mb-6">
+              <section className="mb-10">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-2">
                     <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
                     <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
                       Internship Activity
                     </h2>
                   </div>
-                  <div className="space-y-4">
-                    {data.internship_activity.map((intern, i) => (
-                      <div key={i} className="flex gap-4">
-                        <div className="flex-shrink-0">
-                          <div className="w-10 h-10 rounded bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center">
-                            <Calendar className="w-5 h-5 text-orange-600" />
-                          </div>
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex flex-col md:flex-row md:justify-between md:items-start">
-                            <h4 className="font-bold text-gray-900 dark:text-white">
-                              {intern.place}
-                            </h4>
-                            <span className="text-xs font-bold text-orange-600 md:bg-orange-50 dark:md:bg-orange-950/30 md:px-2 md:py-1 rounded">
-                              {intern.startDate} - {intern.endDate}
-                            </span>
-                          </div>
+                </div>
+                <div className="space-y-4">
+                  {data.internship_activity?.map((intern, i) => (
+                    <div key={i} className="flex gap-4 group relative">
+                      <div className="flex-shrink-0">
+                        <div className="w-10 h-10 rounded bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center">
+                          <Calendar className="w-5 h-5 text-orange-600" />
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </section>
-              )}
+                      <div className="flex-1">
+                        <div className="flex flex-col md:flex-row md:justify-between md:items-start">
+                          <h4 className="font-bold text-gray-900 dark:text-white">
+                            {intern.place}
+                          </h4>
+                          <span className="text-xs font-bold text-orange-600 md:bg-orange-50 dark:md:bg-orange-950/30 md:px-2 md:py-1 rounded">
+                            {intern.startDate} - {intern.endDate}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
 
-              {/* Experience */}
-              {data.experience?.length > 0 && (
-                <section className="mb-10">
-                  <div className="flex items-center gap-2 mb-6">
+              {/* Experience Section */}
+              <section className="mb-10">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-2">
                     <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
                     <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
                       Experience
                     </h2>
                   </div>
-                  <div className="space-y-8">
-                    {data.experience.map((exp, i) => (
-                      <div key={i} className="flex gap-4 group">
-                        <div className="flex-shrink-0">
-                          <div className="w-12 h-12 rounded bg-slate-50 dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700">
-                            <Briefcase className="w-6 h-6 text-orange-600" />
-                          </div>
-                        </div>
-                        <div
-                          className={`flex-1 ${
-                            i !== data.experience.length - 1
-                              ? "border-b border-slate-100 dark:border-slate-800 pb-8"
-                              : ""
-                          }`}
+                  {isOwner && (
+                    <div className="flex gap-1">
+                      <Link href={`${id}/detail/pengalaman`}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
                         >
-                          <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-1">
-                            <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                              {exp.title}
-                            </h3>
-                            <span className="text-xs font-bold px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-500">
-                              {exp.period}
-                            </span>
-                          </div>
-                          <p className="text-sm font-semibold text-orange-600 mb-2">
-                            {exp.organization}{" "}
-                            {exp.location && `• ${exp.location}`}
-                          </p>
-                          <p className="text-sm text-gray-500 leading-relaxed italic">
-                            {exp.desc}
-                          </p>
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                      </Link>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => openAddDialog("experience")}
+                        className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
+                      >
+                        <Plus className="w-5 h-5" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-8">
+                  {data.experience?.map((exp, i) => (
+                    <div key={i} className="flex gap-4 group relative">
+                      <div className="flex-shrink-0">
+                        <div className="w-12 h-12 rounded bg-slate-50 dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700">
+                          <Briefcase className="w-6 h-6 text-orange-600" />
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </section>
-              )}
+                      <div
+                        className={`flex-1 ${
+                          i !== data.experience.length - 1
+                            ? "border-b border-slate-100 dark:border-slate-800 pb-8"
+                            : ""
+                        }`}
+                      >
+                        <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-1">
+                          <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                            {exp.title}
+                          </h3>
+                          <span className="text-xs font-bold px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-500">
+                            {exp.period}
+                          </span>
+                        </div>
+                        <p className="text-sm font-semibold text-orange-600 mb-2">
+                          {exp.organization}{" "}
+                          {exp.location && `• ${exp.location}`}
+                        </p>
+                        <p className="text-sm text-gray-500 leading-relaxed italic">
+                          {exp.desc}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
 
-              {/* Education */}
-              {data.education?.length > 0 && (
-                <section className="mb-10">
-                  <div className="flex items-center gap-2 mb-6">
+              {/* Education Section */}
+              <section className="mb-10">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-2">
                     <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
                     <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
                       Education
                     </h2>
                   </div>
-                  <div className="space-y-8">
-                    {data.education.map((edu, i) => (
-                      <div key={i} className="flex gap-4">
-                        <div className="flex-shrink-0">
-                          <div className="w-12 h-12 rounded bg-slate-50 dark:bg-slate-800 flex items-center justify-center">
-                            <GraduationCap className="w-7 h-7 text-orange-600" />
-                          </div>
-                        </div>
-                        <div
-                          className={`flex-1 ${
-                            i !== data.education.length - 1
-                              ? "border-b border-slate-100 dark:border-slate-800 pb-8"
-                              : ""
-                          }`}
+                  {isOwner && (
+                    <div className="flex gap-1">
+                      <Link href="/pengaturan/pendidikan">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
                         >
-                          <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-1">
-                            <h4 className="font-bold text-gray-900 dark:text-white text-base">
-                              {edu.school}
-                            </h4>
-                            <span className="text-xs font-bold text-orange-600">
-                              {edu.year}
-                            </span>
-                          </div>
-                          <p className="text-gray-700 dark:text-slate-300 text-sm font-medium">
-                            {edu.degree}
-                          </p>
-                          {edu.details && (
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed italic">
-                              {edu.details}
-                            </p>
-                          )}
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                      </Link>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => openAddDialog("education")}
+                        className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
+                      >
+                        <Plus className="w-5 h-5" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-8">
+                  {data.education?.map((edu, i) => (
+                    <div key={i} className="flex gap-4 group relative">
+                      <div className="flex-shrink-0">
+                        <div className="w-12 h-12 rounded bg-slate-50 dark:bg-slate-800 flex items-center justify-center">
+                          <GraduationCap className="w-7 h-7 text-orange-600" />
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </section>
-              )}
+                      <div
+                        className={`flex-1 ${
+                          i !== data.education.length - 1
+                            ? "border-b border-slate-100 dark:border-slate-800 pb-8"
+                            : ""
+                        }`}
+                      >
+                        <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-1">
+                          <h4 className="font-bold text-gray-900 dark:text-white text-base">
+                            {edu.school}
+                          </h4>
+                          <span className="text-xs font-bold text-orange-600">
+                            {edu.year}
+                          </span>
+                        </div>
+                        <p className="text-gray-700 dark:text-slate-300 text-sm font-medium">
+                          {edu.degree}
+                        </p>
+                        {edu.details && (
+                          <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed italic">
+                            {edu.details}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
 
               {/* Honors & Awards */}
-              {data.honors_awards?.length > 0 && (
-                <section className="mb-10">
-                  <div className="flex items-center gap-2 mb-6">
+              <section className="mb-10">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-2">
                     <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
                     <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
                       Honors & Awards
                     </h2>
                   </div>
-                  <div className="space-y-6">
-                    {data.honors_awards.map((award, i) => (
-                      <div key={i} className="flex gap-4">
-                        <div className="flex-shrink-0">
-                          <div className="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center">
-                            <Medal className="w-5 h-5 text-amber-500" />
-                          </div>
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-1">
-                            <h4 className="font-bold text-gray-900 dark:text-white">
-                              {award.title}
-                            </h4>
-                            <span className="text-xs font-bold text-amber-600">
-                              {award.date}
-                            </span>
-                          </div>
-                          <p className="text-xs font-bold text-gray-500">
-                            {award.issuer}
-                          </p>
-                          <p className="text-sm text-gray-500 mt-2 italic">
-                            {award.description}
-                          </p>
+                  {isOwner && (
+                    <div className="flex gap-1">
+                      <Link href="/pengaturan/penghargaan">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                      </Link>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() =>
+                          openAddDialog("award", {
+                            place: "",
+                            startDate: "",
+                            endDate: "",
+                          })
+                        }
+                        className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
+                      >
+                        <Plus className="w-5 h-5" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-6">
+                  {data.honors_awards?.map((award, i) => (
+                    <div key={i} className="flex gap-4 group relative">
+                      <div className="flex-shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center">
+                          <Medal className="w-5 h-5 text-amber-500" />
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </section>
-              )}
+                      <div className="flex-1">
+                        <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-1">
+                          <h4 className="font-bold text-gray-900 dark:text-white">
+                            {award.title}
+                          </h4>
+                          <span className="text-xs font-bold text-amber-600">
+                            {award.date}
+                          </span>
+                        </div>
+                        <p className="text-xs font-bold text-gray-500">
+                          {award.issuer}
+                        </p>
+                        <p className="text-sm text-gray-500 mt-2 italic">
+                          {award.description}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
 
-              {/* Volunteering */}
-              {data.volunteering?.length > 0 && (
-                <section className="mb-10">
-                  <div className="flex items-center gap-2 mb-6">
+              {/* Volunteering Section */}
+              <section className="mb-10">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-2">
                     <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
                     <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
                       Volunteering
                     </h2>
                   </div>
-                  <div className="space-y-8">
-                    {data.volunteering.map((vol, i) => (
-                      <div key={i} className="flex gap-4">
-                        <div className="flex-shrink-0">
-                          <div className="w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950/30 flex items-center justify-center">
-                            <Heart className="w-5 h-5 text-rose-500" />
-                          </div>
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-1">
-                            <h4 className="font-bold text-gray-900 dark:text-white">
-                              {vol.role}
-                            </h4>
-                            <span className="text-xs font-bold text-slate-400">
-                              {vol.period}
-                            </span>
-                          </div>
-                          <p className="text-sm text-rose-600 font-semibold mb-2">
-                            {vol.organization}
-                          </p>
-                          <p className="text-sm text-gray-500 leading-relaxed italic">
-                            {vol.desc}
-                          </p>
+                  {isOwner && (
+                    <div className="flex gap-1">
+                      <Link href="/pengaturan/volunteer">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                      </Link>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() =>
+                          openAddDialog("volunteer", {
+                            place: "",
+                            startDate: "",
+                            endDate: "",
+                          })
+                        }
+                        className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
+                      >
+                        <Plus className="w-5 h-5" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-8">
+                  {data.volunteering?.map((vol, i) => (
+                    <div key={i} className="flex gap-4 group relative">
+                      <div className="flex-shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950/30 flex items-center justify-center">
+                          <Heart className="w-5 h-5 text-rose-500" />
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </section>
-              )}
+                      <div className="flex-1">
+                        <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-1">
+                          <h4 className="font-bold text-gray-900 dark:text-white">
+                            {vol.role}
+                          </h4>
+                          <span className="text-xs font-bold text-slate-400">
+                            {vol.period}
+                          </span>
+                        </div>
+                        <p className="text-sm text-rose-600 font-semibold mb-2">
+                          {vol.organization}
+                        </p>
+                        <p className="text-sm text-gray-500 leading-relaxed italic">
+                          {vol.desc}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
 
               {/* Skills & Languages */}
               <div className="grid grid-cols-1 gap-10 mb-10">
                 <section>
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
-                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
-                      Technical Skills
-                    </h2>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
+                      <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
+                        Technical Skills
+                      </h2>
+                    </div>
+                    {isOwner && (
+                      <div className="flex gap-1">
+                        <Link href="/pengaturan/bahasa">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+                        </Link>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => openAddDialog("skill")}
+                          className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
+                        >
+                          <Plus className="w-5 h-5" />
+                        </Button>
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {data.skills?.map((skill, i) => (
@@ -632,11 +1037,34 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 </section>
 
                 <section>
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
-                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
-                      Languages
-                    </h2>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
+                      <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
+                        Languages
+                      </h2>
+                    </div>
+                    {isOwner && (
+                      <div className="flex gap-1">
+                        <Link href="/pengaturan/bahasa">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+                        </Link>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => openAddDialog("license")}
+                          className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
+                        >
+                          <Plus className="w-5 h-5" />
+                        </Button>
+                      </div>
+                    )}
                   </div>
                   <div className="space-y-3">
                     {data.languages?.map((lang, i) => (
@@ -657,105 +1085,149 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
               </div>
 
               {/* Licenses & Certifications */}
-              {data.licenses?.length > 0 && (
-                <section className="mb-10">
-                  <div className="flex items-center gap-2 mb-6">
+              <section className="mb-10">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-2">
                     <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
                     <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
                       Licenses & Certifications
                     </h2>
                   </div>
-                  <div className="space-y-6">
-                    {data.licenses.map((license, i) => (
-                      <div key={i} className="flex gap-4">
-                        <div className="flex-shrink-0">
-                          <div className="w-12 h-12 rounded bg-slate-50 dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700">
-                            <ShieldCheck className="w-7 h-7 text-green-500" />
-                          </div>
-                        </div>
-                        <div
-                          className={`flex-1 ${
-                            i !== data.licenses.length - 1
-                              ? "border-b border-slate-100 dark:border-slate-800 pb-6"
-                              : ""
-                          }`}
+                  {isOwner && (
+                    <div className="flex gap-1">
+                      <Link href="/pengaturan/sertifikat">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
                         >
-                          <h4 className="font-bold text-gray-900 dark:text-white text-base leading-snug">
-                            {license.title}
-                          </h4>
-                          <p className="text-gray-700 dark:text-slate-300 text-sm">
-                            {license.provider}
-                          </p>
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                      </Link>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => openAddDialog("License")}
+                        className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
+                      >
+                        <Plus className="w-5 h-5" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-6">
+                  {data.licenses?.map((license, i) => (
+                    <div key={i} className="flex gap-4 group relative">
+                      <div className="flex-shrink-0">
+                        <div className="w-12 h-12 rounded bg-slate-50 dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700">
+                          <ShieldCheck className="w-7 h-7 text-green-500" />
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </section>
-              )}
+                      <div
+                        className={`flex-1 ${
+                          i !== data.licenses.length - 1
+                            ? "border-b border-slate-100 dark:border-slate-800 pb-6"
+                            : ""
+                        }`}
+                      >
+                        <h4 className="font-bold text-gray-900 dark:text-white text-base leading-snug">
+                          {license.title}
+                        </h4>
+                        <p className="text-gray-700 dark:text-slate-300 text-sm">
+                          {license.provider}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
 
               {/* Portfolio Section */}
-              {data.portfolio?.length > 0 && (
-                <section className="mb-10">
-                  <div className="flex items-center gap-2 mb-6">
+              <section className="mb-10">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-2">
                     <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
                     <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
                       Portfolio / Projects
                     </h2>
                   </div>
-                  <div className="space-y-8">
-                    {data.portfolio.map((project, i) => (
-                      <div key={i} className="flex gap-4 group">
-                        <div className="flex-shrink-0">
-                          <div className="w-12 h-12 rounded bg-slate-50 dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700">
-                            <ExternalLink className="w-6 h-6 text-orange-600" />
-                          </div>
-                        </div>
-                        <div
-                          className={`flex-1 ${
-                            i !== data.portfolio.length - 1
-                              ? "border-b border-slate-100 dark:border-slate-800 pb-8"
-                              : ""
-                          }`}
+                  {isOwner && (
+                    <div className="flex gap-1">
+                      <Link href="/pengaturan/portfolio">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
                         >
-                          {project.link && (
-                            <Link
-                              href={project.link}
-                              target="_blank"
-                              className=""
-                            >
-                              <div className="flex justify-between items-start">
-                                <h4 className="font-bold text-gray-900 dark:text-white text-base leading-snug group-hover:text-orange-600 transition-colors">
-                                  {project.title}
-                                </h4>
-                              </div>
-                              <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                                {project.desc}
-                              </p>
-                              {project.tools && project.tools.length > 0 && (
-                                <div className="flex flex-wrap gap-x-3 gap-y-1 mt-3">
-                                  <span className="text-xs font-bold text-gray-500">
-                                    Skills:
-                                  </span>
-                                  {project.tools.map((tool, j) => (
-                                    <span
-                                      key={j}
-                                      className="text-xs text-slate-500 dark:text-slate-400 font-medium"
-                                    >
-                                      • {tool}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
-                            </Link>
-                          )}
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                      </Link>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() =>
+                          openAddDialog("internship_activity", {
+                            place: "",
+                            startDate: "",
+                            endDate: "",
+                          })
+                        }
+                        className="text-orange-600 hover:bg-orange-50 h-8 w-8 p-0 rounded-full"
+                      >
+                        <Plus className="w-5 h-5" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-8">
+                  {data.portfolio?.map((project, i) => (
+                    <div key={i} className="flex gap-4 group relative">
+                      <div className="flex-shrink-0">
+                        <div className="w-12 h-12 rounded bg-slate-50 dark:bg-slate-800 flex items-center justify-center border border-slate-100 dark:border-slate-700">
+                          <ExternalLink className="w-6 h-6 text-orange-600" />
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </section>
-              )}
+                      <div
+                        className={`flex-1 ${
+                          i !== data.portfolio.length - 1
+                            ? "border-b border-slate-100 dark:border-slate-800 pb-8"
+                            : ""
+                        }`}
+                      >
+                        {project.link && (
+                          <Link href={project.link} target="_blank">
+                            <div className="flex justify-between items-start">
+                              <h4 className="font-bold text-gray-900 dark:text-white text-base leading-snug group-hover:text-orange-600 transition-colors">
+                                {project.title}
+                              </h4>
+                            </div>
+                            <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                              {project.desc}
+                            </p>
+                            {project.tools && project.tools.length > 0 && (
+                              <div className="flex flex-wrap gap-x-3 gap-y-1 mt-3">
+                                <span className="text-xs font-bold text-gray-500">
+                                  Skills:
+                                </span>
+                                {project.tools.map((tool, j) => (
+                                  <span
+                                    key={j}
+                                    className="text-xs text-slate-500 dark:text-slate-400 font-medium"
+                                  >
+                                    • {tool}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
 
-              {/* === MY BLOGS === */}
+              {/* Blog Section */}
               {userBlogs.length > 0 && (
                 <section className="mb-10">
                   <div className="flex items-center gap-2 mb-6">
@@ -1389,6 +1861,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
           </p>
         </div>
       </div>
+      <DynamicFormDialog />
     </div>
   );
 }

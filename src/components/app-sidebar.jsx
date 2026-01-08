@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { auth } from "@/lib/auth";
 
+// ... (Import icons tetap sama seperti kode Anda)
 import {
   LayoutDashboard,
   Search,
@@ -72,22 +73,23 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 
-// ==========================================
-// 1. MENU GLOBAL (ADMIN PLATFORM)
-// ==========================================
-const getInitial = (name) => {
-  if (!name) return "U";
-  return name.trim().charAt(0).toUpperCase();
+// Helper untuk slug
+const generateSlug = (text) => {
+  if (!text) return "user";
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "") // Hapus karakter non-alphanumeric
+    .replace(/[\s_-]+/g, "-") // Ganti spasi/underscore jadi hyphen
+    .replace(/^-+|-+$/g, ""); // Hapus hyphen di awal/akhir
 };
-const formatLabel = (text) => {
-  if (!text) return "";
-  return text.toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
-};
+
 const sentenceCase = (text) => {
   if (!text) return "";
   return text.toLowerCase().replace(/^\w/, (char) => char.toUpperCase());
 };
 
+// Menu Global & Org tetap di luar karena statis/tergantung role saja
 const GLOBAL_MENU = {
   admin: [
     {
@@ -130,9 +132,6 @@ const GLOBAL_MENU = {
   ],
 };
 
-// ==========================================
-// 2. MENU ORGANISASI (DINAMIS BY TYPE & ROLE)
-// ==========================================
 const ORG_MENUS = {
   industry: {
     owner: [
@@ -157,17 +156,14 @@ const ORG_MENUS = {
       {
         groupLabel: "Manajemen",
         items: [
-          { title: "Kelola Anggota", url: "/industri/anggota", icon: ShieldCheck },
+          {
+            title: "Kelola Anggota",
+            url: "/industri/anggota",
+            icon: ShieldCheck,
+          },
           { title: "Billing", url: "/org/billing", icon: CreditCard },
         ],
       },
-      // {
-      //   groupLabel: "Aktivitas",
-      //   items: [
-      //     { title: "Pesan", url: "/pesan", icon: MessageSquare },
-      //     { title: "Kotak Masuk", url: "/kotak-masuk", icon: InboxIcon },
-      //   ],
-      // },
     ],
     manager: [
       {
@@ -270,40 +266,6 @@ const ORG_MENUS = {
   },
 };
 
-// ==========================================
-// 3. MENU PERSONAL (MEMBER BIASA)
-// ==========================================
-const PERSONAL_MENU = [
-  {
-    groupLabel: "Utama",
-    items: [{ title: "Dashboard", url: "/dashboard", icon: LayoutDashboard }],
-  },
-  {
-    groupLabel: "Member",
-    items: [
-      { title: "Pengajuan Saya", url: "/pendaftaran-saya", icon: FileText },
-      { title: "Pesan", url: "/pesan", icon: MessageSquare },
-      { title: "Profil & CV", url: "/profil", icon: UserCog },
-      { title: "Pengaturan Akun", url: "/profil/pengaturan", icon: Settings },
-    ],
-  },
-  {
-    groupLabel: "Eksplorasi",
-    items: [
-      { title: "Lowongan", url: "/lowongan", icon: Search },
-      { title: "Tempat Magang", url: "/tempat-magang", icon: Building2 },
-      {
-        title: "Instansi Pendidikan",
-        url: "/instansi-pendidikan",
-        icon: School,
-      },
-      { title: "Anggota", url: "/anggota", icon: Users },
-      { title: "Blog", url: "/blog", icon: BookOpen },
-      { title: "Favorit", url: "/favorit", icon: Bookmark },
-    ],
-  },
-];
-
 export function AppSidebar({
   isOrgMode,
   setIsOrgMode,
@@ -316,28 +278,21 @@ export function AppSidebar({
   const [user, setUser] = React.useState(null);
   const [isMounted, setIsMounted] = React.useState(false);
   const [viewMode, setViewMode] = React.useState("personal");
-
-  // LOGIKA FETCH DATA
   const [avatarUrl, setAvatarUrl] = React.useState(null);
   const [userOrganizations, setUserOrganizations] = React.useState([]);
 
   const getInitial = (name) => {
-    if (!name) return "";
+    if (!name) return "U";
     return name.charAt(0).toUpperCase();
   };
 
   React.useEffect(() => {
     setIsMounted(true);
-    const userData = auth.getUser();
-    setUser(userData);
-
     const fetchData = async () => {
       try {
         const session = localStorage.getItem("session_user");
         if (session) {
           const sessionUser = JSON.parse(session);
-
-          // 1. Fetch User dan Organizations secara pararel
           const [userRes, orgRes] = await Promise.all([
             fetch("/api/users"),
             fetch("/api/organization"),
@@ -346,7 +301,6 @@ export function AppSidebar({
           if (userRes.ok && orgRes.ok) {
             const usersJson = await userRes.json();
             const orgsJson = await orgRes.json();
-
             const usersArray = usersJson.data || usersJson;
             const allOrgsArray = orgsJson.data || orgsJson;
 
@@ -356,24 +310,22 @@ export function AppSidebar({
               setUser(foundUser);
               if (foundUser.avatar) setAvatarUrl(foundUser.avatar);
 
-              // 2. LOGIKA MERGING: Satukan Role dari User API dengan Type (status) dari Org API
               const mergedOrgs = (foundUser.organizations || [])
                 .map((rel) => {
                   const orgDetail = allOrgsArray.find(
                     (o) => o.id === rel.organizationId
                   );
                   return {
-                    ...orgDetail, // dapat Name, Logo, dan Field STATUS dari data asli
-                    role: rel.role, // dapat Role dari relasi user
-                    type: orgDetail?.status, // PENTING: Memetakan 'status' data asli ke 'type' agar sidebar berubah
+                    ...orgDetail,
+                    role: rel.role,
+                    type: orgDetail?.status,
                     organizationId: rel.organizationId,
                   };
                 })
-                .filter((org) => org.id); // Pastikan detail organisasinya ditemukan
+                .filter((org) => org.id);
 
               setUserOrganizations(mergedOrgs);
 
-              // 3. Sinkronisasi ulang Active Org dari Storage dengan data hasil merge terbaru
               const savedOrg = localStorage.getItem("maganghub_active_org");
               const savedMode = localStorage.getItem("maganghub_view_mode");
 
@@ -402,13 +354,13 @@ export function AppSidebar({
     }
   }, [setIsOrgMode, setActiveOrg]);
 
+  // LOGIKA MENU DINAMIS
   const currentMenus = React.useMemo(() => {
     if (viewMode === "global") {
       return GLOBAL_MENU[user?.role] || GLOBAL_MENU.support || [];
     }
 
     if (viewMode === "org" && activeOrg) {
-      // Logic menggunakan properti 'type' yang sudah kita inject dari 'status' data asli
       const type = activeOrg.type?.toLowerCase() || "other";
       const role = activeOrg.role?.toLowerCase() || "owner";
       const typedMenus = ORG_MENUS[type] || ORG_MENUS.other;
@@ -426,19 +378,56 @@ export function AppSidebar({
       ];
     }
 
-    return PERSONAL_MENU;
+    // DINAMIS: Generate URL Profil & CV berdasarkan data user
+    const userSlug = generateSlug(user?.name);
+    const userId = user?.id || "";
+    const profileDynamicUrl = `/anggota/${userSlug}/${userId}`;
+
+    return [
+      {
+        groupLabel: "Utama",
+        items: [
+          { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+        ],
+      },
+      {
+        groupLabel: "Member",
+        items: [
+          { title: "Pengajuan Saya", url: "/pendaftaran-saya", icon: FileText },
+          { title: "Pesan", url: "/pesan", icon: MessageSquare },
+          { title: "Profil & CV", url: profileDynamicUrl, icon: UserCog },
+          {
+            title: "Pengaturan Akun",
+            url: "/profil/pengaturan",
+            icon: Settings,
+          },
+        ],
+      },
+      {
+        groupLabel: "Eksplorasi",
+        items: [
+          { title: "Lowongan", url: "/lowongan", icon: Search },
+          { title: "Tempat Magang", url: "/tempat-magang", icon: Building2 },
+          {
+            title: "Instansi Pendidikan",
+            url: "/instansi-pendidikan",
+            icon: School,
+          },
+          { title: "Anggota", url: "/anggota", icon: Users },
+          { title: "Blog", url: "/blog", icon: BookOpen },
+          { title: "Favorit", url: "/favorit", icon: Bookmark },
+        ],
+      },
+    ];
   }, [viewMode, user, activeOrg]);
 
   const handleSwitchMode = (mode, orgData = null) => {
     setViewMode(mode);
     localStorage.setItem("maganghub_view_mode", mode);
-
     if (mode === "org" && orgData) {
       setIsOrgMode(true);
       setActiveOrg(orgData);
       localStorage.setItem("maganghub_active_org", JSON.stringify(orgData));
-
-      // Redirect cerdas berdasarkan type
       router.push(
         orgData.type === "education"
           ? "/akademik/dashboard"
@@ -459,6 +448,39 @@ export function AppSidebar({
     data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#F04E30] data-[active=true]:to-[#F9A01B] 
     data-[active=true]:text-white data-[active=true]:shadow-md data-[active=true]:shadow-orange-500/25 h-9 px-3
   `;
+
+  const isMenuItemActive = (itemUrl) => {
+    // Ambil URL profil pribadi Anda (sama dengan yang ada di menu Profil & CV)
+    const personalProfileUrl = `/anggota/${generateSlug(user?.name)}/${
+      user?.id
+    }`;
+
+    // 1. LOGIKA UNTUK MENU "ANGGOTA" (Eksplorasi)
+    if (itemUrl === "/anggota") {
+      // Menyala jika sedang di "/anggota" (daftar)
+      // ATAU sedang buka detail anggota lain (starts with /anggota)
+      // TAPI harus BUKAN profil pribadi (not starts with personalProfileUrl)
+      return (
+        pathname.startsWith("/anggota") &&
+        !pathname.startsWith(personalProfileUrl)
+      );
+    }
+
+    // 2. LOGIKA UNTUK MENU "PROFIL & CV" (Pribadi)
+    if (itemUrl === personalProfileUrl) {
+      // Menyala jika URL saat ini dimulai dengan URL profil pribadi Anda
+      // (Akan tetap menyala saat buka detail pengalaman, pendidikan, dll)
+      return pathname.startsWith(personalProfileUrl);
+    }
+
+    // 3. LOGIKA UNTUK DASHBOARD (Exact Match agar tidak bentrok)
+    if (itemUrl.endsWith("/dashboard")) {
+      return pathname === itemUrl;
+    }
+
+    // 4. MENU LAINNYA
+    return pathname === itemUrl || pathname.startsWith(itemUrl + "/");
+  };
 
   if (!isMounted || !user)
     return (
@@ -522,7 +544,7 @@ export function AppSidebar({
                           ? "Platform control"
                           : viewMode === "org"
                           ? activeOrg?.name
-                          : user?.name || "User"}
+                          : user?.name}
                       </p>
                       <p className="truncate text-[11px] text-gray-400 dark:text-gray-500 tracking-wide">
                         {viewMode === "global"
@@ -531,7 +553,7 @@ export function AppSidebar({
                           ? `${sentenceCase(activeOrg?.type)} - ${sentenceCase(
                               activeOrg?.role
                             )}`
-                          : user?.username || "username"}
+                          : user?.username}
                       </p>
                     </div>
                     <ChevronsUpDown className="size-4 text-gray-400 group-data-[collapsible=icon]:hidden" />
@@ -595,7 +617,7 @@ export function AppSidebar({
                         {user.name}
                       </p>
                       <p className="truncate text-[11px] text-gray-400 dark:text-gray-500 tracking-wide">
-                        {user?.username || "luqmanhakim17"}
+                        {user?.username}
                       </p>
                     </div>
                     {viewMode === "personal" && (
@@ -606,78 +628,46 @@ export function AppSidebar({
                   <p className="mt-4 px-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400">
                     ORGANISASI
                   </p>
-
                   <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
-                    {userOrganizations.length > 0
-                      ? userOrganizations.map((org) => (
-                          <button
-                            key={`merged-${org.organizationId}`}
-                            onClick={() => handleSwitchMode("org", org)}
-                            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${
-                              viewMode === "org" &&
-                              activeOrg?.organizationId === org.organizationId
-                                ? "bg-orange-50 dark:bg-orange-950/30"
-                                : "hover:bg-gray-50 dark:hover:bg-neutral-900"
-                            }`}
-                          >
-                            <div className="h-8 w-8 rounded-full overflow-hidden flex items-center justify-center bg-gray-100 dark:bg-neutral-800 shrink-0 border dark:border-neutral-700">
-                              {org.logo ? (
-                                <Image
-                                  src={org.logo}
-                                  width={32}
-                                  height={32}
-                                  alt="Logo"
-                                  className="aspect-square object-cover"
-                                />
-                              ) : (
-                                <Building size={16} className="text-gray-400" />
-                              )}
-                            </div>
-                            <div className="flex-1 min-w-0 text-left">
-                              <p className="truncate text-sm font-medium">
-                                {org.name}
-                              </p>
-                              <p className="truncate text-[10px] text-gray-400">
-                                {sentenceCase(org.type)} •{" "}
-                                {sentenceCase(org.role)}
-                              </p>
-                            </div>
-                            {viewMode === "org" &&
-                              activeOrg?.organizationId ===
-                                org.organizationId && (
-                                <Check size={16} className="text-orange-500" />
-                              )}
-                          </button>
-                        ))
-                      : user?.organizations?.map((org) => (
-                          <button
-                            key={org.id}
-                            onClick={() => handleSwitchMode("org", org)}
-                            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${
-                              viewMode === "org" && activeOrg?.id === org.id
-                                ? "bg-orange-50 dark:bg-orange-950/30"
-                                : "hover:bg-gray-50 dark:hover:bg-neutral-900"
-                            }`}
-                          >
-                            <div className="h-8 w-8 rounded-full flex items-center justify-center bg-gray-100 text-gray-500 dark:bg-neutral-800">
-                              <Building size={16} />
-                            </div>
-                            <div className="flex-1 min-w-0 text-left">
-                              <p className="truncate text-sm font-medium">
-                                {org.name}
-                              </p>
-                              <p className="truncate text-[10px] text-gray-400">
-                                {sentenceCase(org.type)} •{" "}
-                                {sentenceCase(org.role)}
-                              </p>
-                            </div>
-                            {viewMode === "org" && activeOrg?.id === org.id && (
-                              <Check size={16} className="text-orange-500" />
-                            )}
-                          </button>
-                        ))}
+                    {userOrganizations.map((org) => (
+                      <button
+                        key={org.organizationId}
+                        onClick={() => handleSwitchMode("org", org)}
+                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${
+                          viewMode === "org" &&
+                          activeOrg?.organizationId === org.organizationId
+                            ? "bg-orange-50 dark:bg-orange-950/30"
+                            : "hover:bg-gray-50 dark:hover:bg-neutral-900"
+                        }`}
+                      >
+                        <div className="h-8 w-8 rounded-full overflow-hidden flex items-center justify-center bg-gray-100 dark:bg-neutral-800 shrink-0 border dark:border-neutral-700">
+                          {org.logo ? (
+                            <Image
+                              src={org.logo}
+                              width={32}
+                              height={32}
+                              alt="Logo"
+                              className="aspect-square object-cover"
+                            />
+                          ) : (
+                            <Building size={16} className="text-gray-400" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0 text-left">
+                          <p className="truncate text-sm font-medium">
+                            {org.name}
+                          </p>
+                          <p className="truncate text-[10px] text-gray-400">
+                            {sentenceCase(org.type)} • {sentenceCase(org.role)}
+                          </p>
+                        </div>
+                        {viewMode === "org" &&
+                          activeOrg?.organizationId === org.organizationId && (
+                            <Check size={16} className="text-orange-500" />
+                          )}
+                      </button>
+                    ))}
                   </div>
-
                   <Button
                     variant="ghost"
                     className="mt-3 w-full gap-2 rounded-xl border border-dashed text-xs text-gray-500 hover:bg-gray-50 dark:hover:bg-neutral-900"
@@ -706,7 +696,7 @@ export function AppSidebar({
                   <SidebarMenuItem key={`menu-${item.title}-${item.url}`}>
                     <SidebarMenuButton
                       asChild
-                      isActive={pathname === item.url}
+                      isActive={isMenuItemActive(item.url)}
                       tooltip={item.title}
                       className={menuButtonClass}
                     >
