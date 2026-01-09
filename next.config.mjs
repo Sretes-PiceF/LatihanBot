@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  i18n: {
+    locales: ["id", "en", "ja"],
+    defaultLocale: "id",
+  },
   /* config options here */
   images: {
     remotePatterns: [
@@ -28,9 +32,9 @@ const nextConfig = {
         hostname: "images.unsplash.com",
       },
       {
-        protocol: 'https',
-        hostname: 'images.unsplash.com', // Untuk gambar dari Unsplash
-      }
+        protocol: "https",
+        hostname: "images.unsplash.com", // Untuk gambar dari Unsplash
+      },
     ],
   },
   reactCompiler: true,

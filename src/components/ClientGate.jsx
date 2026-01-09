@@ -42,6 +42,7 @@ import {
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { auth } from "@/lib/auth";
+import LanguageSelector from "@/components/LanguageSelector";
 
 export default function ClientGate({ children }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -57,7 +58,10 @@ export default function ClientGate({ children }) {
   const router = useRouter();
 
   const isHomePage = pathname === "/";
-  const isAuthPage = pathname === "/signin" || pathname === "/signup" || pathname === "/forgot-password";
+  const isAuthPage =
+    pathname === "/signin" ||
+    pathname === "/signup" ||
+    pathname === "/forgot-password";
 
   // 1. Cek Login (LocalStorage)
   const checkLogin = () => {
@@ -171,6 +175,7 @@ export default function ClientGate({ children }) {
           </div>
 
           <div className="flex items-center gap-3">
+            <LanguageSelector />
             <Button variant="ghost" size="icon" onClick={toggleTheme}>
               {isDarkMode ? <Moon /> : <Sun />}
             </Button>
