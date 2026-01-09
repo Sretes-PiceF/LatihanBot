@@ -81,9 +81,55 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
   const [isSavingForm, setIsSavingForm] = useState(false);
   const [newItem, setNewItem] = useState({});
 
+  // PUBLIC BUTTON STATES
+  const [isPublishDialogOpen, setIsPublishDialogOpen] = useState(false);
+  const [isProcessingPublic, setIsProcessingPublic] = useState(false);
+
   const openAddDialog = (section, initialData = {}) => {
     setActiveSection(section);
     setNewItem(initialData);
+  };
+
+  // Request publish: set `isPublicPending` on user -> show "Proses verifikasi"
+  const handleConfirmPublish = async () => {
+    setIsPublishDialogOpen(false);
+    setIsProcessingPublic(true);
+    try {
+      const updatedData = { ...data, isPublicPending: true };
+      const res = await fetch(`/api/users/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedData),
+      });
+      if (res.ok) {
+        setData(updatedData);
+      } else {
+        console.error("Publish request failed");
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setIsProcessingPublic(false);
+    }
+  };
+
+  // Make private immediately
+  const handleMakePrivate = async () => {
+    try {
+      const updatedData = { ...data, isPublic: false, isPublicPending: false };
+      const res = await fetch(`/api/users/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedData),
+      });
+      if (res.ok) {
+        setData(updatedData);
+      } else {
+        console.error("Make private failed");
+      }
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   useEffect(() => {
@@ -625,11 +671,36 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
                     <div className="flex gap-2 pt-2">
                       {isOwner ? (
-                        <Link href="/pengaturan/profil">
-                          <Button className="bg-blue-600 hover:bg-blue-700 text-white rounded-full font-bold px-6 gap-2">
-                            <Settings className="w-4 h-4" /> Edit Profil Utama
+                        <>
+                          <Link href="/pengaturan/profil">
+                            <Button className="bg-blue-600 hover:bg-blue-700 text-white rounded-full font-bold px-6 gap-2">
+                              <Settings className="w-4 h-4" /> Edit Profil Utama
+                            </Button>
+                          </Link>
+
+                          <Button
+                            onClick={() =>
+                              data?.isPublic ? handleMakePrivate() : setIsPublishDialogOpen(true)
+                            }
+                            disabled={data?.isPublicPending || isProcessingPublic}
+                            className={`rounded-full font-bold px-4 ${
+                              data?.isPublic
+                                ? "bg-slate-800 text-white"
+                                : "bg-orange-600 text-white"
+                            }`}
+                          >
+                            {isProcessingPublic || data?.isPublicPending ? (
+                              <div className="flex items-center gap-2">
+                                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                                <span>Proses verifikasi</span>
+                              </div>
+                            ) : data?.isPublic ? (
+                              "Private"
+                            ) : (
+                              "Public"
+                            )}
                           </Button>
-                        </Link>
+                        </>
                       ) : (
                         <>
                           <Button className="bg-orange-600 hover:bg-orange-700 text-white rounded-full font-bold px-6">
@@ -1862,6 +1933,31 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
         </div>
       </div>
       <DynamicFormDialog />
+
+      <Dialog open={isPublishDialogOpen} onOpenChange={setIsPublishDialogOpen}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold">
+              Publikasikan akun?
+            </DialogTitle>
+          </DialogHeader>
+          <div className="py-4 text-sm text-gray-600">
+            Setelah dikonfirmasi, akun Anda akan masuk ke proses verifikasi
+            publik. Lanjutkan?
+          </div>
+          <div className="flex justify-end gap-3 pt-4">
+            <Button variant="ghost" onClick={() => setIsPublishDialogOpen(false)}>
+              Batal
+            </Button>
+            <Button
+              onClick={handleConfirmPublish}
+              className="bg-orange-600 hover:bg-orange-700 text-white"
+            >
+              Ya, Publikasikan
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

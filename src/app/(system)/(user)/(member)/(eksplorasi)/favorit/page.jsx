@@ -227,7 +227,9 @@ export default function FavoritesPage() {
                     className={cn(
                       "grid gap-6",
                       viewMode === "grid"
-                        ? tabId === "blog" || tabId === "semua"
+                        ? tabId === "semua"
+                          ? "grid-cols-1 md:grid-cols-2" // -> Semua jadi 2 kolom (md+)
+                          : tabId === "blog"
                           ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                           : "grid-cols-1 md:grid-cols-2"
                         : "grid-cols-1"
@@ -235,13 +237,15 @@ export default function FavoritesPage() {
                   >
                     {getFilteredData(tabId).map((fav) => {
                       const detectedType = tabId === "semua" ? getItemType(fav) : tabId;
+                      // Jika berada di tab "semua" dan item adalah blog, paksa tampil seperti mode 'list'
+                      const effectiveViewMode =
+                        tabId === "semua" && detectedType === "blog" ? "list" : viewMode;
                       return (
                         <FavoriteCard
                           key={fav.id}
                           type={detectedType}
                           item={fav.data}
-                          viewMode={viewMode}
-                          // Jika dalam tab "semua" tapi jenis tidak dikenali, pakai unified card
+                          viewMode={effectiveViewMode}
                           isUnified={tabId === "semua" && !detectedType}
                         />
                       );
