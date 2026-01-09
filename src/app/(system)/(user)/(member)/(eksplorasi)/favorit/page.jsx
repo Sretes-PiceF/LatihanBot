@@ -233,15 +233,19 @@ export default function FavoritesPage() {
                         : "grid-cols-1"
                     )}
                   >
-                    {getFilteredData(tabId).map((item) => (
-                      <FavoriteCard
-                        key={item.id}
-                        type={tabId === "semua" ? getItemType(item) : tabId}
-                        item={item.data}
-                        viewMode={viewMode}
-                        isUnified={tabId === "semua"} // Prop khusus untuk tab semua
-                      />
-                    ))}
+                    {getFilteredData(tabId).map((fav) => {
+                      const detectedType = tabId === "semua" ? getItemType(fav) : tabId;
+                      return (
+                        <FavoriteCard
+                          key={fav.id}
+                          type={detectedType}
+                          item={fav.data}
+                          viewMode={viewMode}
+                          // Jika dalam tab "semua" tapi jenis tidak dikenali, pakai unified card
+                          isUnified={tabId === "semua" && !detectedType}
+                        />
+                      );
+                    })}
                   </div>
                 ) : (
                   <EmptyState label={tabId} />
