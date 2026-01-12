@@ -62,6 +62,7 @@ export default function ClientGate({ children }) {
     pathname === "/signin" ||
     pathname === "/signup" ||
     pathname === "/verification" ||
+    pathname === "/tambah-organisasi" ||
     pathname === "/forgot-password";
 
   // 1. Cek Login (LocalStorage)
