@@ -39,7 +39,6 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useDateFormatter } from "@/utils/formatDate";
 import { useLang } from "@/components/LanguageProvider";
-import { useLang } from "@/components/LanguageProvider";
 import {
   Dialog,
   DialogContent,
