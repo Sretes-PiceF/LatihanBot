@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { auth } from "@/lib/auth";
+import { useLang } from "@/components/LanguageProvider";
 
 import {
   LayoutDashboard,
@@ -292,6 +293,7 @@ export function AppSidebar({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { locale } = useLang();
   const [user, setUser] = React.useState(null);
   const [isMounted, setIsMounted] = React.useState(false);
   const [viewMode, setViewMode] = React.useState("personal");
@@ -317,7 +319,7 @@ export function AppSidebar({
           const sessionUser = JSON.parse(session);
 
           // 1. Fetch User Avatar
-          const userRes = await fetch("/api/users");
+          const userRes = await fetch(`/${locale}/api/users`);
           if (userRes.ok) {
             const users = await userRes.json();
             const usersArray = Array.isArray(users) ? users : users.data || [];
@@ -326,7 +328,7 @@ export function AppSidebar({
           }
 
           // 2. Fetch Organizations by user_id
-          const orgRes = await fetch("/api/organization");
+          const orgRes = await fetch(`/${locale}/api/organization`);
           if (orgRes.ok) {
             const result = await orgRes.json();
             const orgsArray = Array.isArray(result)

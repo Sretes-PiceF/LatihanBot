@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useLang } from "@/components/LanguageProvider";
 import {
   CheckCircle2,
   XCircle,
@@ -25,6 +26,7 @@ import {
 } from "lucide-react";
 
 export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
+  const { locale } = useLang();
   const [userData, setUserData] = useState(null);
   const [isLoadingData, setIsLoadingData] = useState(false); // Loading awal saat dialog buka
   const [isVerifying, setIsVerifying] = useState(false); // Loading saat cek per syarat
@@ -40,7 +42,7 @@ export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
       const sessionUser = JSON.parse(session);
       const userId = sessionUser.id;
 
-      const response = await fetch(`/api/users/${userId}`);
+      const response = await fetch(`/${locale}/api/users/${userId}`);
       const result = await response.json();
 
       if (result.status === "success") {

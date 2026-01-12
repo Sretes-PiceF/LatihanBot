@@ -42,6 +42,7 @@ import {
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { auth } from "@/lib/auth";
+import { useLang } from "@/components/LanguageProvider";
 import LanguageSelector from "@/components/LanguageSelector";
 
 export default function ClientGate({ children }) {
@@ -72,10 +73,12 @@ export default function ClientGate({ children }) {
     setUser(userData);
   };
 
+  const { locale } = useLang();
+
   // 2. Fetch Data Lengkap (API)
   const fetchUserProfile = async (userId) => {
     try {
-      const res = await fetch(`/api/users/${userId}`);
+      const res = await fetch(`/${locale}/api/users/${userId}`);
       const result = await res.json();
       if (result.status === "success") {
         setProfileData(result.data);

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { auth } from "@/lib/auth";
+import { useLang } from "@/components/LanguageProvider";
 
 // ... (Import icons tetap sama seperti kode Anda)
 import {
@@ -275,6 +276,7 @@ export function AppSidebar({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { locale } = useLang();
   const [user, setUser] = React.useState(null);
   const [isMounted, setIsMounted] = React.useState(false);
   const [viewMode, setViewMode] = React.useState("personal");
@@ -294,8 +296,8 @@ export function AppSidebar({
         if (session) {
           const sessionUser = JSON.parse(session);
           const [userRes, orgRes] = await Promise.all([
-            fetch("/api/users"),
-            fetch("/api/organization"),
+            fetch(`/${locale}/api/users`),
+            fetch(`/${locale}/api/organization`),
           ]);
 
           if (userRes.ok && orgRes.ok) {
