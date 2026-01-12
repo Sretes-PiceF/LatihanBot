@@ -674,7 +674,7 @@ export function AppSidebar({
                       // Jika profil sudah terverifikasi, langsung ke pendaftaran organisasi;
                       // jika belum, tampilkan alert native
                       if (user?.isProfileVerified) {
-                        router.push("/pendaftaran-organisasi");
+                        router.push("/tambah-organisasi");
                       } else {
                         window.alert(
                           "Profil belum terverifikasi. Silakan lengkapi verifikasi (KTP / CV) di Pengaturan Profil sebelum menambahkan organisasi."
