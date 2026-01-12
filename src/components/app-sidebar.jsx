@@ -670,6 +670,17 @@ export function AppSidebar({
                   </div>
                   <Button
                     variant="ghost"
+                    onClick={() => {
+                      // Jika profil sudah terverifikasi, langsung ke pendaftaran organisasi;
+                      // jika belum, tampilkan alert native
+                      if (user?.isProfileVerified) {
+                        router.push("/pendaftaran-organisasi");
+                      } else {
+                        window.alert(
+                          "Profil belum terverifikasi. Silakan lengkapi verifikasi (KTP / CV) di Pengaturan Profil sebelum menambahkan organisasi."
+                        );
+                      }
+                    }}
                     className="mt-3 w-full gap-2 rounded-xl border border-dashed text-xs text-gray-500 hover:bg-gray-50 dark:hover:bg-neutral-900"
                   >
                     <Plus size={14} /> Tambah Organisasi

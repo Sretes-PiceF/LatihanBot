@@ -61,6 +61,7 @@ export default function ClientGate({ children }) {
   const isAuthPage =
     pathname === "/signin" ||
     pathname === "/signup" ||
+    pathname === "/verification" ||
     pathname === "/forgot-password";
 
   // 1. Cek Login (LocalStorage)

@@ -218,7 +218,7 @@ export const users = [
     password: "password123",
     role: ["member"],
     isActive: true,
-    isPublic: true,
+    isPublic: false,
     role_display: "Frontend Web Engineer",
     headline:
       "React & Next.js Enthusiast | Frontend Developer Intern at Tokopedia | Informatics Student",

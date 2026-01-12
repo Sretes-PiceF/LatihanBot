@@ -45,6 +45,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { ApplicationDialog } from "@/components/ApplicationDialog";
 
 // IMPORT UNTUK PDF
 import { toPng } from "html-to-image";
@@ -81,9 +82,12 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
   const [isSavingForm, setIsSavingForm] = useState(false);
   const [newItem, setNewItem] = useState({});
 
-  // PUBLIC BUTTON STATES
-  const [isPublishDialogOpen, setIsPublishDialogOpen] = useState(false);
+  // PUBLIC BUTTON STATES (verification dialog)
+  const [isPublishVerifyOpen, setIsPublishVerifyOpen] = useState(false);
   const [isProcessingPublic, setIsProcessingPublic] = useState(false);
+  // MAKE PRIVATE DIALOG STATE
+  const [isMakePrivateDialogOpen, setIsMakePrivateDialogOpen] = useState(false);
+  const [isProcessingMakePrivate, setIsProcessingMakePrivate] = useState(false);
 
   const openAddDialog = (section, initialData = {}) => {
     setActiveSection(section);
@@ -92,7 +96,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
   // Request publish: set `isPublicPending` on user -> show "Proses verifikasi"
   const handleConfirmPublish = async () => {
-    setIsPublishDialogOpen(false);
+    setIsPublishVerifyOpen(false);
     setIsProcessingPublic(true);
     try {
       const updatedData = { ...data, isPublicPending: true };
@@ -113,7 +117,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
     }
   };
 
-  // Make private immediately
+  // Make private immediately (kept for compatibility)
   const handleMakePrivate = async () => {
     try {
       const updatedData = { ...data, isPublic: false, isPublicPending: false };
@@ -129,6 +133,29 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
       }
     } catch (e) {
       console.error(e);
+    }
+  };
+
+  // Confirmed make private (used by confirmation dialog)
+  const handleConfirmMakePrivate = async () => {
+    setIsMakePrivateDialogOpen(false);
+    setIsProcessingMakePrivate(true);
+    try {
+      const updatedData = { ...data, isPublic: false, isPublicPending: false };
+      const res = await fetch(`/api/users/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedData),
+      });
+      if (res.ok) {
+        setData(updatedData);
+      } else {
+        console.error("Make private failed");
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setIsProcessingMakePrivate(false);
     }
   };
 
@@ -679,22 +706,41 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                           </Link>
 
                           <Button
-                            onClick={() =>
-                              data?.isPublic ? handleMakePrivate() : setIsPublishDialogOpen(true)
+                            onClick={
+                              () =>
+                                data?.isPublic
+                                  ? setIsMakePrivateDialogOpen(true) // Jika skrg Public, maka tombol memicu dialog Private
+                                  : setIsPublishVerifyOpen(true) // Jika skrg Private, maka tombol memicu dialog verifikasi publik
                             }
-                            disabled={data?.isPublicPending || isProcessingPublic}
-                            className={`rounded-full font-bold px-4 ${
+                            disabled={
+                              data?.isPublicPending ||
+                              isProcessingPublic ||
+                              isProcessingMakePrivate
+                            }
+                            className={`rounded-full font-bold px-4 transition-all ${
                               data?.isPublic
-                                ? "bg-slate-800 text-white"
-                                : "bg-orange-600 text-white"
+                                ? "bg-slate-800 hover:bg-slate-900 text-white" // Warna gelap untuk aksi "Make Private"
+                                : "bg-orange-600 hover:bg-orange-700 text-white" // Warna orange untuk aksi "Make Public"
                             }`}
                           >
-                            {isProcessingPublic || data?.isPublicPending ? (
+                            {/* 1. Kondisi Loading (Sedang diproses API atau sedang menunggu Verifikasi Admin) */}
+                            {isProcessingPublic ||
+                            data?.isPublicPending ||
+                            isProcessingMakePrivate ? (
                               <div className="flex items-center gap-2">
                                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                                <span>Proses verifikasi</span>
+                                <span>
+                                  {isProcessingMakePrivate
+                                    ? "Menyimpan..."
+                                    : data?.isPublicPending
+                                    ? "Proses verifikasi"
+                                    : "Memproses..."}
+                                </span>
                               </div>
-                            ) : data?.isPublic ? (
+                            ) : /* 2. Kondisi Normal (Tampilan Teks Tombol) */
+                            /* Jika data.isPublic TRUE dari API, teks tombol jadi "Private" (untuk mengubah ke private) */
+                            /* Jika data.isPublic FALSE dari API, teks tombol jadi "Public" (untuk mengubah ke public) */
+                            data?.isPublic ? (
                               "Private"
                             ) : (
                               "Public"
@@ -1934,26 +1980,41 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
       </div>
       <DynamicFormDialog />
 
-      <Dialog open={isPublishDialogOpen} onOpenChange={setIsPublishDialogOpen}>
+      {/* Publish verification dialog using ApplicationDialog */}
+      <ApplicationDialog
+        open={isPublishVerifyOpen}
+        onOpenChange={setIsPublishVerifyOpen}
+        jobTitle="Publikasikan Profil"
+        onSubmit={handleConfirmPublish}
+      />
+
+      {/* Make Private Confirmation Dialog */}
+      <Dialog
+        open={isMakePrivateDialogOpen}
+        onOpenChange={setIsMakePrivateDialogOpen}
+      >
         <DialogContent className="sm:max-w-[420px]">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold">
-              Publikasikan akun?
+              Jadikan Private?
             </DialogTitle>
           </DialogHeader>
           <div className="py-4 text-sm text-gray-600">
-            Setelah dikonfirmasi, akun Anda akan masuk ke proses verifikasi
-            publik. Lanjutkan?
+            Setelah dikonfirmasi, profil Anda akan disembunyikan dari publik.
+            Lanjutkan?
           </div>
           <div className="flex justify-end gap-3 pt-4">
-            <Button variant="ghost" onClick={() => setIsPublishDialogOpen(false)}>
+            <Button
+              variant="ghost"
+              onClick={() => setIsMakePrivateDialogOpen(false)}
+            >
               Batal
             </Button>
             <Button
-              onClick={handleConfirmPublish}
-              className="bg-orange-600 hover:bg-orange-700 text-white"
+              onClick={handleConfirmMakePrivate}
+              className="bg-slate-800 hover:bg-slate-900 text-white"
             >
-              Ya, Publikasikan
+              Ya, Jadikan Private
             </Button>
           </div>
         </DialogContent>

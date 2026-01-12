@@ -143,10 +143,6 @@ export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
           <DialogTitle className="text-2xl font-bold text-gray-900 tracking-tight">
             Konfirmasi Pengajuan
           </DialogTitle>
-          <DialogDescription className="text-gray-500 text-sm">
-            Anda melamar sebagai{" "}
-            <span className="font-bold text-orange-600">{jobTitle}</span>.
-          </DialogDescription>
         </DialogHeader>
 
         <div className="py-2 space-y-4">
