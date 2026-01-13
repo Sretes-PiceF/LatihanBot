@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Search,
   MapPin,
   Calendar,
-  ChevronRight,
   Link as LinkIcon,
   Clock,
   CheckCircle2,
@@ -18,59 +17,31 @@ import {
   Filter,
   FileText,
   ExternalLink,
+  ChevronRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 
-// --- DUMMY DATA ---
-const MY_APPLICATIONS = [
-  {
-    id: 1,
-    company_name: "Tokopedia",
-    internship_title: "UI/UX Designer Intern",
-    location: "Jakarta (Hybrid)",
-    status: "pending",
-    applied_at: "2023-10-28",
-    resume_url: "https://linkedin.com/in/fadhil-profile",
-    cover_letter:
-      "Saya sangat antusias mendaftar posisi ini karena saya memiliki pengalaman menggunakan Figma dan riset pengguna yang mendalam...",
-    logo_initial: "T",
-    color: "from-[#F04E30] to-[#F9A01B]",
-  },
-  {
-    id: 2,
-    company_name: "Gojek",
-    internship_title: "Backend Engineer Intern",
-    location: "Jakarta (On-site)",
-    status: "interview",
-    applied_at: "2023-10-25",
-    resume_url: "https://github.com/fadhil-dev",
-    cover_letter:
-      "Saya menguasai Golang dan PostgreSQL. Portofolio terlampir di CV.",
-    logo_initial: "G",
-    color: "from-[#F04E30] to-[#F9A01B]",
-  },
-  {
-    id: 3,
-    company_name: "Traveloka",
-    internship_title: "Data Analyst Intern",
-    location: "Remote",
-    status: "rejected",
-    applied_at: "2023-10-15",
-    resume_url: "https://drive.google.com/resume-fadhil",
-    cover_letter:
-      "Saya memiliki sertifikat Google Data Analytics dan bisa menggunakan Python.",
-    logo_initial: "T",
-    color: "from-[#F04E30] to-[#F9A01B]",
-  },
-];
+// --- UTILS ---
+const slugify = (text) => {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "")
+    .replace(/--+/g, "-")
+    .replace(/^-+/, "")
+    .replace(/-+$/, "");
+};
 
 export default function MyApplicationsPage() {
-  const [applications, setApplications] = useState(MY_APPLICATIONS);
+  const [applications, setApplications] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-
   const [selectedApp, setSelectedApp] = useState(null);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editFormData, setEditFormData] = useState({
@@ -78,43 +49,101 @@ export default function MyApplicationsPage() {
     resume_url: "",
   });
 
-  const filteredApps = applications.filter((app) => {
-    const matchesTab = activeTab === "all" || app.status === activeTab;
-    const matchesSearch =
-      app.company_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      app.internship_title.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesTab && matchesSearch;
-  });
+  // --- 1. FETCH DATA (Dengan Logo Asli) ---
+  useEffect(() => {
+    const fetchMyApplications = async () => {
+      setLoading(true);
+      try {
+        // Simulasi data dari API (Ganti dengan fetch asli jika sudah ada)
+        const mockData = [
+          {
+            id: 1,
+            company_name: "Tokopedia",
+            company_logo: "/images/Tokopedia.png", // Logo asli
+            title: "UI/UX Designer Intern",
+            work_location: "Jakarta (Hybrid)",
+            status: "pending",
+            applied_at: "2023-10-28T08:00:00Z",
+            resume_url: "https://linkedin.com/in/fadhil-profile",
+            cover_letter: "Saya sangat antusias mendaftar posisi ini...",
+          },
+          {
+            id: 2,
+            company_name: "Gojek",
+            company_logo: "/images/Gojek.png", // Logo asli
+            title: "Backend Engineer Intern",
+            work_location: "Jakarta (On-site)",
+            status: "interview",
+            applied_at: "2023-10-25T10:00:00Z",
+            resume_url: "https://github.com/fadhil-dev",
+            cover_letter: "Saya menguasai Golang dan PostgreSQL...",
+          },
+          {
+            id: 3,
+            company_name: "Traveloka",
+            company_logo: "/images/Traveloka.png", // Logo asli
+            title: "Data Analyst Intern",
+            work_location: "Remote",
+            status: "rejected",
+            applied_at: "2023-10-15T14:30:00Z",
+            resume_url: "https://drive.google.com/resume-fadhil",
+            cover_letter: "Saya memiliki sertifikat Google Data Analytics...",
+          },
+        ];
+
+        const processedData = mockData.map((app) => ({
+          ...app,
+          slug: slugify(app.title),
+          logo_initial: app.company_name.charAt(0),
+        }));
+
+        setApplications(processedData);
+      } catch (err) {
+        console.error("Error loading applications:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMyApplications();
+  }, []);
+
+  // --- FILTERING LOGIC ---
+  const filteredApps = useMemo(() => {
+    return applications.filter((app) => {
+      const matchesTab = activeTab === "all" || app.status === activeTab;
+      const matchesSearch =
+        app.company_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        app.title.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesTab && matchesSearch;
+    });
+  }, [applications, activeTab, searchQuery]);
 
   const getStatusBadge = (status) => {
     switch (status) {
       case "accepted":
         return {
-          style:
-            "bg-green-50 text-green-700 border-green-100 dark:bg-green-900/20 dark:text-green-400 dark:border-green-900/30",
-          icon: <CheckCircle2 className="w-3 h-3" />,
+          style: "bg-emerald-50 text-emerald-600 border-emerald-100",
           label: "Diterima",
+          icon: <CheckCircle2 className="w-3.5 h-3.5" />,
         };
       case "rejected":
         return {
-          style:
-            "bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700",
-          icon: <XCircle className="w-3 h-3" />,
+          style: "bg-gray-100 text-gray-600 border-gray-200",
           label: "Ditolak",
+          icon: <XCircle className="w-3.5 h-3.5" />,
         };
       case "interview":
         return {
-          style:
-            "bg-blue-50 text-blue-700 border-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-900/30",
-          icon: <Briefcase className="w-3 h-3" />,
-          label: "Interview",
+          style: "bg-blue-50 text-blue-600 border-blue-100",
+          label: "Wawancara",
+          icon: <Briefcase className="w-3.5 h-3.5" />,
         };
       default:
         return {
-          style:
-            "bg-orange-50 text-orange-700 border-orange-100 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-900/30",
-          icon: <Clock className="w-3 h-3" />,
-          label: "Review",
+          style: "bg-orange-50 text-orange-600 border-orange-100",
+          label: "Ditinjau",
+          icon: <Clock className="w-3.5 h-3.5" />,
         };
     }
   };
@@ -128,132 +157,158 @@ export default function MyApplicationsPage() {
     });
   };
 
-  const handleSaveChanges = () => {
-    setApplications((prev) =>
-      prev.map((app) =>
-        app.id === selectedApp.id ? { ...app, ...editFormData } : app
-      )
-    );
-    setSelectedApp((prev) => ({ ...prev, ...editFormData }));
-    setIsEditMode(false);
-  };
-
   return (
-    <div className="min-h-screen bg-[#FDFDFD] dark:bg-[#09090B] text-slate-900 dark:text-slate-100 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-8">
-        {/* --- HEADER --- */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-6 gap-4">
-          <div>
-            <h1 className="text-xl md:text-2xl font-semibold tracking-tight">
-              Pengajuan Saya
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Pantau progres dan status pengajuan magang yang telah Anda
-              kirimkan.
-            </p>
-          </div>
-
-          <div className="relative w-full md:w-80 group">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-[#F04E30] transition-colors" />
-            <input
-              type="text"
-              placeholder="Cari perusahaan atau posisi..."
-              className="w-full pl-10 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-[#F04E30]/20 focus:border-[#F04E30] outline-none transition-all shadow-sm"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-        </div>
-
-        {/* --- FILTER TABS --- */}
-        <div className="flex overflow-x-auto gap-2 pb-1 scrollbar-hide">
-          {["all", "pending", "interview", "rejected"].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`
-                px-5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap transition-all
-                ${
-                  activeTab === tab
-                    ? "bg-gradient-to-r from-[#F04E30] to-[#F9A01B] text-white shadow-md shadow-orange-500/10"
-                    : "bg-white dark:bg-slate-900 text-slate-500 border border-slate-100 dark:border-slate-800 hover:border-orange-200 dark:hover:border-orange-900"
-                }
-              `}
-            >
-              {tab === "all" ? "Semua Pengajuan" : getStatusBadge(tab).label}
-            </button>
-          ))}
-        </div>
-
-        {/* --- APPLICATION GRID --- */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredApps.length > 0 ? (
-            filteredApps.map((app) => {
-              const statusData = getStatusBadge(app.status);
-              return (
-                <div
-                  key={app.id}
-                  onClick={() => handleViewDetail(app)}
-                  className="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-6 hover:border-[#F9A01B] dark:hover:border-[#F9A01B] transition-all cursor-pointer shadow-sm flex flex-col h-full"
-                >
-                  <div className="flex justify-between items-start mb-6">
-                    {/* <Avatar className="h-12 w-12 rounded-xl bg-gradient-to-br from-[#F04E30] to-[#F9A01B] text-white font-bold text-lg">
-                      <AvatarFallback>{app.logo_initial}</AvatarFallback>
-                    </Avatar> */}
-                    <Badge
-                      variant="outline"
-                      className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase border flex items-center gap-1.5 ${statusData.style}`}
-                    >
-                      {statusData.icon}
-                      {statusData.label}
-                    </Badge>
-                  </div>
-
-                  <div className="flex-1 space-y-2">
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-white group-hover:text-[#F04E30] transition-colors line-clamp-1">
-                      {app.internship_title}
-                    </h3>
-                    <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-                      <Building2 className="w-4 h-4" />
-                      {app.company_name}
-                    </div>
-                  </div>
-
-                  <div className="mt-8 pt-5 border-t border-slate-50 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                    <div className="flex gap-4">
-                      <span className="flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5" /> {app.location}
-                      </span>
-                    </div>
-                    <span className="flex items-center gap-1.5 font-medium">
-                      <Calendar className="w-3.5 h-3.5" /> {app.applied_at}
-                    </span>
-                  </div>
-                </div>
-              );
-            })
-          ) : (
-            <div className="col-span-full py-20 text-center bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-200 dark:border-slate-800">
-              <Filter className="w-10 h-10 text-slate-300 mx-auto mb-4" />
-              <h3 className="text-slate-900 dark:text-white font-semibold">
-                Tidak Ada Pengajuan
-              </h3>
-              <p className="text-slate-500 text-sm mt-1">
-                Coba ubah filter atau kata kunci pencarian Anda.
+    <div className="min-h-screen bg-[#F8F9FA] dark:bg-slate-950 pb-20 transition-colors">
+      {/* --- STICKY HEADER --- */}
+      <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
+        <div className="max-w-6xl mx-auto px-4 md:px-8 pt-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                Lamaran Saya
+              </h1>
+              <p className="text-sm text-slate-500 mt-1 font-medium">
+                Pantau status lamaran magang Anda secara real-time.
               </p>
             </div>
-          )}
+            <div className="relative w-full md:w-80 group">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-[#F04E30]" />
+              <input
+                type="text"
+                placeholder="Cari posisi atau perusahaan..."
+                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-[#F04E30]/20 focus:border-[#F04E30] outline-none transition-all"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-8 overflow-x-auto scrollbar-hide border-b border-slate-100 dark:border-slate-800">
+            {["all", "pending", "interview", "rejected"].map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={cn(
+                  "pb-4 text-sm font-semibold transition-all whitespace-nowrap relative",
+                  activeTab === tab
+                    ? "text-[#F04E30]"
+                    : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                )}
+              >
+                {tab === "all"
+                  ? "Semua"
+                  : tab.charAt(0).toUpperCase() + tab.slice(1)}
+                {activeTab === tab && (
+                  <div className="absolute bottom-0 left-0 w-full h-0.5 bg-[#F04E30] rounded-full" />
+                )}
+              </button>
+            ))}
+          </div>
         </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 md:px-8 mt-8">
+        {loading ? (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="h-32 bg-white animate-pulse rounded-xl border border-slate-200 dark:border-slate-800"
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {filteredApps.length > 0 ? (
+              filteredApps.map((app) => {
+                const statusData = getStatusBadge(app.status);
+                return (
+                  <div
+                    key={app.id}
+                    onClick={() => handleViewDetail(app)}
+                    className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 hover:shadow-md transition-all cursor-pointer group flex gap-5 items-start relative overflow-hidden"
+                  >
+                    <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-[#F04E30] to-[#F9A01B]" />
+
+                    {/* --- LOGO ASLI --- */}
+                    <div className="h-14 w-14 shrink-0 rounded-lg border border-slate-100 dark:border-slate-800 flex items-center justify-center bg-white overflow-hidden shadow-sm p-1">
+                      <Avatar className="h-full w-full rounded-md">
+                        <AvatarImage
+                          src={app.company_logo}
+                          alt={app.company_name}
+                          className="object-contain"
+                        />
+                        <AvatarFallback className="bg-slate-100 text-[#F04E30] font-bold text-xl">
+                          {app.logo_initial}
+                        </AvatarFallback>
+                      </Avatar>
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex justify-between items-start mb-1">
+                        <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-[#F04E30] transition-colors truncate">
+                          {app.title}
+                        </h3>
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "font-medium px-2 py-0.5 rounded text-[11px] flex items-center gap-1",
+                            statusData.style
+                          )}
+                        >
+                          {statusData.icon}
+                          {statusData.label}
+                        </Badge>
+                      </div>
+
+                      <p className="text-sm font-semibold text-[#F04E30] mb-3">
+                        {app.company_name}
+                      </p>
+
+                      <div className="flex flex-wrap gap-x-4 gap-y-2">
+                        <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                          <MapPin className="w-3.5 h-3.5" />
+                          {app.work_location}
+                        </div>
+                        <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                          <Calendar className="w-3.5 h-3.5" />
+                          Diajukan{" "}
+                          {new Date(app.applied_at).toLocaleDateString(
+                            "id-ID",
+                            { day: "numeric", month: "short" }
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="self-center">
+                      <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-[#F04E30] transition-colors" />
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="col-span-full py-24 text-center bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+                <Filter className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                <h3 className="text-slate-900 dark:text-white font-bold text-lg">
+                  Tidak ada lamaran
+                </h3>
+                <p className="text-slate-500 text-sm mt-1">
+                  Coba sesuaikan kata kunci atau tab filter Anda.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* --- DETAIL MODAL --- */}
       {selectedApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-300">
-          <div className="bg-white dark:bg-[#0B0F1A] rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200 dark:border-slate-800 animate-in zoom-in-95">
-            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
-              <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="sticky top-0 bg-white dark:bg-slate-900 px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center z-10">
+              <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
                 Detail Pengajuan
-              </h2>
+              </span>
               <Button
                 variant="ghost"
                 size="icon"
@@ -264,41 +319,53 @@ export default function MyApplicationsPage() {
               </Button>
             </div>
 
-            <div className="p-8 space-y-8">
-              <div className="flex gap-5 items-center">
-                <Avatar className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[#F04E30] to-[#F9A01B] text-white font-bold text-2xl shadow-lg">
-                  <AvatarFallback>{selectedApp.logo_initial}</AvatarFallback>
-                </Avatar>
-                <div>
-                  <h3 className="text-lg font-bold dark:text-white">
-                    {selectedApp.internship_title}
-                  </h3>
-                  <p className="text-sm text-slate-500 font-medium">
+            <div className="p-6 md:p-8">
+              <div className="flex flex-col md:flex-row gap-6 items-start md:items-center border-b border-slate-100 dark:border-slate-800 pb-8 mb-8">
+                {/* --- LOGO ASLI DI MODAL --- */}
+                <div className="h-20 w-20 rounded-xl border border-slate-100 dark:border-slate-800 bg-white p-2 shadow-sm flex items-center justify-center overflow-hidden">
+                  <img
+                    src={selectedApp.company_logo}
+                    alt={selectedApp.company_name}
+                    className="max-h-full max-w-full object-contain"
+                    onError={(e) =>
+                      (e.currentTarget.src = `https://ui-avatars.com/api/?name=${selectedApp.company_name}&background=F04E30&color=fff`)
+                    }
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <h2 className="text-2xl font-bold text-slate-900 dark:text-white leading-tight">
+                    {selectedApp.title}
+                  </h2>
+                  <p className="text-lg font-semibold text-[#F04E30]">
                     {selectedApp.company_name}
                   </p>
-                  <div className="mt-2">
+                  <div className="flex gap-3 pt-2">
                     <Badge
-                      variant="outline"
-                      className={`px-2 py-0.5 rounded-lg text-[10px] uppercase font-bold ${
+                      className={cn(
+                        "border-none px-3 py-1",
                         getStatusBadge(selectedApp.status).style
-                      }`}
+                      )}
                     >
                       {getStatusBadge(selectedApp.status).label}
                     </Badge>
+                    <span className="text-sm text-slate-400 flex items-center gap-1 font-medium">
+                      <MapPin className="w-4 h-4" /> {selectedApp.work_location}
+                    </span>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-6">
-                <div className="space-y-3">
-                  <label className="text-xs font-bold text-slate-900 dark:text-slate-200 flex items-center gap-2">
-                    <LinkIcon className="w-4 h-4 text-[#F9A01B]" /> Link Resume
-                    / Portfolio
+              <div className="grid gap-8">
+                <section>
+                  <label className="text-sm font-bold text-slate-900 dark:text-slate-200 mb-3 block flex items-center gap-2">
+                    <LinkIcon className="w-4 h-4 text-[#F04E30]" /> Tautan CV &
+                    Portofolio
                   </label>
                   {isEditMode ? (
                     <input
                       type="text"
-                      className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500/20"
+                      className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-[#F04E30]/20 outline-none"
                       value={editFormData.resume_url}
                       onChange={(e) =>
                         setEditFormData({
@@ -311,24 +378,25 @@ export default function MyApplicationsPage() {
                     <a
                       href={selectedApp.resume_url}
                       target="_blank"
-                      className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 text-sm hover:text-[#F04E30] transition-colors group"
+                      className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl group hover:border-[#F04E30] transition-all"
                     >
-                      <span className="font-medium truncate mr-4">
+                      <span className="text-sm font-medium text-slate-700 dark:text-slate-300 truncate mr-4">
                         {selectedApp.resume_url}
                       </span>
                       <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-[#F04E30]" />
                     </a>
                   )}
-                </div>
+                </section>
 
-                <div className="space-y-3">
-                  <label className="text-xs font-bold text-slate-900 dark:text-slate-200 flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-[#F9A01B]" /> Cover Letter
+                <section>
+                  <label className="text-sm font-bold text-slate-900 dark:text-slate-200 mb-3 block flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-[#F04E30]" /> Pesan untuk
+                    Perekrut
                   </label>
                   {isEditMode ? (
                     <textarea
-                      rows={4}
-                      className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-sm outline-none focus:ring-2 focus:ring-orange-500/20 resize-none"
+                      rows={5}
+                      className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-[#F04E30]/20 outline-none resize-none"
                       value={editFormData.cover_letter}
                       onChange={(e) =>
                         setEditFormData({
@@ -338,51 +406,56 @@ export default function MyApplicationsPage() {
                       }
                     />
                   ) : (
-                    <div className="p-4 bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                      {selectedApp.cover_letter}
+                    <div className="p-5 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-sm text-slate-600 dark:text-slate-400 leading-relaxed italic">
+                      "{selectedApp.cover_letter}"
                     </div>
                   )}
-                </div>
+                </section>
               </div>
             </div>
 
-            <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
+            <div className="sticky bottom-0 bg-white dark:bg-slate-900 px-8 py-5 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4">
               <Button
                 variant="ghost"
-                size="sm"
-                className="text-xs text-slate-500 hover:text-red-600 font-bold"
+                className="text-sm text-red-500 hover:text-red-600 hover:bg-red-50 font-bold"
               >
-                <Trash2 className="w-4 h-4 mr-2" /> Tarik Pengajuan
+                <Trash2 className="w-4 h-4 mr-2" /> Batalkan Lamaran
               </Button>
-
-              <div className="flex gap-3">
+              <div className="flex gap-3 w-full sm:w-auto">
                 {selectedApp.status === "pending" &&
                   (isEditMode ? (
                     <>
                       <Button
-                        variant="ghost"
-                        size="sm"
+                        variant="outline"
                         onClick={() => setIsEditMode(false)}
-                        className="text-xs font-bold"
+                        className="flex-1 sm:flex-none"
                       >
                         Batal
                       </Button>
                       <Button
-                        size="sm"
-                        onClick={handleSaveChanges}
-                        className="bg-gradient-to-r from-[#F04E30] to-[#F9A01B] text-white text-xs font-bold rounded-xl border-none"
+                        onClick={() => {
+                          setApplications((apps) =>
+                            apps.map((a) =>
+                              a.id === selectedApp.id
+                                ? { ...a, ...editFormData }
+                                : a
+                            )
+                          );
+                          setSelectedApp({ ...selectedApp, ...editFormData });
+                          setIsEditMode(false);
+                        }}
+                        className="bg-gradient-to-r from-[#F04E30] to-[#F9A01B] hover:opacity-90 text-white flex-1 sm:flex-none px-8 font-bold border-none"
                       >
                         Simpan
                       </Button>
                     </>
                   ) : (
                     <Button
-                      size="sm"
                       onClick={() => setIsEditMode(true)}
                       variant="outline"
-                      className="border-orange-200 text-[#F04E30] text-xs font-bold rounded-xl"
+                      className="border-[#F04E30] text-[#F04E30] hover:bg-orange-50 flex-1 sm:flex-none px-8 font-bold"
                     >
-                      <Edit3 className="w-4 h-4 mr-2" /> Edit
+                      <Edit3 className="w-4 h-4 mr-2" /> Edit Lamaran
                     </Button>
                   ))}
               </div>

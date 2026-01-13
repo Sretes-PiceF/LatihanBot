@@ -73,7 +73,7 @@ const slugify = (text) => {
 };
 
 export default function CompanyDetailPage({ params }) {
-  const { slug, id } = use(params);
+  const { locale, slug, id } = use(params);
 
   const router = useRouter();
   const [company, setCompany] = useState(null);

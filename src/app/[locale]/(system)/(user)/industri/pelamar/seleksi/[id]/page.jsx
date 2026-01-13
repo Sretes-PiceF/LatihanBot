@@ -34,6 +34,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useDateFormatter } from "@/utils/formatDate";
+import { useLang } from "@/components/LanguageProvider";
 
 const STATUS_OPTIONS = [
   { label: "Baru", value: "Baru", color: "bg-blue-500" },
@@ -49,6 +50,7 @@ export default function HalamanSeleksiPelamar({ params: paramsPromise }) {
   const id = params.id;
   const router = useRouter();
   const { formatDate } = useDateFormatter();
+  const { locale } = useLang();
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);

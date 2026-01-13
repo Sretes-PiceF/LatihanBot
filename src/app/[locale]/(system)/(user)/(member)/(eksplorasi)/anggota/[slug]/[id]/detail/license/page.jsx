@@ -26,7 +26,7 @@ import { Input } from "@/components/ui/input";
 
 export default function LicenseDetailPage({ params: paramsPromise }) {
   const params = use(paramsPromise);
-  const { slug, id } = params;
+  const { locale, slug, id } = params;
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);

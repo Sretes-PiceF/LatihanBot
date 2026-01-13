@@ -73,6 +73,7 @@ import {
 
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
+import { ROUTE } from "@/lib/i18n-routes";
 
 // Helper untuk slug
 const generateSlug = (text) => {
@@ -713,14 +714,28 @@ export function AppSidebar({
                       tooltip={item.title}
                       className={menuButtonClass}
                     >
-                      <Link href={item.url}>
-                        {item.icon && (
-                          <item.icon className="size-5 shrink-0 dark:text-white" />
-                        )}
-                        <span className="group-data-[collapsible=icon]:hidden dark:text-white">
-                          {item.title}
-                        </span>
-                      </Link>
+                      {(() => {
+                        // 1. Hapus slash di awal (misal: "/anggota" -> "anggota")
+                        const routeKey = item.url.startsWith("/")
+                          ? item.url.slice(1)
+                          : item.url;
+
+                        // 2. Cek apakah key tersebut ada di file ROUTE
+                        const translatedPath = ROUTE[routeKey]
+                          ? ROUTE[routeKey][locale]
+                          : routeKey; // Jika tidak ada, pakai path asli tanpa modifikasi
+
+                        return (
+                          <Link href={`/${locale}/${translatedPath}`}>
+                            {item.icon && (
+                              <item.icon className="size-5 shrink-0 dark:text-white" />
+                            )}
+                            <span className="group-data-[collapsible=icon]:hidden dark:text-white">
+                              {item.title}
+                            </span>
+                          </Link>
+                        );
+                      })()}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}

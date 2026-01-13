@@ -65,7 +65,7 @@ const slugify = (text) => {
 
 export default function ProfileDetailPage({ params: paramsPromise }) {
   const params = use(paramsPromise);
-  const { slug, id } = params;
+  const { locale, slug, id } = params;
   const { formatDate } = useDateFormatter();
   const resumeRef = useRef(null);
 

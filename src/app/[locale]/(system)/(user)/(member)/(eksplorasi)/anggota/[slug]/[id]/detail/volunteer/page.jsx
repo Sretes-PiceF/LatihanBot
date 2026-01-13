@@ -24,7 +24,7 @@ import {
 
 export default function VolunteeringDetailPage({ params: paramsPromise }) {
   const params = use(paramsPromise);
-  const { slug, id } = params;
+  const { locale, slug, id } = params;
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
