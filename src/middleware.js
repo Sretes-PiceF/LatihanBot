@@ -43,42 +43,7 @@ export function middleware(request) {
   if (segments.length === 0) return NextResponse.next();
 
   const currentSegment = segments[0];
-
-  // 5. 🔁 Redirect ke URL yang benar bahasanya (Canonical Redirect)
-  // Contoh: user buka /en/anggota -> redirect ke /en/members
-  for (const [key, langs] of Object.entries(ROUTE)) {
-    const correctSegment = langs[locale];
-    const otherSegments = Object.values(langs);
-
-    if (
-      otherSegments.includes(currentSegment) &&
-      currentSegment !== correctSegment
-    ) {
-      segments[0] = correctSegment;
-
-      const correctedPath = `/${locale}/${segments.join("/")}`;
-      const url = request.nextUrl.clone();
-      url.pathname = correctedPath;
-
-      return NextResponse.redirect(url);
-    }
-  }
-
-  // 6. 🔄 Rewrite ke folder asli (Internal Routing)
-  // Contoh: /id/lowongan -> rewrite ke /id/jobs agar Next.js bisa baca folder [locale]/jobs
-  for (const [key, langs] of Object.entries(ROUTE)) {
-    if (langs[locale] === currentSegment) {
-      const url = request.nextUrl.clone();
-      // Gabungkan segment sisanya (params dll)
-      const remainingSegments = segments.slice(1).join("/");
-      url.pathname = `/${locale}/${key}${
-        remainingSegments ? `/${remainingSegments}` : ""
-      }`;
-      return NextResponse.rewrite(url);
-    }
-  }
-
-  return NextResponse.next();
+ return NextResponse.next();
 }
 
 export const config = {
