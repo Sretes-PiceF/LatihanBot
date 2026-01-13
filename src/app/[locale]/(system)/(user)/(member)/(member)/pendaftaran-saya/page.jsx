@@ -407,7 +407,7 @@ export default function MyApplicationsPage() {
                     />
                   ) : (
                     <div className="p-5 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-sm text-slate-600 dark:text-slate-400 leading-relaxed italic">
-                      "{selectedApp.cover_letter}"
+                      {selectedApp.cover_letter}
                     </div>
                   )}
                 </section>
