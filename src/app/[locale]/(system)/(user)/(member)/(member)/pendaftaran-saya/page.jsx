@@ -165,10 +165,10 @@ export default function MyApplicationsPage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
             <div>
               <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-                Lamaran Saya
+                Pengajuan Saya
               </h1>
               <p className="text-sm text-slate-500 mt-1 font-medium">
-                Pantau status lamaran magang Anda secara real-time.
+                Pantau status Pengajuan magang Anda secara real-time.
               </p>
             </div>
             <div className="relative w-full md:w-80 group">
@@ -287,7 +287,7 @@ export default function MyApplicationsPage() {
               <div className="col-span-full py-24 text-center bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
                 <Filter className="w-12 h-12 text-slate-300 mx-auto mb-4" />
                 <h3 className="text-slate-900 dark:text-white font-bold text-lg">
-                  Tidak ada lamaran
+                  Tidak ada Pengajuan
                 </h3>
                 <p className="text-slate-500 text-sm mt-1">
                   Coba sesuaikan kata kunci atau tab filter Anda.
@@ -416,7 +416,7 @@ export default function MyApplicationsPage() {
                 variant="ghost"
                 className="text-sm text-red-500 hover:text-red-600 hover:bg-red-50 font-bold"
               >
-                <Trash2 className="w-4 h-4 mr-2" /> Batalkan Lamaran
+                <Trash2 className="w-4 h-4 mr-2" /> Batalkan Pengajuan
               </Button>
               <div className="flex gap-3 w-full sm:w-auto">
                 {selectedApp.status === "pending" &&
@@ -452,7 +452,7 @@ export default function MyApplicationsPage() {
                       variant="outline"
                       className="border-[#F04E30] text-[#F04E30] hover:bg-orange-50 flex-1 sm:flex-none px-8 font-bold"
                     >
-                      <Edit3 className="w-4 h-4 mr-2" /> Edit Lamaran
+                      <Edit3 className="w-4 h-4 mr-2" /> Edit Pengajuan
                     </Button>
                   ))}
               </div>
