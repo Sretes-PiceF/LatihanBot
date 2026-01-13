@@ -238,9 +238,6 @@ export default function MyApplicationsPage() {
                           alt={app.company_name}
                           className="object-contain"
                         />
-                        <AvatarFallback className="bg-slate-100 text-[#F04E30] font-bold text-xl">
-                          {app.logo_initial}
-                        </AvatarFallback>
                       </Avatar>
                     </div>
 
