@@ -57,14 +57,24 @@ export default function ClientGate({ children }) {
 
   const pathname = usePathname();
   const router = useRouter();
+  const { locale } = useLang();
 
-  const isHomePage = pathname === "/";
-  const isAuthPage =
-    pathname === "/signin" ||
-    pathname === "/signup" ||
-    pathname === "/verification" ||
-    pathname === "/tambah-organisasi" ||
-    pathname === "/forgot-password";
+  // --- PERBAIKAN DETEKSI PATHNAME DENGAN LOCALE ---
+  const isHomePage =
+    pathname === "/" || pathname === `/${locale}` || pathname === `/${locale}/`;
+
+  const authPaths = [
+    "/signin",
+    "/signup",
+    "/verification",
+    "/tambah-organisasi",
+    "/forgot-password",
+  ];
+
+  const isAuthPage = authPaths.some(
+    (path) => pathname === path || pathname === `/${locale}${path}`
+  );
+  // ------------------------------------------------
 
   // 1. Cek Login (LocalStorage)
   const checkLogin = () => {
@@ -72,8 +82,6 @@ export default function ClientGate({ children }) {
     setIsLoggedIn(!!userData);
     setUser(userData);
   };
-
-  const { locale } = useLang();
 
   // 2. Fetch Data Lengkap (API)
   const fetchUserProfile = async (userId) => {
@@ -91,7 +99,7 @@ export default function ClientGate({ children }) {
   const handleLogout = () => {
     auth.logout();
     setProfileData(null);
-    router.push("/signin");
+    router.push(`/${locale}/signin`);
   };
 
   // --- PERBAIKAN TOGGLE TEMA DENGAN LOCAL STORAGE ---
@@ -125,9 +133,9 @@ export default function ClientGate({ children }) {
     if (orgs.length > 0) {
       setActiveOrg(orgs[0]);
       setIsOrgMode(true);
-      router.push("/org/dashboard");
+      router.push(`/${locale}/org/dashboard`);
     } else {
-      router.push("/pendaftaran-organisasi");
+      router.push(`/${locale}/pendaftaran-organisasi`);
     }
   };
 
@@ -195,7 +203,6 @@ export default function ClientGate({ children }) {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Avatar className="cursor-pointer border-2 border-transparent hover:border-orange-500 transition-all overflow-hidden">
-                  {/* Avatar mengambil data dari displayUser (API data diprioritaskan) */}
                   <AvatarImage
                     src={displayUser?.avatar}
                     className="object-cover"
@@ -215,7 +222,7 @@ export default function ClientGate({ children }) {
                   <DropdownMenuItem
                     onClick={() => {
                       setIsOrgMode(false);
-                      router.push("/profil");
+                      router.push(`/${locale}/profil`);
                     }}
                   >
                     <UserIcon className="mr-2 h-4 w-4" />
