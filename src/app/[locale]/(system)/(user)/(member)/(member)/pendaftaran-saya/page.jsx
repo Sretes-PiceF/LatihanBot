@@ -59,7 +59,7 @@ export default function MyApplicationsPage() {
           {
             id: 1,
             company_name: "Tokopedia",
-            company_logo: "/images/Tokopedia.png", // Logo asli
+            company_logo: "/images/tokopedia.png", // Logo asli
             title: "UI/UX Designer Intern",
             work_location: "Jakarta (Hybrid)",
             status: "pending",
@@ -70,7 +70,7 @@ export default function MyApplicationsPage() {
           {
             id: 2,
             company_name: "Gojek",
-            company_logo: "/images/Gojek.png", // Logo asli
+            company_logo: "/images/gojek.png", // Logo asli
             title: "Backend Engineer Intern",
             work_location: "Jakarta (On-site)",
             status: "interview",
@@ -81,7 +81,7 @@ export default function MyApplicationsPage() {
           {
             id: 3,
             company_name: "Traveloka",
-            company_logo: "/images/Traveloka.png", // Logo asli
+            company_logo: "/images/traveloka.png", // Logo asli
             title: "Data Analyst Intern",
             work_location: "Remote",
             status: "rejected",
