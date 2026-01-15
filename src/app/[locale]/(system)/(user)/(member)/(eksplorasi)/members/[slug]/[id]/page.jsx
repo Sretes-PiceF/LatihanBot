@@ -1348,11 +1348,21 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
               {/* Blog Section */}
               {userBlogs.length > 0 && (
                 <section className="mb-10">
-                  <div className="flex items-center gap-2 mb-6">
-                    <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
-                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
-                      My Blogs
-                    </h2>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-2">
+                      <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
+                      <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
+                        My Blogs
+                      </h2>
+                    </div>
+
+                    {/* Tautan Lihat Semua */}
+                    <Link
+                      href={`/${locale}/members/${slug}/${id}/blogs`}
+                      className="text-xs font-bold text-orange-600 hover:underline transition-all"
+                    >
+                      Lihat semua
+                    </Link>
                   </div>
                   <div className="space-y-6">
                     {userBlogs.map((blog) => (

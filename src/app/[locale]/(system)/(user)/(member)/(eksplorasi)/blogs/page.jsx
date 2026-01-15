@@ -325,7 +325,7 @@ export default function BlogListPage() {
           >
             {posts.map((post) => (
               <Link
-                href={`/blogs/${slugify(post.title)}`}
+                href={`/blog/${slugify(post.title)}`}
                 key={post.id}
                 className="group block"
               >
