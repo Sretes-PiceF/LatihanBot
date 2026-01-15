@@ -99,10 +99,10 @@ export default function FavoritesPage() {
     if (targetType === "internship") return "vacancies";
     if (targetType === "organization" && status === "industry")
       return "internship-places";
-    if (targetType === "organization" && status === "pendidikan")
-      return "pendidikan";
+    if (targetType === "organization" && status === "education-institutions")
+      return "education-institutions";
     if (targetType === "user") return "members";
-    if (targetType === "blog") return "blog";
+    if (targetType === "blog") return "blogs";
     return null;
   };
 
@@ -115,10 +115,12 @@ export default function FavoritesPage() {
       if (tab === "vacancies") return targetType === "internship";
       if (tab === "internship-places")
         return targetType === "organization" && status === "industry";
-      if (tab === "pendidikan")
-        return targetType === "organization" && status === "pendidikan";
+      if (tab === "education-institutions")
+        return (
+          targetType === "organization" && status === "education-institutions"
+        );
       if (tab === "members") return targetType === "user";
-      if (tab === "blog") return targetType === "blog";
+      if (tab === "blogs") return targetType === "blogs";
       return false;
     });
   };
@@ -150,7 +152,7 @@ export default function FavoritesPage() {
               <TabsList className="bg-slate-100 p-1 h-auto flex-wrap justify-start gap-1">
                 {[
                   { id: "semua", label: "Semua", icon: Layers },
-                  { id: "vacancies", label: "Lowongan", icon: Briefcase },
+                  { id: "vacancies", label: "vacancies", icon: Briefcase },
                   {
                     id: "internship-places",
                     label: "Tempat Magang",
@@ -161,7 +163,7 @@ export default function FavoritesPage() {
                     label: "Pendidikan",
                     icon: GraduationCap,
                   },
-                  { id: "members", label: "Anggota", icon: Users },
+                  { id: "members", label: "members", icon: Users },
                   { id: "blogs", label: "Blog", icon: FileText },
                 ].map((tab) => (
                   <TabsTrigger
@@ -230,7 +232,7 @@ export default function FavoritesPage() {
                       viewMode === "grid"
                         ? tabId === "semua"
                           ? "grid-cols-1 md:grid-cols-2" // -> Semua jadi 2 kolom (md+)
-                          : tabId === "blog"
+                          : tabId === "blogs"
                           ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                           : "grid-cols-1 md:grid-cols-2"
                         : "grid-cols-1"
@@ -282,7 +284,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
         return `/internship-places/${slug}/${id}`;
       case "members":
         return `/members/${slug}/${id}`;
-      case "blog":
+      case "blogs":
         return `/blogs/${slug}/${id}`;
       default:
         return "#";
@@ -329,7 +331,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
             color: "text-orange-600",
             bg: "bg-orange-50",
           };
-        case "pendidikan":
+        case "education-institutions":
           return {
             label: "Sekolah/Kampus",
             icon: GraduationCap,
@@ -343,7 +345,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
             color: "text-green-600",
             bg: "bg-green-50",
           };
-        case "blog":
+        case "blogs":
           return {
             label: "Blog",
             icon: FileText,
@@ -1112,7 +1114,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
   }
 
   // RENDER BLOG
-  if (type === "blog") {
+  if (type === "blogs") {
     return (
       <Link href={getDetailUrl()} key={item.id} className="group block h-full">
         <Card
