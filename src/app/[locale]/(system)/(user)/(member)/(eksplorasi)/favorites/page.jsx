@@ -150,7 +150,7 @@ export default function FavoritesPage() {
               <TabsList className="bg-slate-100 p-1 h-auto flex-wrap justify-start gap-1">
                 {[
                   { id: "semua", label: "Semua", icon: Layers },
-                  { id: "vacancies", label: "vacancies", icon: Briefcase },
+                  { id: "vacancies", label: "Lowongan", icon: Briefcase },
                   {
                     id: "internship-places",
                     label: "Tempat Magang",
@@ -161,7 +161,7 @@ export default function FavoritesPage() {
                     label: "Pendidikan",
                     icon: GraduationCap,
                   },
-                  { id: "members", label: "members", icon: Users },
+                  { id: "members", label: "Anggota", icon: Users },
                   { id: "blogs", label: "Blog", icon: FileText },
                 ].map((tab) => (
                   <TabsTrigger
