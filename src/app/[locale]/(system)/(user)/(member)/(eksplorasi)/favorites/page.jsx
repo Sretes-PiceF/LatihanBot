@@ -96,12 +96,12 @@ export default function FavoritesPage() {
     if (!f.data) return null;
     const targetType = f.targetType?.toLowerCase();
     const status = f.data?.status?.toLowerCase();
-    if (targetType === "internship") return "lowongan";
+    if (targetType === "internship") return "vacancies";
     if (targetType === "organization" && status === "industry")
-      return "tempat-magang";
+      return "internship-places";
     if (targetType === "organization" && status === "pendidikan")
       return "pendidikan";
-    if (targetType === "user") return "anggota";
+    if (targetType === "user") return "members";
     if (targetType === "blog") return "blog";
     return null;
   };
@@ -112,12 +112,12 @@ export default function FavoritesPage() {
       if (!f.data) return false;
       const targetType = f.targetType?.toLowerCase();
       const status = f.data?.status?.toLowerCase();
-      if (tab === "lowongan") return targetType === "internship";
-      if (tab === "tempat-magang")
+      if (tab === "vacancies") return targetType === "internship";
+      if (tab === "internship-places")
         return targetType === "organization" && status === "industry";
       if (tab === "pendidikan")
         return targetType === "organization" && status === "pendidikan";
-      if (tab === "anggota") return targetType === "user";
+      if (tab === "members") return targetType === "user";
       if (tab === "blog") return targetType === "blog";
       return false;
     });
@@ -150,19 +150,19 @@ export default function FavoritesPage() {
               <TabsList className="bg-slate-100 p-1 h-auto flex-wrap justify-start gap-1">
                 {[
                   { id: "semua", label: "Semua", icon: Layers },
-                  { id: "lowongan", label: "Lowongan", icon: Briefcase },
+                  { id: "vacancies", label: "vacancies", icon: Briefcase },
                   {
-                    id: "tempat-magang",
+                    id: "internship-places",
                     label: "Tempat Magang",
                     icon: Building2,
                   },
                   {
-                    id: "pendidikan",
+                    id: "education-institutions",
                     label: "Pendidikan",
                     icon: GraduationCap,
                   },
-                  { id: "anggota", label: "Anggota", icon: Users },
-                  { id: "blog", label: "Blog", icon: FileText },
+                  { id: "members", label: "members", icon: Users },
+                  { id: "blogs", label: "Blog", icon: FileText },
                 ].map((tab) => (
                   <TabsTrigger
                     key={tab.id}
@@ -207,11 +207,11 @@ export default function FavoritesPage() {
 
             {[
               "semua",
-              "lowongan",
-              "tempat-magang",
-              "pendidikan",
-              "anggota",
-              "blog",
+              "vacancies",
+              "internship-places",
+              "education-institutions",
+              "members",
+              "blogs",
             ].map((tabId) => (
               <TabsContent key={tabId} value={tabId} className="mt-8">
                 {loading ? (
@@ -241,7 +241,7 @@ export default function FavoritesPage() {
                         tabId === "semua" ? getItemType(fav) : tabId;
                       // Jika berada di tab "semua" dan item adalah blog, paksa tampil seperti mode 'list'
                       const effectiveViewMode =
-                        tabId === "semua" && detectedType === "blog"
+                        tabId === "semua" && detectedType === "blogs"
                           ? "list"
                           : viewMode;
                       return (
@@ -275,15 +275,15 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
     const id = item.id;
     const slug = item.slug || slugify(item.title || item.name || "detail");
     switch (type) {
-      case "lowongan":
-        return `/lowongan/${slug}/${id}`;
-      case "tempat-magang":
-      case "pendidikan":
-        return `/tempat-magang/${slug}/${id}`;
-      case "anggota":
-        return `/anggota/${slug}/${id}`;
+      case "vacancies":
+        return `/vacancies/${slug}/${id}`;
+      case "internship-places":
+      case "education-institutions":
+        return `/internship-places/${slug}/${id}`;
+      case "members":
+        return `/members/${slug}/${id}`;
       case "blog":
-        return `/blog/${slug}/${id}`;
+        return `/blogs/${slug}/${id}`;
       default:
         return "#";
     }
@@ -315,14 +315,14 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
   if (isUnified) {
     const getTabConfig = () => {
       switch (type) {
-        case "lowongan":
+        case "vacancies":
           return {
-            label: "Lowongan",
+            label: "vacancies",
             icon: Briefcase,
             color: "text-blue-600",
             bg: "bg-blue-50",
           };
-        case "tempat-magang":
+        case "internship-places":
           return {
             label: "Instansi",
             icon: Building2,
@@ -336,9 +336,9 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
             color: "text-purple-600",
             bg: "bg-purple-50",
           };
-        case "anggota":
+        case "members":
           return {
-            label: "Anggota",
+            label: "members",
             icon: Users,
             color: "text-green-600",
             bg: "bg-green-50",
@@ -479,8 +479,8 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
     }
   };
 
-  // RENDER LOWONGAN
-  if (type === "lowongan") {
+  // RENDER vacancies
+  if (type === "vacancies") {
     return (
       <Card
         key={item.id}
@@ -872,7 +872,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
   }
 
   // RENDER ORGANISASI / TEMPAT MAGANG
-  if (type === "tempat-magang" || type === "pendidikan") {
+  if (type === "internship-places" || type === "education-institutions") {
     return (
       <Link key={item.id} href={getDetailUrl()} className="block h-full">
         <Card
@@ -999,8 +999,8 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
     );
   }
 
-  // RENDER ANGGOTA
-  if (type === "anggota") {
+  // RENDER members
+  if (type === "members") {
     return (
       <Card
         key={item.id}

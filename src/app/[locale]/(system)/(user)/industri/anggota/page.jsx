@@ -251,7 +251,7 @@ export default function DaftarAnggotaPerusahaan() {
                 <TableRow 
                   key={member.id} 
                   className="group border-slate-50 dark:border-slate-800 hover:bg-orange-50/10 dark:hover:bg-orange-500/5 transition-colors cursor-pointer"
-                  onClick={() => router.push(`/anggota/${member.id}`)}
+                  onClick={() => router.push(`/members/${member.id}`)}
                 >
                   <TableCell>
                     <div className="flex items-center gap-3 py-1">

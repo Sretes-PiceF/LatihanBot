@@ -221,7 +221,7 @@ export default function BlogDetailPage() {
                   "{authorData?.about || authorData?.bio || "..."}"
                 </p>
                 <Link
-                  href={`/anggota/${authorData?.id || post.authorId}`}
+                  href={`/members/${authorData?.id || post.authorId}`}
                   className="w-full"
                 >
                   <Button className="w-full bg-slate-900 dark:bg-slate-800 hover:bg-orange-600 dark:hover:bg-orange-600 text-white font-bold gap-2 transition-all">

@@ -263,7 +263,7 @@ export default function DaftarPelamarCompact() {
                 <TableRow 
                   key={applicant.id} 
                   className="group border-slate-50 dark:border-slate-800 hover:bg-orange-50/10 dark:hover:bg-orange-500/5 transition-colors cursor-pointer"
-                  onClick={() => router.push(`/anggota/${applicant.id}`)} // Ke Profil Anggota
+                  onClick={() => router.push(`/members/${applicant.id}`)} // Ke Profil Anggota
                 >
                   <TableCell>
                     <div className="flex items-center gap-3 py-1">
@@ -287,7 +287,7 @@ export default function DaftarPelamarCompact() {
                   {/* KOLOM LOWONGAN - Navigasi ke Lowongan/id & Hover Text Saja */}
                   <TableCell onClick={(e) => {
                     e.stopPropagation();
-                    router.push(`/lowongan/${applicant.positionId}`);
+                    router.push(`/vacancies/${applicant.positionId}`);
                   }}>
                     <div className="flex flex-col group/text w-fit">
                       <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 group-hover/text:text-orange-500 group-hover/text:underline decoration-orange-500 underline-offset-2 transition-all">

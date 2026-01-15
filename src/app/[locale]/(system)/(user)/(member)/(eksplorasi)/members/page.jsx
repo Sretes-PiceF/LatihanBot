@@ -581,7 +581,7 @@ export default function MemberSearchPage() {
                       )}
                     >
                       <Link
-                        href={`/anggota/${member.slug}/${member.id}`}
+                        href={`/members/${member.slug}/${member.id}`}
                         className="absolute inset-0 z-10"
                       />
 

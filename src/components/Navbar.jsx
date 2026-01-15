@@ -18,11 +18,11 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   const navItems = [
-    { label: t("navbar.menu.lowongan"), href: "/lowongan" },
-    { label: t("navbar.menu.tempat_magang"), href: "/tempat-magang" },
-    { label: t("navbar.menu.instansi"), href: "/instansi-pendidikan" },
-    { label: t("navbar.menu.anggota"), href: "/anggota" },
-    { label: t("navbar.menu.blog"), href: "/blog" },
+    { label: t("navbar.menu.lowongan"), href: "/vacancies" },
+    { label: t("navbar.menu.tempat_magang"), href: "/internship-places" },
+    { label: t("navbar.menu.instansi"), href: "/education-institutions" },
+    { label: t("navbar.menu.anggota"), href: "/members" },
+    { label: t("navbar.menu.blog"), href: "/blogs" },
   ];
 
   return (

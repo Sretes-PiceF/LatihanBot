@@ -363,7 +363,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
           users.map((user) => (
             <Link
               key={user.id}
-              href={`/anggota/${slugify(user.name)}/${user.id}`}
+              href={`/members/${slugify(user.name)}/${user.id}`}
               className="flex items-center justify-between group"
             >
               <div className="flex items-center gap-3">
@@ -405,7 +405,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#F3F2EF]">
         <h2 className="text-xl font-bold">User tidak ditemukan</h2>
-        <Link href="/anggota" className="text-orange-600 hover:underline mt-2">
+        <Link href="/members" className="text-orange-600 hover:underline mt-2">
           Kembali ke daftar
         </Link>
       </div>
@@ -1404,7 +1404,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                     {connections.map((person) => (
                       <Link
                         key={person.id}
-                        href={`/anggota/${slugify(person.name)}/${person.id}`}
+                        href={`/members/${slugify(person.name)}/${person.id}`}
                         className="group relative flex gap-3 items-start p-3 -mx-2 rounded-lg transition-all duration-200 hover:bg-orange-50 dark:hover:bg-orange-950/30 border-l-2 border-transparent hover:border-orange-500"
                       >
                         <Avatar className="w-12 h-12 flex-shrink-0 border border-gray-100 dark:border-gray-800">
@@ -1459,7 +1459,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   suggestions.map((person) => (
                     <Link
                       key={person.id}
-                      href={`/anggota/${slugify(person.name)}/${person.id}`}
+                      href={`/members/${slugify(person.name)}/${person.id}`}
                       className="group relative flex gap-3 items-start p-3 -mx-2 rounded-lg transition-all duration-200 hover:bg-orange-50 dark:hover:bg-orange-950/30 border-l-2 border-transparent hover:border-orange-500"
                     >
                       <Avatar className="w-12 h-12 flex-shrink-0 border border-gray-100 dark:border-gray-800">
@@ -1490,7 +1490,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 )}
               </div>
               <Link
-                href="/anggota"
+                href="/members"
                 className="block text-center mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 text-xs font-bold text-gray-500 hover:text-orange-600 transition-colors"
               >
                 Semua Kandidat

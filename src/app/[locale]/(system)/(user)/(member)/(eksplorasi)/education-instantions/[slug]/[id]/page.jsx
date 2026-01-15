@@ -3,6 +3,7 @@
 import { useEffect, useState, use, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import {
   MapPin,
   Globe,
@@ -57,16 +58,18 @@ import {
 import { LoginDialog } from "@/components/LoginDialog";
 import { useLang } from "@/components/LanguageProvider";
 
+// --- HELPER SLUGIFY ---
 const slugify = (text) => {
+  if (!text) return "detail";
   return text
     .toString()
     .toLowerCase()
     .trim()
-    .replace(/\s+/g, "-") // Ganti spasi dengan -
-    .replace(/[^\w-]+/g, "") // Hapus karakter non-word
-    .replace(/--+/g, "-") // Ganti multiple - dengan single -
-    .replace(/^-+/, "") // Hapus - di awal
-    .replace(/-+$/, ""); // Hapus - di akhir
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "")
+    .replace(/--+/g, "-")
+    .replace(/^-+/, "")
+    .replace(/-+$/, "");
 };
 
 export default function CompanyDetailPage({ params }) {
@@ -142,10 +145,6 @@ export default function CompanyDetailPage({ params }) {
   const handleRate = (star) => {
     if (!checkAuth()) return;
     setReviewForm({ ...reviewForm, rating: star });
-  };
-
-  const handleViewJob = (jobSlug, jobId) => {
-    router.push(`/lowongan/${jobSlug}/${jobId}`);
   };
 
   const handleSubmitReview = async (e) => {
@@ -377,8 +376,9 @@ export default function CompanyDetailPage({ params }) {
     <div className="min-h-screen bg-gray-50/50 dark:bg-slate-950 pb-20 font-sans transition-colors duration-300">
       {/* --- HERO SECTION --- */}
       <div className="relative bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-gray-800">
-        <div className="h-48 md:h-64 w-full overflow-hidden relative bg-gray-200 dark:bg-gray-800">
-          <img
+        <div className="h-48 md:h-64 w-full overflow-hidden relative bg-gray-200 dark:bg-slate-800">
+          <Image
+            fill
             src={company.banner_url}
             alt="Office Banner"
             className="w-full h-full object-cover opacity-90"
@@ -392,9 +392,10 @@ export default function CompanyDetailPage({ params }) {
 
         <div className="max-w-7xl mx-auto px-4 md:px-6 relative">
           <div className="flex flex-col md:flex-row items-start gap-6 -mt-16 md:-mt-20 mb-6">
-            <div className="relative z-10 p-1 bg-white dark:bg-slate-900 rounded-xl shadow-lg transition-colors duration-300">
-              <div className="w-32 h-32 md:w-40 md:h-40 rounded-lg overflow-hidden bg-white dark:bg-slate-950 border border-gray-100 dark:border-gray-800 flex items-center justify-center transition-colors duration-300">
-                <img
+            <div className="relative z-10 p-1 bg-white dark:bg-slate-900 rounded-xl shadow-lg transition-colors">
+              <div className="w-32 h-32 md:w-40 md:h-40 rounded-lg overflow-hidden bg-white dark:bg-slate-950 border border-gray-100 dark:border-gray-800 flex items-center justify-center relative">
+                <Image
+                  fill
                   src={company.logo_url}
                   alt={company.name}
                   className="w-full h-full object-contain p-2"
@@ -435,7 +436,7 @@ export default function CompanyDetailPage({ params }) {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white dark:bg-transparent dark:hover:bg-gray-800"
+                    className="border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white dark:bg-transparent dark:hover:bg-slate-800"
                     title="Bagikan"
                   >
                     <Share2 className="w-5 h-5" />
@@ -447,7 +448,7 @@ export default function CompanyDetailPage({ params }) {
                     className={`border-gray-300 dark:border-gray-700 transition-all duration-300 ${
                       isFavorited
                         ? "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800/50 text-red-500 dark:text-red-400"
-                        : "text-gray-600 dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 dark:bg-transparent dark:hover:bg-gray-800"
+                        : "text-gray-600 dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 dark:bg-transparent dark:hover:bg-slate-800"
                     }`}
                     title={
                       isFavorited ? "Hapus dari Favorit" : "Tambah ke Favorit"
@@ -575,7 +576,7 @@ export default function CompanyDetailPage({ params }) {
                                 : ""
                             }`}
                           >
-                            <div className="w-full md:w-48 h-32 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden flex-shrink-0 relative group">
+                            <div className="w-full md:w-48 h-32 bg-gray-100 dark:bg-slate-800 rounded-lg overflow-hidden flex-shrink-0 relative group">
                               <iframe
                                 width="100%"
                                 height="100%"
@@ -586,7 +587,7 @@ export default function CompanyDetailPage({ params }) {
                                 src={`https://maps.google.com/maps?q=${encodeURIComponent(
                                   loc.address
                                 )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-                                className="w-full h-full grayscale-[0.2] dark:grayscale-[0.5] dark:invert-[0.9] dark:contrast-[0.85]"
+                                className="w-full h-full dark:grayscale dark:invert dark:contrast-[0.85] dark:brightness-90"
                               ></iframe>
                               <a
                                 href={locationMapLink}
@@ -631,13 +632,14 @@ export default function CompanyDetailPage({ params }) {
                       {galleryImages.map((imgItem, index) => (
                         <div
                           key={index}
-                          className="aspect-video bg-gray-100 dark:bg-gray-800 rounded-md overflow-hidden relative group cursor-pointer"
+                          className="aspect-video bg-gray-100 dark:bg-slate-800 rounded-md overflow-hidden relative group cursor-pointer"
                           onClick={() => openLightbox(index)}
                         >
-                          <img
+                          <Image
+                            fill
                             src={imgItem.src}
                             alt={getImageTitle(imgItem)}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 opacity-90 hover:opacity-100"
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                           />
                           {/* OVERLAY DENGAN JUDUL SAAT HOVER */}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center">
@@ -668,9 +670,9 @@ export default function CompanyDetailPage({ params }) {
                 {company.jobs.length > 0 ? (
                   company.jobs.map((job) => (
                     <Link
+                      href={`/vacancies/${job.slug}/${job.id}`}
                       key={job.id}
-                      href={`/lowongan/${job.slug}/${job.id}`}
-                      rel="noopener noreferrer"
+                      target="_blank"
                     >
                       <Card className="group relative border border-gray-200 dark:border-gray-800 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden bg-white dark:bg-slate-900">
                         {/* Left Accent Border */}
@@ -709,7 +711,7 @@ export default function CompanyDetailPage({ params }) {
                                 <Badge
                                   key={i}
                                   variant="outline"
-                                  className="text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 rounded-md font-normal text-xs"
+                                  className="text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-gray-700 rounded-md font-normal text-xs"
                                 >
                                   {skill}
                                 </Badge>
@@ -725,7 +727,7 @@ export default function CompanyDetailPage({ params }) {
                               {job.quota !== undefined && (
                                 <div className="group/stats relative flex items-center justify-center">
                                   {/* Tampilan Angka Sederhana */}
-                                  <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-[11px] font-semibold text-gray-500 dark:text-gray-400 cursor-help hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
+                                  <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-gray-700 text-[11px] font-semibold text-gray-500 dark:text-gray-400 cursor-help hover:bg-gray-100 dark:hover:bg-slate-700 hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
                                     <Users className="w-3 h-3" />
                                     <span>
                                       {job.total_applicants} / {job.total_hired}{" "}
@@ -737,7 +739,7 @@ export default function CompanyDetailPage({ params }) {
                                   <div className="absolute bottom-full left-0 mb-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in zoom-in-95 duration-200">
                                     <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-3 text-xs space-y-2">
                                       <h4 className="font-bold text-gray-900 dark:text-gray-100 border-b border-gray-100 dark:border-gray-800 pb-1 mb-2">
-                                        Statistik Kandidat
+                                        Statistik Pengajuan
                                       </h4>
 
                                       <div className="flex justify-between items-center">
@@ -772,7 +774,7 @@ export default function CompanyDetailPage({ params }) {
 
                                       {/* Progress Bar Sederhana */}
                                       <div className="pt-1">
-                                        <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-1.5">
+                                        <div className="w-full bg-gray-100 dark:bg-slate-800 rounded-full h-1.5">
                                           <div
                                             className="bg-green-500 h-1.5 rounded-full"
                                             style={{
@@ -925,7 +927,7 @@ export default function CompanyDetailPage({ params }) {
                               comment: e.target.value,
                             })
                           }
-                          className="bg-gray-50 dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100 min-h-[100px]"
+                          className="bg-gray-50 dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100 dark:placeholder:text-gray-500 min-h-[100px]"
                         />
                       </div>
 
@@ -1039,7 +1041,7 @@ export default function CompanyDetailPage({ params }) {
                 </div>
 
                 {/* Alumni */}
-                <div className="text-center p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
+                <div className="text-center p-3 bg-gray-100 dark:bg-slate-800 rounded-lg">
                   <div className="text-xl font-bold text-gray-800 dark:text-gray-200">
                     {company.internship_stats.total_alumni}
                   </div>
@@ -1116,7 +1118,7 @@ export default function CompanyDetailPage({ params }) {
         </div>
       </div>
 
-      {/* --- LIGHTBOX --- */}
+      {/* --- LIGHTBOX (Dengan Judul di Atas) --- */}
       {isLightboxOpen && (
         <div
           className="fixed inset-0 z-[9999] flex flex-col bg-black/95 backdrop-blur-sm animate-in fade-in duration-300"
@@ -1152,7 +1154,8 @@ export default function CompanyDetailPage({ params }) {
             </button>
 
             <div className="relative w-full h-full p-4 md:p-12 flex items-center justify-center">
-              <img
+              <Image
+                fill
                 src={galleryImages[lightboxIndex].src}
                 alt={getImageTitle(galleryImages[lightboxIndex])}
                 className="max-w-full max-h-full object-contain rounded-sm shadow-2xl animate-in zoom-in-95 duration-300 select-none"
@@ -1182,7 +1185,8 @@ export default function CompanyDetailPage({ params }) {
                     : "opacity-50 hover:opacity-100 hover:scale-105"
                 }`}
               >
-                <img
+                <Image
+                  fill
                   src={imgItem.src}
                   alt={getImageTitle(imgItem)}
                   className="w-full h-full object-cover"
@@ -1219,7 +1223,7 @@ export default function CompanyDetailPage({ params }) {
                 id="subject"
                 placeholder="Contoh: Pertanyaan Magang Frontend"
                 required
-                className="dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:placeholder:text-gray-500"
+                className="dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100 dark:placeholder:text-gray-500"
               />
             </div>
             <div className="space-y-1.5">
@@ -1229,7 +1233,7 @@ export default function CompanyDetailPage({ params }) {
               <Textarea
                 id="message"
                 placeholder="Tulis pesan Anda di sini..."
-                className="min-h-[120px] dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:placeholder:text-gray-500"
+                className="min-h-[120px] dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100 dark:placeholder:text-gray-500"
                 required
               />
             </div>
@@ -1238,7 +1242,7 @@ export default function CompanyDetailPage({ params }) {
                 type="button"
                 variant="outline"
                 onClick={() => setIsContactDialogOpen(false)}
-                className="dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                className="dark:border-gray-700 dark:text-gray-300 dark:hover:bg-slate-800"
               >
                 Batal
               </Button>

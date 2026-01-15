@@ -271,15 +271,15 @@ const PERSONAL_MENU = [
     groupLabel: "Eksplorasi",
     items: [
       { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-      { title: "Lowongan", url: "/lowongan", icon: Search },
-      { title: "Tempat Magang", url: "/tempat-magang", icon: Building2 },
+      { title: "Lowongan", url: "/vacancies", icon: Search },
+      { title: "Tempat Magang", url: "/internship-places", icon: Building2 },
       {
         title: "Instansi Pendidikan",
-        url: "/instansi-pendidikan",
+        url: "/education-institutions",
         icon: School,
       },
-      { title: "Anggota", url: "/anggota", icon: Users },
-      { title: "Blog", url: "/blog", icon: BookOpen },
+      { title: "Anggota", url: "/members", icon: Users },
+      { title: "Blog", url: "/blogs", icon: BookOpen },
     ],
   },
 ];

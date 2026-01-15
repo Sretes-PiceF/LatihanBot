@@ -383,7 +383,7 @@ export function AppSidebar({
     // DINAMIS: Generate URL Profil & CV berdasarkan data user
     const userSlug = generateSlug(user?.name);
     const userId = user?.id || "";
-    const profileDynamicUrl = `/anggota/${userSlug}/${userId}`;
+    const profileDynamicUrl = `/members/${userSlug}/${userId}`;
 
     return [
       {
@@ -408,16 +408,20 @@ export function AppSidebar({
       {
         groupLabel: "Eksplorasi",
         items: [
-          { title: "Lowongan", url: "/lowongan", icon: Search },
-          { title: "Tempat Magang", url: "/tempat-magang", icon: Building2 },
+          { title: "Lowongan", url: "/vacancies", icon: Search },
+          {
+            title: "Tempat Magang",
+            url: "/internship-places",
+            icon: Building2,
+          },
           {
             title: "Instansi Pendidikan",
-            url: "/instansi-pendidikan",
+            url: "/education-institutions",
             icon: School,
           },
-          { title: "Anggota", url: "/anggota", icon: Users },
-          { title: "Blog", url: "/blog", icon: BookOpen },
-          { title: "Favorit", url: "/favorit", icon: Bookmark },
+          { title: "Anggota", url: "/members", icon: Users },
+          { title: "Blog", url: "/blogs", icon: BookOpen },
+          { title: "Favorit", url: "/favorites", icon: Bookmark },
         ],
       },
     ];
@@ -453,17 +457,17 @@ export function AppSidebar({
 
   const isMenuItemActive = (itemUrl) => {
     // Ambil URL profil pribadi Anda (sama dengan yang ada di menu Profil & CV)
-    const personalProfileUrl = `/anggota/${generateSlug(user?.name)}/${
+    const personalProfileUrl = `/members/${generateSlug(user?.name)}/${
       user?.id
     }`;
 
     // 1. LOGIKA UNTUK MENU "ANGGOTA" (Eksplorasi)
-    if (itemUrl === "/anggota") {
+    if (itemUrl === "/members") {
       // Menyala jika sedang di "/anggota" (daftar)
       // ATAU sedang buka detail anggota lain (starts with /anggota)
       // TAPI harus BUKAN profil pribadi (not starts with personalProfileUrl)
       return (
-        pathname.startsWith("/anggota") &&
+        pathname.startsWith("/members") &&
         !pathname.startsWith(personalProfileUrl)
       );
     }
