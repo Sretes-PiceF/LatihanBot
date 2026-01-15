@@ -1002,7 +1002,7 @@ export const organizations = [
     user_id: 10, // Admin SMK Telkom
     name: "SMK Telkom Malang",
     type: "Sekolah Menengah Kejuruan",
-    status: "Pendidikan",
+    status: ["Pendidikan", "industry"],
     logo: "/images/smk_telkom.png",
     banner: "/images/banners/smk_telkom_banner.jpg",
     description: "Sekolah kejuruan terbaik di bidang IT dan Telekomunikasi.",
@@ -1118,7 +1118,7 @@ export const organizations = [
     user_id: 10,
     name: "SMK Raden Umar Said Kudus",
     type: "Sekolah Menengah Kejuruan",
-    status: "Pendidikan",
+    status: ["Pendidikan", "Industry"],
     logo: "/images/rus.png",
     banner: "/images/banners/rus_banner.jpg",
     description:

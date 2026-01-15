@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react"; // Tambahkan ini
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -28,33 +28,26 @@ import { useLang } from "@/components/LanguageProvider";
 
 export default function BlogDetailPage() {
   const params = useParams();
-  const rawSlug = params.slug; // Ambil slug asli dari URL
+  const rawSlug = params.slug;
   const { formatDate } = useDateFormatter();
+  const { locale } = useLang();
 
-  // --- STATE UNTUK MENAMPUNG DATA PENULIS ---
   const [authorData, setAuthorData] = useState(null);
 
-  // --- HELPER: MENGUBAH TITLE MENJADI SLUG SECARA OTOMATIS ---
   const slugify = (text) => {
     if (!text) return "";
     return text
       .toString()
       .toLowerCase()
       .trim()
-      .replace(/\s+/g, "-") // Ganti spasi dengan -
-      .replace(/[^\w-]+/g, "") // Hapus karakter non-word
-      .replace(/--+/g, "-"); // Ganti multiple - dengan single -
+      .replace(/\s+/g, "-")
+      .replace(/[^\w-]+/g, "")
+      .replace(/--+/g, "-");
   };
 
-  // --- SOLUSI: DEKODE SLUG DARI URL AGAR COCOK DENGAN FORMAT SLUGIFY ---
   const slug = typeof rawSlug === "string" ? decodeURIComponent(rawSlug) : "";
-
-  // 1. CARI DATA BERDASARKAN JUDUL YANG DI-SLUGIFY
   const post = BLOG_POSTS.find((p) => slugify(p.title) === slug);
 
-  const { locale } = useLang();
-
-  // --- FETCH DATA PENULIS BERDASARKAN authorId ---
   useEffect(() => {
     if (post?.authorId) {
       fetch(`/${locale}/api/users/${post.authorId}`)
@@ -70,17 +63,14 @@ export default function BlogDetailPage() {
 
   if (!post) {
     notFound();
-    return null; // Tambahkan return null agar render berhenti jika tidak ada post
+    return null;
   }
 
-  // 2. LOGIKA FILTER BLOG TERKAIT (Berdasarkan tags)
   const relatedByTags = BLOG_POSTS.filter((p) => {
-    // Jangan tampilkan post yang sedang dibaca
     if (slugify(p.title) === slug) return false;
     return p.tags.some((tag) => post.tags?.includes(tag));
   });
 
-  // 3. Acak hasil filter dan ambil 5 data
   const otherRandomBlogs = [...relatedByTags]
     .sort(() => 0.5 - Math.random())
     .slice(0, 5);
@@ -88,10 +78,9 @@ export default function BlogDetailPage() {
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 font-sans transition-colors duration-300 pb-20">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10">
-        {/* ================= BREADCRUMB ================= */}
         <nav className="flex items-center gap-2 text-xs md:text-sm text-slate-500 dark:text-slate-400 mb-8 overflow-hidden whitespace-nowrap">
           <Link
-            href="/blog"
+            href={`/${locale}/blog`}
             className="hover:text-orange-600 transition-colors shrink-0"
           >
             Blog
@@ -103,26 +92,25 @@ export default function BlogDetailPage() {
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* ================= LEFT CONTENT (ARTICLE) ================= */}
+          {/* ARTICLE CONTENT */}
           <article className="lg:col-span-8">
             <div className="mb-8">
               <div className="flex items-center justify-between mb-4">
                 <Badge className="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 border-none px-3 py-1 text-sm font-bold uppercase tracking-wider">
                   {post.category}
                 </Badge>
-
                 <div className="flex gap-1">
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-9 w-9 text-slate-500 hover:text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-950/30"
+                    className="h-9 w-9 text-slate-500 hover:text-orange-600"
                   >
                     <Bookmark className="w-5 h-5" />
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-9 w-9 text-slate-500 hover:text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-950/30"
+                    className="h-9 w-9 text-slate-500 hover:text-orange-600"
                   >
                     <Share2 className="w-5 h-5" />
                   </Button>
@@ -149,7 +137,7 @@ export default function BlogDetailPage() {
               </p>
             </div>
 
-            <div className="relative aspect-video w-full overflow-hidden rounded-2xl mb-10 shadow-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800">
+            <div className="relative aspect-video w-full overflow-hidden rounded-2xl mb-10 shadow-xl border border-slate-200 dark:border-slate-800">
               <img
                 src={post.image}
                 alt={post.title}
@@ -180,11 +168,11 @@ export default function BlogDetailPage() {
             <div className="mt-8 flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800">
               <div className="flex gap-4">
                 <Button variant="ghost" className="hover:text-orange-600 gap-2">
-                  <ThumbsUp className="w-5 h-5" />{" "}
+                  <ThumbsUp className="w-5 h-5" />
                   <span>{post.stats?.likes || 0}</span>
                 </Button>
                 <Button variant="ghost" className="hover:text-blue-600 gap-2">
-                  <MessageSquare className="w-5 h-5" />{" "}
+                  <MessageSquare className="w-5 h-5" />
                   <span>{post.stats?.comments || 0}</span>
                 </Button>
               </div>
@@ -194,9 +182,9 @@ export default function BlogDetailPage() {
             </div>
           </article>
 
-          {/* ================= RIGHT SIDEBAR ================= */}
+          {/* SIDEBAR */}
           <aside className="lg:col-span-4 space-y-8">
-            {/* 1. AUTHOR CARD - SEKARANG MENGAMBIL DARI authorData */}
+            {/* AUTHOR CARD */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
               <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">
                 Penulis
@@ -220,8 +208,12 @@ export default function BlogDetailPage() {
                 <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-6 italic">
                   "{authorData?.about || authorData?.bio || "..."}"
                 </p>
+
+                {/* LINK PERBAIKAN DI SINI */}
                 <Link
-                  href={`/members/${authorData?.id || post.authorId}`}
+                  href={`/${locale}/members/${slugify(
+                    authorData?.name || "user"
+                  )}/${authorData?.id || post.authorId}`}
                   className="w-full"
                 >
                   <Button className="w-full bg-slate-900 dark:bg-slate-800 hover:bg-orange-600 dark:hover:bg-orange-600 text-white font-bold gap-2 transition-all">
@@ -231,17 +223,17 @@ export default function BlogDetailPage() {
               </div>
             </div>
 
-            {/* 2. BLOG TERKAIT */}
+            {/* RELATED BLOGS */}
             {otherRandomBlogs.length > 0 && (
               <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight mb-5 flex items-center gap-2">
-                  <LayoutGrid className="w-4 h-4 text-orange-500" />
-                  Blog Terkait
+                  <LayoutGrid className="w-4 h-4 text-orange-500" /> Blog
+                  Terkait
                 </h3>
                 <div className="space-y-5">
                   {otherRandomBlogs.map((item) => (
                     <Link
-                      href={`/blog/${slugify(item.title)}`}
+                      href={`/${locale}/blog/${slugify(item.title)}`}
                       key={item.id}
                       className="group block"
                     >

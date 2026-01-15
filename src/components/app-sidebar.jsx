@@ -4,10 +4,8 @@ import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { auth } from "@/lib/auth";
 import { useLang } from "@/components/LanguageProvider";
 
-// ... (Import icons tetap sama seperti kode Anda)
 import {
   LayoutDashboard,
   Search,
@@ -21,23 +19,19 @@ import {
   Plus,
   ClipboardList,
   Building,
-  User as UserIcon,
   ShieldCheck,
   CreditCard,
   UserCog,
   Globe,
   ShieldAlert,
   Database,
-  History,
   UserCheck,
   HeartHandshake,
   ReceiptText,
-  Wallet,
   BarChart3,
   HelpCircle,
   HardDrive,
   ChevronsUpDown,
-  Bell,
   Shield,
   Target,
   BookOpen,
@@ -48,8 +42,6 @@ import {
   ClipboardCheck,
   Presentation,
   InboxIcon,
-  X,
-  BookMarked,
   Bookmark,
 } from "lucide-react";
 
@@ -74,15 +66,25 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 
+const ROLE_PRIORITY = ["owner", "manager", "staff", "member"];
+
+const TYPE_MAPPING = {
+  pendidikan: "education",
+  education: "education",
+  industry: "industry",
+  industri: "industry",
+  other: "other",
+};
+
 // Helper untuk slug
 const generateSlug = (text) => {
   if (!text) return "user";
   return text
     .toLowerCase()
     .trim()
-    .replace(/[^\w\s-]/g, "") // Hapus karakter non-alphanumeric
-    .replace(/[\s_-]+/g, "-") // Ganti spasi/underscore jadi hyphen
-    .replace(/^-+|-+$/g, ""); // Hapus hyphen di awal/akhir
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 };
 
 const sentenceCase = (text) => {
@@ -90,7 +92,6 @@ const sentenceCase = (text) => {
   return text.toLowerCase().replace(/^\w/, (char) => char.toUpperCase());
 };
 
-// Menu Global & Org tetap di luar karena statis/tergantung role saja
 const GLOBAL_MENU = {
   admin: [
     {
@@ -137,65 +138,22 @@ const ORG_MENUS = {
   industry: {
     owner: [
       {
-        groupLabel: "Industri",
+        groupLabel: "Dashboard Industri",
         items: [
           {
-            title: "Dashboard",
-            url: "/industri/dashboard",
+            title: "Statistik Industri",
+            url: "/dashboard",
             icon: LayoutDashboard,
           },
-          { title: "Lowongan", url: "/industri/lowongan", icon: Briefcase },
-          {
-            title: "Seleksi Kandidat",
-            url: "/industri/pelamar",
-            icon: UserCheck,
-          },
-          { title: "Pesan", url: "/pesan", icon: MessageSquare },
-          { title: "Surat", url: "/surat", icon: InboxIcon },
+          { title: "Lowongan Aktif", url: "/lowongan", icon: Briefcase },
+          { title: "Seleksi Pelamar", url: "/pelamar", icon: UserCheck },
         ],
       },
       {
-        groupLabel: "Manajemen",
+        groupLabel: "Manajemen Industri",
         items: [
-          {
-            title: "Kelola Anggota",
-            url: "/industri/anggota",
-            icon: ShieldCheck,
-          },
-          { title: "Billing", url: "/org/billing", icon: CreditCard },
-        ],
-      },
-    ],
-    manager: [
-      {
-        groupLabel: "Operational",
-        items: [
-          { title: "Dashboard", url: "/org/dashboard", icon: LayoutDashboard },
-          { title: "Project Board", url: "/org/projects", icon: Target },
-          { title: "Persetujuan", url: "/org/approvals", icon: Check },
-        ],
-      },
-    ],
-    staff: [
-      {
-        groupLabel: "Staff Area",
-        items: [
-          { title: "Data Magang", url: "/org/interns", icon: Users },
-          { title: "Review Logbook", url: "/org/reviews", icon: ClipboardList },
-        ],
-      },
-    ],
-    member: [
-      {
-        groupLabel: "Intern Workspace",
-        items: [
-          {
-            title: "My Dashboard",
-            url: "/org/dashboard",
-            icon: LayoutDashboard,
-          },
-          { title: "Logbook Harian", url: "/org/logbook", icon: FileSignature },
-          { title: "Tugas Saya", url: "/org/tasks", icon: ClipboardCheck },
+          { title: "Kelola Anggota", url: "/anggota", icon: ShieldCheck },
+          { title: "Billing & Invoices", url: "/billing", icon: CreditCard },
         ],
       },
     ],
@@ -203,39 +161,11 @@ const ORG_MENUS = {
   education: {
     owner: [
       {
-        groupLabel: "Instansi Pendidikan",
+        groupLabel: "Dashboard Pendidikan",
         items: [
-          { title: "Dashboard", url: "/org/dashboard", icon: School },
-          { title: "Data Pelajar", url: "/org/students", icon: Users },
-          { title: "Mitra Industri", url: "/org/partners", icon: Building2 },
-        ],
-      },
-    ],
-    manager: [
-      {
-        groupLabel: "Academic",
-        items: [
-          { title: "Plotting Dosen", url: "/org/mentors", icon: UserCog },
-          { title: "Monitoring", url: "/org/monitoring", icon: Target },
-        ],
-      },
-    ],
-    staff: [
-      {
-        groupLabel: "Admin",
-        items: [
-          { title: "Surat Pengantar", url: "/org/letters", icon: FileText },
-          { title: "Validasi Nilai", url: "/org/grades", icon: BarChart3 },
-        ],
-      },
-    ],
-    member: [
-      {
-        groupLabel: "Student Area",
-        items: [
-          { title: "Status Magang", url: "/org/status", icon: GraduationCap },
-          { title: "Bimbingan", url: "/org/mentoring", icon: Presentation },
-          { title: "Upload Laporan", url: "/org/reports", icon: HardDrive },
+          { title: "Overview Akademik", url: "/dashboard", icon: School },
+          { title: "Data Mahasiswa/Siswa", url: "/students", icon: Users },
+          { title: "Manajemen Mitra", url: "/partners", icon: Building2 },
         ],
       },
     ],
@@ -243,24 +173,10 @@ const ORG_MENUS = {
   other: {
     owner: [
       {
-        groupLabel: "Organization",
+        groupLabel: "Organisasi",
         items: [
-          {
-            title: "Dashboard",
-            url: "/industri/dashboard",
-            icon: LayoutDashboard,
-          },
-          { title: "Program", url: "/industri/programs", icon: Layers },
-          { title: "Anggota", url: "/industri/members", icon: Users },
-        ],
-      },
-    ],
-    member: [
-      {
-        groupLabel: "Workspace",
-        items: [
-          { title: "Tugas", url: "/org/tasks", icon: Check },
-          { title: "Diskusi", url: "/org/chat", icon: MessageSquare },
+          { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+          { title: "Program Kerja", url: "/programs", icon: Layers },
         ],
       },
     ],
@@ -283,63 +199,80 @@ export function AppSidebar({
   const [avatarUrl, setAvatarUrl] = React.useState(null);
   const [userOrganizations, setUserOrganizations] = React.useState([]);
 
-  const getInitial = (name) => {
-    if (!name) return "U";
-    return name.charAt(0).toUpperCase();
-  };
+  const getInitial = (name) => (!name ? "U" : name.charAt(0).toUpperCase());
 
   React.useEffect(() => {
     setIsMounted(true);
     const fetchData = async () => {
       try {
         const session = localStorage.getItem("session_user");
-        if (session) {
-          const sessionUser = JSON.parse(session);
-          const [userRes, orgRes] = await Promise.all([
-            fetch(`/${locale}/api/users`),
-            fetch(`/${locale}/api/organization`),
-          ]);
+        if (!session) return;
+        const sessionUser = JSON.parse(session);
 
-          if (userRes.ok && orgRes.ok) {
-            const usersJson = await userRes.json();
-            const orgsJson = await orgRes.json();
-            const usersArray = usersJson.data || usersJson;
-            const allOrgsArray = orgsJson.data || orgsJson;
+        const [userRes, orgRes] = await Promise.all([
+          fetch(`/${locale}/api/users`),
+          fetch(`/${locale}/api/organization`),
+        ]);
 
-            const foundUser = usersArray.find((u) => u.id === sessionUser.id);
+        if (userRes.ok && orgRes.ok) {
+          const usersJson = await userRes.json();
+          const orgsJson = await orgRes.json();
+          const usersArray = usersJson.data || usersJson;
+          const allOrgsArray = orgsJson.data || orgsJson;
 
-            if (foundUser) {
-              setUser(foundUser);
-              if (foundUser.avatar) setAvatarUrl(foundUser.avatar);
+          const foundUser = usersArray.find((u) => u.id === sessionUser.id);
+          if (foundUser) {
+            setUser(foundUser);
+            if (foundUser.avatar) setAvatarUrl(foundUser.avatar);
 
-              const mergedOrgs = (foundUser.organizations || [])
-                .map((rel) => {
-                  const orgDetail = allOrgsArray.find(
-                    (o) => o.id === rel.organizationId
-                  );
-                  return {
-                    ...orgDetail,
-                    role: rel.role,
-                    type: orgDetail?.status,
-                    organizationId: rel.organizationId,
-                  };
-                })
-                .filter((org) => org.id);
+            const orgMap = new Map();
+            (foundUser.organizations || []).forEach((rel) => {
+              const orgDetail = allOrgsArray.find(
+                (o) => o.id === rel.organizationId
+              );
+              if (!orgDetail) return;
 
-              setUserOrganizations(mergedOrgs);
+              const rawStatus = orgDetail.status || "other";
+              const normalizedIncomingTypes = Array.isArray(rawStatus)
+                ? rawStatus.map((s) => s.toLowerCase())
+                : [rawStatus.toLowerCase()];
 
-              const savedOrg = localStorage.getItem("maganghub_active_org");
-              const savedMode = localStorage.getItem("maganghub_view_mode");
-
-              if (savedOrg && savedMode === "org") {
-                const parsedSaved = JSON.parse(savedOrg);
-                const currentActive = mergedOrgs.find(
-                  (o) =>
-                    o.organizationId ===
-                    (parsedSaved.organizationId || parsedSaved.id)
-                );
-                if (currentActive) setActiveOrg(currentActive);
+              if (!orgMap.has(rel.organizationId)) {
+                orgMap.set(rel.organizationId, {
+                  ...orgDetail,
+                  organizationId: rel.organizationId,
+                  types: normalizedIncomingTypes,
+                  roles: [rel.role],
+                });
+              } else {
+                const existing = orgMap.get(rel.organizationId);
+                if (!existing.roles.includes(rel.role))
+                  existing.roles.push(rel.role);
+                normalizedIncomingTypes.forEach((t) => {
+                  if (!existing.types.includes(t)) existing.types.push(t);
+                });
               }
+            });
+
+            const mergedOrgs = Array.from(orgMap.values()).map((org) => {
+              const primaryRole =
+                ROLE_PRIORITY.find((r) => org.roles.includes(r)) ||
+                org.roles[0];
+              return { ...org, role: primaryRole };
+            });
+
+            setUserOrganizations(mergedOrgs);
+
+            const savedOrg = localStorage.getItem("maganghub_active_org");
+            const savedMode = localStorage.getItem("maganghub_view_mode");
+            if (savedOrg && savedMode === "org") {
+              const parsedSaved = JSON.parse(savedOrg);
+              const currentActive = mergedOrgs.find(
+                (o) =>
+                  o.organizationId ===
+                  (parsedSaved.organizationId || parsedSaved.id)
+              );
+              if (currentActive) setActiveOrg(currentActive);
             }
           }
         }
@@ -354,36 +287,77 @@ export function AppSidebar({
       setViewMode(savedMode);
       setIsOrgMode(savedMode === "org");
     }
-  }, [setIsOrgMode, setActiveOrg]);
+  }, [setIsOrgMode, setActiveOrg, locale]);
 
-  // LOGIKA MENU DINAMIS
   const currentMenus = React.useMemo(() => {
-    if (viewMode === "global") {
+    if (viewMode === "global")
       return GLOBAL_MENU[user?.role] || GLOBAL_MENU.support || [];
-    }
 
     if (viewMode === "org" && activeOrg) {
-      const type = activeOrg.type?.toLowerCase() || "other";
       const role = activeOrg.role?.toLowerCase() || "owner";
-      const typedMenus = ORG_MENUS[type] || ORG_MENUS.other;
-      const roleMenus = typedMenus[role] || typedMenus.member || [];
+      const types = activeOrg.types || ["other"];
+
+      // Generate Prefix URL: /organizations/[slug]/[id]
+      const orgSlug = generateSlug(activeOrg.name);
+      const orgId = activeOrg.organizationId;
+      const orgPrefix = `/organizations/${orgSlug}/${orgId}`;
+
+      let combinedGroups = [];
+
+      types.forEach((type) => {
+        const mappedTypeKey = TYPE_MAPPING[type] || "other";
+        const typedMenus = ORG_MENUS[mappedTypeKey] || ORG_MENUS.other;
+        const roleMenus =
+          typedMenus[role] || typedMenus.member || typedMenus.owner || [];
+
+        roleMenus.forEach((group) => {
+          // Prepend orgPrefix ke setiap item URL
+          const itemsWithPrefix = group.items.map((item) => ({
+            ...item,
+            url: `${orgPrefix}${item.url}`,
+          }));
+
+          combinedGroups.push({
+            ...group,
+            items: itemsWithPrefix,
+          });
+        });
+      });
+
+      combinedGroups.push({
+        groupLabel: "Komunikasi",
+        items: [
+          { title: "Pesan", url: `${orgPrefix}/pesan`, icon: MessageSquare },
+          {
+            title: "Kotak Masuk Surat",
+            url: `${orgPrefix}/surat`,
+            icon: InboxIcon,
+          },
+        ],
+      });
 
       return [
-        ...roleMenus,
+        ...combinedGroups,
         {
           groupLabel: "Pengaturan",
           items: [
-            { title: "Profil Institusi", url: "/org/settings", icon: Building },
-            { title: "Pusat Bantuan", url: "/org/help", icon: HelpCircle },
+            {
+              title: "Profil Institusi",
+              url: `${orgPrefix}/settings`,
+              icon: Building,
+            },
+            {
+              title: "Pusat Bantuan",
+              url: `${orgPrefix}/help`,
+              icon: HelpCircle,
+            },
           ],
         },
       ];
     }
 
-    // DINAMIS: Generate URL Profil & CV berdasarkan data user
     const userSlug = generateSlug(user?.name);
-    const userId = user?.id || "";
-    const profileDynamicUrl = `/members/${userSlug}/${userId}`;
+    const profileDynamicUrl = `/members/${userSlug}/${user?.id || ""}`;
 
     return [
       {
@@ -434,59 +408,36 @@ export function AppSidebar({
       setIsOrgMode(true);
       setActiveOrg(orgData);
       localStorage.setItem("maganghub_active_org", JSON.stringify(orgData));
-      router.push(
-        orgData.type === "education"
-          ? "/akademik/dashboard"
-          : "/industri/dashboard"
-      );
-    } else if (mode === "global") {
-      setIsOrgMode(false);
-      router.push(`/${user?.role}/dashboard`);
+
+      // Generate dynamic path: /organizations/[slug]/[id]
+      const orgSlug = generateSlug(orgData.name);
+      const orgId = orgData.organizationId;
+
+      router.push(`/organizations/${orgSlug}/${orgId}/dashboard`);
     } else {
       setIsOrgMode(false);
-      router.push("/dashboard");
+      router.push(
+        mode === "global" ? `/${user?.role}/dashboard` : "/dashboard"
+      );
     }
   };
 
-  const menuButtonClass = `
-    font-medium transition-all duration-200 rounded-xl text-gray-600 dark:text-gray-400 
-    hover:bg-orange-50 dark:hover:bg-neutral-900 hover:text-[#F04E30]
-    data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#F04E30] data-[active=true]:to-[#F9A01B] 
-    data-[active=true]:text-white data-[active=true]:shadow-md data-[active=true]:shadow-orange-500/25 h-9 px-3
-  `;
-
   const isMenuItemActive = (itemUrl) => {
-    // Ambil URL profil pribadi Anda (sama dengan yang ada di menu Profil & CV)
     const personalProfileUrl = `/members/${generateSlug(user?.name)}/${
       user?.id
     }`;
-
-    // 1. LOGIKA UNTUK MENU "ANGGOTA" (Eksplorasi)
-    if (itemUrl === "/members") {
-      // Menyala jika sedang di "/anggota" (daftar)
-      // ATAU sedang buka detail anggota lain (starts with /anggota)
-      // TAPI harus BUKAN profil pribadi (not starts with personalProfileUrl)
+    if (itemUrl === "/members")
       return (
         pathname.startsWith("/members") &&
         !pathname.startsWith(personalProfileUrl)
       );
-    }
-
-    // 2. LOGIKA UNTUK MENU "PROFIL & CV" (Pribadi)
-    if (itemUrl === personalProfileUrl) {
-      // Menyala jika URL saat ini dimulai dengan URL profil pribadi Anda
-      // (Akan tetap menyala saat buka detail pengalaman, pendidikan, dll)
+    if (itemUrl === personalProfileUrl)
       return pathname.startsWith(personalProfileUrl);
-    }
-
-    // 3. LOGIKA UNTUK DASHBOARD (Exact Match agar tidak bentrok)
-    if (itemUrl.endsWith("/dashboard")) {
-      return pathname === itemUrl;
-    }
-
-    // 4. MENU LAINNYA
+    if (itemUrl.endsWith("/dashboard")) return pathname === itemUrl;
     return pathname === itemUrl || pathname.startsWith(itemUrl + "/");
   };
+
+  const menuButtonClass = `font-medium transition-all duration-200 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-orange-50 dark:hover:bg-neutral-900 hover:text-[#F04E30] data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#F04E30] data-[active=true]:to-[#F9A01B] data-[active=true]:text-white data-[active=true]:shadow-md data-[active=true]:shadow-orange-500/25 h-9 px-3`;
 
   if (!isMounted || !user)
     return (
@@ -556,9 +507,11 @@ export function AppSidebar({
                         {viewMode === "global"
                           ? sentenceCase(user?.role)
                           : viewMode === "org"
-                          ? `${sentenceCase(activeOrg?.type)} - ${sentenceCase(
-                              activeOrg?.role
-                            )}`
+                          ? `${activeOrg?.types
+                              ?.map((t) => sentenceCase(t))
+                              .join(", ")} - ${activeOrg?.roles
+                              ?.map((r) => sentenceCase(r))
+                              .join(", ")}`
                           : user?.username}
                       </p>
                     </div>
@@ -575,26 +528,6 @@ export function AppSidebar({
                   <h3 className="px-2 text-[11px] font-semibold uppercase tracking-widest text-gray-400">
                     MEMBER
                   </h3>
-                  {["admin", "support", "billing"].includes(user?.role) && (
-                    <button
-                      onClick={() => handleSwitchMode("global")}
-                      className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${
-                        viewMode === "global"
-                          ? "bg-orange-50 dark:bg-orange-950/30"
-                          : "hover:bg-gray-50 dark:hover:bg-neutral-900"
-                      }`}
-                    >
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 text-orange-600 dark:bg-orange-900/40">
-                        <Shield size={16} />
-                      </div>
-                      <div className="flex-1 text-left">
-                        <p className="text-sm font-semibold">Global Panel</p>
-                      </div>
-                      {viewMode === "global" && (
-                        <Check size={16} className="text-orange-500" />
-                      )}
-                    </button>
-                  )}
                   <button
                     onClick={() => handleSwitchMode("personal")}
                     className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${
@@ -664,7 +597,8 @@ export function AppSidebar({
                             {org.name}
                           </p>
                           <p className="truncate text-[10px] text-gray-400">
-                            {sentenceCase(org.type)} • {sentenceCase(org.role)}
+                            {org.types.map((t) => sentenceCase(t)).join(", ")} •{" "}
+                            {org.roles.map((r) => sentenceCase(r)).join(", ")}
                           </p>
                         </div>
                         {viewMode === "org" &&
@@ -676,17 +610,13 @@ export function AppSidebar({
                   </div>
                   <Button
                     variant="ghost"
-                    onClick={() => {
-                      // Jika profil sudah terverifikasi, langsung ke pendaftaran organisasi;
-                      // jika belum, tampilkan alert native
-                      if (user?.isProfileVerified) {
-                        router.push("/tambah-organisasi");
-                      } else {
-                        window.alert(
-                          "Profil belum terverifikasi. Silakan lengkapi verifikasi (KTP / CV) di Pengaturan Profil sebelum menambahkan organisasi."
-                        );
-                      }
-                    }}
+                    onClick={() =>
+                      user?.isProfileVerified
+                        ? router.push("/tambah-organisasi")
+                        : window.alert(
+                            "Verifikasi profil Anda terlebih dahulu."
+                          )
+                    }
                     className="mt-3 w-full gap-2 rounded-xl border border-dashed text-xs text-gray-500 hover:bg-gray-50 dark:hover:bg-neutral-900"
                   >
                     <Plus size={14} /> Tambah Organisasi
