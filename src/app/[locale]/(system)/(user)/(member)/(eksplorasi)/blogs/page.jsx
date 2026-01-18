@@ -99,7 +99,7 @@ export default function BlogListPage() {
           sort: sortBy,
         });
 
-        const res = await fetch(`/${locale}/api/blogs?${params.toString()}`);
+        const res = await fetch(`/${locale}/api/blog?${params.toString()}`);
         const result = await res.json();
 
         if (result.status === "success") {
@@ -135,7 +135,7 @@ export default function BlogListPage() {
     setSelectedCategories((prev) =>
       prev.includes(category)
         ? prev.filter((c) => c !== category)
-        : [...prev, category]
+        : [...prev, category],
     );
   };
 
@@ -204,7 +204,7 @@ export default function BlogListPage() {
                             "flex items-center justify-between px-3 py-2 rounded-md cursor-pointer transition-all",
                             selectedCategories.includes(cat)
                               ? "bg-orange-50 text-orange-600 font-semibold"
-                              : "hover:bg-gray-100 dark:hover:bg-slate-800"
+                              : "hover:bg-gray-100 dark:hover:bg-slate-800",
                           )}
                           onClick={() => toggleCategory(cat)}
                         >
@@ -285,7 +285,7 @@ export default function BlogListPage() {
                     "h-8 w-9 p-0",
                     viewMode === "grid"
                       ? "bg-orange-50 text-orange-600"
-                      : "text-gray-400"
+                      : "text-gray-400",
                   )}
                 >
                   <LayoutGrid className="w-4 h-4" />
@@ -298,7 +298,7 @@ export default function BlogListPage() {
                     "h-8 w-9 p-0",
                     viewMode === "list"
                       ? "bg-orange-50 text-orange-600"
-                      : "text-gray-400"
+                      : "text-gray-400",
                   )}
                 >
                   <List className="w-4 h-4" />
@@ -320,7 +320,7 @@ export default function BlogListPage() {
               "gap-4 sm:gap-6 transition-all duration-300",
               viewMode === "grid"
                 ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-                : "flex flex-col"
+                : "flex flex-col",
             )}
           >
             {posts.map((post) => (
@@ -334,7 +334,7 @@ export default function BlogListPage() {
                     "flex border-none bg-white dark:bg-gray-900 group-hover:shadow-md transition-all duration-300 overflow-hidden shadow-sm pt-0 pb-0 gap-0",
                     viewMode === "grid"
                       ? "flex-col h-full"
-                      : "flex-col sm:flex-row h-auto sm:h-44 md:h-48"
+                      : "flex-col sm:flex-row h-auto sm:h-44 md:h-48",
                   )}
                 >
                   <div
@@ -342,7 +342,7 @@ export default function BlogListPage() {
                       "bg-gradient-to-r from-orange-600 to-amber-400",
                       viewMode === "grid"
                         ? "h-1 w-full"
-                        : "w-1.5 sm:h-full shrink-0"
+                        : "w-1.5 sm:h-full shrink-0",
                     )}
                   />
 
@@ -351,7 +351,7 @@ export default function BlogListPage() {
                       "relative overflow-hidden shrink-0",
                       viewMode === "grid"
                         ? "h-48 w-full"
-                        : "h-44 sm:h-full sm:w-48 md:w-64 lg:w-72"
+                        : "h-44 sm:h-full sm:w-48 md:w-64 lg:w-72",
                     )}
                   >
                     <img
@@ -365,7 +365,7 @@ export default function BlogListPage() {
                     <CardHeader
                       className={cn(
                         "px-4 py-3 space-y-1.5",
-                        viewMode === "list" && "sm:pt-4"
+                        viewMode === "list" && "sm:pt-4",
                       )}
                     >
                       {/* --- CATEGORIES --- */}
@@ -394,7 +394,7 @@ export default function BlogListPage() {
                             "font-bold text-gray-900 dark:text-white group-hover:text-orange-600 transition-colors line-clamp-2 leading-tight",
                             viewMode === "grid"
                               ? "text-base"
-                              : "text-base md:text-lg"
+                              : "text-base md:text-lg",
                           )}
                         >
                           {post.title}
@@ -405,7 +405,7 @@ export default function BlogListPage() {
                     <CardContent
                       className={cn(
                         "px-4 flex-grow",
-                        viewMode === "list" ? "py-0" : "py-1"
+                        viewMode === "list" ? "py-0" : "py-1",
                       )}
                     >
                       <p
@@ -413,7 +413,7 @@ export default function BlogListPage() {
                           "text-gray-500 dark:text-gray-400 text-xs md:text-sm leading-relaxed",
                           viewMode === "grid"
                             ? "line-clamp-2"
-                            : "line-clamp-1 md:line-clamp-2"
+                            : "line-clamp-1 md:line-clamp-2",
                         )}
                       >
                         {post.subtitle || post.excerpt}
@@ -437,7 +437,7 @@ export default function BlogListPage() {
                     <CardFooter
                       className={cn(
                         "px-4 border-t border-gray-50 dark:border-slate-800 flex items-center justify-between mt-auto",
-                        viewMode === "list" ? "py-4" : "py-4"
+                        viewMode === "list" ? "py-4" : "py-4",
                       )}
                     >
                       <div className="flex items-center gap-2">
