@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { applications } from "@/lib/data";
+import { applications } from "@/data/applications";
 
 // UPDATE (Edit Cover Letter / Resume)
 export async function PATCH(request, { params }) {
