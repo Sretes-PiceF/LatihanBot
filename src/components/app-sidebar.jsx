@@ -193,7 +193,7 @@ export function AppSidebar({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { locale } = useLang();
+  const { t, locale } = useLang();
   const [user, setUser] = React.useState(null);
   const [isMounted, setIsMounted] = React.useState(false);
   const [viewMode, setViewMode] = React.useState("personal");
@@ -362,46 +362,58 @@ export function AppSidebar({
 
     return [
       {
-        groupLabel: "Utama",
+        groupLabel: t("sidebar.main"),
         items: [
-          { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+          {
+            title: t("sidebar.dashboard"),
+            url: "/dashboard",
+            icon: LayoutDashboard,
+          },
         ],
       },
       {
-        groupLabel: "Member",
+        groupLabel: t("sidebar.memberslabel"),
         items: [
-          { title: "Pengajuan Saya", url: "/pendaftaran-saya", icon: FileText },
-          { title: "Pesan", url: "/pesan", icon: MessageSquare },
-          { title: "Blog Saya", url: "/my-blogs", icon: Book },
-          { title: "Profil & CV", url: profileDynamicUrl, icon: UserCog },
           {
-            title: "Pengaturan Akun",
+            title: t("sidebar.mysubmission"),
+            url: "/pendaftaran-saya",
+            icon: FileText,
+          },
+          { title: t("sidebar.message"), url: "/pesan", icon: MessageSquare },
+          { title: t("sidebar.myblogs"), url: "/my-blogs", icon: Book },
+          {
+            title: t("sidebar.profiles"),
+            url: profileDynamicUrl,
+            icon: UserCog,
+          },
+          {
+            title: t("sidebar.settingaccount"),
             url: "/profil/pengaturan",
             icon: Settings,
           },
         ],
       },
       {
-        groupLabel: "Eksplorasi",
+        groupLabel: t("sidebar.explorationslabel"),
         items: [
-          { title: "Lowongan", url: "/jobs", icon: Search },
+          { title: t("sidebar.jobs"), url: "/jobs", icon: Search },
           {
-            title: "Tempat Magang",
+            title: t("sidebar.internshipplaces"),
             url: "/internship-places",
             icon: Building2,
           },
           {
-            title: "Instansi Pendidikan",
+            title: t("sidebar.institutions"),
             url: "/education-institutions",
             icon: School,
           },
-          { title: "Anggota", url: "/members", icon: Users },
-          { title: "Blog", url: "/blogs", icon: BookOpen },
-          { title: "Favorit", url: "/favorites", icon: Bookmark },
+          { title: t("sidebar.members"), url: "/members", icon: Users },
+          { title: t("sidebar.blogs"), url: "/blogs", icon: BookOpen },
+          { title: t("sidebar.favorites"), url: "/favorites", icon: Bookmark },
         ],
       },
     ];
-  }, [viewMode, user, activeOrg]);
+  }, [viewMode, user, activeOrg, t]);
 
   const handleSwitchMode = (mode, orgData = null) => {
     setViewMode(mode);

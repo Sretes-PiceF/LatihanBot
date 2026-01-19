@@ -12,6 +12,23 @@
       "masuk": "MASUK"
     }
   },
+  "sidebar":{
+    "main": "Utama",
+    "dashboard": "Dasbor",
+    "memberslabel": "Anggota",
+    "mysubmission": "Pengajuan Saya",
+    "message": "Pesan",
+    "myblogs": "Blog Saya",
+    "profiles": "Profil & CV",
+    "settingaccount": "Pengaturan Akun",
+    "explorationslabel": "Eksplorasi",
+    "jobs": "Lowongan",
+    "internshipplaces": "Tempat Magang",
+    "institutions": "Instansi Pendidikan",
+    "members": "Anggota",
+    "blogs": "Blog",
+    "favorites": "Favorit"
+  },
   "formatdate": {
     "jan": "Jan",
     "feb": "Feb",
