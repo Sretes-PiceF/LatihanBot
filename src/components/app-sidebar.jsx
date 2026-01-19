@@ -376,10 +376,14 @@ export function AppSidebar({
         items: [
           {
             title: t("sidebar.mysubmission"),
-            url: "/pendaftaran-saya",
+            url: "/my-submissions",
             icon: FileText,
           },
-          { title: t("sidebar.message"), url: "/pesan", icon: MessageSquare },
+          {
+            title: t("sidebar.message"),
+            url: "/messages",
+            icon: MessageSquare,
+          },
           { title: t("sidebar.myblogs"), url: "/my-blogs", icon: Book },
           {
             title: t("sidebar.profiles"),
@@ -388,7 +392,7 @@ export function AppSidebar({
           },
           {
             title: t("sidebar.settingaccount"),
-            url: "/profil/pengaturan",
+            url: "/profiles/settings",
             icon: Settings,
           },
         ],
