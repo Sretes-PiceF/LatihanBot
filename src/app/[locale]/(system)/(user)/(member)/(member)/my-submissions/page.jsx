@@ -18,23 +18,23 @@ import {
   FileText,
   ExternalLink,
   ChevronRight,
+  Eye,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/components/LanguageProvider";
 
-// --- UTILS ---
 const slugify = (text) => {
+  if (!text) return "";
   return text
     .toString()
     .toLowerCase()
     .trim()
     .replace(/\s+/g, "-")
     .replace(/[^\w-]+/g, "")
-    .replace(/--+/g, "-")
-    .replace(/^-+/, "")
-    .replace(/-+$/, "");
+    .replace(/--+/g, "-");
 };
 
 export default function MyApplicationsPage() {
@@ -48,101 +48,152 @@ export default function MyApplicationsPage() {
     cover_letter: "",
     resume_url: "",
   });
+  const { locale } = useLang();
 
-  // --- 1. FETCH DATA (Dengan Logo Asli) ---
-  useEffect(() => {
-    const fetchMyApplications = async () => {
-      setLoading(true);
-      try {
-        // Simulasi data dari API (Ganti dengan fetch asli jika sudah ada)
-        const mockData = [
-          {
-            id: 1,
-            company_name: "Tokopedia",
-            company_logo: "/images/tokopedia.png", // Logo asli
-            title: "UI/UX Designer Intern",
-            work_location: "Jakarta (Hybrid)",
-            status: "pending",
-            applied_at: "2023-10-28T08:00:00Z",
-            resume_url: "https://linkedin.com/in/fadhil-profile",
-            cover_letter: "Saya sangat antusias mendaftar posisi ini...",
-          },
-          {
-            id: 2,
-            company_name: "Gojek",
-            company_logo: "/images/gojek.png", // Logo asli
-            title: "Backend Engineer Intern",
-            work_location: "Jakarta (On-site)",
-            status: "interview",
-            applied_at: "2023-10-25T10:00:00Z",
-            resume_url: "https://github.com/fadhil-dev",
-            cover_letter: "Saya menguasai Golang dan PostgreSQL...",
-          },
-          {
-            id: 3,
-            company_name: "Traveloka",
-            company_logo: "/images/traveloka.png", // Logo asli
-            title: "Data Analyst Intern",
-            work_location: "Remote",
-            status: "rejected",
-            applied_at: "2023-10-15T14:30:00Z",
-            resume_url: "https://drive.google.com/resume-fadhil",
-            cover_letter: "Saya memiliki sertifikat Google Data Analytics...",
-          },
-        ];
+  // --- TAB CONFIGURATION ---
+  const tabs = [
+    { id: "all", label: "Semua" },
+    { id: "pending", label: "Pending" },
+    { id: "in_review", label: "In Review" },
+    { id: "in_progress", label: "In Proses" },
+    { id: "accepted", label: "Accepted" },
+    { id: "rejected", label: "Rejected" },
+  ];
 
-        const processedData = mockData.map((app) => ({
+  // --- FETCH DATA FROM MULTIPLE APIS ---
+  const fetchMyApplications = async () => {
+    setLoading(true);
+    try {
+      // Mengambil data lamaran dan organisasi secara paralel
+      const [appResponse, orgResponse] = await Promise.all([
+        fetch(`/${locale}/api/applications`),
+        fetch(`/${locale}/api/organization`),
+      ]);
+
+      const apps = await appResponse.json();
+      const orgs = await orgResponse.json();
+
+      // Menggabungkan data (Join logic)
+      const processedData = apps.map((app) => {
+        // Cari organisasi yang sesuai dengan organization_id di data lamaran
+        const organization = orgs.find(
+          (o) => o.id === app.organization_id || o.id === app.company_id,
+        );
+
+        return {
           ...app,
-          slug: slugify(app.title),
-          logo_initial: app.company_name.charAt(0),
-        }));
+          // Ambil nama dan logo dari API organization jika tersedia
+          company_name:
+            organization?.name || app.company_name || "Unknown Company",
+          company_logo: organization?.logo || app.company_logo || "",
+          slug: slugify(app.title || "Untitled"),
+        };
+      });
 
-        setApplications(processedData);
-      } catch (err) {
-        console.error("Error loading applications:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
+      setApplications(processedData);
+    } catch (err) {
+      console.error("Error loading applications:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchMyApplications();
   }, []);
 
-  // --- FILTERING LOGIC ---
+  // --- UPDATE (SAVE) HANDLER ---
+  const handleSaveEdit = async () => {
+    try {
+      const res = await fetch(`/${locale}/api/applications/${selectedApp.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(editFormData),
+      });
+
+      if (res.ok) {
+        setApplications((apps) =>
+          apps.map((a) =>
+            a.id === selectedApp.id ? { ...a, ...editFormData } : a,
+          ),
+        );
+        setSelectedApp({ ...selectedApp, ...editFormData });
+        setIsEditMode(false);
+      }
+    } catch (err) {
+      console.error("Gagal menyimpan perubahan", err);
+    }
+  };
+
+  // --- DELETE (CANCEL) HANDLER ---
+  const handleDeleteApplication = async (id) => {
+    if (!confirm("Apakah Anda yakin ingin membatalkan pengajuan ini?")) return;
+
+    try {
+      const res = await fetch(`/${locale}/api/applications/${id}`, {
+        method: "DELETE",
+      });
+
+      if (res.ok) {
+        setApplications((apps) => apps.filter((a) => a.id !== id));
+        setSelectedApp(null);
+      }
+    } catch (err) {
+      console.error("Gagal membatalkan pengajuan", err);
+    }
+  };
+
   const filteredApps = useMemo(() => {
     return applications.filter((app) => {
       const matchesTab = activeTab === "all" || app.status === activeTab;
-      const matchesSearch =
-        app.company_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        app.title.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesTab && matchesSearch;
+
+      const nameMatch = (app.company_name || "")
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase());
+      const titleMatch = (app.title || "")
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase());
+
+      return matchesTab && (nameMatch || titleMatch);
     });
   }, [applications, activeTab, searchQuery]);
 
+  // --- STATUS BADGE LOGIC ---
   const getStatusBadge = (status) => {
     switch (status) {
       case "accepted":
         return {
-          style: "bg-emerald-50 text-emerald-600 border-emerald-100",
-          label: "Diterima",
+          style:
+            "bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400",
+          label: "Accepted",
           icon: <CheckCircle2 className="w-3.5 h-3.5" />,
         };
       case "rejected":
         return {
-          style: "bg-gray-100 text-gray-600 border-gray-200",
-          label: "Ditolak",
+          style:
+            "bg-rose-50 text-rose-600 border-rose-100 dark:bg-rose-900/20 dark:text-rose-400",
+          label: "Rejected",
           icon: <XCircle className="w-3.5 h-3.5" />,
         };
-      case "interview":
+      case "in_progress":
         return {
-          style: "bg-blue-50 text-blue-600 border-blue-100",
-          label: "Wawancara",
+          style:
+            "bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-900/20 dark:text-blue-400",
+          label: "In Proses",
           icon: <Briefcase className="w-3.5 h-3.5" />,
+        };
+      case "in_review":
+        return {
+          style:
+            "bg-amber-50 text-amber-600 border-amber-100 dark:bg-amber-900/20 dark:text-amber-400",
+          label: "In Review",
+          icon: <Eye className="w-3.5 h-3.5" />,
         };
       default:
         return {
-          style: "bg-orange-50 text-orange-600 border-orange-100",
-          label: "Ditinjau",
+          style:
+            "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400",
+          label: "Pending",
           icon: <Clock className="w-3.5 h-3.5" />,
         };
     }
@@ -152,14 +203,13 @@ export default function MyApplicationsPage() {
     setSelectedApp(app);
     setIsEditMode(false);
     setEditFormData({
-      cover_letter: app.cover_letter,
-      resume_url: app.resume_url,
+      cover_letter: app.cover_letter || "",
+      resume_url: app.resume_url || "",
     });
   };
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] dark:bg-slate-950 pb-20 transition-colors">
-      {/* --- STICKY HEADER --- */}
       <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 md:px-8 pt-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
@@ -184,21 +234,19 @@ export default function MyApplicationsPage() {
           </div>
 
           <div className="flex gap-8 overflow-x-auto scrollbar-hide border-b border-slate-100 dark:border-slate-800">
-            {["all", "pending", "interview", "rejected"].map((tab) => (
+            {tabs.map((tab) => (
               <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
                 className={cn(
                   "pb-4 text-sm font-semibold transition-all whitespace-nowrap relative",
-                  activeTab === tab
+                  activeTab === tab.id
                     ? "text-[#F04E30]"
-                    : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                    : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300",
                 )}
               >
-                {tab === "all"
-                  ? "Semua"
-                  : tab.charAt(0).toUpperCase() + tab.slice(1)}
-                {activeTab === tab && (
+                {tab.label}
+                {activeTab === tab.id && (
                   <div className="absolute bottom-0 left-0 w-full h-0.5 bg-[#F04E30] rounded-full" />
                 )}
               </button>
@@ -229,8 +277,6 @@ export default function MyApplicationsPage() {
                     className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 hover:shadow-md transition-all cursor-pointer group flex gap-5 items-start relative overflow-hidden"
                   >
                     <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-[#F04E30] to-[#F9A01B]" />
-
-                    {/* --- LOGO ASLI --- */}
                     <div className="h-14 w-14 shrink-0 rounded-lg border border-slate-100 dark:border-slate-800 flex items-center justify-center bg-white overflow-hidden shadow-sm p-1">
                       <Avatar className="h-full w-full rounded-md">
                         <AvatarImage
@@ -238,42 +284,43 @@ export default function MyApplicationsPage() {
                           alt={app.company_name}
                           className="object-contain"
                         />
+                        <AvatarFallback className="bg-orange-50 text-orange-600 font-bold">
+                          {(app.company_name || "C").charAt(0)}
+                        </AvatarFallback>
                       </Avatar>
                     </div>
 
                     <div className="flex-1 min-w-0">
                       <div className="flex justify-between items-start mb-1">
                         <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-[#F04E30] transition-colors truncate">
-                          {app.title}
+                          {app.title || "Untitled Position"}
                         </h3>
                         <Badge
                           variant="outline"
                           className={cn(
-                            "font-medium px-2 py-0.5 rounded text-[11px] flex items-center gap-1",
-                            statusData.style
+                            "font-bold px-2 py-0.5 rounded text-[10px] uppercase tracking-wider",
+                            statusData.style,
                           )}
                         >
-                          {statusData.icon}
                           {statusData.label}
                         </Badge>
                       </div>
-
                       <p className="text-sm font-semibold text-[#F04E30] mb-3">
                         {app.company_name}
                       </p>
-
                       <div className="flex flex-wrap gap-x-4 gap-y-2">
                         <div className="flex items-center gap-1.5 text-xs text-slate-500">
                           <MapPin className="w-3.5 h-3.5" />
-                          {app.work_location}
+                          {app.work_location || "Location N/A"}
                         </div>
                         <div className="flex items-center gap-1.5 text-xs text-slate-500">
                           <Calendar className="w-3.5 h-3.5" />
-                          Diajukan{" "}
-                          {new Date(app.applied_at).toLocaleDateString(
-                            "id-ID",
-                            { day: "numeric", month: "short" }
-                          )}
+                          {app.applied_at
+                            ? new Date(app.applied_at).toLocaleDateString(
+                                "id-ID",
+                                { day: "numeric", month: "short" },
+                              )
+                            : "-"}
                         </div>
                       </div>
                     </div>
@@ -290,7 +337,7 @@ export default function MyApplicationsPage() {
                   Tidak ada Pengajuan
                 </h3>
                 <p className="text-slate-500 text-sm mt-1">
-                  Coba sesuaikan kata kunci atau tab filter Anda.
+                  Belum ada lamaran dengan status ini.
                 </p>
               </div>
             )}
@@ -298,10 +345,9 @@ export default function MyApplicationsPage() {
         )}
       </div>
 
-      {/* --- DETAIL MODAL --- */}
       {selectedApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl">
             <div className="sticky top-0 bg-white dark:bg-slate-900 px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center z-10">
               <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
                 Detail Pengajuan
@@ -315,10 +361,8 @@ export default function MyApplicationsPage() {
                 <X className="w-5 h-5" />
               </Button>
             </div>
-
             <div className="p-6 md:p-8">
               <div className="flex flex-col md:flex-row gap-6 items-start md:items-center border-b border-slate-100 dark:border-slate-800 pb-8 mb-8">
-                {/* --- LOGO ASLI DI MODAL --- */}
                 <div className="h-20 w-20 rounded-xl border border-slate-100 dark:border-slate-800 bg-white p-2 shadow-sm flex items-center justify-center overflow-hidden">
                   <img
                     src={selectedApp.company_logo}
@@ -329,10 +373,9 @@ export default function MyApplicationsPage() {
                     }
                   />
                 </div>
-
                 <div className="space-y-1">
                   <h2 className="text-2xl font-bold text-slate-900 dark:text-white leading-tight">
-                    {selectedApp.title}
+                    {selectedApp.title || "Untitled Position"}
                   </h2>
                   <p className="text-lg font-semibold text-[#F04E30]">
                     {selectedApp.company_name}
@@ -340,14 +383,15 @@ export default function MyApplicationsPage() {
                   <div className="flex gap-3 pt-2">
                     <Badge
                       className={cn(
-                        "border-none px-3 py-1",
-                        getStatusBadge(selectedApp.status).style
+                        "border-none px-3 py-1 font-bold",
+                        getStatusBadge(selectedApp.status).style,
                       )}
                     >
                       {getStatusBadge(selectedApp.status).label}
                     </Badge>
                     <span className="text-sm text-slate-400 flex items-center gap-1 font-medium">
-                      <MapPin className="w-4 h-4" /> {selectedApp.work_location}
+                      <MapPin className="w-4 h-4" />{" "}
+                      {selectedApp.work_location || "Location N/A"}
                     </span>
                   </div>
                 </div>
@@ -378,13 +422,12 @@ export default function MyApplicationsPage() {
                       className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl group hover:border-[#F04E30] transition-all"
                     >
                       <span className="text-sm font-medium text-slate-700 dark:text-slate-300 truncate mr-4">
-                        {selectedApp.resume_url}
+                        {selectedApp.resume_url || "No link provided"}
                       </span>
                       <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-[#F04E30]" />
                     </a>
                   )}
                 </section>
-
                 <section>
                   <label className="text-sm font-bold text-slate-900 dark:text-slate-200 mb-3 block flex items-center gap-2">
                     <FileText className="w-4 h-4 text-[#F04E30]" /> Pesan untuk
@@ -404,7 +447,7 @@ export default function MyApplicationsPage() {
                     />
                   ) : (
                     <div className="p-5 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-sm text-slate-600 dark:text-slate-400 leading-relaxed italic">
-                      {selectedApp.cover_letter}
+                      {selectedApp.cover_letter || "No message provided."}
                     </div>
                   )}
                 </section>
@@ -414,6 +457,7 @@ export default function MyApplicationsPage() {
             <div className="sticky bottom-0 bg-white dark:bg-slate-900 px-8 py-5 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4">
               <Button
                 variant="ghost"
+                onClick={() => handleDeleteApplication(selectedApp.id)}
                 className="text-sm text-red-500 hover:text-red-600 hover:bg-red-50 font-bold"
               >
                 <Trash2 className="w-4 h-4 mr-2" /> Batalkan Pengajuan
@@ -430,17 +474,7 @@ export default function MyApplicationsPage() {
                         Batal
                       </Button>
                       <Button
-                        onClick={() => {
-                          setApplications((apps) =>
-                            apps.map((a) =>
-                              a.id === selectedApp.id
-                                ? { ...a, ...editFormData }
-                                : a
-                            )
-                          );
-                          setSelectedApp({ ...selectedApp, ...editFormData });
-                          setIsEditMode(false);
-                        }}
+                        onClick={handleSaveEdit}
                         className="bg-gradient-to-r from-[#F04E30] to-[#F9A01B] hover:opacity-90 text-white flex-1 sm:flex-none px-8 font-bold border-none"
                       >
                         Simpan
