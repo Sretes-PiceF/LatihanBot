@@ -38,7 +38,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useDateFormatter } from "@/utils/formatDate";
-import { useLang } from "@/components/LanguageProvider";
 import {
   Dialog,
   DialogContent,
@@ -46,7 +45,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { ApplicationDialog } from "@/components/ApplicationDialog";
 
 // IMPORT UNTUK PDF
 import { toPng } from "html-to-image";
@@ -65,7 +63,7 @@ const slugify = (text) => {
 
 export default function ProfileDetailPage({ params: paramsPromise }) {
   const params = use(paramsPromise);
-  const { locale, slug, id } = params;
+  const { slug, id } = params;
   const { formatDate } = useDateFormatter();
   const resumeRef = useRef(null);
 
@@ -83,12 +81,9 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
   const [isSavingForm, setIsSavingForm] = useState(false);
   const [newItem, setNewItem] = useState({});
 
-  // PUBLIC BUTTON STATES (verification dialog)
-  const [isPublishVerifyOpen, setIsPublishVerifyOpen] = useState(false);
+  // PUBLIC BUTTON STATES
+  const [isPublishDialogOpen, setIsPublishDialogOpen] = useState(false);
   const [isProcessingPublic, setIsProcessingPublic] = useState(false);
-  // MAKE PRIVATE DIALOG STATE
-  const [isMakePrivateDialogOpen, setIsMakePrivateDialogOpen] = useState(false);
-  const [isProcessingMakePrivate, setIsProcessingMakePrivate] = useState(false);
 
   const openAddDialog = (section, initialData = {}) => {
     setActiveSection(section);
@@ -97,11 +92,11 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
 
   // Request publish: set `isPublicPending` on user -> show "Proses verifikasi"
   const handleConfirmPublish = async () => {
-    setIsPublishVerifyOpen(false);
+    setIsPublishDialogOpen(false);
     setIsProcessingPublic(true);
     try {
       const updatedData = { ...data, isPublicPending: true };
-      const res = await fetch(`/${locale}/api/users/${id}`, {
+      const res = await fetch(`/api/users/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updatedData),
@@ -118,11 +113,11 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
     }
   };
 
-  // Make private immediately (kept for compatibility)
+  // Make private immediately
   const handleMakePrivate = async () => {
     try {
       const updatedData = { ...data, isPublic: false, isPublicPending: false };
-      const res = await fetch(`/${locale}/api/users/${id}`, {
+      const res = await fetch(`/api/users/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updatedData),
@@ -134,29 +129,6 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
       }
     } catch (e) {
       console.error(e);
-    }
-  };
-
-  // Confirmed make private (used by confirmation dialog)
-  const handleConfirmMakePrivate = async () => {
-    setIsMakePrivateDialogOpen(false);
-    setIsProcessingMakePrivate(true);
-    try {
-      const updatedData = { ...data, isPublic: false, isPublicPending: false };
-      const res = await fetch(`/${locale}/api/users/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updatedData),
-      });
-      if (res.ok) {
-        setData(updatedData);
-      } else {
-        console.error("Make private failed");
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setIsProcessingMakePrivate(false);
     }
   };
 
@@ -188,23 +160,23 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
     const fetchInitialData = async () => {
       setLoading(true);
       try {
-        const userRes = await fetch(`/${locale}/api/users/${id}`);
+        const userRes = await fetch(`/api/users/${id}`);
         const userResult = await userRes.json();
 
         if (userResult.status === "success") {
           const currentUser = userResult.data;
           setData(currentUser);
 
-          const blogRes = await fetch(`/${locale}/api/blog`);
+          const blogRes = await fetch(`/api/blog`);
           const blogResult = await blogRes.json();
           if (blogResult.status === "success") {
             const filteredBlogs = blogResult.data.filter(
-              (b) => String(b.authorId) === String(currentUser.id)
+              (b) => String(b.authorId) === String(currentUser.id),
             );
             setUserBlogs(filteredBlogs);
           }
 
-          const allRes = await fetch(`/${locale}/api/users`);
+          const allRes = await fetch(`/api/users`);
           const allResult = await allRes.json();
 
           if (allResult.status === "success") {
@@ -212,7 +184,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
             setAllUsers(usersData);
 
             const pool = usersData.filter(
-              (u) => u.id !== currentUser.id && u.isPublic
+              (u) => u.id !== currentUser.id && u.isPublic,
             );
             const scoredPool = pool.map((u) => ({
               ...u,
@@ -265,7 +237,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
       // Tambahkan item baru ke array section terkait
       updatedData[activeSection] = [...updatedData[activeSection], newItem];
 
-      const res = await fetch(`/${locale}/api/users/${id}`, {
+      const res = await fetch(`/api/users/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updatedData),
@@ -334,7 +306,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
           margin,
           currentY,
           contentWidth,
-          sectionHeightInMm
+          sectionHeightInMm,
         );
 
         currentY += sectionHeightInMm + 5;
@@ -350,7 +322,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
   };
 
   const followingList = allUsers.filter((u) =>
-    data?.connectionList?.includes(u.id)
+    data?.connectionList?.includes(u.id),
   );
 
   const UserListModal = ({ title, users }) => (
@@ -363,7 +335,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
           users.map((user) => (
             <Link
               key={user.id}
-              href={`/members/${slugify(user.name)}/${user.id}`}
+              href={`/anggota/${slugify(user.name)}/${user.id}`}
               className="flex items-center justify-between group"
             >
               <div className="flex items-center gap-3">
@@ -405,7 +377,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#F3F2EF]">
         <h2 className="text-xl font-bold">User tidak ditemukan</h2>
-        <Link href="/members" className="text-orange-600 hover:underline mt-2">
+        <Link href="/anggota" className="text-orange-600 hover:underline mt-2">
           Kembali ke daftar
         </Link>
       </div>
@@ -707,41 +679,26 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                           </Link>
 
                           <Button
-                            onClick={
-                              () =>
-                                data?.isPublic
-                                  ? setIsMakePrivateDialogOpen(true) // Jika skrg Public, maka tombol memicu dialog Private
-                                  : setIsPublishVerifyOpen(true) // Jika skrg Private, maka tombol memicu dialog verifikasi publik
+                            onClick={() =>
+                              data?.isPublic
+                                ? handleMakePrivate()
+                                : setIsPublishDialogOpen(true)
                             }
                             disabled={
-                              data?.isPublicPending ||
-                              isProcessingPublic ||
-                              isProcessingMakePrivate
+                              data?.isPublicPending || isProcessingPublic
                             }
-                            className={`rounded-full font-bold px-4 transition-all ${
+                            className={`rounded-full font-bold px-4 ${
                               data?.isPublic
-                                ? "bg-slate-800 hover:bg-slate-900 text-white" // Warna gelap untuk aksi "Make Private"
-                                : "bg-orange-600 hover:bg-orange-700 text-white" // Warna orange untuk aksi "Make Public"
+                                ? "bg-slate-800 text-white"
+                                : "bg-orange-600 text-white"
                             }`}
                           >
-                            {/* 1. Kondisi Loading (Sedang diproses API atau sedang menunggu Verifikasi Admin) */}
-                            {isProcessingPublic ||
-                            data?.isPublicPending ||
-                            isProcessingMakePrivate ? (
+                            {isProcessingPublic || data?.isPublicPending ? (
                               <div className="flex items-center gap-2">
                                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                                <span>
-                                  {isProcessingMakePrivate
-                                    ? "Menyimpan..."
-                                    : data?.isPublicPending
-                                    ? "Proses verifikasi"
-                                    : "Memproses..."}
-                                </span>
+                                <span>Proses verifikasi</span>
                               </div>
-                            ) : /* 2. Kondisi Normal (Tampilan Teks Tombol) */
-                            /* Jika data.isPublic TRUE dari API, teks tombol jadi "Private" (untuk mengubah ke private) */
-                            /* Jika data.isPublic FALSE dari API, teks tombol jadi "Public" (untuk mengubah ke public) */
-                            data?.isPublic ? (
+                            ) : data?.isPublic ? (
                               "Private"
                             ) : (
                               "Public"
@@ -1348,21 +1305,11 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
               {/* Blog Section */}
               {userBlogs.length > 0 && (
                 <section className="mb-10">
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-2">
-                      <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
-                      <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
-                        My Blogs
-                      </h2>
-                    </div>
-
-                    {/* Tautan Lihat Semua */}
-                    <Link
-                      href={`/${locale}/members/${slug}/${id}/blogs`}
-                      className="text-xs font-bold text-orange-600 hover:underline transition-all"
-                    >
-                      Lihat semua
-                    </Link>
+                  <div className="flex items-center gap-2 mb-6">
+                    <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
+                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
+                      My Blogs
+                    </h2>
                   </div>
                   <div className="space-y-6">
                     {userBlogs.map((blog) => (
@@ -1414,7 +1361,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                     {connections.map((person) => (
                       <Link
                         key={person.id}
-                        href={`/members/${slugify(person.name)}/${person.id}`}
+                        href={`/anggota/${slugify(person.name)}/${person.id}`}
                         className="group relative flex gap-3 items-start p-3 -mx-2 rounded-lg transition-all duration-200 hover:bg-orange-50 dark:hover:bg-orange-950/30 border-l-2 border-transparent hover:border-orange-500"
                       >
                         <Avatar className="w-12 h-12 flex-shrink-0 border border-gray-100 dark:border-gray-800">
@@ -1469,7 +1416,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   suggestions.map((person) => (
                     <Link
                       key={person.id}
-                      href={`/members/${slugify(person.name)}/${person.id}`}
+                      href={`/anggota/${slugify(person.name)}/${person.id}`}
                       className="group relative flex gap-3 items-start p-3 -mx-2 rounded-lg transition-all duration-200 hover:bg-orange-50 dark:hover:bg-orange-950/30 border-l-2 border-transparent hover:border-orange-500"
                     >
                       <Avatar className="w-12 h-12 flex-shrink-0 border border-gray-100 dark:border-gray-800">
@@ -1500,7 +1447,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 )}
               </div>
               <Link
-                href="/members"
+                href="/anggota"
                 className="block text-center mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 text-xs font-bold text-gray-500 hover:text-orange-600 transition-colors"
               >
                 Semua Kandidat
@@ -1991,41 +1938,29 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
       </div>
       <DynamicFormDialog />
 
-      {/* Publish verification dialog using ApplicationDialog */}
-      <ApplicationDialog
-        open={isPublishVerifyOpen}
-        onOpenChange={setIsPublishVerifyOpen}
-        jobTitle="Publikasikan Profil"
-        onSubmit={handleConfirmPublish}
-      />
-
-      {/* Make Private Confirmation Dialog */}
-      <Dialog
-        open={isMakePrivateDialogOpen}
-        onOpenChange={setIsMakePrivateDialogOpen}
-      >
+      <Dialog open={isPublishDialogOpen} onOpenChange={setIsPublishDialogOpen}>
         <DialogContent className="sm:max-w-[420px]">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold">
-              Jadikan Private?
+              Publikasikan akun?
             </DialogTitle>
           </DialogHeader>
           <div className="py-4 text-sm text-gray-600">
-            Setelah dikonfirmasi, profil Anda akan disembunyikan dari publik.
-            Lanjutkan?
+            Setelah dikonfirmasi, akun Anda akan masuk ke proses verifikasi
+            publik. Lanjutkan?
           </div>
           <div className="flex justify-end gap-3 pt-4">
             <Button
               variant="ghost"
-              onClick={() => setIsMakePrivateDialogOpen(false)}
+              onClick={() => setIsPublishDialogOpen(false)}
             >
               Batal
             </Button>
             <Button
-              onClick={handleConfirmMakePrivate}
-              className="bg-slate-800 hover:bg-slate-900 text-white"
+              onClick={handleConfirmPublish}
+              className="bg-orange-600 hover:bg-orange-700 text-white"
             >
-              Ya, Jadikan Private
+              Ya, Publikasikan
             </Button>
           </div>
         </DialogContent>
