@@ -11,6 +11,7 @@ export const BLOG_POSTS = [
     authorId: 3,
     date: "2025-12-25T10:00:00",
     readTime: "8 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1200",
     tags: ["Golang", "Microservices", "Backend"],
@@ -41,6 +42,7 @@ export const BLOG_POSTS = [
     authorId: 1,
     date: "2025-12-24T14:30:00",
     readTime: "12 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1592478411213-6153e4ebc07d?q=80&w=1200",
     tags: ["Unity", "VR", "C#"],
@@ -70,6 +72,7 @@ export const BLOG_POSTS = [
     authorId: 4,
     date: "2025-12-23T09:15:00",
     readTime: "5 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1558655146-d09347e92766?q=80&w=1200",
     tags: ["UI/UX", "Design", "Psychology"],
@@ -96,6 +99,7 @@ export const BLOG_POSTS = [
     authorId: 2,
     date: "2025-12-22T16:45:00",
     readTime: "6 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?q=80&w=1200",
     tags: ["SMK", "Internship", "Career"],
@@ -124,6 +128,7 @@ export const BLOG_POSTS = [
     authorId: 3,
     date: "2025-12-21T08:20:00",
     readTime: "9 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?q=80&w=1200",
     tags: ["Database", "SQL", "Backend"],
@@ -149,6 +154,7 @@ export const BLOG_POSTS = [
     authorId: 6,
     date: "2025-12-20T11:00:00",
     readTime: "7 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=1200",
     tags: ["Flutter", "Dart", "Mobile"],
@@ -173,6 +179,7 @@ export const BLOG_POSTS = [
     authorId: 7,
     date: "2025-12-19T13:00:00",
     readTime: "6 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1557838923-2985c318be48?q=80&w=1200",
     tags: ["Branding", "Creative", "SocialMedia"],
@@ -196,6 +203,7 @@ export const BLOG_POSTS = [
     authorId: 8,
     date: "2025-12-18T10:30:00",
     readTime: "10 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1200",
     tags: ["Python", "DataScience", "Pandas"],
@@ -220,6 +228,7 @@ export const BLOG_POSTS = [
     authorId: 9,
     date: "2025-12-17T15:20:00",
     readTime: "11 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1507146426996-ef05306b995a?q=80&w=1200",
     tags: ["AI", "ComputerVision", "Tech"],
@@ -242,6 +251,7 @@ export const BLOG_POSTS = [
     authorId: 10,
     date: "2025-12-16T09:00:00",
     readTime: "8 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1537432376769-00f5c2f4c8d2?q=80&w=1200",
     tags: ["Laravel", "PHP", "CleanCode"],
@@ -264,6 +274,7 @@ export const BLOG_POSTS = [
     authorId: 11,
     date: "2025-12-15T14:10:00",
     readTime: "5 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1455390582262-044cdead277a?q=80&w=1200",
     tags: ["Copywriting", "Marketing", "SEO"],
@@ -288,6 +299,7 @@ export const BLOG_POSTS = [
     authorId: 12,
     date: "2025-12-14T11:45:00",
     readTime: "9 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=1200",
     tags: ["CyberSecurity", "Networking", "Web"],
@@ -310,6 +322,7 @@ export const BLOG_POSTS = [
     authorId: 13,
     date: "2025-12-13T16:00:00",
     readTime: "7 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1616440802322-b1ef32a81968?q=80&w=1200",
     tags: ["3D", "Blender", "GameDev"],
@@ -332,6 +345,7 @@ export const BLOG_POSTS = [
     authorId: 14,
     date: "2025-12-12T08:50:00",
     readTime: "10 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072",
     tags: ["Cloud", "AWS", "Docker"],
@@ -354,6 +368,7 @@ export const BLOG_POSTS = [
     authorId: 15,
     date: "2025-12-11T13:20:00",
     readTime: "8 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1516116216624-53e697fedbea?q=80&w=1200",
     tags: ["QA", "Testing", "Automation"],
@@ -377,6 +392,7 @@ export const BLOG_POSTS = [
     authorId: 16,
     date: "2025-12-10T10:00:00",
     readTime: "6 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=1200",
     tags: ["React", "JavaScript", "Frontend"],
@@ -399,6 +415,7 @@ export const BLOG_POSTS = [
     authorId: 17,
     date: "2025-12-09T15:40:00",
     readTime: "5 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1541462608141-ad511a7ee5f1?q=80&w=1200",
     tags: ["Figma", "DesignSystem", "Icons"],
@@ -421,6 +438,7 @@ export const BLOG_POSTS = [
     authorId: 18,
     date: "2025-12-08T11:15:00",
     readTime: "12 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=1200",
     tags: ["AI", "MachineLearning", "Python"],
@@ -443,6 +461,7 @@ export const BLOG_POSTS = [
     authorId: 19,
     date: "2025-12-07T09:45:00",
     readTime: "9 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1629654297299-c8506221ca97?q=80&w=1200",
     tags: ["Linux", "SysAdmin", "DevOps"],
@@ -465,6 +484,7 @@ export const BLOG_POSTS = [
     authorId: 20,
     date: "2025-12-06T14:55:00",
     readTime: "7 min read",
+    status: "public",
     image:
       "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1200",
     tags: ["Marketing", "Digital", "Trends"],
@@ -512,7 +532,7 @@ export const GET_BLOG_DETAIL = (id) => {
 
 export const GET_RELATED_POSTS = (currentId, category) => {
   return BLOG_POSTS.filter(
-    (p) => p.category === category && p.id !== parseInt(currentId)
+    (p) => p.category === category && p.id !== parseInt(currentId),
   )
     .slice(0, 3)
     .map((p) => ({

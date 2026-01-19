@@ -43,6 +43,7 @@ import {
   Presentation,
   InboxIcon,
   Bookmark,
+  Book,
 } from "lucide-react";
 
 import {
@@ -228,7 +229,7 @@ export function AppSidebar({
             const orgMap = new Map();
             (foundUser.organizations || []).forEach((rel) => {
               const orgDetail = allOrgsArray.find(
-                (o) => o.id === rel.organizationId
+                (o) => o.id === rel.organizationId,
               );
               if (!orgDetail) return;
 
@@ -270,7 +271,7 @@ export function AppSidebar({
               const currentActive = mergedOrgs.find(
                 (o) =>
                   o.organizationId ===
-                  (parsedSaved.organizationId || parsedSaved.id)
+                  (parsedSaved.organizationId || parsedSaved.id),
               );
               if (currentActive) setActiveOrg(currentActive);
             }
@@ -371,6 +372,7 @@ export function AppSidebar({
         items: [
           { title: "Pengajuan Saya", url: "/pendaftaran-saya", icon: FileText },
           { title: "Pesan", url: "/pesan", icon: MessageSquare },
+          { title: "Blog Saya", url: "/my-blogs", icon: Book },
           { title: "Profil & CV", url: profileDynamicUrl, icon: UserCog },
           {
             title: "Pengaturan Akun",
@@ -417,24 +419,41 @@ export function AppSidebar({
     } else {
       setIsOrgMode(false);
       router.push(
-        mode === "global" ? `/${user?.role}/dashboard` : "/dashboard"
+        mode === "global" ? `/${user?.role}/dashboard` : "/dashboard",
       );
     }
   };
 
   const isMenuItemActive = (itemUrl) => {
-    const personalProfileUrl = `/members/${generateSlug(user?.name)}/${
-      user?.id
-    }`;
-    if (itemUrl === "/members")
+    // 1. Gabungkan locale dengan itemUrl agar sama dengan format pathname browser
+    // Contoh: itemUrl "/dashboard" menjadi "/id/dashboard"
+    const fullItemUrl = `/${locale}${itemUrl}`.replace(/\/+$/, "");
+    const currentPath = pathname.replace(/\/+$/, "");
+
+    // 2. Logic untuk Profil Member (Dynamic Route)
+    const userSlug = generateSlug(user?.name);
+    const personalProfileUrl = `/${locale}/members/${userSlug}/${user?.id}`;
+
+    if (itemUrl.includes("/members") && !itemUrl.includes(user?.id)) {
       return (
-        pathname.startsWith("/members") &&
-        !pathname.startsWith(personalProfileUrl)
+        currentPath.startsWith(`/${locale}/members`) &&
+        !currentPath.startsWith(personalProfileUrl)
       );
-    if (itemUrl === personalProfileUrl)
-      return pathname.startsWith(personalProfileUrl);
-    if (itemUrl.endsWith("/dashboard")) return pathname === itemUrl;
-    return pathname === itemUrl || pathname.startsWith(itemUrl + "/");
+    }
+
+    if (fullItemUrl === personalProfileUrl) {
+      return currentPath.startsWith(personalProfileUrl);
+    }
+
+    // 3. Logic untuk Dashboard (Harus Exact Match agar tidak bentrok dengan menu lain)
+    if (itemUrl.endsWith("/dashboard")) {
+      return currentPath === fullItemUrl;
+    }
+
+    // 4. Standar: Match exact atau startWith (untuk sub-halaman)
+    return (
+      currentPath === fullItemUrl || currentPath.startsWith(fullItemUrl + "/")
+    );
   };
 
   const menuButtonClass = `font-medium transition-all duration-200 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-orange-50 dark:hover:bg-neutral-900 hover:text-[#F04E30] data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#F04E30] data-[active=true]:to-[#F9A01B] data-[active=true]:text-white data-[active=true]:shadow-md data-[active=true]:shadow-orange-500/25 h-9 px-3`;
@@ -500,19 +519,19 @@ export function AppSidebar({
                         {viewMode === "global"
                           ? "Platform control"
                           : viewMode === "org"
-                          ? activeOrg?.name
-                          : user?.name}
+                            ? activeOrg?.name
+                            : user?.name}
                       </p>
                       <p className="truncate text-[11px] text-gray-400 dark:text-gray-500 tracking-wide">
                         {viewMode === "global"
                           ? sentenceCase(user?.role)
                           : viewMode === "org"
-                          ? `${activeOrg?.types
-                              ?.map((t) => sentenceCase(t))
-                              .join(", ")} - ${activeOrg?.roles
-                              ?.map((r) => sentenceCase(r))
-                              .join(", ")}`
-                          : user?.username}
+                            ? `${activeOrg?.types
+                                ?.map((t) => sentenceCase(t))
+                                .join(", ")} - ${activeOrg?.roles
+                                ?.map((r) => sentenceCase(r))
+                                .join(", ")}`
+                            : user?.username}
                       </p>
                     </div>
                     <ChevronsUpDown className="size-4 text-gray-400 group-data-[collapsible=icon]:hidden" />
@@ -614,7 +633,7 @@ export function AppSidebar({
                       user?.isProfileVerified
                         ? router.push("/tambah-organisasi")
                         : window.alert(
-                            "Verifikasi profil Anda terlebih dahulu."
+                            "Verifikasi profil Anda terlebih dahulu.",
                           )
                     }
                     className="mt-3 w-full gap-2 rounded-xl border border-dashed text-xs text-gray-500 hover:bg-gray-50 dark:hover:bg-neutral-900"
