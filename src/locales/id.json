@@ -12,7 +12,7 @@
       "masuk": "MASUK"
     }
   },
-  "sidebar":{
+  "sidebar": {
     "main": "Utama",
     "dashboard": "Dasbor",
     "memberslabel": "Anggota",
@@ -28,6 +28,34 @@
     "members": "Anggota",
     "blogs": "Blog",
     "favorites": "Favorit"
+  },
+  "my-submission": {
+    "unknowncompany": "Perusahaan Tidak Diketahui",
+    "untitled": "Tanpa Judul",
+    "failedsaving": "Gagal menyimpan perubahan",
+    "deleteconfirm": "Apakah kamu yakin ingin membatalkan lamaran ini?",
+    "deleteapp": "Gagal membatalkan lamaran",
+    "accepted": "Diterima",
+    "rejected": "Ditolak",
+    "pending": "Menunggu",
+    "inreview": "Dalam Peninjauan",
+    "inprocess": "Sedang Diproses",
+    "mysubmissions": "Lamaran Saya",
+    "titledesc": "Pantau status lamaran magangmu secara real-time.",
+    "searchPlaceholder": "Cari berdasarkan Perusahaan atau Posisi...",
+    "untitledposition": "Posisi Tanpa Judul",
+    "location": "Lokasi Tidak Tersedia",
+    "nosubmission": "Belum ada lamaran magang.",
+    "nostatus": "Belum ada lamaran dengan status ini.",
+    "detailsubmission": "Detail Lamaran",
+    "cvlink": "Tautan CV & Portofolio",
+    "nolink": "Tidak ada tautan.",
+    "messagerecruiter": "Pesan untuk Perekrut",
+    "nomessage": "Tidak ada pesan.",
+    "cancelsubmission": "Batalkan Lamaran",
+    "cancel": "Batal",
+    "savechanges": "Simpan",
+    "editsubmission": "Edit Lamaran"
   },
   "formatdate": {
     "jan": "Jan",
