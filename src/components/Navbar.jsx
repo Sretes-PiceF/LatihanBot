@@ -18,7 +18,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   const navItems = [
-    { label: t("navbar.menu.lowongan"), href: "/vacancies" },
+    { label: t("navbar.menu.lowongan"), href: "/jobs" },
     { label: t("navbar.menu.tempat_magang"), href: "/internship-places" },
     { label: t("navbar.menu.instansi"), href: "/education-institutions" },
     { label: t("navbar.menu.anggota"), href: "/members" },

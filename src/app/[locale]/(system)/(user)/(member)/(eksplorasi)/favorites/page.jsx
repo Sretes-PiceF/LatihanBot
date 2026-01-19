@@ -278,7 +278,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
     const slug = item.slug || slugify(item.title || item.name || "detail");
     switch (type) {
       case "vacancies":
-        return `/vacancies/${slug}/${id}`;
+        return `/jobs/${slug}/${id}`;
       case "internship-places":
       case "education-institutions":
         return `/internship-places/${slug}/${id}`;

@@ -384,7 +384,7 @@ export function AppSidebar({
       {
         groupLabel: "Eksplorasi",
         items: [
-          { title: "Lowongan", url: "/vacancies", icon: Search },
+          { title: "Lowongan", url: "/jobs", icon: Search },
           {
             title: "Tempat Magang",
             url: "/internship-places",

@@ -670,7 +670,7 @@ export default function CompanyDetailPage({ params }) {
                 {company.jobs.length > 0 ? (
                   company.jobs.map((job) => (
                     <Link
-                      href={`/vacancies/${job.slug}/${job.id}`}
+                      href={`/jobs/${job.slug}/${job.id}`}
                       key={job.id}
                       target="_blank"
                     >

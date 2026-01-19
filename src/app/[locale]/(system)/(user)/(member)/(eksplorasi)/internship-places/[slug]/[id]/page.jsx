@@ -145,7 +145,7 @@ export default function CompanyDetailPage({ params }) {
   };
 
   const handleViewJob = (jobSlug, jobId) => {
-    router.push(`/vacancies/${jobSlug}/${jobId}`);
+    router.push(`/jobs/${jobSlug}/${jobId}`);
   };
 
   const handleSubmitReview = async (e) => {
@@ -669,7 +669,7 @@ export default function CompanyDetailPage({ params }) {
                   company.jobs.map((job) => (
                     <Link
                       key={job.id}
-                      href={`/vacancies/${job.slug}/${job.id}`}
+                      href={`/jobs/${job.slug}/${job.id}`}
                       rel="noopener noreferrer"
                     >
                       <Card className="group relative border border-gray-200 dark:border-gray-800 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden bg-white dark:bg-slate-900">

@@ -819,7 +819,7 @@ export default function InternshipsPage() {
                     )}
                   >
                     <Link
-                      href={`/vacancies/${job.slug}/${job.id}`}
+                      href={`/jobs/${job.slug}/${job.id}`}
                       rel="noopener noreferrer"
                       target="_blank"
                       className="absolute inset-0 z-10"

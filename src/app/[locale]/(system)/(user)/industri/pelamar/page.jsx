@@ -287,7 +287,7 @@ export default function DaftarPelamarCompact() {
                   {/* KOLOM LOWONGAN - Navigasi ke Lowongan/id & Hover Text Saja */}
                   <TableCell onClick={(e) => {
                     e.stopPropagation();
-                    router.push(`/vacancies/${applicant.positionId}`);
+                    router.push(`/jobs/${applicant.positionId}`);
                   }}>
                     <div className="flex flex-col group/text w-fit">
                       <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 group-hover/text:text-orange-500 group-hover/text:underline decoration-orange-500 underline-offset-2 transition-all">

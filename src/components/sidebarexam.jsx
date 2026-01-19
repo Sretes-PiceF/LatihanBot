@@ -271,7 +271,7 @@ const PERSONAL_MENU = [
     groupLabel: "Eksplorasi",
     items: [
       { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-      { title: "Lowongan", url: "/vacancies", icon: Search },
+      { title: "Lowongan", url: "/jobs", icon: Search },
       { title: "Tempat Magang", url: "/internship-places", icon: Building2 },
       {
         title: "Instansi Pendidikan",
@@ -336,7 +336,7 @@ export function AppSidebar({
               : result.data || result.users || [];
 
             const filteredOrgs = orgsArray.filter(
-              (o) => o.user_id === sessionUser.id
+              (o) => o.user_id === sessionUser.id,
             );
             setUserOrganizations(filteredOrgs);
           }
@@ -471,15 +471,15 @@ export function AppSidebar({
                         {viewMode === "global"
                           ? "Platform Control"
                           : viewMode === "org"
-                          ? activeOrg?.name
-                          : user?.name || "User"}
+                            ? activeOrg?.name
+                            : user?.name || "User"}
                       </p>
                       <p className="truncate text-[10px] text-gray-400 dark:text-gray-500 tracking-widest">
                         {viewMode === "global"
                           ? user?.role
                           : viewMode === "org"
-                          ? `${activeOrg?.type}`
-                          : user?.email || "Personal Member"}
+                            ? `${activeOrg?.type}`
+                            : user?.email || "Personal Member"}
                       </p>
                     </div>
                     <ChevronsUpDown className="size-4 text-gray-400 group-data-[collapsible=icon]:hidden" />

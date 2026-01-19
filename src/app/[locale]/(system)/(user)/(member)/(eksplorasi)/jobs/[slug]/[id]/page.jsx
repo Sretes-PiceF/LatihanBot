@@ -543,7 +543,7 @@ export default function InternshipDetailPage({ params }) {
 
                       <CardContent className="pl-6 md:pl-7 flex flex-col h-full relative">
                         <Link
-                          href={`/vacancies/${job.slug}/${job.id}`}
+                          href={`/jobs/${job.slug}/${job.id}`}
                           rel="noopener noreferrer"
                           target="_blank"
                           className="absolute inset-0 z-10"
