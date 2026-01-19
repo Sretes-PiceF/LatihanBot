@@ -672,7 +672,6 @@ export default function CompanyDetailPage({ params }) {
                     <Link
                       href={`/jobs/${job.slug}/${job.id}`}
                       key={job.id}
-                      target="_blank"
                     >
                       <Card className="group relative border border-gray-200 dark:border-gray-800 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden bg-white dark:bg-slate-900">
                         {/* Left Accent Border */}
