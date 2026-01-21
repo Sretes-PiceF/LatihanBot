@@ -7,14 +7,39 @@ export const users = [
     password: "password123",
     phone: "+6281234567890",
     role: ["member", "developer"],
+
+    /* -------------------------------------------------------------------------------- */
+    //Ini nanti jadi satu ketika response dan request seperti ini:
+    /*
+    is status: {
+      isActive: true,
+      isPublic: true,
+      isProfileVerified: true,
+      isCVVerified: true,
+      isIdentityVerified: true,
+    } 
+    */
     isActive: true,
     isPublic: true,
     isProfileVerified: true,
     isCVVerified: true,
     isIdentityVerified: true,
+    /* -------------------------------------------------------------------------------- */
+
+    /* -------------------------------------------------------------------------------- */
+    //Ini nanti jadi satu ketika response dan request seperti ini:
+    /* Url: {
+
     ktp_url: "https://storage.amikom.ac.id/verify/ktp/rosyid-identity.jpg",
     student_card_url: "https://storage.amikom.ac.id/verify/ktm/22-11-xxxx.jpg",
     cv_url: "https://rosyid.dev/files/cv-muhammad-nur-rosyid-2026.pdf",
+
+    }*/
+    ktp_url: "https://storage.amikom.ac.id/verify/ktp/rosyid-identity.jpg",
+    student_card_url: "https://storage.amikom.ac.id/verify/ktm/22-11-xxxx.jpg",
+    cv_url: "https://rosyid.dev/files/cv-muhammad-nur-rosyid-2026.pdf",
+    /* -------------------------------------------------------------------------------- */
+
     verificationDate: "2026-01-05",
 
     role_display: "Technical Unity Game Developer",
@@ -23,8 +48,19 @@ export const users = [
     about:
       "Mahasiswa Teknik Informatika tahun ke-3 dengan spesialisasi pengembangan Game Engine Unity. Berpengalaman dalam membangun mekanik gameplay yang kompleks, optimasi performa pada perangkat mobile, serta pengembangan teknologi imersif (AR/VR). Memiliki antusiasme tinggi pada Clean Code (C#), Design Patterns, dan integrasi Artificial Intelligence dalam game. Terbiasa bekerja dalam tim dengan metodologi Agile/Scrum.",
 
+    /* -------------------------------------------------------------------------------- */
+    /* 
+    Connections: {
     connections: 420,
     connectionList: [46, 4, 5, 42, 45, 101, 202],
+    }
+    */
+
+    connections: 420,
+    connectionList: [46, 4, 5, 42, 45, 101, 202],
+    /* -------------------------------------------------------------------------------- */
+
+
     institution: "Universitas Amikom Yogyakarta",
     level: "Semester 6",
     category: "Mahasiswa",
@@ -54,6 +90,8 @@ export const users = [
       "Jl. Ring Road Utara, Condongcatur, Kec. Depok, Kabupaten Sleman, DIY",
     updatedAt: "1 jam lalu",
 
+
+
     internship_activity: [
       {
         place: "Amikom Game Dev (Internal)",
@@ -69,12 +107,16 @@ export const users = [
       },
     ],
 
+
+
     currentOrg: {
       name: "Amikom Game Dev (AGD)",
       logo: "/images/amikom.png",
       role: "Lead Programmer Intern",
       department: "Technical Development",
     },
+
+
 
     experience: [
       {
@@ -107,6 +149,9 @@ export const users = [
       },
     ],
 
+
+
+
     education: [
       {
         school: "Universitas Amikom Yogyakarta",
@@ -131,6 +176,9 @@ export const users = [
       },
     ],
 
+
+
+
     portfolio: [
       {
         title: "Neo-Amikom VR Tour",
@@ -152,6 +200,9 @@ export const users = [
       },
     ],
 
+
+
+
     projects: [
       {
         name: "Global Game Jam 2024 Participant",
@@ -159,6 +210,9 @@ export const users = [
         desc: "Berkontribusi sebagai programmer utama dalam pembuatan game bertema 'Make Me Laugh' dalam waktu 48 jam.",
       },
     ],
+
+
+
 
     licenses: [
       {
@@ -175,6 +229,9 @@ export const users = [
       },
     ],
 
+
+
+
     languages: [
       { name: "Bahasa Indonesia", level: "Native / Bilingual Proficiency" },
       {
@@ -184,6 +241,9 @@ export const users = [
       { name: "Japanese", level: "Elementary (N5 Proficiency)" },
     ],
 
+
+
+
     socials: {
       github: "github.com/mnurrosyid",
       linkedin: "linkedin.com/in/mnurrosyid",
@@ -191,6 +251,9 @@ export const users = [
       itchio: "rosyid.itch.io",
       medium: "medium.com/@mnurrosyid",
     },
+
+
+
 
     honors_awards: [
       {
@@ -201,6 +264,10 @@ export const users = [
           "Juara 1 dalam kategori Gameplay Mechanic terbaik untuk proyek game 3D Puzzle.",
       },
     ],
+
+
+
+
     volunteering: [
       {
         role: "Core Team Member",
@@ -209,7 +276,12 @@ export const users = [
         desc: "Membantu koordinasi event teknis dan workshop programming di lingkungan kampus.",
       },
     ],
+
+
+
+
   },
+
   {
     id: 41,
     name: "Salsabila Putri",
@@ -299,6 +371,7 @@ export const users = [
       linkedin: "linkedin.com/in/salsaputri",
     },
   },
+
   {
     id: 42,
     name: "Aditya Pratama",
@@ -387,6 +460,7 @@ export const users = [
       linkedin: "linkedin.com/in/adityap",
     },
   },
+
   {
     id: 43,
     name: "Dian Sastro",
@@ -471,6 +545,7 @@ export const users = [
       linkedin: "linkedin.com/in/diansastro",
     },
   },
+
   {
     id: 44,
     name: "Bagas Kara",
@@ -552,6 +627,7 @@ export const users = [
       github: "github.com/bagaskara",
     },
   },
+
   {
     id: 45,
     name: "Fitriani",
@@ -636,6 +712,7 @@ export const users = [
       linkedin: "linkedin.com/in/fitriani",
     },
   },
+
   {
     id: 46,
     name: "Eko Prasetyo",
@@ -716,6 +793,7 @@ export const users = [
       linkedin: "linkedin.com/in/ekopras",
     },
   },
+
   {
     id: 47,
     name: "Maya Sari",
@@ -799,6 +877,7 @@ export const users = [
       linkedin: "linkedin.com/in/mayasari",
     },
   },
+
   {
     id: 48,
     name: "Rizky Ramadhan",
@@ -878,6 +957,7 @@ export const users = [
       github: "github.com/rizkyr",
     },
   },
+
   {
     id: 49,
     name: "Indah Permata",
