@@ -139,21 +139,21 @@ const ORG_MENUS = {
   industry: {
     owner: [
       {
-        groupLabel: "Dashboard Industri",
+        groupLabel: "Dashboard",
         items: [
           {
-            title: "Statistik Industri",
+            title: "Dashboard",
             url: "/dashboard",
             icon: LayoutDashboard,
           },
-          { title: "Lowongan Aktif", url: "/lowongan", icon: Briefcase },
-          { title: "Seleksi Pelamar", url: "/pelamar", icon: UserCheck },
+          { title: "Lowongan", url: "/lowongan", icon: Briefcase },
+          { title: "Seleksi", url: "/pelamar", icon: UserCheck },
         ],
       },
       {
         groupLabel: "Manajemen Industri",
         items: [
-          { title: "Kelola Anggota", url: "/anggota", icon: ShieldCheck },
+          { title: "Kelola Member", url: "/anggota", icon: ShieldCheck },
           { title: "Billing & Invoices", url: "/billing", icon: CreditCard },
         ],
       },
@@ -343,8 +343,8 @@ export function AppSidebar({
           groupLabel: "Pengaturan",
           items: [
             {
-              title: "Profil Institusi",
-              url: `${orgPrefix}/settings`,
+              title: "Profil Instansi",
+              url: `${orgPrefix}/profiles`,
               icon: Building,
             },
             {
