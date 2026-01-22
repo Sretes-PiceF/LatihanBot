@@ -11,7 +11,7 @@ export const users = [
     /* -------------------------------------------------------------------------------- */
     //Ini nanti jadi satu ketika response dan request seperti ini:
     /*
-    is status: {
+    status: {
       isActive: true,
       isPublic: true,
       isProfileVerified: true,
@@ -64,21 +64,6 @@ export const users = [
     institution: "Universitas Amikom Yogyakarta",
     level: "Semester 6",
     category: "Mahasiswa",
-    skills: [
-      "Unity 3D/2D",
-      "C# Programming",
-      "Game Physics",
-      "AR Foundation",
-      "Virtual Reality (Meta Quest)",
-      "Version Control (Git/GitHub)",
-      "Firebase for Games",
-      "Blender 3D Modeling",
-      "Shader Graph",
-      "Object-Oriented Programming (OOP)",
-      "Agile/Scrum Methodology",
-      "Unit Testing in Unity",
-      "Mobile Optimization (Android/iOS)",
-    ],
     status: "Siap Magang",
     avatar:
       "https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=400",
@@ -90,6 +75,22 @@ export const users = [
       "Jl. Ring Road Utara, Condongcatur, Kec. Depok, Kabupaten Sleman, DIY",
     updatedAt: "1 jam lalu",
 
+    socials: {
+      github: "github.com/mnurrosyid",
+      linkedin: "linkedin.com/in/mnurrosyid",
+      portfolio: "rosyid.dev",
+      itchio: "rosyid.itch.io",
+      medium: "medium.com/@mnurrosyid",
+    },
+
+
+
+    currentOrg: {
+      name: "Amikom Game Dev (AGD)",
+      logo: "/images/amikom.png",
+      role: "Lead Programmer Intern",
+      department: "Technical Development",
+    },
 
 
     internship_activity: [
@@ -109,12 +110,23 @@ export const users = [
 
 
 
-    currentOrg: {
-      name: "Amikom Game Dev (AGD)",
-      logo: "/images/amikom.png",
-      role: "Lead Programmer Intern",
-      department: "Technical Development",
-    },
+
+    skills: [
+      "Unity 3D/2D",
+      "C# Programming",
+      "Game Physics",
+      "AR Foundation",
+      "Virtual Reality (Meta Quest)",
+      "Version Control (Git/GitHub)",
+      "Firebase for Games",
+      "Blender 3D Modeling",
+      "Shader Graph",
+      "Object-Oriented Programming (OOP)",
+      "Agile/Scrum Methodology",
+      "Unit Testing in Unity",
+      "Mobile Optimization (Android/iOS)",
+    ],
+
 
 
 
@@ -199,7 +211,8 @@ export const users = [
         link: "https://rosyid.itch.io/cursed-forest",
       },
     ],
-
+    // Bagian yang sudah di upload di database
+    /*================================================================================================================================ */
 
 
 
@@ -238,19 +251,15 @@ export const users = [
         name: "English",
         level: "Professional Working Proficiency (TOEFL: 550)",
       },
-      { name: "Japanese", level: "Elementary (N5 Proficiency)" },
+      {
+        name: "Japanese",
+        level: "Elementary (N5 Proficiency)"
+      },
     ],
 
 
 
 
-    socials: {
-      github: "github.com/mnurrosyid",
-      linkedin: "linkedin.com/in/mnurrosyid",
-      portfolio: "rosyid.dev",
-      itchio: "rosyid.itch.io",
-      medium: "medium.com/@mnurrosyid",
-    },
 
 
 
