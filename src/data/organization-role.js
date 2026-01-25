@@ -36,24 +36,17 @@ export const organizationRoles = [
     joined_at: "2023-08-05T11:15:00Z",
   },
   {
-    id: 5,
-    userId: 1,
-    organizationId: 42,
-    role: "Mentor",
-    joined_at: "2023-08-05T11:15:00Z",
-  },
-  {
-    id: 5,
+    id: 6,
     userId: 1,
     organizationId: 44,
     role: "Owner",
     joined_at: "2023-08-05T11:15:00Z",
   },
   {
-    id: 5,
+    id: 7,
     userId: 1,
-    organizationId: 44,
-    role: "Wali-kelas",
+    organizationId: 47,
+    role: "member",
     joined_at: "2023-08-05T11:15:00Z",
   },
 ];

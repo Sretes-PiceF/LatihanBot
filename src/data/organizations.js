@@ -1118,7 +1118,7 @@ export const organizations = [
     user_id: 10,
     name: "SMK Raden Umar Said Kudus",
     type: "Sekolah Menengah Kejuruan",
-    status: ["Pendidikan", "Industry"],
+    status: ["Pendidikan"],
     logo: "/images/rus.png",
     banner: "/images/banners/rus_banner.jpg",
     description:

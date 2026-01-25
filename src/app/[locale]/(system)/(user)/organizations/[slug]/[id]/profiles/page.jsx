@@ -204,6 +204,19 @@ export default function OrganizationOwnerProfilePage({ params }) {
 
   if (loading || !company) return null;
 
+  // LOGIKA FILTER: Cek apakah tipe adalah 'pendidikan'
+  const isEducation = Array.isArray(company.status)
+    ? company.status.length > 0 &&
+      company.status.every(
+        (t) =>
+          String(t || "")
+            .toLowerCase()
+            .trim() === "pendidikan",
+      )
+    : String(company.status || "")
+        .toLowerCase()
+        .trim() === "pendidikan";
+
   return (
     <div className="min-h-screen bg-gray-50/50 dark:bg-slate-950 pb-20 font-sans transition-colors duration-300">
       {/* --- HERO SECTION (100% PERSIS) --- */}
@@ -328,11 +341,16 @@ export default function OrganizationOwnerProfilePage({ params }) {
         </div>
       </div>
 
-      {/* --- MAIN CONTENT (100% PERSIS TABS) --- */}
+      {/* --- MAIN CONTENT --- */}
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
-            <Tabs defaultValue="jobs" className="w-full">
+            {/* Tambahkan 'key' agar komponen Tabs reset saat isEducation berubah */}
+            <Tabs
+              key={isEducation ? "edu" : "non-edu"}
+              defaultValue={isEducation ? "about" : "jobs"}
+              className="w-full"
+            >
               <TabsList className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-800 p-1 w-full md:w-auto h-auto rounded-lg mb-6 flex flex-wrap transition-colors">
                 <TabsTrigger
                   value="about"
@@ -340,15 +358,20 @@ export default function OrganizationOwnerProfilePage({ params }) {
                 >
                   Tentang Kami
                 </TabsTrigger>
-                <TabsTrigger
-                  value="jobs"
-                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 px-6 py-2"
-                >
-                  Lowongan{" "}
-                  <Badge className="ml-2 bg-orange-500 text-white text-[10px] h-4">
-                    {company.jobs.length}
-                  </Badge>
-                </TabsTrigger>
+
+                {/* FILTER TAB TRIGGER LOWONGAN */}
+                {!isEducation && (
+                  <TabsTrigger
+                    value="jobs"
+                    className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 px-6 py-2"
+                  >
+                    Lowongan{" "}
+                    <Badge className="ml-2 bg-orange-500 text-white text-[10px] h-4">
+                      {company.jobs.length}
+                    </Badge>
+                  </TabsTrigger>
+                )}
+
                 <TabsTrigger
                   value="reviews"
                   className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 px-6 py-2"
@@ -495,93 +518,95 @@ export default function OrganizationOwnerProfilePage({ params }) {
                 </Card>
               </TabsContent>
 
-              {/* TAB: JOBS (100% PERSIS KARTU LOWONGAN) */}
-              <TabsContent
-                value="jobs"
-                className="space-y-4 animate-in fade-in-50 duration-300"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-lg">Lowongan Tersedia</h3>
-                  <Button className="bg-orange-600 text-white">
-                    <Plus className="w-4 h-4 mr-2" /> Buat Lowongan
-                  </Button>
-                </div>
-                {company.jobs.map((job) => (
-                  <Card
-                    key={job.id}
-                    className="group relative border border-gray-200 dark:border-gray-800 bg-white dark:bg-slate-900 overflow-hidden"
-                  >
-                    <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-orange-500 rounded-l-lg"></div>
-                    <CardContent className="p-5 pl-7">
-                      <div className="flex justify-between items-start mb-2">
-                        <span className="text-[11px] font-bold text-gray-400 uppercase">
-                          {job.category || "General"}
-                        </span>
-                        <div className="flex gap-2">
-                          <span className="text-sm font-semibold text-blue-600 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded-md">
-                            {job.salary}
+              {/* FILTER TAB CONTENT LOWONGAN */}
+              {!isEducation && (
+                <TabsContent
+                  value="jobs"
+                  className="space-y-4 animate-in fade-in-50 duration-300"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="font-bold text-lg">Lowongan Tersedia</h3>
+                    <Button className="bg-orange-600 text-white">
+                      <Plus className="w-4 h-4 mr-2" /> Buat Lowongan
+                    </Button>
+                  </div>
+                  {company.jobs.map((job) => (
+                    <Card
+                      key={job.id}
+                      className="group relative border border-gray-200 dark:border-gray-800 bg-white dark:bg-slate-900 overflow-hidden"
+                    >
+                      <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-orange-500 rounded-l-lg"></div>
+                      <CardContent className="p-5 pl-7">
+                        <div className="flex justify-between items-start mb-2">
+                          <span className="text-[11px] font-bold text-gray-400 uppercase">
+                            {job.category || "General"}
                           </span>
-                          <button className="text-red-500 hover:bg-red-50 p-1 rounded-md">
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <div className="flex gap-2">
+                            <span className="text-sm font-semibold text-blue-600 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded-md">
+                              {job.salary}
+                            </span>
+                            <button className="text-red-500 hover:bg-red-50 p-1 rounded-md">
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                      <h4 className="font-bold text-xl text-gray-900 dark:text-gray-100 mb-3 group-hover:text-orange-600 transition-colors">
-                        {job.title}
-                      </h4>
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        <Badge className="bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 flex items-center gap-1 border-none">
-                          <Laptop className="w-3 h-3" />{" "}
-                          {job.location_type || "Onsite"}
-                        </Badge>
-                        {job.skills.map((s, i) => (
-                          <Badge
-                            key={i}
-                            variant="outline"
-                            className="text-gray-500 font-normal"
-                          >
-                            {s}
+                        <h4 className="font-bold text-xl text-gray-900 dark:text-gray-100 mb-3 group-hover:text-orange-600 transition-colors">
+                          {job.title}
+                        </h4>
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          <Badge className="bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 flex items-center gap-1 border-none">
+                            <Laptop className="w-3 h-3" />{" "}
+                            {job.location_type || "Onsite"}
                           </Badge>
-                        ))}
-                      </div>
-                      <Separator className="bg-gray-100 dark:bg-gray-800 mb-3" />
-                      <div className="flex justify-between items-center mt-3">
-                        <div className="group/stats relative flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-[11px] font-semibold text-gray-500 cursor-help">
-                          <Users className="w-3 h-3" />
-                          <span>
-                            {job.total_applicants} / {job.total_hired} /{" "}
-                            {job.quota}
-                          </span>
-                          <div className="absolute bottom-full left-0 mb-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in zoom-in-95 duration-200">
-                            <div className="bg-white dark:bg-slate-900 border border-gray-200 p-3 rounded-lg shadow-xl space-y-2 text-[10px]">
-                              <p className="font-bold border-b pb-1">
-                                Statistik Kandidat
-                              </p>
-                              <div className="flex justify-between">
-                                <span>Sedang Proses</span>
-                                <b>{job.total_applicants}</b>
-                              </div>
-                              <div className="flex justify-between">
-                                <span>Diterima</span>
-                                <b>{job.total_hired}</b>
-                              </div>
-                              <div className="flex justify-between">
-                                <span>Kuota</span>
-                                <b>{job.quota}</b>
+                          {job.skills.map((s, i) => (
+                            <Badge
+                              key={i}
+                              variant="outline"
+                              className="text-gray-500 font-normal"
+                            >
+                              {s}
+                            </Badge>
+                          ))}
+                        </div>
+                        <Separator className="bg-gray-100 dark:bg-gray-800 mb-3" />
+                        <div className="flex justify-between items-center mt-3">
+                          <div className="group/stats relative flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-[11px] font-semibold text-gray-500 cursor-help">
+                            <Users className="w-3 h-3" />
+                            <span>
+                              {job.total_applicants} / {job.total_hired} /{" "}
+                              {job.quota}
+                            </span>
+                            <div className="absolute bottom-full left-0 mb-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in zoom-in-95 duration-200">
+                              <div className="bg-white dark:bg-slate-900 border border-gray-200 p-3 rounded-lg shadow-xl space-y-2 text-[10px]">
+                                <p className="font-bold border-b pb-1">
+                                  Statistik Kandidat
+                                </p>
+                                <div className="flex justify-between">
+                                  <span>Sedang Proses</span>
+                                  <b>{job.total_applicants}</b>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span>Diterima</span>
+                                  <b>{job.total_hired}</b>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span>Kuota</span>
+                                  <b>{job.quota}</b>
+                                </div>
                               </div>
                             </div>
                           </div>
+                          <span className="text-[10px] text-gray-400">
+                            {job.posted_at}
+                          </span>
                         </div>
-                        <span className="text-[10px] text-gray-400">
-                          {job.posted_at}
-                        </span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </TabsContent>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </TabsContent>
+              )}
 
-              {/* TAB: REVIEWS (100% PERSIS LIST ULASAN) */}
+              {/* TAB: REVIEWS */}
               <TabsContent
                 value="reviews"
                 className="space-y-6 animate-in fade-in-50 duration-300"
@@ -657,7 +682,7 @@ export default function OrganizationOwnerProfilePage({ params }) {
             </Tabs>
           </div>
 
-          {/* RIGHT COLUMN (100% PERSIS SIDEBAR) */}
+          {/* RIGHT COLUMN (Sidebar) */}
           <div className="lg:col-span-1 space-y-6">
             <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
               <CardHeader className="border-b border-gray-100 dark:border-gray-800">
@@ -798,7 +823,7 @@ export default function OrganizationOwnerProfilePage({ params }) {
         </div>
       </div>
 
-      {/* --- LIGHTBOX (Sama Persis) --- */}
+      {/* --- LIGHTBOX --- */}
       {isLightboxOpen && (
         <div
           className="fixed inset-0 z-[9999] flex flex-col bg-black/95 backdrop-blur-sm animate-in fade-in duration-300"

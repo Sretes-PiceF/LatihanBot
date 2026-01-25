@@ -153,7 +153,8 @@ const ORG_MENUS = {
       {
         groupLabel: "Manajemen Industri",
         items: [
-          { title: "Kelola Member", url: "/anggota", icon: ShieldCheck },
+          { title: "Kelola Member", url: "/all-members", icon: ShieldCheck },
+          { title: "Group", url: "/groups", icon: Building2 },
           { title: "Billing & Invoices", url: "/billing", icon: CreditCard },
         ],
       },
@@ -164,9 +165,9 @@ const ORG_MENUS = {
       {
         groupLabel: "Dashboard Pendidikan",
         items: [
-          { title: "Overview Akademik", url: "/dashboard", icon: School },
-          { title: "Data Mahasiswa/Siswa", url: "/students", icon: Users },
-          { title: "Manajemen Mitra", url: "/partners", icon: Building2 },
+          { title: "Dashboard", url: "/dashboard", icon: School },
+          { title: "Kelola Member", url: "/all-members", icon: Users },
+          { title: "Group", url: "/groups", icon: Building2 },
         ],
       },
     ],
@@ -291,14 +292,36 @@ export function AppSidebar({
   }, [setIsOrgMode, setActiveOrg, locale]);
 
   const currentMenus = React.useMemo(() => {
-    if (viewMode === "global")
-      return GLOBAL_MENU[user?.role] || GLOBAL_MENU.support || [];
+    // VARIABEL EKSPLORASI GLOBAL
+    const explorationMenu = {
+      groupLabel: t("sidebar.explorationslabel"),
+      items: [
+        { title: t("sidebar.jobs"), url: "/jobs", icon: Search },
+        {
+          title: t("sidebar.internshipplaces"),
+          url: "/internship-places",
+          icon: Building2,
+        },
+        {
+          title: t("sidebar.institutions"),
+          url: "/education-institutions",
+          icon: School,
+        },
+        { title: t("sidebar.members"), url: "/members", icon: Users },
+        { title: t("sidebar.blogs"), url: "/blogs", icon: BookOpen },
+        { title: t("sidebar.favorites"), url: "/favorites", icon: Bookmark },
+      ],
+    };
+
+    if (viewMode === "global") {
+      const globalBase = GLOBAL_MENU[user?.role] || GLOBAL_MENU.support || [];
+      return [...globalBase, explorationMenu];
+    }
 
     if (viewMode === "org" && activeOrg) {
       const role = activeOrg.role?.toLowerCase() || "owner";
       const types = activeOrg.types || ["other"];
 
-      // Generate Prefix URL: /organizations/[slug]/[id]
       const orgSlug = generateSlug(activeOrg.name);
       const orgId = activeOrg.organizationId;
       const orgPrefix = `/organizations/${orgSlug}/${orgId}`;
@@ -312,7 +335,6 @@ export function AppSidebar({
           typedMenus[role] || typedMenus.member || typedMenus.owner || [];
 
         roleMenus.forEach((group) => {
-          // Prepend orgPrefix ke setiap item URL
           const itemsWithPrefix = group.items.map((item) => ({
             ...item,
             url: `${orgPrefix}${item.url}`,
@@ -339,6 +361,7 @@ export function AppSidebar({
 
       return [
         ...combinedGroups,
+        explorationMenu, // Tambahkan eksplorasi di mode organisasi
         {
           groupLabel: "Pengaturan",
           items: [
@@ -397,25 +420,7 @@ export function AppSidebar({
           },
         ],
       },
-      {
-        groupLabel: t("sidebar.explorationslabel"),
-        items: [
-          { title: t("sidebar.jobs"), url: "/jobs", icon: Search },
-          {
-            title: t("sidebar.internshipplaces"),
-            url: "/internship-places",
-            icon: Building2,
-          },
-          {
-            title: t("sidebar.institutions"),
-            url: "/education-institutions",
-            icon: School,
-          },
-          { title: t("sidebar.members"), url: "/members", icon: Users },
-          { title: t("sidebar.blogs"), url: "/blogs", icon: BookOpen },
-          { title: t("sidebar.favorites"), url: "/favorites", icon: Bookmark },
-        ],
-      },
+      explorationMenu, // Tetap ada di mode personal
     ];
   }, [viewMode, user, activeOrg, t]);
 
@@ -441,12 +446,9 @@ export function AppSidebar({
   };
 
   const isMenuItemActive = (itemUrl) => {
-    // 1. Gabungkan locale dengan itemUrl agar sama dengan format pathname browser
-    // Contoh: itemUrl "/dashboard" menjadi "/id/dashboard"
     const fullItemUrl = `/${locale}${itemUrl}`.replace(/\/+$/, "");
     const currentPath = pathname.replace(/\/+$/, "");
 
-    // 2. Logic untuk Profil Member (Dynamic Route)
     const userSlug = generateSlug(user?.name);
     const personalProfileUrl = `/${locale}/members/${userSlug}/${user?.id}`;
 
@@ -461,12 +463,10 @@ export function AppSidebar({
       return currentPath.startsWith(personalProfileUrl);
     }
 
-    // 3. Logic untuk Dashboard (Harus Exact Match agar tidak bentrok dengan menu lain)
     if (itemUrl.endsWith("/dashboard")) {
       return currentPath === fullItemUrl;
     }
 
-    // 4. Standar: Match exact atau startWith (untuk sub-halaman)
     return (
       currentPath === fullItemUrl || currentPath.startsWith(fullItemUrl + "/")
     );
