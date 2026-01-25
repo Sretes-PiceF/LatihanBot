@@ -26,10 +26,21 @@ import {
   UserPlus,
   Search,
   Trash2,
-  Mail,
   Filter,
   X,
+  MoreHorizontal,
+  Shield,
+  ShieldCheck,
+  User,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+// Import komponen Avatar dari Shadcn UI
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function AllMembersPage() {
   const params = useParams();
@@ -63,6 +74,7 @@ export default function AllMembersPage() {
       const usersDataRaw = await resUsers.json();
 
       const rolesArray = Array.isArray(rolesData) ? rolesData : [];
+      // Handle berbagai kemungkinan format response user (array langsung, object .users, atau .data)
       const usersArray = Array.isArray(usersDataRaw)
         ? usersDataRaw
         : usersDataRaw.users || usersDataRaw.data || [];
@@ -76,7 +88,11 @@ export default function AllMembersPage() {
         return {
           ...role,
           userName: userDetail ? userDetail.name : `User ${role.userId}`,
-          userEmail: userDetail ? userDetail.email : "-",
+          // Ambil gambar dari properti image, profile_image, atau avatar
+          userImage: userDetail
+            ? userDetail.image || userDetail.profile_image || userDetail.avatar
+            : null,
+          userEmail: userDetail ? userDetail.email : "",
         };
       });
 
@@ -155,6 +171,17 @@ export default function AllMembersPage() {
     setSortBy("newest");
   };
 
+  const getRoleIcon = (role) => {
+    switch (role.toLowerCase()) {
+      case "owner":
+        return <ShieldCheck className="w-3.5 h-3.5 mr-1" />;
+      case "admin":
+        return <Shield className="w-3.5 h-3.5 mr-1" />;
+      default:
+        return <User className="w-3.5 h-3.5 mr-1" />;
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex h-[400px] w-full flex-col items-center justify-center gap-3">
@@ -165,39 +192,42 @@ export default function AllMembersPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto py-10 px-4 sm:px-6">
+    <div className="max-w-7xl mx-auto py-10 px-4 sm:px-6 space-y-8">
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-100 pb-6">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Anggota Tim</h1>
-          <p className="text-slate-500 text-sm mt-1">
-            Kelola akses dan peran anggota di organisasi Anda.
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+            Anggota Tim
+          </h1>
+          <p className="text-slate-500 text-sm mt-1 max-w-2xl">
+            Kelola akses, pantau peran, dan atur anggota organisasi Anda dalam
+            satu tempat.
           </p>
         </div>
 
         {isOwner && (
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-[#ff5a00] hover:bg-[#e65100] text-white rounded-lg px-6 transition-all duration-200">
+              <Button className="bg-[#ff5a00] hover:bg-[#e65100] text-white shadow-sm font-medium transition-all">
                 <UserPlus className="h-4 w-4 mr-2" />
-                Tambah Anggota
+                Undang Anggota
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
               <form onSubmit={handleAddMember}>
                 <DialogHeader>
-                  <DialogTitle>Undang Anggota</DialogTitle>
+                  <DialogTitle>Undang Anggota Baru</DialogTitle>
                   <DialogDescription>
-                    Kirim undangan bergabung melalui email.
+                    Kirim undangan bergabung ke email calon anggota.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-6">
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email Address</Label>
+                    <Label htmlFor="email">Alamat Email</Label>
                     <Input
                       id="email"
                       type="email"
-                      placeholder="contoh: budi@perusahaan.com"
+                      placeholder="nama@perusahaan.com"
                       className="focus-visible:ring-[#ff5a00]"
                       value={formData.email}
                       onChange={(e) =>
@@ -207,7 +237,7 @@ export default function AllMembersPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Pilih Peran</Label>
+                    <Label>Peran (Role)</Label>
                     <Select
                       value={formData.role}
                       onValueChange={(v) =>
@@ -231,7 +261,7 @@ export default function AllMembersPage() {
                     className="w-full bg-[#ff5a00] hover:bg-[#e65100]"
                     disabled={isSubmitting}
                   >
-                    {isSubmitting ? "Memproses..." : "Kirim Undangan"}
+                    {isSubmitting ? "Mengirim..." : "Kirim Undangan"}
                   </Button>
                 </DialogFooter>
               </form>
@@ -240,27 +270,28 @@ export default function AllMembersPage() {
         )}
       </div>
 
-      {/* Simplified Search & Filter Bar */}
-      <div className="flex flex-col lg:flex-row gap-3 mb-6">
-        <div className="relative flex-1">
+      {/* Tools Section */}
+      <div className="flex flex-col lg:flex-row gap-3 items-center justify-between">
+        <div className="relative w-full lg:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
-            placeholder="Cari berdasarkan nama atau email..."
-            className="pl-10 border-slate-200 focus-visible:ring-[#ff5a00] bg-white h-9"
+            placeholder="Cari anggota..."
+            className="pl-9 h-9 border-slate-200 focus-visible:ring-[#ff5a00] bg-white shadow-sm"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <div className="flex gap-2">
+
+        <div className="flex gap-2 w-full lg:w-auto">
           <Select value={filterRole} onValueChange={setFilterRole}>
-            <SelectTrigger className="w-[140px] h-11 border-slate-200">
-              <div className="flex items-center gap-2">
-                <Filter className="h-3.5 w-3.5 text-slate-400" />
+            <SelectTrigger className="w-full lg:w-[150px] h-10 border-slate-200 shadow-sm bg-white">
+              <div className="flex items-center gap-2 text-slate-600">
+                <Filter className="h-3.5 w-3.5" />
                 <SelectValue placeholder="Role" />
               </div>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Peran</SelectItem>
+              <SelectItem value="all">Semua Role</SelectItem>
               <SelectItem value="owner">Owner</SelectItem>
               <SelectItem value="admin">Admin</SelectItem>
               <SelectItem value="member">Member</SelectItem>
@@ -268,21 +299,22 @@ export default function AllMembersPage() {
           </Select>
 
           <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-[160px] h-11 border-slate-200">
+            <SelectTrigger className="w-full lg:w-[160px] h-10 border-slate-200 shadow-sm bg-white">
               <SelectValue placeholder="Urutkan" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="newest">Paling Baru</SelectItem>
-              <SelectItem value="oldest">Paling Lama</SelectItem>
+              <SelectItem value="newest">Terbaru</SelectItem>
+              <SelectItem value="oldest">Terlama</SelectItem>
               <SelectItem value="name">Nama (A-Z)</SelectItem>
             </SelectContent>
           </Select>
 
           {(searchQuery || filterRole !== "all" || sortBy !== "newest") && (
             <Button
-              variant="ghost"
+              variant="outline"
               onClick={resetFilters}
-              className="h-11 px-3 text-slate-400 hover:text-[#ff5a00]"
+              size="icon"
+              className="h-10 w-10 shrink-0 text-slate-500 hover:text-[#ff5a00] hover:border-[#ff5a00] hover:bg-[#fff5f0]"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -290,23 +322,23 @@ export default function AllMembersPage() {
         </div>
       </div>
 
-      {/* Clean Table */}
-      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
+      {/* Main Table Content */}
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
+          <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200">
-                <th className="px-6 py-4 text-[13px] font-semibold text-slate-600 uppercase tracking-wider">
-                  Nama Lengkap
+              <tr className="bg-slate-50/50 border-b border-slate-200">
+                <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[40%]">
+                  Nama Anggota
                 </th>
-                <th className="px-6 py-4 text-[13px] font-semibold text-slate-600 uppercase tracking-wider">
-                  Peran
+                <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  Peran / Role
                 </th>
-                <th className="px-6 py-4 text-[13px] font-semibold text-slate-600 uppercase tracking-wider">
-                  Bergabung Pada
+                <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  Tanggal Bergabung
                 </th>
                 {isOwner && (
-                  <th className="px-6 py-4 text-[13px] font-semibold text-slate-600 uppercase tracking-wider text-right">
+                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">
                     Aksi
                   </th>
                 )}
@@ -317,49 +349,84 @@ export default function AllMembersPage() {
                 filteredMembers.map((member) => (
                   <tr
                     key={member.id}
-                    className="hover:bg-slate-50/50 transition-colors"
+                    className="group hover:bg-[#fffcfa] transition-colors duration-150"
                   >
+                    {/* Kolom Nama & Avatar */}
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-full bg-[#fff5f0] flex items-center justify-center text-[#ff5a00] font-semibold text-sm border border-[#ffeadf]">
-                          {member.userName.charAt(0).toUpperCase()}
-                        </div>
-                        <div className="flex flex-col">
-                          <span className="font-medium text-slate-900">
-                            {member.userName}
-                          </span>
-                          <span className="text-xs text-slate-500">
-                            {member.userEmail}
-                          </span>
+                      <div className="flex items-center gap-4">
+                        <Avatar className="h-10 w-10 border border-slate-100">
+                          {/* Render Image dari API */}
+                          <AvatarImage
+                            src={member.userImage}
+                            alt={member.userName}
+                            className="object-cover"
+                          />
+                          {/* Fallback ke inisial jika gambar error/null */}
+                          <AvatarFallback className="bg-gradient-to-br from-[#ff5a00]/10 to-[#ff8a50]/20 text-[#ff5a00] font-bold text-sm">
+                            {member.userName.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+
+                        <div className="font-semibold text-slate-900">
+                          {member.userName}
                         </div>
                       </div>
                     </td>
+
+                    {/* Kolom Role */}
                     <td className="px-6 py-4">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                      <div
+                        className={`
+                        inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border
+                        ${
                           member.role.toLowerCase() === "owner"
-                            ? "bg-orange-50 text-orange-700 border-orange-100"
+                            ? "bg-purple-50 text-purple-700 border-purple-200"
                             : member.role.toLowerCase() === "admin"
-                              ? "bg-slate-100 text-slate-700 border-slate-200"
-                              : "bg-white text-slate-600 border-slate-200"
-                        }`}
+                              ? "bg-blue-50 text-blue-700 border-blue-200"
+                              : "bg-slate-50 text-slate-600 border-slate-200"
+                        }
+                      `}
                       >
-                        {member.role.toUpperCase()}
-                      </span>
+                        {getRoleIcon(member.role)}
+                        {member.role.charAt(0).toUpperCase() +
+                          member.role.slice(1)}
+                      </div>
                     </td>
-                    <td className="px-6 py-4 text-sm text-slate-600">
+
+                    {/* Kolom Tanggal */}
+                    <td className="px-6 py-4 text-sm text-slate-500">
                       {new Date(member.joined_at).toLocaleDateString(locale, {
                         day: "numeric",
-                        month: "short",
+                        month: "long",
                         year: "numeric",
                       })}
                     </td>
+
+                    {/* Kolom Aksi */}
                     {isOwner && (
                       <td className="px-6 py-4 text-right">
-                        {member.role.toLowerCase() !== "owner" && (
-                          <button className="text-slate-400 hover:text-red-500 transition-colors p-1">
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                        {member.role.toLowerCase() !== "owner" ? (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                className="h-8 w-8 p-0 text-slate-400 hover:text-slate-600"
+                              >
+                                <span className="sr-only">Open menu</span>
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem className="text-red-600 focus:text-red-600 cursor-pointer">
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Hapus Anggota
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        ) : (
+                          <span className="text-xs text-slate-400 italic px-2">
+                            Owner
+                          </span>
                         )}
                       </td>
                     )}
@@ -369,19 +436,25 @@ export default function AllMembersPage() {
                 <tr>
                   <td
                     colSpan={isOwner ? 4 : 3}
-                    className="px-6 py-16 text-center"
+                    className="px-6 py-24 text-center"
                   >
-                    <div className="flex flex-col items-center max-w-xs mx-auto">
-                      <div className="bg-slate-50 p-3 rounded-full mb-3">
-                        <Search className="h-6 w-6 text-slate-300" />
+                    <div className="flex flex-col items-center justify-center">
+                      <div className="bg-slate-50 p-4 rounded-full mb-3 border border-slate-100">
+                        <Search className="h-8 w-8 text-slate-300" />
                       </div>
-                      <p className="text-slate-900 font-medium">
-                        Hasil tidak ditemukan
+                      <h3 className="text-slate-900 font-medium text-lg">
+                        Tidak ada anggota ditemukan
+                      </h3>
+                      <p className="text-slate-500 text-sm mt-1 max-w-xs mx-auto">
+                        Coba sesuaikan filter atau kata kunci pencarian Anda.
                       </p>
-                      <p className="text-slate-500 text-sm mt-1">
-                        Coba ubah kata kunci atau hapus filter untuk melihat
-                        semua anggota.
-                      </p>
+                      <Button
+                        variant="link"
+                        onClick={resetFilters}
+                        className="mt-2 text-[#ff5a00]"
+                      >
+                        Reset Filter
+                      </Button>
                     </div>
                   </td>
                 </tr>

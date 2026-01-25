@@ -3,22 +3,21 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input"; // Import Input
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Loader2,
-  Users,
   Calendar,
-  ArrowLeft,
   User as UserIcon,
   ChevronRight,
-  ClipboardList,
-  Clock,
   AlertCircle,
-  Share2,
   UserPlus,
+  Clock,
+  Plus, // Import Plus icon
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function GroupDetailPage() {
   const params = useParams();
@@ -33,18 +32,19 @@ export default function GroupDetailPage() {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Simulasi Data untuk Tasks & Logbook (Tetap sama)
-  const [tasks] = useState([
+  // State untuk Tugas (Tasks)
+  const [newTask, setNewTask] = useState("");
+  const [tasks, setTasks] = useState([
     {
       id: 1,
       title: "Lengkapi Profil Anggota",
-      status: "Selesai",
+      completed: true, // Menggunakan boolean
       deadline: "25 Jan 2026",
     },
     {
       id: 2,
       title: "Diskusi Mingguan Tahap 1",
-      status: "Berjalan",
+      completed: false,
       deadline: "30 Jan 2026",
     },
   ]);
@@ -68,6 +68,7 @@ export default function GroupDetailPage() {
     const fetchDetail = async () => {
       try {
         setLoading(true);
+        // 1. Fetch Group Detail
         const resGroups = await fetch(
           `/${locale}/api/groups?organizationId=${orgId}`,
         );
@@ -77,18 +78,21 @@ export default function GroupDetailPage() {
           (g) => String(g.id) === String(groupId),
         );
 
+        // 2. Fetch Joined Members
         const resJoined = await fetch(
           `/${locale}/api/groups/joined?groupId=${groupId}`,
         );
         const joinedEntries = await resJoined.json();
         const joinedArray = Array.isArray(joinedEntries) ? joinedEntries : [];
 
+        // 3. Fetch All Users
         const resUsers = await fetch(`/${locale}/api/users`);
         const usersResponse = await resUsers.json();
         let allUsers = Array.isArray(usersResponse)
           ? usersResponse
           : usersResponse?.users || usersResponse?.data || [];
 
+        // 4. Match Users
         const joinedUserIds = joinedArray.map((entry) => String(entry.userId));
         const groupMembers = allUsers.filter((user) =>
           joinedUserIds.includes(String(user.id)),
@@ -106,6 +110,35 @@ export default function GroupDetailPage() {
 
     if (groupId && orgId && locale) fetchDetail();
   }, [groupId, orgId, locale]);
+
+  // Handler: Tambah Tugas Baru
+  const handleAddTask = (e) => {
+    e.preventDefault();
+    if (!newTask.trim()) return;
+
+    const newTaskObj = {
+      id: Date.now(), // ID unik sederhana
+      title: newTask,
+      completed: false,
+      deadline: new Date().toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+    };
+
+    setTasks([newTaskObj, ...tasks]); // Tambahkan ke paling atas
+    setNewTask("");
+  };
+
+  // Handler: Toggle Checkbox
+  const toggleTask = (taskId) => {
+    setTasks((prevTasks) =>
+      prevTasks.map((t) =>
+        t.id === taskId ? { ...t, completed: !t.completed } : t,
+      ),
+    );
+  };
 
   if (loading)
     return (
@@ -132,7 +165,7 @@ export default function GroupDetailPage() {
   return (
     <div className="bg-white min-h-screen">
       <div className="max-w-7xl mx-auto px-6 py-10">
-        {/* Top Section: Title & Action Button */}
+        {/* Top Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
           <div className="flex items-center gap-5">
             <div className="w-14 h-14 md:w-16 md:h-16 flex-shrink-0 border border-gray-100 rounded-xl overflow-hidden bg-white p-0.5 flex items-center justify-center shadow-sm dark:bg-slate-950 dark:border-slate-800">
@@ -175,9 +208,9 @@ export default function GroupDetailPage() {
           </div>
         </div>
 
-        {/* Tabs Section (Glints Style) */}
-        <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="bg-transparent border-b border-slate-200 w-full justify-start rounded-none h-auto p-0 gap-8">
+        {/* Tabs Section */}
+        <Tabs defaultValue="tasks" className="w-full">
+          <TabsList className="bg-transparent border-b border-slate-200 w-full justify-start rounded-none h-auto p-0 gap-8 overflow-x-auto">
             {[
               { val: "overview", label: "Tentang" },
               { val: "members", label: "Anggota" },
@@ -187,102 +220,195 @@ export default function GroupDetailPage() {
               <TabsTrigger
                 key={tab.val}
                 value={tab.val}
-                className="data-[state=active]:bg-transparent data-[state=active]:text-orange-600 data-[state=active]:border-b-orange-600 data-[state=active]:shadow-none border-b-2 border-transparent rounded-none px-0 pb-3 pt-0 font-bold text-slate-400 text-[15px] transition-all"
+                className="data-[state=active]:bg-transparent data-[state=active]:text-orange-600 data-[state=active]:border-b-orange-600 data-[state=active]:shadow-none border-b-2 border-transparent rounded-none px-0 pb-3 pt-0 font-bold text-slate-400 text-[15px] transition-all whitespace-nowrap"
               >
                 {tab.label}
               </TabsTrigger>
             ))}
           </TabsList>
 
-          <div className="py-8 max-w-3xl">
+          <div className="py-8 max-w-7xl">
             {/* CONTENT: TENTANG */}
             <TabsContent value="overview" className="outline-none">
               <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">
                 Deskripsi
               </h3>
               <p className="text-slate-600 leading-relaxed text-[16px]">
-                {group.description}
+                {group.description || "Tidak ada deskripsi."}
               </p>
             </TabsContent>
 
             {/* CONTENT: MEMBERS */}
             <TabsContent value="members" className="outline-none">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {members.map((member) => (
                   <Link
                     key={member.id}
                     href={`/${locale}/members/${member.slug || member.id}`}
-                    className="group flex items-center justify-between p-4 rounded-xl border border-slate-100 bg-white hover:border-orange-500 transition-all"
+                    className="group flex items-center justify-between p-4 rounded-xl border border-slate-100 bg-white hover:border-orange-500 hover:shadow-sm transition-all duration-200"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-orange-50 group-hover:text-orange-600 transition-colors">
-                        <UserIcon className="h-5 w-5" />
-                      </div>
+                      <Avatar className="h-10 w-10 border border-slate-100">
+                        <AvatarImage
+                          src={
+                            member.image ||
+                            member.profile_image ||
+                            member.avatar
+                          }
+                          alt={member.name}
+                          className="object-cover"
+                        />
+                        <AvatarFallback className="bg-orange-50 text-orange-600 font-bold text-sm">
+                          {member.name
+                            ? member.name.charAt(0).toUpperCase()
+                            : "U"}
+                        </AvatarFallback>
+                      </Avatar>
                       <div className="truncate">
-                        <p className="text-sm font-bold text-slate-900 truncate">
+                        <p className="text-sm font-bold text-slate-900 truncate group-hover:text-orange-600 transition-colors">
                           {member.name} {String(member.id) === "1" && "(Anda)"}
                         </p>
                         <p className="text-xs text-slate-400 truncate">
-                          {member.email}
+                          {member.username || member.email}
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-orange-500" />
+                    <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-orange-500 transition-colors" />
                   </Link>
                 ))}
+                {members.length === 0 && (
+                  <div className="col-span-full py-10 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                    <p className="text-slate-500 text-sm">
+                      Belum ada anggota di grup ini.
+                    </p>
+                  </div>
+                )}
               </div>
             </TabsContent>
 
-            {/* CONTENT: TASKS */}
+            {/* CONTENT: TASKS (UPDATED) */}
             <TabsContent value="tasks" className="outline-none">
-              <div className="space-y-3">
-                {tasks.map((task) => (
-                  <div
-                    key={task.id}
-                    className="p-4 rounded-xl border border-slate-100 flex items-center justify-between bg-white"
+              <div className="max-w-7xl">
+                {/* Input Area */}
+                <form onSubmit={handleAddTask} className="flex gap-3 mb-6">
+                  <Input
+                    placeholder="Tambah tugas baru..."
+                    value={newTask}
+                    onChange={(e) => setNewTask(e.target.value)}
+                    className="h-11 border-slate-200 focus-visible:ring-orange-600"
+                  />
+                  <Button
+                    type="submit"
+                    className="h-11 w-11 shrink-0 bg-orange-600 hover:bg-orange-700 rounded-lg"
+                    disabled={!newTask.trim()}
                   >
-                    <div className="flex items-center gap-4">
+                    <Plus className="h-5 w-5" />
+                  </Button>
+                </form>
+
+                {/* List Tasks */}
+                <div className="space-y-2">
+                  {tasks.length > 0 ? (
+                    tasks.map((task) => (
                       <div
-                        className={`p-2 rounded-lg ${task.status === "Selesai" ? "bg-green-50 text-green-600" : "bg-orange-50 text-orange-600"}`}
+                        key={task.id}
+                        className={`group flex items-start gap-3 p-3 rounded-lg border transition-all duration-200 ${
+                          task.completed
+                            ? "bg-slate-50 border-transparent"
+                            : "bg-white border-slate-200 hover:border-orange-200 shadow-sm"
+                        }`}
                       >
-                        <ClipboardList className="h-5 w-5" />
+                        {/* Checkbox */}
+                        <div className="pt-0.5">
+                          <input
+                            type="checkbox"
+                            checked={task.completed}
+                            onChange={() => toggleTask(task.id)}
+                            className="w-5 h-5 accent-orange-600 cursor-pointer rounded border-slate-300 focus:ring-orange-500"
+                          />
+                        </div>
+
+                        {/* 
+           PERBAIKAN DISINI: 
+           Tambahkan 'flex-1' agar div ini mengambil sisa lebar yang ada.
+           Tambahkan 'gap-4' agar judul tidak menempel ke tanggal jika teks panjang.
+        */}
+                        <div className="flex-1 flex items-center justify-between gap-4">
+                          <p
+                            className={`text-sm font-medium transition-colors break-all ${
+                              task.completed
+                                ? "text-slate-400 line-through decoration-slate-400"
+                                : "text-slate-900"
+                            }`}
+                          >
+                            {task.title}
+                          </p>
+
+                          {task.deadline && (
+                            <p className="text-xs text-slate-400 whitespace-nowrap shrink-0">
+                              {task.deadline}
+                            </p>
+                          )}
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-bold text-slate-900 text-sm">
-                          {task.title}
-                        </p>
-                        <p className="text-xs text-slate-400 mt-0.5">
-                          Batas: {task.deadline}
-                        </p>
-                      </div>
+                    ))
+                  ) : (
+                    <div className="text-center py-10 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                      <p className="text-slate-500 text-sm">
+                        Belum ada tugas. Tambahkan tugas pertama Anda!
+                      </p>
                     </div>
-                    <span
-                      className={`text-[11px] font-bold px-3 py-1 rounded-full ${task.status === "Selesai" ? "bg-green-100 text-green-700" : "bg-orange-100 text-orange-700"}`}
-                    >
-                      {task.status}
-                    </span>
-                  </div>
-                ))}
+                  )}
+                </div>
               </div>
             </TabsContent>
 
             {/* CONTENT: LOGBOOK */}
+            {/* CONTENT: LOGBOOK */}
             <TabsContent value="logbook" className="outline-none">
-              <div className="space-y-6 border-l-2 border-slate-100 ml-2 pl-6">
-                {logbooks.map((log) => (
-                  <div key={log.id} className="relative">
-                    <div className="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-orange-600 border-2 border-white shadow-sm" />
-                    <p className="text-sm text-slate-700">
-                      <span className="font-bold text-slate-900">
-                        {log.user}
-                      </span>{" "}
-                      {log.activity}
-                    </p>
-                    <p className="text-xs text-slate-400 mt-1 font-medium">
-                      {log.time}
+              <div className="flex flex-col border border-slate-100 rounded-xl overflow-hidden">
+                {logbooks.length > 0 ? (
+                  logbooks.map((log, index) => (
+                    <div
+                      key={log.id}
+                      className={`flex items-center justify-between p-4 bg-white hover:bg-slate-50 transition-colors ${
+                        index !== logbooks.length - 1
+                          ? "border-b border-slate-50"
+                          : ""
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        {/* Avatar Kecil untuk Log */}
+                        <Avatar className="h-8 w-8 border border-slate-100">
+                          <AvatarFallback className="bg-slate-50 text-slate-500 text-[10px] font-bold">
+                            {log.user.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+
+                        <div className="flex flex-col">
+                          <p className="text-sm text-slate-600">
+                            <span className="font-semibold text-slate-900">
+                              {log.user}
+                            </span>{" "}
+                            {log.activity}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Waktu di kanan */}
+                      <div className="flex items-center gap-1.5 text-xs text-slate-400 whitespace-nowrap pl-4">
+                        <Clock className="h-3 w-3" />
+                        {log.time}
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-10 bg-slate-50/50">
+                    <p className="text-slate-500 text-sm">
+                      Belum ada aktivitas tercatat.
                     </p>
                   </div>
-                ))}
+                )}
               </div>
             </TabsContent>
           </div>
