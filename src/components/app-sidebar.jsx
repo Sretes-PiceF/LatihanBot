@@ -504,18 +504,18 @@ export function AppSidebar({
                         <div className="text-orange-600 dark:text-orange-400">
                           <ShieldAlert size={20} />
                         </div>
-                      ) : viewMode === "org" && activeOrg?.logo ? (
+                      ) : viewMode === "org" ? (
+                        // Bagian ini diubah untuk selalu menampilkan Image dengan fallback
                         <Image
-                          src={activeOrg.logo}
+                          src={
+                            activeOrg?.logo ||
+                            "/images/group-profiles/default.webp"
+                          }
                           width={40}
                           height={40}
                           alt="Logo"
                           className="aspect-square object-cover"
                         />
-                      ) : viewMode === "org" ? (
-                        <div className="text-orange-600 dark:text-orange-400">
-                          <Building2 size={20} />
-                        </div>
                       ) : avatarUrl ? (
                         <Image
                           src={avatarUrl}
@@ -615,17 +615,16 @@ export function AppSidebar({
                         }`}
                       >
                         <div className="h-8 w-8 rounded-full overflow-hidden flex items-center justify-center bg-gray-100 dark:bg-neutral-800 shrink-0 border dark:border-neutral-700">
-                          {org.logo ? (
-                            <Image
-                              src={org.logo}
-                              width={32}
-                              height={32}
-                              alt="Logo"
-                              className="aspect-square object-cover"
-                            />
-                          ) : (
-                            <Building size={16} className="text-gray-400" />
-                          )}
+                          {/* Bagian ini diubah: Hapus pengecekan ikon Building, langsung gunakan Image */}
+                          <Image
+                            src={
+                              org.logo || "/images/group-profiles/default.webp"
+                            }
+                            width={32}
+                            height={32}
+                            alt="Logo"
+                            className="aspect-square object-cover"
+                          />
                         </div>
                         <div className="flex-1 min-w-0 text-left">
                           <p className="truncate text-sm font-medium">

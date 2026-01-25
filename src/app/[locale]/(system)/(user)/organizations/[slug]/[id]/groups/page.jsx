@@ -141,17 +141,14 @@ export default function GroupPage() {
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight sm:text-3xl">
             Grup Komunitas
           </h1>
-          <p className="text-slate-500 mt-2 text-sm sm:text-base max-w-xl">
-            Wadah diskusi dan kolaborasi antar anggota organisasi.
-          </p>
         </div>
 
         {isOwner && (
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-[#ff5a00] hover:bg-[#e65100] text-white rounded-full px-6 h-11 shadow-sm">
+              <Button className="bg-[#ff5a00] hover:bg-[#e65100] text-white rounded-lg px-6 h-11 shadow-sm">
                 <Plus className="h-5 w-5 mr-2" />
-                Buat Grup Baru
+                Buat Grup
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
@@ -214,7 +211,7 @@ export default function GroupPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
             placeholder="Cari grup..."
-            className="pl-10 h-11 border-slate-200 focus-visible:ring-[#ff5a00]"
+            className="pl-10 h-9 border-slate-200 focus-visible:ring-[#ff5a00]"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -234,21 +231,46 @@ export default function GroupPage() {
         </Select>
       </div>
 
-      {/* Grid menggunakan Card Shadcn */}
+      {/* Grid Clean & Optimal */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredGroups.map((group) => (
-          <Link key={group.id} href={`groups/${group.id}`} className="group">
-            <Card className="h-full border-slate-200 transition-all duration-300 group-hover:border-[#ff5a00] group-hover:shadow-md">
-              <CardHeader className="p-6">
-                <div className="w-12 h-12 rounded-lg bg-[#fff5f0] flex items-center justify-center mb-4 transition-colors group-hover:bg-[#ff5a00]">
-                  <Users className="h-6 w-6 text-[#ff5a00] group-hover:text-white" />
+          <Link
+            key={group.id}
+            href={`groups/${group.id}`}
+            className="group h-full"
+          >
+            <Card className="h-full border border-slate-200 bg-white transition-all duration-300  hover:shadow-md rounded-xl overflow-hidden relative">
+              <CardHeader className="px-5 flex flex-row items-start gap-4 space-y-0">
+                {/* 1. Area Gambar/Icon: Ukuran pas, rounded rapi, tidak gepeng */}
+                <div className="w-14 h-14 md:w-16 md:h-16 flex-shrink-0 border border-gray-100 rounded-xl overflow-hidden bg-white p-0.5 flex items-center justify-center shadow-sm dark:bg-slate-950 dark:border-slate-800">
+                  {group.profile_image ? (
+                    <img
+                      src={group.profile_image}
+                      alt={group.title}
+                      className="w-full h-full object-contain bg-white rounded-lg"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                        // Fallback ke parent div agar icon muncul
+                        e.currentTarget.parentElement.classList.remove(
+                          "bg-white",
+                        );
+                      }}
+                    />
+                  ) : (
+                    <Users className="w-6 h-6 text-[#ff5a00]" />
+                  )}
                 </div>
-                <CardTitle className="text-lg font-bold text-slate-900 group-hover:text-[#ff5a00] transition-colors line-clamp-1">
-                  {group.title}
-                </CardTitle>
-                <CardDescription className="text-slate-500 text-sm leading-relaxed line-clamp-3 mt-2">
-                  {group.description}
-                </CardDescription>
+
+                {/* 2. Konten Teks: Title tegas, Deskripsi dibatasi (clamp) */}
+                <div className="flex-1 min-w-0 pt-0.5">
+                  <h3 className="font-bold text-slate-900 text-base truncate group-hover:text-[#ff5a00] transition-colors">
+                    {group.title}
+                  </h3>
+                  <p className="text-sm text-slate-500 mt-1 line-clamp-1 leading-relaxed">
+                    {/* Jika ada deskripsi pakai deskripsi, jika tidak pakai fallback */}
+                    {group.description || "Grup Diskusi"}
+                  </p>
+                </div>
               </CardHeader>
             </Card>
           </Link>

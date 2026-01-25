@@ -165,7 +165,7 @@ export default function AllMembersPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto py-10 px-4 sm:px-6">
+    <div className="max-w-7xl mx-auto py-10 px-4 sm:px-6">
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
         <div>
@@ -178,7 +178,7 @@ export default function AllMembersPage() {
         {isOwner && (
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-[#ff5a00] hover:bg-[#e65100] text-white rounded-full px-6 transition-all duration-200">
+              <Button className="bg-[#ff5a00] hover:bg-[#e65100] text-white rounded-lg px-6 transition-all duration-200">
                 <UserPlus className="h-4 w-4 mr-2" />
                 Tambah Anggota
               </Button>
@@ -246,7 +246,7 @@ export default function AllMembersPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
             placeholder="Cari berdasarkan nama atau email..."
-            className="pl-10 border-slate-200 focus-visible:ring-[#ff5a00] bg-white h-11"
+            className="pl-10 border-slate-200 focus-visible:ring-[#ff5a00] bg-white h-9"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />

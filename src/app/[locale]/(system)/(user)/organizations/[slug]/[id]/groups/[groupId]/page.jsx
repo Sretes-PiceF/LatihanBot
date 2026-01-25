@@ -15,8 +15,10 @@ import {
   Clock,
   AlertCircle,
   Share2,
+  UserPlus,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function GroupDetailPage() {
   const params = useParams();
@@ -133,8 +135,16 @@ export default function GroupDetailPage() {
         {/* Top Section: Title & Action Button */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
           <div className="flex items-center gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-orange-600 flex items-center justify-center text-white shadow-lg shadow-orange-100 shrink-0">
-              <Users className="h-8 w-8" />
+            <div className="w-14 h-14 md:w-16 md:h-16 flex-shrink-0 border border-gray-100 rounded-xl overflow-hidden bg-white p-0.5 flex items-center justify-center shadow-sm dark:bg-slate-950 dark:border-slate-800">
+              <Image
+                src={
+                  group.profile_image || "/images/group-profiles/default.webp"
+                }
+                alt="Group Profile"
+                width={64}
+                height={64}
+                className="w-full h-full object-contain rounded-lg"
+              />
             </div>
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">
@@ -160,7 +170,7 @@ export default function GroupDetailPage() {
               size="icon"
               className="h-11 w-11 rounded-lg border-slate-200"
             >
-              <Share2 className="h-4 w-4 text-slate-500" />
+              <UserPlus className="h-4 w-4 text-slate-500" />
             </Button>
           </div>
         </div>
