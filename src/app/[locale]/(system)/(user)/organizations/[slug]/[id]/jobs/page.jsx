@@ -7,12 +7,15 @@ import {
   MapPin,
   Plus,
   Search,
-  Zap,
   Briefcase,
   Loader2,
   Clock,
   Calendar,
   Edit3,
+  Trash2, // Icon Hapus
+  MoreHorizontal, // Icon Titik 3
+  Eye,
+  Share, // Icon Lihat (Opsional untuk dropdown)
 } from "lucide-react";
 
 // Import Shadcn UI Components
@@ -21,6 +24,12 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function OwnerJobPage({ params }) {
   const resolvedParams = use(params);
@@ -70,6 +79,14 @@ export default function OwnerJobPage({ params }) {
   }, [jobs, activeTab, searchQuery]);
 
   const tabItems = ["Semua", "Aktif", "Nonaktif", "Dalam Review", "Draft"];
+
+  // Placeholder function untuk handle delete
+  const handleDelete = (jobId) => {
+    if (confirm("Apakah Anda yakin ingin menghapus lowongan ini?")) {
+      console.log("Delete job:", jobId);
+      // Tambahkan logika API delete di sini
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] font-sans text-slate-900">
@@ -138,7 +155,7 @@ export default function OwnerJobPage({ params }) {
                   key={job.id}
                   className="border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden group pb-0"
                 >
-                  <CardContent className=" relative">
+                  <CardContent className="relative pt-0">
                     {/* Status Badge using Shadcn Badge */}
                     <div className="absolute top-6 right-6">
                       <Badge
@@ -159,7 +176,7 @@ export default function OwnerJobPage({ params }) {
                       </Badge>
                     </div>
 
-                    <h3 className="text-xl font-bold text-slate-800 mb-5 group-hover:text-orange-600 transition-colors">
+                    <h3 className="text-xl font-bold text-slate-800 mb-5 group-hover:text-orange-600 transition-colors pr-20">
                       {job.title}
                     </h3>
 
@@ -188,19 +205,80 @@ export default function OwnerJobPage({ params }) {
                     </div>
                   </CardContent>
 
-                  <CardFooter className="px-6 py-4 bg-slate-50/50 border-t border-slate-100 flex justify-end">
-                    <Button
-                      variant="default"
-                      className="bg-orange-500 hover:bg-orange-600 text-white font-bold px-10 rounded-lg"
-                      asChild
-                    >
-                      <Link
-                        href={`/${locale}/organizations/${slug}/${orgId}/jobs/edit/${job.id}`}
-                      >
-                        <Edit3 className="mr-2 h-4 w-4" />
-                        Edit
-                      </Link>
-                    </Button>
+                  <CardFooter className="px-6 py-4 bg-slate-50/50 border-t border-slate-100 flex justify-end gap-3">
+                    {job.is_draft ? (
+                      // === JIKA STATUS DRAFT ===
+                      <>
+                        <Button
+                          variant="outline"
+                          className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+                          onClick={() => handleDelete(job.id)}
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Hapus
+                        </Button>
+                        <Button
+                          asChild
+                          className="bg-orange-500 hover:bg-orange-600 text-white font-bold"
+                        >
+                          <Link
+                            href={`/${locale}/organizations/${slug}/${orgId}/jobs/edit/${job.id}`}
+                          >
+                            <Edit3 className="mr-2 h-4 w-4" />
+                            Edit
+                          </Link>
+                        </Button>
+                      </>
+                    ) : (
+                      // === JIKA STATUS BUKAN DRAFT (Aktif/Review/Nonaktif) ===
+                      <>
+                        <Button
+                          variant="outline"
+                          className="border-slate-300 text-slate-700 hover:bg-slate-100"
+                          asChild
+                        >
+                          {/* Ganti href sesuai rute kelola kandidat Anda */}
+                          <Link
+                            href={`/${locale}/organizations/${slug}/${orgId}/jobs/${job.id}/candidates`}
+                          >
+                            <Users className="mr-2 h-4 w-4" />
+                            Kelola Kandidat
+                          </Link>
+                        </Button>
+
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                            >
+                              <MoreHorizontal className="h-5 w-5" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem asChild>
+                              <Link
+                                href={`/${locale}/organizations/${slug}/${orgId}/jobs/edit/${job.id}`}
+                                className="cursor-pointer w-full flex items-center"
+                              >
+                                <Edit3 className="mr-2 h-4 w-4" />
+                                Edit Lowongan
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                              <Link
+                                href={`/${locale}/jobs/${job.id}`} // Link ke detail public (opsional)
+                                className="cursor-pointer w-full flex items-center"
+                              >
+                                <Share className="mr-2 h-4 w-4" />
+                                Bagikan
+                              </Link>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </>
+                    )}
                   </CardFooter>
                 </Card>
               ))
