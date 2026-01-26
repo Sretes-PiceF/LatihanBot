@@ -13,7 +13,9 @@ import {
   AlertCircle,
   UserPlus,
   Clock,
-  Plus, // Import Plus icon
+  Plus,
+  Globe, // Import Globe icon
+  Lock, // Import Lock icon
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -31,6 +33,10 @@ export default function GroupDetailPage() {
   const [isJoined, setIsJoined] = useState(false);
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // State baru untuk otorisasi dan loading update
+  const [isOwnerOrAdmin, setIsOwnerOrAdmin] = useState(false);
+  const [isUpdatingPublic, setIsUpdatingPublic] = useState(false);
 
   // State untuk Tugas (Tasks)
   const [newTask, setNewTask] = useState("");
@@ -65,6 +71,20 @@ export default function GroupDetailPage() {
   ]);
 
   useEffect(() => {
+    // Cek role dari localStorage
+    const activeOrgData = localStorage.getItem("maganghub_active_org");
+    if (activeOrgData) {
+      try {
+        const parsedData = JSON.parse(activeOrgData);
+        const role = parsedData.role?.toLowerCase();
+        if (role === "owner" || role === "admin") {
+          setIsOwnerOrAdmin(true);
+        }
+      } catch (e) {
+        console.error("Error parsing role", e);
+      }
+    }
+
     const fetchDetail = async () => {
       try {
         setLoading(true);
@@ -110,6 +130,29 @@ export default function GroupDetailPage() {
 
     if (groupId && orgId && locale) fetchDetail();
   }, [groupId, orgId, locale]);
+
+  // Handler: Update status public grup
+  const handleTogglePublic = async () => {
+    setIsUpdatingPublic(true);
+    try {
+      const res = await fetch(`/${locale}/api/groups`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: groupId,
+          isPublic: !group.isPublic,
+        }),
+      });
+
+      if (!res.ok) throw new Error("Gagal memperbarui status grup");
+
+      setGroup((prev) => ({ ...prev, isPublic: !prev.isPublic }));
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setIsUpdatingPublic(false);
+    }
+  };
 
   // Handler: Tambah Tugas Baru
   const handleAddTask = (e) => {
@@ -193,11 +236,39 @@ export default function GroupDetailPage() {
                 <span className="flex items-center gap-1.5">
                   <UserIcon className="h-4 w-4" /> {members.length} Anggota
                 </span>
+                {group.isPublic && (
+                  <span className="flex items-center gap-1 text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded text-[12px] font-bold">
+                    <Globe className="h-3 w-3" /> Publik
+                  </span>
+                )}
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-3 w-full md:w-auto">
+            {/* Tombol Set Public (Hanya Owner/Admin) */}
+            {isOwnerOrAdmin && (
+              <Button
+                variant={group.isPublic ? "outline" : "default"}
+                className={
+                  group.isPublic
+                    ? "border-slate-200 text-slate-600"
+                    : "bg-orange-600 hover:bg-orange-700 text-white"
+                }
+                onClick={handleTogglePublic}
+                disabled={isUpdatingPublic}
+              >
+                {isUpdatingPublic ? (
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                ) : group.isPublic ? (
+                  <Lock className="h-4 w-4 mr-2 text-slate-400" />
+                ) : (
+                  <Globe className="h-4 w-4 mr-2" />
+                )}
+                {group.isPublic ? "Set Private" : "Set Public"}
+              </Button>
+            )}
+
             <Button
               variant="outline"
               size="icon"
@@ -212,10 +283,10 @@ export default function GroupDetailPage() {
         <Tabs defaultValue="tasks" className="w-full">
           <TabsList className="bg-transparent border-b border-slate-200 w-full justify-start rounded-none h-auto p-0 gap-8 overflow-x-auto">
             {[
-              { val: "overview", label: "Tentang" },
+              { val: "logbook", label: "Aktivitas" },
               { val: "members", label: "Anggota" },
               { val: "tasks", label: "Tugas" },
-              { val: "logbook", label: "Logbook" },
+              { val: "overview", label: "Tentang" },
             ].map((tab) => (
               <TabsTrigger
                 key={tab.val}
@@ -286,7 +357,7 @@ export default function GroupDetailPage() {
               </div>
             </TabsContent>
 
-            {/* CONTENT: TASKS (UPDATED) */}
+            {/* CONTENT: TASKS */}
             <TabsContent value="tasks" className="outline-none">
               <div className="max-w-7xl">
                 {/* Input Area */}
@@ -328,11 +399,6 @@ export default function GroupDetailPage() {
                           />
                         </div>
 
-                        {/* 
-           PERBAIKAN DISINI: 
-           Tambahkan 'flex-1' agar div ini mengambil sisa lebar yang ada.
-           Tambahkan 'gap-4' agar judul tidak menempel ke tanggal jika teks panjang.
-        */}
                         <div className="flex-1 flex items-center justify-between gap-4">
                           <p
                             className={`text-sm font-medium transition-colors break-all ${
@@ -363,7 +429,6 @@ export default function GroupDetailPage() {
               </div>
             </TabsContent>
 
-            {/* CONTENT: LOGBOOK */}
             {/* CONTENT: LOGBOOK */}
             <TabsContent value="logbook" className="outline-none">
               <div className="flex flex-col border border-slate-100 rounded-xl overflow-hidden">
