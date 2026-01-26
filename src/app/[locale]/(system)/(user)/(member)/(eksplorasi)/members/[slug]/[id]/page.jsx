@@ -31,6 +31,7 @@ import {
   Camera,
   Eye,
   EyeOff,
+  Loader2,
 } from "lucide-react";
 
 // --- UI COMPONENTS ---
@@ -53,6 +54,7 @@ import { ApplicationDialog } from "@/components/ApplicationDialog";
 // IMPORT UNTUK PDF
 import { toPng } from "html-to-image";
 import jsPDF from "jspdf";
+import { convertToWebP } from "@/lib/imageConverter";
 
 const slugify = (text) => {
   if (!text) return "user";
@@ -84,6 +86,9 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
   const [activeSection, setActiveSection] = useState(null);
   const [isSavingForm, setIsSavingForm] = useState(false);
   const [newItem, setNewItem] = useState({});
+  const avatarInputRef = useRef(null);
+  const bannerInputRef = useRef(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   // PUBLIC BUTTON STATES (verification dialog)
   const [isPublishVerifyOpen, setIsPublishVerifyOpen] = useState(false);
@@ -91,6 +96,74 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
   // MAKE PRIVATE DIALOG STATE
   const [isMakePrivateDialogOpen, setIsMakePrivateDialogOpen] = useState(false);
   const [isProcessingMakePrivate, setIsProcessingMakePrivate] = useState(false);
+
+  const handleImageUpload = async (e, type) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingImage(true);
+    try {
+      // 1. Konversi ke WebP
+      const webpFile = await convertToWebP(file);
+
+      // 2. Baca file WebP sebagai Base64 untuk ditampilkan di UI
+      const reader = new FileReader();
+      reader.readAsDataURL(webpFile);
+
+      reader.onloadend = async () => {
+        const base64data = reader.result;
+
+        // 3. OPTIMISTIC UPDATE (Ubah di layar dulu agar user langsung lihat hasilnya)
+        const updatedLocalData = { ...data };
+        if (type === "avatar") updatedLocalData.avatar = base64data;
+        if (type === "banner") updatedLocalData.bannerUrl = base64data;
+
+        setData(updatedLocalData); // Update state seketika
+
+        // 4. KIRIM KE SERVER
+        // Catatan: Jika API kamu menolak karena "Payload Too Large",
+        // kamu harus mengecilkan kualitas WebP (misal dari 0.8 ke 0.5)
+        try {
+          const res = await fetch(`/${locale}/api/users/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...updatedLocalData,
+              // Kirim data spesifik saja jika perlu untuk menghindari Payload besar
+            }),
+          });
+
+          if (res.ok) {
+            console.log("Upload Berhasil");
+            // Update localStorage session agar sinkron
+            const session = JSON.parse(localStorage.getItem("session_user"));
+            if (session && String(session.id) === String(id)) {
+              localStorage.setItem(
+                "session_user",
+                JSON.stringify(updatedLocalData),
+              );
+            }
+          } else {
+            const errorText = await res.text();
+            console.error("API Error:", errorText);
+            alert(
+              "Gagal menyimpan ke server. Mungkin ukuran gambar terlalu besar.",
+            );
+            // Jika gagal, bisa kembalikan ke data lama (opsional)
+          }
+        } catch (err) {
+          console.error("Network Error:", err);
+        }
+      };
+    } catch (error) {
+      console.error("Gagal konversi:", error);
+      alert("Terjadi kesalahan saat memproses gambar.");
+    } finally {
+      setIsUploadingImage(false);
+      // Reset input file agar bisa pilih file yang sama lagi jika perlu
+      e.target.value = "";
+    }
+  };
 
   const openAddDialog = (section, initialData = {}) => {
     setActiveSection(section);
@@ -579,16 +652,31 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
             <div
               className="h-40 bg-cover bg-center relative group"
               style={{
-                backgroundImage: `url(${
-                  data.bannerUrl ||
-                  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=2073"
-                })`,
+                backgroundImage: `url(${data.bannerUrl || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=2073"})`,
               }}
             >
               <div className="w-full h-full bg-black/20 backdrop-blur-[2px]"></div>
+
+              {/* Input File Tersembunyi untuk Banner */}
+              <input
+                type="file"
+                ref={bannerInputRef}
+                className="hidden"
+                accept="image/*"
+                onChange={(e) => handleImageUpload(e, "banner")}
+              />
+
               {isOwner && (
-                <button className="absolute top-4 right-4 p-2 bg-white/80 dark:bg-gray-800/80 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Camera className="w-5 h-5 text-gray-700 dark:text-gray-200" />
+                <button
+                  onClick={() => bannerInputRef.current.click()}
+                  disabled={isUploadingImage}
+                  className="absolute top-4 right-4 p-2 bg-white/80 dark:bg-gray-800/80 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  {isUploadingImage ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <Camera className="w-5 h-5 text-gray-700 dark:text-gray-200" />
+                  )}
                 </button>
               )}
             </div>
@@ -596,14 +684,34 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
             <div className="px-8 pb-10">
               <div className="relative md:flex-row gap-6 -mt-20 mb-8 items-end">
                 <div className="relative inline-block group">
-                  <Avatar className="w-32 h-32 border-4 border-white dark:border-gray-900 shadow-lg">
+                  {/* --- 4b. JSX AVATAR SECTION --- */}
+                  <Avatar className="w-32 h-32 border-4 border-white dark:border-gray-900 shadow-lg relative overflow-hidden">
+                    {isUploadingImage && (
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-10">
+                        <Loader2 className="w-8 h-8 text-white animate-spin" />
+                      </div>
+                    )}
                     <AvatarImage src={data.avatar} className="object-cover" />
                     <AvatarFallback className="text-2xl font-bold bg-orange-100 text-orange-600">
                       {data.name.substring(0, 2).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
+
+                  {/* Input File Tersembunyi untuk Avatar */}
+                  <input
+                    type="file"
+                    ref={avatarInputRef}
+                    className="hidden"
+                    accept="image/*"
+                    onChange={(e) => handleImageUpload(e, "avatar")}
+                  />
+
                   {isOwner && (
-                    <button className="absolute bottom-2 right-2 p-1.5 bg-orange-600 text-white rounded-full border-2 border-white opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button
+                      onClick={() => avatarInputRef.current.click()}
+                      disabled={isUploadingImage}
+                      className="absolute bottom-2 right-2 p-1.5 bg-orange-600 text-white rounded-full border-2 border-white opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
                       <Pencil className="w-4 h-4" />
                     </button>
                   )}
