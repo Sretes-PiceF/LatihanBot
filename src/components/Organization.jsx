@@ -408,7 +408,7 @@ export default function CompanyDetailPage({ params }) {
                   alt={company.name}
                   className="w-full h-full object-contain p-2"
                   onError={(e) => {
-                    e.target.src = "/images/company.png";
+                    e.target.src = "/images/company.webp";
                     e.target.onerror = null;
                   }}
                 />

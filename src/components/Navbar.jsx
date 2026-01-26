@@ -31,7 +31,7 @@ export default function Navbar() {
         {/* Logo - TETAP (Ditambah prefix locale) */}
         <Link href={`/${locale}`} className="flex items-center gap-2">
           <Image
-            src="/images/maganghublogo.png"
+            src="/images/maganghublogo.webp"
             alt="MagangHub Logo"
             width={30}
             height={30}

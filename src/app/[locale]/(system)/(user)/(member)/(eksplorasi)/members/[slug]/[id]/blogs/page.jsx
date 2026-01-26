@@ -419,7 +419,7 @@ export default function MemberBlogListPage({ params: paramsPromise }) {
                     )}
                   >
                     <img
-                      src={post.image || "/placeholder-blog.png"}
+                      src={post.image || "/placeholder-blog.webp"}
                       alt={post.title}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />

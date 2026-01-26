@@ -11,7 +11,7 @@ const Footer = () => {
             <div className="col-span-2 lg:col-span-2 pr-8">
               <div className="flex items-center gap-2 mb-4">
                 <Image
-                  src="/images/maganghublogo.png"
+                  src="/images/maganghublogo.webp"
                   alt="Logo"
                   width={30}
                   height={30}

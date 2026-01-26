@@ -14,7 +14,7 @@ export const metadata = {
   description: "Platform manajemen magang",
   icons: {
     icon: [
-      { url: "/images/maganghublogo.png", sizes: "32x32", type: "image/png" },
+      { url: "/images/maganghublogo.webp", sizes: "32x32", type: "image/webp" },
     ],
     shortcut: "/favicon.ico",
   },

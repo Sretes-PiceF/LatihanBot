@@ -50,7 +50,7 @@ export default function ForgotPasswordPage() {
         <Link href="/" className="flex justify-center">
           <div className="flex items-center justify-center mb-4 space-x-3">
             <Image
-              src="/images/maganghub.png"
+              src="/images/maganghub.webp"
               alt="MagangHub Logo"
               width={48}
               height={48}

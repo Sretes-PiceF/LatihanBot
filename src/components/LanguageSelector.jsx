@@ -16,7 +16,7 @@ export default function LanguageSelector() {
 
   // Tentukan bendera berdasarkan locale saat ini
   const currentFlag =
-    locale === "en" ? "/images/flags/en.png" : "/images/flags/id.png";
+    locale === "en" ? "/images/flags/en.webp" : "/images/flags/id.webp";
 
   return (
     <Select value={locale} onValueChange={(val) => changeLanguage(val)}>
@@ -63,7 +63,7 @@ export default function LanguageSelector() {
             <div className="flex items-center gap-3">
               <div className="w-5 h-5 rounded-full overflow-hidden border border-gray-100">
                 <Image
-                  src="/images/flags/id.png"
+                  src="/images/flags/id.webp"
                   alt="Indonesia"
                   width={20}
                   height={20}
@@ -78,7 +78,7 @@ export default function LanguageSelector() {
             <div className="flex items-center gap-3">
               <div className="w-5 h-5 rounded-full overflow-hidden border border-gray-100">
                 <Image
-                  src="/images/flags/en.png"
+                  src="/images/flags/en.webp"
                   alt="English"
                   width={20}
                   height={20}

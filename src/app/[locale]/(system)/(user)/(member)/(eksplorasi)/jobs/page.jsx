@@ -349,7 +349,7 @@ export default function InternshipsPage() {
               id: 1,
               organization_id: 1,
               company_name: "Glints",
-              company_logo: "/images/glints.png",
+              company_logo: "/images/glints.webp",
               title: "Software Engineer (Intern)",
               category: "Technology",
               stipend: null,
@@ -368,7 +368,7 @@ export default function InternshipsPage() {
               id: 2,
               organization_id: 2,
               company_name: "Tokopedia",
-              company_logo: "/images/tokopedia.png",
+              company_logo: "/images/tokopedia.webp",
               title: "Marketing Intern",
               category: "Marketing",
               stipend: "Rp 3.000.000",
@@ -557,7 +557,7 @@ export default function InternshipsPage() {
   const getLogoUrl = (job) => {
     if (job?.company_logo && job.company_logo.trim() !== "")
       return job.company_logo;
-    return "/images/company.png";
+    return "/images/company.webp";
   };
 
   const getLocationTypeBadge = (type) => {

@@ -1309,7 +1309,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                         <div className="flex gap-4 items-start">
                           <div className="w-16 h-16 md:w-20 md:h-20 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
                             <img
-                              src={blog.image || "/placeholder-blog.png"}
+                              src={blog.image || "/placeholder-blog.webp"}
                               alt={blog.title}
                               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                             />

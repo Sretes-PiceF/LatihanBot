@@ -60,7 +60,6 @@ export const users = [
     connectionList: [46, 4, 5, 42, 45, 101, 202],
     /* -------------------------------------------------------------------------------- */
 
-
     institution: "Universitas Amikom Yogyakarta",
     level: "Semester 6",
     category: "Mahasiswa",
@@ -83,15 +82,12 @@ export const users = [
       medium: "medium.com/@mnurrosyid",
     },
 
-
-
     currentOrg: {
       name: "Amikom Game Dev (AGD)",
-      logo: "/images/amikom.png",
+      logo: "/images/amikom.webp",
       role: "Lead Programmer Intern",
       department: "Technical Development",
     },
-
 
     internship_activity: [
       {
@@ -108,9 +104,6 @@ export const users = [
       },
     ],
 
-
-
-
     skills: [
       "Unity 3D/2D",
       "C# Programming",
@@ -126,9 +119,6 @@ export const users = [
       "Unit Testing in Unity",
       "Mobile Optimization (Android/iOS)",
     ],
-
-
-
 
     experience: [
       {
@@ -161,9 +151,6 @@ export const users = [
       },
     ],
 
-
-
-
     education: [
       {
         school: "Universitas Amikom Yogyakarta",
@@ -188,9 +175,6 @@ export const users = [
       },
     ],
 
-
-
-
     portfolio: [
       {
         title: "Neo-Amikom VR Tour",
@@ -214,8 +198,6 @@ export const users = [
     // Bagian yang sudah di upload di database
     /*================================================================================================================================ */
 
-
-
     projects: [
       {
         name: "Global Game Jam 2024 Participant",
@@ -223,9 +205,6 @@ export const users = [
         desc: "Berkontribusi sebagai programmer utama dalam pembuatan game bertema 'Make Me Laugh' dalam waktu 48 jam.",
       },
     ],
-
-
-
 
     licenses: [
       {
@@ -242,9 +221,6 @@ export const users = [
       },
     ],
 
-
-
-
     languages: [
       { name: "Bahasa Indonesia", level: "Native / Bilingual Proficiency" },
       {
@@ -253,16 +229,9 @@ export const users = [
       },
       {
         name: "Japanese",
-        level: "Elementary (N5 Proficiency)"
+        level: "Elementary (N5 Proficiency)",
       },
     ],
-
-
-
-
-
-
-
 
     honors_awards: [
       {
@@ -274,9 +243,6 @@ export const users = [
       },
     ],
 
-
-
-
     volunteering: [
       {
         role: "Core Team Member",
@@ -285,10 +251,6 @@ export const users = [
         desc: "Membantu koordinasi event teknis dan workshop programming di lingkungan kampus.",
       },
     ],
-
-
-
-
   },
 
   {

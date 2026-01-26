@@ -296,7 +296,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
       return item.company_logo;
     if (item?.logo && item.logo.trim() !== "") return item.logo;
     if (item?.avatar && item.avatar.trim() !== "") return item.avatar;
-    return "/images/company.png";
+    return "/images/company.webp";
   };
 
   const getTimeAgo = (dateString) => {

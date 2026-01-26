@@ -257,7 +257,7 @@ export default function OrganizationPage() {
               name: "Universitas Indonesia",
               type: "Universitas",
               status: "Pendidikan",
-              logo: "/images/ui.png",
+              logo: "/images/ui.webp",
               addresses: [{ detail: "Depok, Jawa Barat" }],
               total_alumni: 1200,
               total_active_interns: 150,
@@ -268,7 +268,7 @@ export default function OrganizationPage() {
               name: "SMK Telkom Bandung",
               type: "Sekolah Menengah Kejuruan",
               status: "Pendidikan",
-              logo: "/images/smk.png",
+              logo: "/images/smk.webp",
               addresses: [{ detail: "Bandung, Jawa Barat" }],
               total_alumni: 300,
               total_active_interns: 50,
@@ -375,7 +375,7 @@ export default function OrganizationPage() {
     if (org?.logo && org.logo.trim() !== "") {
       return org.logo;
     }
-    return "/images/company.png";
+    return "/images/company.webp";
   };
 
   return (
@@ -636,7 +636,7 @@ export default function OrganizationPage() {
                             alt={org.name}
                             className="w-full h-full object-contain rounded-lg"
                             onError={(e) => {
-                              e.target.src = "/images/company.png";
+                              e.target.src = "/images/company.webp";
                               e.target.onerror = null;
                             }}
                           />

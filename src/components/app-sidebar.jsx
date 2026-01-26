@@ -702,7 +702,7 @@ export function AppSidebar({
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 dark:bg-neutral-800 shrink-0">
             <Image
-              src="/images/maganghublogo.png"
+              src="/images/maganghublogo.webp"
               width={20}
               height={20}
               alt="MagangHub"

@@ -331,7 +331,7 @@ export default function OrganizationPage() {
               type: "Perusahaan",
               industry: "Technology & Recruitment",
               status: "Tempat Magang",
-              logo: "/images/glints.png",
+              logo: "/images/glints.webp",
               addresses: [{ detail: "Jakarta Selatan" }],
               total_alumni: 120,
               total_active_interns: 15,
@@ -343,7 +343,7 @@ export default function OrganizationPage() {
               type: "BUMN",
               industry: "Telecommunication",
               status: "Tempat Magang",
-              logo: "/images/telkom.png",
+              logo: "/images/telkom.webp",
               addresses: [{ detail: "Bandung" }],
               total_alumni: 500,
               total_active_interns: 40,
@@ -460,7 +460,7 @@ export default function OrganizationPage() {
     if (org?.logo && org.logo.trim() !== "") {
       return org.logo;
     }
-    return "/images/company.png";
+    return "/images/company.webp";
   };
 
   return (
@@ -730,7 +730,7 @@ export default function OrganizationPage() {
                             alt={org.name}
                             className="w-full h-full object-contain rounded-lg"
                             onError={(e) => {
-                              e.target.src = "/images/company.png";
+                              e.target.src = "/images/company.webp";
                               e.target.onerror = null;
                             }}
                           />

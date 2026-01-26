@@ -69,12 +69,12 @@ export default function InternshipDetailPage({ params }) {
           const organizationMap = {
             1: {
               name: "Glints",
-              logo: "/images/glints.png",
+              logo: "/images/glints.webp",
               type: "Technology",
             },
             2: {
               name: "Tokopedia",
-              logo: "/images/tokopedia.png",
+              logo: "/images/tokopedia.webp",
               type: "E-Commerce",
             },
           };
@@ -151,7 +151,7 @@ export default function InternshipDetailPage({ params }) {
   const getLogoUrl = (item) => {
     if (item?.company_logo && item.company_logo.trim() !== "")
       return item.company_logo;
-    return "/images/company.png";
+    return "/images/company.webp";
   };
 
   const getTimeAgo = (dateString) => {
@@ -222,7 +222,7 @@ export default function InternshipDetailPage({ params }) {
                         alt="Logo"
                         className="w-full h-full object-contain rounded-lg"
                         onError={(e) => {
-                          e.target.src = "/images/company.png";
+                          e.target.src = "/images/company.webp";
                           e.target.onerror = null;
                         }}
                       />
@@ -414,7 +414,7 @@ export default function InternshipDetailPage({ params }) {
                             alt="Logo"
                             className="w-full h-full object-contain"
                             onError={(e) => {
-                              e.target.src = "/images/company.png";
+                              e.target.src = "/images/company.webp";
                               e.target.onerror = null;
                             }}
                           />
@@ -530,7 +530,7 @@ export default function InternshipDetailPage({ params }) {
                               alt="logo"
                               className="w-full h-full object-contain rounded-lg"
                               onError={(e) => {
-                                e.target.src = "/images/company.png";
+                                e.target.src = "/images/company.webp";
                                 e.target.onerror = null;
                               }}
                             />

@@ -103,7 +103,7 @@ const recentApplications = [
     type: "Internship",
     date: "25 Juli 2024",
     status: "Diterima",
-    logo: "/logos/tokopedia.png", // Ganti dengan path logo asli
+    logo: "/logos/tokopedia.webp", // Ganti dengan path logo asli
     initial: "T",
     color: "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
   },
