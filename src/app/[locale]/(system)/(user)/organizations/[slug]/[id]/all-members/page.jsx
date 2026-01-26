@@ -32,6 +32,7 @@ import {
   Shield,
   ShieldCheck,
   User,
+  ExternalLink,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -39,8 +40,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-// Import komponen Avatar dari Shadcn UI
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import Link from "next/link";
 
 export default function AllMembersPage() {
   const params = useParams();
@@ -74,24 +75,33 @@ export default function AllMembersPage() {
       const usersDataRaw = await resUsers.json();
 
       const rolesArray = Array.isArray(rolesData) ? rolesData : [];
-      // Handle berbagai kemungkinan format response user (array langsung, object .users, atau .data)
       const usersArray = Array.isArray(usersDataRaw)
         ? usersDataRaw
         : usersDataRaw.users || usersDataRaw.data || [];
 
+      // Filter role yang hanya milik organisasi ini
       const filteredRoles = rolesArray.filter(
         (role) => role.organizationId === parseInt(id),
       );
 
+      // Mapping data persis seperti logika di CompanyDetailPage
       const combinedData = filteredRoles.map((role) => {
         const userDetail = usersArray.find((u) => u.id === role.userId);
         return {
-          ...role,
+          id: role.id, // ID Role
+          userId: role.userId,
+          role: role.role,
+          joined_at: role.joined_at || new Date().toISOString(),
+          // Data User (Mengikuti format CompanyDetailPage)
           userName: userDetail ? userDetail.name : `User ${role.userId}`,
-          // Ambil gambar dari properti image, profile_image, atau avatar
-          userImage: userDetail
-            ? userDetail.image || userDetail.profile_image || userDetail.avatar
-            : null,
+          userUsername:
+            userDetail?.username || userDetail?.email?.split("@")[0] || "user",
+          userSlug: userDetail?.slug || userDetail?.id,
+          userImage:
+            userDetail?.image ||
+            userDetail?.profile_image ||
+            userDetail?.avatar ||
+            `https://ui-avatars.com/api/?name=${encodeURIComponent(userDetail?.name || "U")}`,
           userEmail: userDetail ? userDetail.email : "",
         };
       });
@@ -123,9 +133,9 @@ export default function AllMembersPage() {
   const filteredMembers = useMemo(() => {
     return membersList
       .filter((member) => {
-        const matchesSearch = `${member.userName} ${member.userEmail}`
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase());
+        const searchText =
+          `${member.userName} ${member.userEmail} ${member.userUsername}`.toLowerCase();
+        const matchesSearch = searchText.includes(searchQuery.toLowerCase());
         const matchesRole =
           filterRole === "all" ||
           member.role.toLowerCase() === filterRole.toLowerCase();
@@ -199,6 +209,9 @@ export default function AllMembersPage() {
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
             Anggota Organisasi
           </h1>
+          <p className="text-slate-500 text-sm mt-1">
+            Kelola peran dan akses anggota di {membersList.length} total akun.
+          </p>
         </div>
 
         {isOwner && (
@@ -271,8 +284,8 @@ export default function AllMembersPage() {
         <div className="relative w-full lg:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
-            placeholder="Cari anggota..."
-            className="pl-9 h-9 border-slate-200 focus-visible:ring-[#ff5a00] bg-white shadow-sm"
+            placeholder="Cari berdasarkan nama, email, atau username..."
+            className="pl-9 h-10 border-slate-200 focus-visible:ring-[#ff5a00] bg-white shadow-sm"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -280,7 +293,7 @@ export default function AllMembersPage() {
 
         <div className="flex gap-2 w-full lg:w-auto">
           <Select value={filterRole} onValueChange={setFilterRole}>
-            <SelectTrigger className="w-full lg:w-[150px] h-10 border-slate-200 shadow-sm bg-white">
+            <SelectTrigger className="w-full lg:w-[150px] h-10 border-slate-200 shadow-sm bg-white text-sm">
               <div className="flex items-center gap-2 text-slate-600">
                 <Filter className="h-3.5 w-3.5" />
                 <SelectValue placeholder="Role" />
@@ -295,7 +308,7 @@ export default function AllMembersPage() {
           </Select>
 
           <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-full lg:w-[160px] h-10 border-slate-200 shadow-sm bg-white">
+            <SelectTrigger className="w-full lg:w-[160px] h-10 border-slate-200 shadow-sm bg-white text-sm">
               <SelectValue placeholder="Urutkan" />
             </SelectTrigger>
             <SelectContent>
@@ -324,8 +337,8 @@ export default function AllMembersPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/50 border-b border-slate-200">
-                <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[40%]">
-                  Nama Anggota
+                <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider w-[45%]">
+                  Profil Anggota
                 </th>
                 <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                   Peran / Role
@@ -333,11 +346,9 @@ export default function AllMembersPage() {
                 <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                   Tanggal Bergabung
                 </th>
-                {isOwner && (
-                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">
-                    Aksi
-                  </th>
-                )}
+                <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">
+                  Aksi
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -347,24 +358,27 @@ export default function AllMembersPage() {
                     key={member.id}
                     className="group hover:bg-[#fffcfa] transition-colors duration-150"
                   >
-                    {/* Kolom Nama & Avatar */}
+                    {/* Kolom Nama & Avatar (Gaya Anggota Persis Company Detail) */}
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-4">
-                        <Avatar className="h-10 w-10 border border-slate-100">
-                          {/* Render Image dari API */}
+                        <Avatar className="h-10 w-10 border border-slate-100 flex-shrink-0">
                           <AvatarImage
                             src={member.userImage}
                             alt={member.userName}
                             className="object-cover"
                           />
-                          {/* Fallback ke inisial jika gambar error/null */}
-                          <AvatarFallback className="bg-gradient-to-br from-[#ff5a00]/10 to-[#ff8a50]/20 text-[#ff5a00] font-bold text-sm">
+                          <AvatarFallback className="bg-orange-50 text-orange-600 font-bold text-sm">
                             {member.userName.charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
 
-                        <div className="font-semibold text-slate-900">
-                          {member.userName}
+                        <div className="min-w-0">
+                          <div className="font-bold text-slate-900 truncate">
+                            {member.userName}
+                          </div>
+                          <div className="text-xs text-slate-400 truncate">
+                            @{member.userUsername}
+                          </div>
                         </div>
                       </div>
                     </td>
@@ -373,7 +387,7 @@ export default function AllMembersPage() {
                     <td className="px-6 py-4">
                       <div
                         className={`
-                        inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border
+                        inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold border uppercase tracking-tight
                         ${
                           member.role.toLowerCase() === "owner"
                             ? "bg-purple-50 text-purple-700 border-purple-200"
@@ -384,31 +398,40 @@ export default function AllMembersPage() {
                       `}
                       >
                         {getRoleIcon(member.role)}
-                        {member.role.charAt(0).toUpperCase() +
-                          member.role.slice(1)}
+                        {member.role}
                       </div>
                     </td>
 
                     {/* Kolom Tanggal */}
-                    <td className="px-6 py-4 text-sm text-slate-500">
+                    <td className="px-6 py-4 text-sm text-slate-500 font-medium">
                       {new Date(member.joined_at).toLocaleDateString(locale, {
                         day: "numeric",
-                        month: "long",
+                        month: "short",
                         year: "numeric",
                       })}
                     </td>
 
                     {/* Kolom Aksi */}
-                    {isOwner && (
-                      <td className="px-6 py-4 text-right">
-                        {member.role.toLowerCase() !== "owner" ? (
+                    <td className="px-6 py-4 text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Link href={`/${locale}/members/${member.userSlug}`}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-slate-400 hover:text-[#ff5a00]"
+                            title="Lihat Profil"
+                          >
+                            <ExternalLink className="h-4 w-4" />
+                          </Button>
+                        </Link>
+
+                        {isOwner && member.role.toLowerCase() !== "owner" && (
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button
                                 variant="ghost"
                                 className="h-8 w-8 p-0 text-slate-400 hover:text-slate-600"
                               >
-                                <span className="sr-only">Open menu</span>
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
@@ -419,21 +442,14 @@ export default function AllMembersPage() {
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
-                        ) : (
-                          <span className="text-xs text-slate-400 italic px-2">
-                            Owner
-                          </span>
                         )}
-                      </td>
-                    )}
+                      </div>
+                    </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td
-                    colSpan={isOwner ? 4 : 3}
-                    className="px-6 py-24 text-center"
-                  >
+                  <td colSpan={4} className="px-6 py-24 text-center">
                     <div className="flex flex-col items-center justify-center">
                       <div className="bg-slate-50 p-4 rounded-full mb-3 border border-slate-100">
                         <Search className="h-8 w-8 text-slate-300" />

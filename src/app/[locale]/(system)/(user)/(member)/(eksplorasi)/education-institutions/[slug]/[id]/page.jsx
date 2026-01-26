@@ -234,24 +234,56 @@ export default function CompanyDetailPage({ params }) {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const [orgRes, jobRes] = await Promise.all([
+        const [orgRes, jobRes, rolesRes, usersRes] = await Promise.all([
           fetch(`/${locale}/api/organization`),
           fetch(`/${locale}/api/interships?organization_id=${id}`),
+          fetch(`/${locale}/api/roles`),
+          fetch(`/${locale}/api/users`),
         ]);
 
         let foundOrg = null;
         let relatedJobs = [];
+        let allRoles = [];
+        let allUsers = [];
 
         if (orgRes.ok) {
           const allOrgs = await orgRes.json();
           foundOrg = allOrgs.find((o) => o.id === parseInt(id));
         }
 
-        if (jobRes.ok) {
-          relatedJobs = await jobRes.json();
+        if (jobRes.ok) relatedJobs = await jobRes.json();
+        if (rolesRes.ok) allRoles = await rolesRes.json();
+        if (usersRes.ok) {
+          const usersResponse = await usersRes.json();
+          allUsers = Array.isArray(usersResponse)
+            ? usersResponse
+            : usersResponse?.users || usersResponse?.data || [];
         }
 
         if (foundOrg) {
+          const filteredRoles = allRoles.filter(
+            (role) => role.organizationId === parseInt(id),
+          );
+
+          const mappedMembers = filteredRoles.map((roleEntry) => {
+            const userDetail = allUsers.find((u) => u.id === roleEntry.userId);
+            return {
+              id: userDetail?.id || roleEntry.userId,
+              name: userDetail?.name || "User Tidak Diketahui",
+              username:
+                userDetail?.username ||
+                userDetail?.email?.split("@")[0] ||
+                "user",
+              avatar:
+                userDetail?.image ||
+                userDetail?.profile_image ||
+                userDetail?.avatar ||
+                `https://ui-avatars.com/api/?name=${encodeURIComponent(userDetail?.name || "U")}`,
+              slug: userDetail?.slug || userDetail?.id,
+              role: roleEntry.role,
+            };
+          });
+
           const mappedCompany = {
             id: foundOrg.id,
             name: foundOrg.name,
@@ -298,14 +330,17 @@ export default function CompanyDetailPage({ params }) {
               total_hired: Math.floor(Math.random() * 3),
               total_applicants: 50 + Math.floor(Math.random() * 100),
             })),
-            intern_policy: {
-              work_system:
-                foundOrg.internship_policies?.join(" / ") || "Onsite",
-              work_hours: "Fleksibel (8 Jam/hari)",
-              dress_code: "Casual / Bebas Rapi",
-              certificate: "Ya, Sertifikat Industri",
-              min_duration: "3 - 6 Bulan",
-            },
+            members: mappedMembers,
+            intern_policy: [
+              {
+                label: "Sistem Kerja",
+                value: foundOrg.internship_policies?.join(" / ") || "Onsite",
+              },
+              { label: "Jam Kerja", value: "Fleksibel (8 Jam/hari)" },
+              { label: "Dress Code", value: "Casual / Bebas Rapi" },
+              { label: "Sertifikat", value: "Ya, Sertifikat Industri" },
+              { label: "Durasi Min", value: "3 - 6 Bulan" },
+            ],
             rating: 4.8,
             total_reviews: 12,
             reviews: [
@@ -333,9 +368,7 @@ export default function CompanyDetailPage({ params }) {
       }
     };
 
-    if (id) {
-      fetchData();
-    }
+    if (id) fetchData();
   }, [id, locale]);
 
   if (loading) {
@@ -365,8 +398,7 @@ export default function CompanyDetailPage({ params }) {
       </div>
     );
 
-  // --- LOGIKA FILTER PENDIDIKAN ---
-  // isEducationOnly akan TRUE jika semua status adalah "pendidikan"
+  // --- LOGIKA FILTER ---
   const isEducationOnly = Array.isArray(company.status)
     ? company.status.length > 0 &&
       company.status.every(
@@ -379,9 +411,20 @@ export default function CompanyDetailPage({ params }) {
         .toLowerCase()
         .trim() === "pendidikan";
 
-  const mainMapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    company.address,
-  )}`;
+  const isIndustry = Array.isArray(company.type)
+    ? company.type.some(
+        (t) =>
+          String(t).toLowerCase().includes("industri") ||
+          String(t).toLowerCase().includes("industry"),
+      )
+    : String(company.type || "")
+        .toLowerCase()
+        .includes("industri") ||
+      String(company.type || "")
+        .toLowerCase()
+        .includes("industry");
+
+  const mainMapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(company.address)}`;
 
   return (
     <div className="min-h-screen bg-gray-50/50 dark:bg-slate-950 pb-20 font-sans transition-colors duration-300">
@@ -457,19 +500,13 @@ export default function CompanyDetailPage({ params }) {
                     variant="outline"
                     size="icon"
                     onClick={handleFavorite}
-                    className={`border-gray-300 dark:border-gray-700 transition-all duration-300 ${
-                      isFavorited
-                        ? "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800/50 text-red-500 dark:text-red-400"
-                        : "text-gray-600 dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 dark:bg-transparent dark:hover:bg-gray-800"
-                    }`}
+                    className={`border-gray-300 dark:border-gray-700 transition-all duration-300 ${isFavorited ? "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800/50 text-red-500 dark:text-red-400" : "text-gray-600 dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 dark:bg-transparent dark:hover:bg-gray-800"}`}
                     title={
                       isFavorited ? "Hapus dari Favorit" : "Tambah ke Favorit"
                     }
                   >
                     <Bookmark
-                      className={`w-5 h-5 ${
-                        isFavorited ? "fill-red-500 dark:fill-red-400" : ""
-                      }`}
+                      className={`w-5 h-5 ${isFavorited ? "fill-red-500 dark:fill-red-400" : ""}`}
                     />
                   </Button>
                   <Button
@@ -522,36 +559,42 @@ export default function CompanyDetailPage({ params }) {
               <TabsList className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-800 p-1 w-full md:w-auto h-auto rounded-lg mb-6 flex flex-wrap transition-colors">
                 <TabsTrigger
                   value="about"
-                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 dark:data-[state=active]:text-orange-400 rounded-md px-6 py-2 dark:text-gray-400 dark:hover:text-gray-200"
+                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 dark:data-[state=active]:text-orange-400 rounded-md px-6 py-2"
                 >
                   Tentang Kami
                 </TabsTrigger>
-
-                {/* FILTER TAB TRIGGER LOWONGAN */}
-                {!isEducationOnly && (
+                {!isEducationOnly ? (
                   <TabsTrigger
                     value="jobs"
-                    className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 dark:data-[state=active]:text-orange-400 rounded-md px-6 py-2 dark:text-gray-400 dark:hover:text-gray-200"
+                    className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 dark:data-[state=active]:text-orange-400 rounded-md px-6 py-2"
                   >
-                    Lowongan
+                    Lowongan{" "}
                     <Badge className="ml-2 bg-orange-500 hover:bg-orange-600 text-white text-[10px] px-1.5 h-4">
                       {company.jobs.length}
                     </Badge>
                   </TabsTrigger>
+                ) : (
+                  <TabsTrigger
+                    value="members"
+                    className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 dark:data-[state=active]:text-orange-400 rounded-md px-6 py-2"
+                  >
+                    Anggota{" "}
+                    <Badge className="ml-2 bg-orange-500  text-white text-[10px] px-1.5 h-4">
+                      {company.members?.length || 0}
+                    </Badge>
+                  </TabsTrigger>
                 )}
-
                 <TabsTrigger
                   value="reviews"
-                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 dark:data-[state=active]:text-orange-400 rounded-md px-6 py-2 dark:text-gray-400 dark:hover:text-gray-200"
+                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 dark:data-[state=active]:text-orange-400 rounded-md px-6 py-2"
                 >
-                  Ulasan
+                  Ulasan{" "}
                   <Badge className="ml-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600 text-[10px] px-1.5 h-4">
                     {company.total_reviews}
                   </Badge>
                 </TabsTrigger>
               </TabsList>
 
-              {/* TAB: ABOUT */}
               <TabsContent
                 value="about"
                 className="space-y-6 animate-in fade-in-50 duration-300"
@@ -569,76 +612,61 @@ export default function CompanyDetailPage({ params }) {
                   </CardContent>
                 </Card>
 
-                {company.locations.length > 0 && (
-                  <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
-                    <CardHeader>
-                      <CardTitle className="text-xl text-gray-800 dark:text-gray-100 flex items-center gap-2">
-                        Lokasi Kantor
-                        <Badge
-                          variant="outline"
-                          className="font-normal text-xs dark:border-gray-600 dark:text-gray-300"
-                        >
-                          {company.locations.length} Cabang
-                        </Badge>
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      {company.locations.map((loc, index) => {
-                        const locationMapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                          loc.address,
-                        )}`;
-                        return (
-                          <div
-                            key={loc.id}
-                            className={`flex flex-col md:flex-row gap-4 ${
-                              index !== company.locations.length - 1
-                                ? "pb-4 border-b border-gray-100 dark:border-gray-800"
-                                : ""
-                            }`}
+                <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
+                  <CardHeader>
+                    <CardTitle className="text-xl text-gray-800 dark:text-gray-100 flex items-center gap-2">
+                      Lokasi Kantor{" "}
+                      <Badge
+                        variant="outline"
+                        className="font-normal text-xs dark:border-gray-600 dark:text-gray-300"
+                      >
+                        {company.locations.length} Cabang
+                      </Badge>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {company.locations.map((loc, index) => (
+                      <div
+                        key={loc.id}
+                        className={`flex flex-col md:flex-row gap-4 ${index !== company.locations.length - 1 ? "pb-4 border-b border-gray-100 dark:border-gray-800" : ""}`}
+                      >
+                        <div className="w-full md:w-48 h-32 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden flex-shrink-0 relative group">
+                          <iframe
+                            width="100%"
+                            height="100%"
+                            style={{ border: 0 }}
+                            loading="lazy"
+                            allowFullScreen
+                            referrerPolicy="no-referrer-when-downgrade"
+                            src={`https://maps.google.com/maps?q=${encodeURIComponent(loc.address)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                            className="w-full h-full grayscale-[0.2] dark:grayscale-[0.5] dark:invert-[0.9] dark:contrast-[0.85]"
+                          ></iframe>
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.address)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="absolute top-2 right-2 bg-white/90 dark:bg-slate-800/90 p-1.5 rounded-full shadow-sm hover:bg-white dark:hover:bg-slate-700 transition-colors z-10"
                           >
-                            <div className="w-full md:w-48 h-32 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden flex-shrink-0 relative group">
-                              <iframe
-                                width="100%"
-                                height="100%"
-                                style={{ border: 0 }}
-                                loading="lazy"
-                                allowFullScreen
-                                referrerPolicy="no-referrer-when-downgrade"
-                                src={`https://maps.google.com/maps?q=${encodeURIComponent(
-                                  loc.address,
-                                )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-                                className="w-full h-full grayscale-[0.2] dark:grayscale-[0.5] dark:invert-[0.9] dark:contrast-[0.85]"
-                              ></iframe>
-                              <a
-                                href={locationMapLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="absolute top-2 right-2 bg-white/90 dark:bg-slate-800/90 p-1.5 rounded-full shadow-sm hover:bg-white dark:hover:bg-slate-700 transition-colors z-10"
-                                title="Buka di Google Maps"
-                              >
-                                <ExternalLink className="w-3 h-3 text-gray-600 dark:text-gray-300" />
-                              </a>
-                            </div>
-
-                            <div className="flex-1 space-y-2">
-                              <h4 className="font-bold text-gray-800 dark:text-gray-100 text-base flex items-center justify-between">
-                                {loc.name}
-                                {index === 0 && (
-                                  <Badge className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-900/50 border-0 text-[10px]">
-                                    Utama
-                                  </Badge>
-                                )}
-                              </h4>
-                              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                                {loc.address}
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </CardContent>
-                  </Card>
-                )}
+                            <ExternalLink className="w-3 h-3 text-gray-600 dark:text-gray-300" />
+                          </a>
+                        </div>
+                        <div className="flex-1 space-y-2">
+                          <h4 className="font-bold text-gray-800 dark:text-gray-100 text-base flex items-center justify-between">
+                            {loc.name}{" "}
+                            {index === 0 && (
+                              <Badge className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-0 text-[10px]">
+                                Utama
+                              </Badge>
+                            )}
+                          </h4>
+                          <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                            {loc.address}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
 
                 <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
                   <CardHeader>
@@ -674,7 +702,6 @@ export default function CompanyDetailPage({ params }) {
                 </Card>
               </TabsContent>
 
-              {/* TAB CONTENT LOWONGAN */}
               {!isEducationOnly && (
                 <TabsContent
                   value="jobs"
@@ -685,118 +712,110 @@ export default function CompanyDetailPage({ params }) {
                       Lowongan Tersedia
                     </h3>
                   </div>
-                  {company.jobs.length > 0 ? (
-                    company.jobs.map((job) => (
-                      <Link
-                        key={job.id}
-                        href={`/jobs/${job.slug}/${job.id}`}
-                        rel="noopener noreferrer"
-                      >
-                        <Card className="group relative border border-gray-200 dark:border-gray-800 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden bg-white dark:bg-slate-900">
-                          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-orange-500 dark:bg-orange-600 rounded-l-lg"></div>
-                          <CardContent className="p-5 pl-7">
-                            <div className="flex justify-between items-start mb-2">
-                              <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
-                                {job.category}
-                              </span>
-                              <span className="text-sm font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded-md">
-                                {job.salary}
-                              </span>
-                            </div>
-                            <h4 className="font-bold text-xl text-gray-900 dark:text-gray-100 mb-3 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
-                              {job.title}
-                            </h4>
-                            <div className="flex flex-wrap gap-2 mb-4">
-                              {job.is_premium && (
-                                <Badge className="bg-[#FFF8E1] dark:bg-yellow-900/30 hover:bg-[#FFF8E1] dark:hover:bg-yellow-900/40 text-[#F59E0B] dark:text-yellow-400 border border-[#F59E0B]/30 dark:border-yellow-700/50 rounded-md font-medium text-xs px-2 py-0.5">
-                                  Premium
-                                </Badge>
-                              )}
-                              <Badge className="bg-[#ECFDF5] dark:bg-emerald-900/30 hover:bg-[#ECFDF5] dark:hover:bg-emerald-900/40 text-[#10B981] dark:text-emerald-400 border border-[#10B981]/30 dark:border-emerald-700/50 rounded-md font-medium text-xs px-2 py-0.5 flex items-center gap-1">
-                                <Laptop className="w-3 h-3" /> {job.type}
+                  {company.jobs.map((job) => (
+                    <Link key={job.id} href={`/jobs/${job.slug}/${job.id}`}>
+                      <Card className="group relative border border-gray-200 dark:border-gray-800 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden bg-white dark:bg-slate-900">
+                        <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-orange-500 dark:bg-orange-600 rounded-l-lg"></div>
+                        <CardContent className="p-5 pl-7">
+                          <div className="flex justify-between items-start mb-2">
+                            <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                              {job.category}
+                            </span>
+                            <span className="text-sm font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded-md">
+                              {job.salary}
+                            </span>
+                          </div>
+                          <h4 className="font-bold text-xl text-gray-900 dark:text-gray-100 mb-3 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
+                            {job.title}
+                          </h4>
+                          <div className="flex flex-wrap gap-2 mb-4">
+                            {job.is_premium && (
+                              <Badge className="bg-[#FFF8E1] dark:bg-yellow-900/30 text-[#F59E0B] border-[#F59E0B]/30 rounded-md text-xs">
+                                Premium
                               </Badge>
-                              {job.skills &&
-                                job.skills.slice(0, 3).map((skill, i) => (
-                                  <Badge
-                                    key={i}
-                                    variant="outline"
-                                    className="text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 rounded-md font-normal text-xs"
-                                  >
-                                    {skill}
-                                  </Badge>
-                                ))}
+                            )}
+                            <Badge className="bg-[#ECFDF5] dark:bg-emerald-900/30 text-[#10B981] border-[#10B981]/30 rounded-md text-xs flex items-center gap-1">
+                              <Laptop className="w-3 h-3" /> {job.type}
+                            </Badge>
+                            {job.skills?.slice(0, 3).map((skill, i) => (
+                              <Badge
+                                key={i}
+                                variant="outline"
+                                className="text-gray-500 dark:text-gray-400 font-normal text-xs"
+                              >
+                                {skill}
+                              </Badge>
+                            ))}
+                          </div>
+                          <Separator className="bg-gray-100 dark:bg-gray-800 mb-3" />
+                          <div className="flex justify-between items-center mt-3">
+                            <div className="group/stats relative flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 dark:bg-gray-800 border border-gray-200 text-[11px] font-semibold text-gray-500 cursor-help">
+                              <Users className="w-3 h-3" />
+                              <span>
+                                {job.total_applicants} / {job.total_hired} /{" "}
+                                {job.quota}
+                              </span>
                             </div>
-                            <Separator className="bg-gray-100 dark:bg-gray-800 mb-3" />
-                            <div className="flex justify-between items-center mt-3">
-                              <div className="flex flex-wrap items-center gap-2 justify-between">
-                                {job.quota !== undefined && (
-                                  <div className="group/stats relative flex items-center justify-center">
-                                    <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-[11px] font-semibold text-gray-500 dark:text-gray-400 cursor-help hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
-                                      <Users className="w-3 h-3" />
-                                      <span>
-                                        {job.total_applicants} /{" "}
-                                        {job.total_hired} / {job.quota}
-                                      </span>
-                                    </div>
-                                    <div className="absolute bottom-full left-0 mb-2 hidden group-hover/stats:block w-48 z-50 animate-in fade-in zoom-in-95 duration-200">
-                                      <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl p-3 text-xs space-y-2">
-                                        <h4 className="font-bold text-gray-900 dark:text-gray-100 border-b border-gray-100 dark:border-gray-800 pb-1 mb-2">
-                                          Statistik Kandidat
-                                        </h4>
-                                        <div className="flex justify-between items-center">
-                                          <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
-                                            <Users className="w-3 h-3 text-blue-500" />{" "}
-                                            Sedang Proses
-                                          </span>
-                                          <span className="font-bold text-gray-900 dark:text-gray-100">
-                                            {job.total_applicants}
-                                          </span>
-                                        </div>
-                                        <div className="flex justify-between items-center">
-                                          <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
-                                            <UserCheck className="w-3 h-3 text-green-500" />{" "}
-                                            Sudah Diterima
-                                          </span>
-                                          <span className="font-bold text-gray-900 dark:text-gray-100">
-                                            {job.total_hired}
-                                          </span>
-                                        </div>
-                                        <div className="flex justify-between items-center">
-                                          <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
-                                            <Target className="w-3 h-3 text-orange-500" />{" "}
-                                            Kuota
-                                          </span>
-                                          <span className="font-bold text-gray-900 dark:text-gray-100">
-                                            {job.quota}
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                              <div className="flex items-center gap-3">
-                                <span className="text-[10px] md:text-[11px] text-gray-400 dark:text-gray-500 font-medium">
-                                  {job.posted_at}
-                                </span>
-                                <Bookmark className="w-4 h-4 text-gray-300" />
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </Link>
-                    ))
-                  ) : (
-                    <div className="text-center py-10 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-lg">
-                      <p className="text-gray-500 dark:text-gray-400">
-                        Belum ada lowongan yang tersedia saat ini.
-                      </p>
-                    </div>
-                  )}
+                            <span className="text-[10px] md:text-[11px] text-gray-400 dark:text-gray-500 font-medium">
+                              {job.posted_at}
+                            </span>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </Link>
+                  ))}
                 </TabsContent>
               )}
 
-              {/* TAB: REVIEWS */}
+              {isEducationOnly && (
+                <TabsContent
+                  value="members"
+                  className="outline-none animate-in fade-in-50 duration-300"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {company.members && company.members.length > 0 ? (
+                      company.members.map((member) => (
+                        <Link
+                          key={member.id}
+                          href={`/${locale}/members/${member.slug || member.id}`}
+                          className="group flex items-center justify-between p-4 rounded-xl border border-slate-100 bg-white hover:border-orange-500 hover:shadow-sm transition-all duration-200 dark:bg-slate-900 dark:border-gray-800"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <Avatar className="h-10 w-10 border border-slate-100">
+                              <AvatarImage
+                                src={member.avatar}
+                                alt={member.name}
+                                className="object-cover"
+                              />
+                              <AvatarFallback className="bg-orange-50 text-orange-600 font-bold text-sm">
+                                {member.name
+                                  ? member.name.charAt(0).toUpperCase()
+                                  : "U"}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="truncate">
+                              <p className="text-sm font-bold text-slate-900 truncate group-hover:text-orange-600 transition-colors dark:text-gray-100">
+                                {member.name}
+                              </p>
+                              <p className="text-xs text-slate-400 truncate">
+                                @{member.username}
+                              </p>
+                            </div>
+                          </div>
+                          <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-orange-500 transition-colors" />
+                        </Link>
+                      ))
+                    ) : (
+                      <div className="col-span-full py-10 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                        <p className="text-slate-500 text-sm">
+                          Belum ada anggota.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </TabsContent>
+              )}
+
               <TabsContent
                 value="reviews"
                 className="space-y-6 animate-in fade-in-50 duration-300"
@@ -820,11 +839,7 @@ export default function CompanyDetailPage({ params }) {
                           {[1, 2, 3, 4, 5].map((star) => (
                             <Star
                               key={star}
-                              className={`w-5 h-5 ${
-                                star <= Math.round(company.rating)
-                                  ? "fill-orange-400 text-orange-400"
-                                  : "text-gray-300 dark:text-gray-700"
-                              }`}
+                              className={`w-5 h-5 ${star <= Math.round(company.rating) ? "fill-orange-400 text-orange-400" : "text-gray-300 dark:text-gray-700"}`}
                             />
                           ))}
                         </div>
@@ -835,8 +850,7 @@ export default function CompanyDetailPage({ params }) {
                     </div>
                   </CardContent>
                 </Card>
-
-                <Card className="border-gray-200 dark:border-gray-800 shadow-sm border-l-4 border-l-orange-500 dark:border-l-orange-500 bg-white dark:bg-slate-900">
+                <Card className="border-gray-200 dark:border-gray-800 shadow-sm border-l-4 border-l-orange-500 bg-white dark:bg-slate-900">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-lg font-bold flex items-center gap-2 text-gray-900 dark:text-gray-100">
                       <PenLine className="w-5 h-5 text-gray-500 dark:text-gray-400" />{" "}
@@ -856,11 +870,7 @@ export default function CompanyDetailPage({ params }) {
                           {[1, 2, 3, 4, 5].map((star) => (
                             <Star
                               key={star}
-                              className={`w-8 h-8 cursor-pointer transition-colors duration-200 ${
-                                star <= (hoverRating || reviewForm.rating)
-                                  ? "fill-yellow-400 text-yellow-400"
-                                  : "text-gray-200 dark:text-gray-700"
-                              }`}
+                              className={`w-8 h-8 cursor-pointer transition-colors duration-200 ${star <= (hoverRating || reviewForm.rating) ? "fill-yellow-400 text-yellow-400" : "text-gray-200 dark:text-gray-700"}`}
                               onMouseEnter={() => setHoverRating(star)}
                               onMouseLeave={() => setHoverRating(0)}
                               onClick={() => handleRate(star)}
@@ -904,7 +914,6 @@ export default function CompanyDetailPage({ params }) {
                     </form>
                   </CardContent>
                 </Card>
-
                 <div className="space-y-4 mt-6">
                   {company.reviews.map((review) => (
                     <Card
@@ -937,11 +946,7 @@ export default function CompanyDetailPage({ params }) {
                           {[1, 2, 3, 4, 5].map((s) => (
                             <Star
                               key={s}
-                              className={`w-3 h-3 ${
-                                s <= review.rating
-                                  ? "fill-yellow-400 text-yellow-400"
-                                  : "text-gray-200 dark:text-gray-700"
-                              }`}
+                              className={`w-3 h-3 ${s <= review.rating ? "fill-yellow-400 text-yellow-400" : "text-gray-200 dark:text-gray-700"}`}
                             />
                           ))}
                         </div>
@@ -958,39 +963,41 @@ export default function CompanyDetailPage({ params }) {
 
           {/* RIGHT COLUMN */}
           <div className="lg:col-span-1 space-y-6">
-            <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
-              <CardHeader className="border-b border-gray-100 dark:border-gray-800">
-                <CardTitle className="text-sm font-bold flex items-center gap-2 text-gray-900 dark:text-gray-100">
-                  <Trophy className="w-4 h-4 text-orange-500" /> Riwayat
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-4 grid grid-cols-3 gap-3">
-                <div className="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                  <div className="text-xl font-bold text-blue-600 dark:text-blue-400">
-                    {company.internship_stats.total_submissions}
+            {isIndustry && (
+              <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
+                <CardHeader className="border-b border-gray-100 dark:border-gray-800">
+                  <CardTitle className="text-sm font-bold flex items-center gap-2 text-gray-900 dark:text-gray-100">
+                    <Trophy className="w-4 h-4 text-orange-500" /> Riwayat
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-4 grid grid-cols-3 gap-3">
+                  <div className="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                    <div className="text-xl font-bold text-blue-600 dark:text-blue-400">
+                      {company.internship_stats.total_submissions}
+                    </div>
+                    <div className="text-[10px] text-blue-700 dark:text-blue-300 uppercase font-medium">
+                      Pengajuan
+                    </div>
                   </div>
-                  <div className="text-[10px] text-blue-700 dark:text-blue-300 uppercase font-medium">
-                    Pengajuan
+                  <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                    <div className="text-xl font-bold text-green-600 dark:text-green-400">
+                      {company.internship_stats.active_interns}
+                    </div>
+                    <div className="text-[10px] text-green-700 dark:text-green-300 uppercase font-medium">
+                      Magang
+                    </div>
                   </div>
-                </div>
-                <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                  <div className="text-xl font-bold text-green-600 dark:text-green-400">
-                    {company.internship_stats.active_interns}
+                  <div className="text-center p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
+                    <div className="text-xl font-bold text-gray-800 dark:text-gray-200">
+                      {company.internship_stats.total_alumni}
+                    </div>
+                    <div className="text-[10px] text-gray-600 dark:text-gray-400 uppercase font-medium">
+                      Alumni
+                    </div>
                   </div>
-                  <div className="text-[10px] text-green-700 dark:text-green-300 uppercase font-medium">
-                    Magang
-                  </div>
-                </div>
-                <div className="text-center p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
-                  <div className="text-xl font-bold text-gray-800 dark:text-gray-200">
-                    {company.internship_stats.total_alumni}
-                  </div>
-                  <div className="text-[10px] text-gray-600 dark:text-gray-400 uppercase font-medium">
-                    Alumni
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            )}
 
             <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
               <CardHeader className="pb-3 border-b border-gray-100 dark:border-gray-800">
@@ -998,59 +1005,17 @@ export default function CompanyDetailPage({ params }) {
                   Kebijakan
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pt-4 space-y-4">
-                <div className="flex items-start gap-3">
-                  <div className="bg-blue-50 dark:bg-blue-900/20 p-2 rounded-lg text-blue-600 dark:text-blue-400">
-                    <Laptop className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Sistem Kerja
+              <CardContent className="pt-4 space-y-5">
+                {company.intern_policy.map((policy, idx) => (
+                  <div key={idx} className="space-y-1">
+                    <p className="text-[10px] uppercase font-bold tracking-tight text-gray-400 dark:text-gray-500">
+                      {policy.label}
                     </p>
-                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
-                      {company.intern_policy.work_system}
+                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200 leading-tight">
+                      {policy.value}
                     </p>
                   </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="bg-purple-50 dark:bg-purple-900/20 p-2 rounded-lg text-purple-600 dark:text-purple-400">
-                    <Clock className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Jam Kerja
-                    </p>
-                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
-                      {company.intern_policy.work_hours}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="bg-pink-50 dark:bg-pink-900/20 p-2 rounded-lg text-pink-600 dark:text-pink-400">
-                    <Shirt className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Dress Code
-                    </p>
-                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
-                      {company.intern_policy.dress_code}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="bg-amber-50 dark:bg-amber-900/20 p-2 rounded-lg text-amber-600 dark:text-amber-400">
-                    <Award className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Sertifikat
-                    </p>
-                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
-                      {company.intern_policy.certificate}
-                    </p>
-                  </div>
-                </div>
+                ))}
               </CardContent>
             </Card>
           </div>
@@ -1100,18 +1065,16 @@ export default function CompanyDetailPage({ params }) {
         </div>
       )}
 
-      {/* --- DIALOGS --- */}
       <LoginDialog
         open={isLoginDialogOpen}
         onOpenChange={setIsLoginDialogOpen}
       />
-
       <Dialog open={isContactDialogOpen} onOpenChange={setIsContactDialogOpen}>
         <DialogContent className="sm:max-w-[500px] bg-white dark:bg-slate-900 border dark:border-gray-800 text-gray-900 dark:text-gray-100">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <MessageCircle className="w-5 h-5 text-orange-500" />
-              Hubungi {company.name}
+              <MessageCircle className="w-5 h-5 text-orange-500" /> Hubungi{" "}
+              {company.name}
             </DialogTitle>
             <DialogDescription className="text-gray-500 dark:text-gray-400">
               Kirimkan pertanyaan Anda kepada pihak tempat magang.
