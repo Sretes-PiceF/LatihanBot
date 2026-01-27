@@ -7,16 +7,15 @@ import {
   Plus,
   Search,
   Edit2,
-  Trash2,
-  Eye,
-  Loader2,
   Calendar,
   Tag,
   ArrowUpDown,
   ChevronDown,
   ShieldCheck,
   Check,
-  X,
+  Loader2,
+  Bookmark,
+  MoreHorizontal,
 } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
@@ -42,6 +41,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/components/LanguageProvider";
 
@@ -52,6 +52,7 @@ export default function MyBlogPage() {
   const [loading, setLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState(null);
 
+  // Filters State
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedCategories, setSelectedCategories] = useState([]);
@@ -59,16 +60,13 @@ export default function MyBlogPage() {
   const [yearFilter, setYearFilter] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
 
-  const generateSlug = (text) => {
-    if (!text) return "";
-    return text
-      .toString()
-      .toLowerCase()
-      .trim()
-      .replace(/\s+/g, "-")
-      .replace(/[^\w-]+/g, "")
-      .replace(/--+/g, "-");
-  };
+  const tabs = [
+    { id: "all", label: "Semua" },
+    { id: "public", label: "Aktif" },
+    { id: "private", label: "Nonaktif" },
+    { id: "pending", label: "Dalam Review" },
+    { id: "draft", label: "Draft" },
+  ];
 
   useEffect(() => {
     const session = localStorage.getItem("session_user");
@@ -96,6 +94,7 @@ export default function MyBlogPage() {
     fetchBlogs();
   }, [locale]);
 
+  // Extract filters options
   const categories = useMemo(() => {
     const cats = blogs.map((b) => b.category).filter(Boolean);
     return Array.from(new Set(cats));
@@ -126,6 +125,7 @@ export default function MyBlogPage() {
       .filter((blog) => {
         const isOwner = blog.authorId === currentUser?.id;
         if (!isOwner) return false;
+
         const dateObj = new Date(blog.date || blog.createdAt);
         const matchesSearch = blog.title
           ?.toLowerCase()
@@ -142,6 +142,7 @@ export default function MyBlogPage() {
         const matchesYear =
           yearFilter === "all" ||
           dateObj.getFullYear().toString() === yearFilter;
+
         return (
           matchesSearch &&
           matchesStatus &&
@@ -173,9 +174,11 @@ export default function MyBlogPage() {
   };
 
   return (
-    <div className="p-6 max-w-[1400px] mx-auto space-y-6 min-h-screen">
+    <div className="max-w-[1400px] mx-auto p-6 space-y-6 bg-[#fcfdfe] min-h-screen">
+      {/* FILTER BAR SECTION */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2 flex-1">
+          {/* Search */}
           <div className="relative w-full md:w-[260px]">
             <Search
               className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
@@ -183,19 +186,20 @@ export default function MyBlogPage() {
             />
             <Input
               placeholder="Cari artikel..."
-              className="pl-9 h-10"
+              className="pl-9 h-10 bg-white"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
 
+          {/* Category Filter */}
           <Popover>
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
-                className="h-10 border-dashed w-fit min-w-[120px] justify-start"
+                className="h-10 border-dashed justify-start bg-white"
               >
-                <Tag className="mr-2 h-4 w-4 text-orange-500 shrink-0" />
+                <Tag className="mr-2 h-4 w-4 text-orange-500" />
                 <span>Kategori</span>
                 {selectedCategories.length > 0 && (
                   <Badge variant="secondary" className="ml-2">
@@ -235,22 +239,9 @@ export default function MyBlogPage() {
             </PopoverContent>
           </Popover>
 
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-10 w-fit min-w-[150px]">
-              <ShieldCheck className="mr-2 h-4 w-4 text-orange-500" />
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Semua Status</SelectItem>
-              <SelectItem value="public">Public</SelectItem>
-              <SelectItem value="private">Private</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="draft">Draft</SelectItem>
-            </SelectContent>
-          </Select>
-
+          {/* Date & Sort Filters */}
           <Select value={monthFilter} onValueChange={setMonthFilter}>
-            <SelectTrigger className="h-10 w-fit min-w-[150px]">
+            <SelectTrigger className="h-10 w-fit min-w-[130px] bg-white">
               <Calendar className="mr-2 h-4 w-4 text-orange-500" />
               <SelectValue placeholder="Bulan" />
             </SelectTrigger>
@@ -265,7 +256,7 @@ export default function MyBlogPage() {
           </Select>
 
           <Select value={yearFilter} onValueChange={setYearFilter}>
-            <SelectTrigger className="h-10 w-fit min-w-[130px]">
+            <SelectTrigger className="h-10 w-fit min-w-[110px] bg-white">
               <Calendar className="mr-2 h-4 w-4 text-orange-500" />
               <SelectValue placeholder="Tahun" />
             </SelectTrigger>
@@ -280,7 +271,7 @@ export default function MyBlogPage() {
           </Select>
 
           <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="h-10 w-fit min-w-[130px]">
+            <SelectTrigger className="h-10 w-fit min-w-[120px] bg-white">
               <ArrowUpDown className="mr-2 h-4 w-4 text-orange-500" />
               <SelectValue placeholder="Urutkan" />
             </SelectTrigger>
@@ -291,116 +282,146 @@ export default function MyBlogPage() {
           </Select>
         </div>
 
-        <Button asChild className="bg-[#F04E30] hover:bg-[#d63d22] shrink-0">
+        <Button
+          asChild
+          className="bg-[#F04E30] hover:bg-[#d63d22] shrink-0 font-bold"
+        >
           <Link href={`/${locale}/my-blogs/create`}>
             <Plus className="mr-2 h-4 w-4" /> TAMBAH ARTIKEL
           </Link>
         </Button>
       </div>
 
-      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b bg-muted/50 font-black text-[10px] uppercase text-muted-foreground">
-                <th className="h-12 px-6 text-left whitespace-nowrap">
-                  Judul Artikel
-                </th>
-                <th className="h-12 px-6 text-center whitespace-nowrap">
-                  Status
-                </th>
-                <th className="h-12 px-6 text-center whitespace-nowrap">
-                  Stats
-                </th>
-                <th className="h-12 px-6 text-center whitespace-nowrap">
-                  Tanggal
-                </th>
-                <th className="h-12 px-6 text-right whitespace-nowrap">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {loading ? (
-                <tr>
-                  <td colSpan={5} className="h-48 text-center">
-                    <Loader2 className="animate-spin mx-auto text-orange-500" />
-                  </td>
-                </tr>
-              ) : filteredBlogs.length > 0 ? (
-                filteredBlogs.map((blog) => {
-                  const currentSlug = blog.slug || generateSlug(blog.title);
-
-                  return (
-                    <tr
-                      key={blog.id}
-                      onClick={() =>
-                        router.push(`/${locale}/my-blogs/${currentSlug}`)
-                      }
-                      className="hover:bg-muted/50 transition-colors cursor-pointer group"
-                    >
-                      <td className="px-6 py-4 min-w-[300px]">
-                        <p className="font-bold text-foreground group-hover:text-[#F04E30] transition-colors line-clamp-1">
-                          {blog.title}
-                        </p>
-                        <div className="flex gap-2 items-center mt-1 text-[11px] text-muted-foreground">
-                          <Badge variant="outline" className="px-1 py-0">
-                            {blog.category || "Uncategorized"}
-                          </Badge>
-                          <span className="line-clamp-1">{blog.subtitle}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        <StatusBadge status={blog.status} />
-                      </td>
-                      <td className="px-6 py-4 text-center text-muted-foreground">
-                        <div className="flex items-center justify-center gap-1.5">
-                          <Eye size={14} /> {blog.views || 0}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-center text-muted-foreground text-xs whitespace-nowrap">
-                        {new Date(
-                          blog.date || blog.createdAt,
-                        ).toLocaleDateString("id-ID", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
-                      </td>
-                      <td className="px-6 py-4 text-right whitespace-nowrap">
-                        <div
-                          className="flex items-center justify-end gap-2"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 hover:text-orange-500"
-                            onClick={(e) => {
-                              e.stopPropagation(); // Penting
-                              router.push(
-                                `/${locale}/my-blogs/${currentSlug}/${blog.id}/edit`,
-                              );
-                            }}
-                          >
-                            <Edit2 size={14} />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td
-                    colSpan={5}
-                    className="h-48 text-center text-muted-foreground font-medium uppercase text-xs"
-                  >
-                    Tidak ada artikel
-                  </td>
-                </tr>
+      {/* TABS SECTION */}
+      <div className="border-b border-gray-200">
+        <div className="flex gap-8 overflow-x-auto no-scrollbar">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setStatusFilter(tab.id)}
+              className={cn(
+                "pb-3 px-1 text-sm font-bold transition-all relative whitespace-nowrap",
+                statusFilter === tab.id
+                  ? "text-[#F04E30]"
+                  : "text-gray-500 hover:text-gray-700",
               )}
-            </tbody>
-          </table>
+            >
+              {tab.label}
+              {statusFilter === tab.id && (
+                <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#F04E30] rounded-t-full" />
+              )}
+            </button>
+          ))}
         </div>
+      </div>
+
+      {/* BLOG LIST (IMAGE CARDS) */}
+      <div className="space-y-5">
+        {loading ? (
+          <div className="py-20 flex justify-center">
+            <Loader2 className="animate-spin text-orange-500" />
+          </div>
+        ) : filteredBlogs.length > 0 ? (
+          filteredBlogs.map((blog) => (
+            <div
+              key={blog.id}
+              className="flex flex-col md:flex-row bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all group relative"
+            >
+              {/* Image Section */}
+              <div className="w-full md:w-[320px] lg:w-[400px] h-56 md:h-auto overflow-hidden">
+                <img
+                  src={blog.image || "/placeholder-blog.jpg"}
+                  alt={blog.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+
+              {/* Content Section */}
+              <div className="flex-1 p-6 md:p-8 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center gap-2 text-[#F04E30] text-[13px] font-semibold mb-3">
+                    <Calendar size={14} />
+                    {new Date(blog.date || blog.createdAt).toLocaleDateString(
+                      "id-ID",
+                      { day: "2-digit", month: "short", year: "numeric" },
+                    )}
+                  </div>
+
+                  <h3 className="text-xl md:text-2xl font-black text-slate-800 mb-3 line-clamp-2 leading-tight">
+                    {blog.title}
+                  </h3>
+
+                  <p className="text-slate-500 text-sm md:text-base line-clamp-2 mb-4 font-medium leading-relaxed">
+                    {blog.subtitle ||
+                      blog.excerpt ||
+                      "Panduan komprehensif mengenai topik ini..."}
+                  </p>
+
+                  <div className="flex flex-wrap gap-2 mb-6">
+                    <div className="flex items-center gap-1.5 text-slate-400 text-xs font-bold uppercase tracking-wider">
+                      <Tag size={14} /> #{blog.category || "General"}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer Section */}
+                <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-50">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-10 w-10 border-2 border-slate-100">
+                      <AvatarImage src={currentUser?.avatar} />
+                      <AvatarFallback className="bg-orange-100 text-orange-600 font-bold uppercase">
+                        {currentUser?.name?.substring(0, 2) || "UN"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-bold text-slate-900">
+                        {currentUser?.name || "Unknown"}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <StatusBadge status={blog.status} />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="rounded-full hover:bg-slate-100 text-slate-400"
+                      onClick={() =>
+                        router.push(
+                          `/${locale}/my-blogs/${blog.slug || blog.id}/edit`,
+                        )
+                      }
+                    >
+                      <Edit2 size={18} />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="rounded-full hover:bg-slate-100 text-slate-400"
+                    >
+                      <Bookmark size={18} />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="rounded-full hover:bg-slate-100 text-slate-400"
+                    >
+                      <MoreHorizontal size={18} />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="text-center py-24 bg-white rounded-3xl border-2 border-dashed border-slate-100">
+            <p className="text-slate-400 font-bold uppercase tracking-widest">
+              Data Tidak Ditemukan
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -408,15 +429,19 @@ export default function MyBlogPage() {
 
 function StatusBadge({ status }) {
   const s = status?.toLowerCase();
-  let className = "text-[10px] font-bold uppercase tracking-wider px-2";
-  if (s === "public")
-    className += " bg-green-50 text-green-700 border-green-200";
-  if (s === "private") className += " bg-blue-50 text-blue-700 border-blue-200";
-  if (s === "pending")
-    className += " bg-yellow-50 text-yellow-700 border-yellow-200";
+  let colorClass = "text-slate-400";
+  if (s === "public" || s === "aktif") colorClass = "text-green-500";
+  if (s === "pending") colorClass = "text-orange-500";
+  if (s === "draft") colorClass = "text-blue-500";
+
   return (
-    <Badge variant="outline" className={className}>
+    <span
+      className={cn(
+        "text-[11px] font-bold uppercase tracking-tight",
+        colorClass,
+      )}
+    >
       {status}
-    </Badge>
+    </span>
   );
 }
