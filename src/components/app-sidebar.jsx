@@ -67,7 +67,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 
-const ROLE_PRIORITY = ["owner", "manager", "staff", "member"];
+const ROLE_PRIORITY = ["owner", "admin", "staff", "member"]; // Update: Menambahkan Admin
 
 const TYPE_MAPPING = {
   pendidikan: "education",
@@ -139,23 +139,49 @@ const ORG_MENUS = {
   industry: {
     owner: [
       {
-        groupLabel: "Dashboard",
+        groupLabel: "Dashboard Industri",
         items: [
-          {
-            title: "Dashboard",
-            url: "/dashboard",
-            icon: LayoutDashboard,
-          },
-          { title: "Lowongan", url: "/jobs", icon: Briefcase },
-          { title: "Seleksi", url: "/pelamar", icon: UserCheck },
+          { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+          { title: "Lowongan Kerja", url: "/jobs", icon: Briefcase },
+          { title: "Seleksi Pelamar", url: "/pelamar", icon: UserCheck },
         ],
       },
       {
-        groupLabel: "Manajemen Industri",
+        groupLabel: "Manajemen Internal",
         items: [
           { title: "Kelola Member", url: "/all-members", icon: ShieldCheck },
-          { title: "Group", url: "/groups", icon: Building2 },
+          { title: "Manajemen Grup", url: "/groups", icon: Building2 },
           { title: "Billing & Invoices", url: "/billing", icon: CreditCard },
+        ],
+      },
+    ],
+    admin: [
+      {
+        groupLabel: "Operasional Industri",
+        items: [
+          { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+          { title: "Kelola Lowongan", url: "/jobs", icon: Briefcase },
+          { title: "Seleksi Pelamar", url: "/pelamar", icon: UserCheck },
+          { title: "Daftar Member", url: "/all-members", icon: Users },
+        ],
+      },
+    ],
+    staff: [
+      {
+        groupLabel: "Staff Area",
+        items: [
+          { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+          { title: "Lowongan Saya", url: "/jobs", icon: Briefcase },
+          { title: "Review Pelamar", url: "/pelamar", icon: UserCheck },
+        ],
+      },
+    ],
+    member: [
+      {
+        groupLabel: "Member Area",
+        items: [
+          { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+          { title: "Tugas Saya", url: "/tasks", icon: ClipboardList },
         ],
       },
     ],
@@ -163,11 +189,54 @@ const ORG_MENUS = {
   education: {
     owner: [
       {
-        groupLabel: "Dashboard Pendidikan",
+        groupLabel: "Dashboard Institusi",
         items: [
           { title: "Dashboard", url: "/dashboard", icon: School },
+          { title: "Program Magang", url: "/programs", icon: Layers },
+          { title: "Data Mahasiswa", url: "/students", icon: GraduationCap },
+        ],
+      },
+      {
+        groupLabel: "Administrasi",
+        items: [
+          { title: "Kelola Staf/Dosen", url: "/all-members", icon: Users },
+          { title: "Kelola Jurusan", url: "/groups", icon: Building2 },
+          { title: "Laporan Institusi", url: "/reports", icon: FileSignature },
+        ],
+      },
+    ],
+    admin: [
+      {
+        groupLabel: "Admin Akademik",
+        items: [
+          { title: "Dashboard", url: "/dashboard", icon: School },
+          { title: "Verifikasi Mahasiswa", url: "/students", icon: UserCheck },
           { title: "Kelola Member", url: "/all-members", icon: Users },
-          { title: "Group", url: "/groups", icon: Building2 },
+          { title: "Pengaturan Grup", url: "/groups", icon: Building2 },
+        ],
+      },
+    ],
+    staff: [
+      {
+        groupLabel: "Pembimbing Area",
+        items: [
+          { title: "Dashboard", url: "/dashboard", icon: School },
+          {
+            title: "Bimbingan Mahasiswa",
+            url: "/students",
+            icon: HeartHandshake,
+          },
+          { title: "Monitoring Jurnal", url: "/journals", icon: BookOpen },
+        ],
+      },
+    ],
+    member: [
+      {
+        groupLabel: "Area Mahasiswa",
+        items: [
+          { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+          { title: "Status Magang", url: "/my-status", icon: ClipboardCheck },
+          { title: "Laporan Harian", url: "/daily-report", icon: FileText },
         ],
       },
     ],
@@ -179,6 +248,31 @@ const ORG_MENUS = {
         items: [
           { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
           { title: "Program Kerja", url: "/programs", icon: Layers },
+        ],
+      },
+    ],
+    admin: [
+      {
+        groupLabel: "Manajemen",
+        items: [
+          { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+          { title: "Kelola Member", url: "/all-members", icon: Users },
+        ],
+      },
+    ],
+    staff: [
+      {
+        groupLabel: "Kegiatan",
+        items: [
+          { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+        ],
+      },
+    ],
+    member: [
+      {
+        groupLabel: "Umum",
+        items: [
+          { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
         ],
       },
     ],

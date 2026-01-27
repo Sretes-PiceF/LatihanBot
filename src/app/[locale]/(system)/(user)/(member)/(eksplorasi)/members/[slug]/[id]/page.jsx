@@ -96,6 +96,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
   // MAKE PRIVATE DIALOG STATE
   const [isMakePrivateDialogOpen, setIsMakePrivateDialogOpen] = useState(false);
   const [isProcessingMakePrivate, setIsProcessingMakePrivate] = useState(false);
+  const [userRoles, setUserRoles] = useState([]); // State untuk menyimpan data dari api/roles
 
   const handleImageUpload = async (e, type) => {
     const file = e.target.files?.[0];
@@ -275,6 +276,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
     const fetchInitialData = async () => {
       setLoading(true);
       try {
+        // 1. Fetch User Data
         const userRes = await fetch(`/${locale}/api/users/${id}`);
         const userResult = await userRes.json();
 
@@ -282,8 +284,67 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
           const currentUser = userResult.data;
           setData(currentUser);
 
-          const blogRes = await fetch(`/${locale}/api/blog`);
+          // 2. Fetch Roles & Organizations secara paralel
+          const [rolesRes, orgsRes, blogRes] = await Promise.all([
+            fetch(`/${locale}/api/roles`),
+            fetch(`/${locale}/api/organization`),
+            fetch(`/${locale}/api/blog`),
+          ]);
+
+          const rolesJson = await rolesRes.json();
+          const orgsJson = await orgsRes.json();
           const blogResult = await blogRes.json();
+
+          // Ambil data array (biasanya ada di .data atau langsung array)
+          const allRoles = rolesJson.data || rolesJson;
+          const allOrgs = orgsJson.data || orgsJson;
+
+          // 3. Filter roles milik user ini, pastikan rolenya 'member', & gabungkan dengan nama organisasi
+          // 3. Filter roles: Milik user ini + Role 'member' + Organisasi tipe 'Industri'
+          const filteredRoles = allRoles
+            .filter((roleItem) => {
+              // Cek User ID dan Role Member
+              const isUserMember =
+                String(roleItem.userId) === String(id) &&
+                roleItem.role.toLowerCase() === "member";
+
+              if (!isUserMember) return false;
+
+              // Cari detail organisasi untuk mengecek status/tipe
+              const orgDetail = allOrgs.find(
+                (o) => String(o.id) === String(roleItem.organizationId),
+              );
+
+              if (!orgDetail) return false;
+
+              // Normalisasi status (handle jika string atau array)
+              const orgStatus = Array.isArray(orgDetail.status)
+                ? orgDetail.status.map((s) => s.toLowerCase())
+                : [orgDetail.status?.toLowerCase()];
+
+              // Hanya lolos jika organisasinya adalah 'industri' atau 'industry'
+              return (
+                orgStatus.includes("industri") || orgStatus.includes("industry")
+              );
+            })
+            .map((roleItem) => {
+              // Map data untuk kebutuhan display
+              const orgDetail = allOrgs.find(
+                (o) => String(o.id) === String(roleItem.organizationId),
+              );
+              return {
+                ...roleItem,
+                orgName: orgDetail
+                  ? orgDetail.name
+                  : "Organisasi Tidak Diketahui",
+                orgLogo: orgDetail ? orgDetail.logo : null,
+              };
+            })
+            .sort((a, b) => new Date(b.joined_at) - new Date(a.joined_at));
+
+          setUserRoles(filteredRoles);
+
+          // 4. Proses Blog (tetap sama)
           if (blogResult.status === "success") {
             const filteredBlogs = blogResult.data.filter(
               (b) => String(b.authorId) === String(currentUser.id),
@@ -331,7 +392,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
     };
 
     fetchInitialData();
-  }, [id]);
+  }, [id, locale]);
 
   const handleAddItem = async () => {
     setIsSavingForm(true);
@@ -895,30 +956,50 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   <div className="flex items-center gap-2">
                     <div className="h-8 w-1 bg-orange-600 rounded-full"></div>
                     <h2 className="text-sm font-black uppercase tracking-[0.2em] text-gray-400">
-                      Internship Activity
+                      Internship Activities
                     </h2>
                   </div>
                 </div>
                 <div className="space-y-4">
-                  {data.internship_activity?.map((intern, i) => (
-                    <div key={i} className="flex gap-4 group relative">
-                      <div className="flex-shrink-0">
-                        <div className="w-10 h-10 rounded bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center">
-                          <Calendar className="w-5 h-5 text-orange-600" />
+                  {userRoles.length > 0 ? (
+                    userRoles.map((roleItem, i) => (
+                      <div key={i} className="flex gap-4 group relative">
+                        <div className="flex-shrink-0">
+                          <div className="w-10 h-10 rounded bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center overflow-hidden border border-orange-100 dark:border-orange-800">
+                            {roleItem.orgLogo ? (
+                              <img
+                                src={roleItem.orgLogo}
+                                alt="logo"
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <Building2 className="w-5 h-5 text-orange-600" />
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex flex-col md:flex-row md:justify-between md:items-start">
+                            <div>
+                              <h4 className="font-bold text-gray-900 dark:text-white leading-tight">
+                                {roleItem.orgName}
+                              </h4>
+                              {/* BAGIAN ROLE DIHAPUS DARI SINI */}
+                            </div>
+                            <span className="text-[11px] font-bold text-gray-500 md:bg-gray-100 dark:md:bg-gray-800 md:px-2 md:py-1 rounded mt-1 md:mt-0">
+                              {formatDate(roleItem.joined_at)} -{" "}
+                              {roleItem.ended_at
+                                ? formatDate(roleItem.ended_at)
+                                : "Present"}
+                            </span>
+                          </div>
                         </div>
                       </div>
-                      <div className="flex-1">
-                        <div className="flex flex-col md:flex-row md:justify-between md:items-start">
-                          <h4 className="font-bold text-gray-900 dark:text-white">
-                            {intern.place}
-                          </h4>
-                          <span className="text-xs font-bold text-orange-600 md:bg-orange-50 dark:md:bg-orange-950/30 md:px-2 md:py-1 rounded">
-                            {intern.startDate} - {intern.endDate}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                    ))
+                  ) : (
+                    <p className="text-sm text-gray-400 italic">
+                      Belum ada riwayat aktivitas.
+                    </p>
+                  )}
                 </div>
               </section>
 
@@ -1650,7 +1731,9 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
         )}
 
         {/* 3. INTERNSHIP ACTIVITY */}
-        {data.internship_activity?.length > 0 && (
+        {/* 3. INTERNSHIP ACTIVITY (PDF VERSION) */}
+        {/* 3. INTERNSHIP ACTIVITY (PDF VERSION) */}
+        {userRoles.length > 0 && (
           <div className="pdf-section" style={{ marginBottom: "20px" }}>
             <h2
               style={{
@@ -1663,24 +1746,24 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 textTransform: "uppercase",
               }}
             >
-              Internship Activity
+              Internship & Organization
             </h2>
-            {data.internship_activity.map((intern, i) => (
-              <div
-                key={i}
-                style={{
-                  marginBottom: "8px",
-                  padding: "8px",
-                  backgroundColor: "#fff7ed",
-                  borderRadius: "6px",
-                }}
-              >
-                <div style={{ fontWeight: "bold", fontSize: "10.5pt" }}>
-                  {intern.place}
+            {userRoles.map((roleItem, i) => (
+              <div key={i} style={{ marginBottom: "10px", padding: "5px 0" }}>
+                <div
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                >
+                  <span style={{ fontWeight: "bold", fontSize: "10.5pt" }}>
+                    {roleItem.orgName}
+                  </span>
+                  <span style={{ fontSize: "9pt", color: "#666" }}>
+                    {formatDate(roleItem.joined_at)} -{" "}
+                    {roleItem.ended_at
+                      ? formatDate(roleItem.ended_at)
+                      : "Present"}
+                  </span>
                 </div>
-                <div style={{ fontSize: "9pt", color: "#ea580c" }}>
-                  {intern.startDate} - {intern.endDate}
-                </div>
+                {/* BAGIAN ROLE DI SINI SUDAH DIHAPUS */}
               </div>
             ))}
           </div>
