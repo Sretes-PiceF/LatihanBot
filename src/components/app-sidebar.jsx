@@ -236,8 +236,7 @@ const ORG_MENUS = {
         items: [
           { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
           { title: "Status Magang", url: "/my-status", icon: ClipboardCheck },
-          { title: "Laporan Harian", url: "/daily-reports", icon: FileText },
-          { title: "Laporan Mingguan", url: "/weekly-reports", icon: FileText },
+          { title: "LogBook", url: "/logbook", icon: FileText },
           { title: "Members", url: "/all-members", icon: Users },
           { title: "Groups", url: "/groups", icon: Building2 },
         ],
