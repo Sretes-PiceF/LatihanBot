@@ -178,7 +178,7 @@ export default function MyBlogPage() {
           />
           <Input
             placeholder="Cari judul artikel..."
-            className="pl-9 h-10 bg-white border-gray-200"
+            className="pl-9 h-9 bg-white border-gray-200"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -188,7 +188,7 @@ export default function MyBlogPage() {
           <PopoverTrigger asChild>
             <Button
               variant="outline"
-              className="h-10 border-gray-200 bg-white min-w-fit whitespace-nowrap"
+              className="h-9 border-gray-200 bg-white min-w-fit whitespace-nowrap"
             >
               <Tag className="mr-2 h-4 w-4 text-orange-500" />
               <span>Kategori</span>
@@ -228,7 +228,7 @@ export default function MyBlogPage() {
         </Popover>
 
         <Select value={monthFilter} onValueChange={setMonthFilter}>
-          <SelectTrigger className="h-10 w-fit min-w-[140px] bg-white border-gray-200 whitespace-nowrap">
+          <SelectTrigger className="h-9 w-fit min-w-[140px] bg-white border-gray-200 whitespace-nowrap">
             <Calendar className="mr-2 h-4 w-4 text-orange-500" />
             <SelectValue placeholder="Pilih Bulan" />
           </SelectTrigger>
@@ -243,7 +243,7 @@ export default function MyBlogPage() {
         </Select>
 
         <Select value={yearFilter} onValueChange={setYearFilter}>
-          <SelectTrigger className="h-10 w-fit min-w-[120px] bg-white border-gray-200 whitespace-nowrap">
+          <SelectTrigger className="h-9 w-fit min-w-[120px] bg-white border-gray-200 whitespace-nowrap">
             <Calendar className="mr-2 h-4 w-4 text-orange-500" />
             <SelectValue placeholder="Tahun" />
           </SelectTrigger>
@@ -258,7 +258,7 @@ export default function MyBlogPage() {
         </Select>
 
         <Select value={sortBy} onValueChange={setSortBy}>
-          <SelectTrigger className="h-10 w-fit min-w-[130px] bg-white border-gray-200 whitespace-nowrap">
+          <SelectTrigger className="h-9 w-fit min-w-[130px] bg-white border-gray-200 whitespace-nowrap">
             <ArrowUpDown className="mr-2 h-4 w-4 text-orange-500" />
             <SelectValue placeholder="Urutkan" />
           </SelectTrigger>
@@ -271,7 +271,7 @@ export default function MyBlogPage() {
         <div className="ml-auto">
           <Button
             asChild
-            className="bg-[#ff6b00] hover:bg-[#e66000] text-white font-bold h-10 px-6"
+            className="bg-[#ff6b00] hover:bg-[#e66000] text-white font-bold h-9 px-6"
           >
             <Link href={`/${locale}/my-blogs/create`}>
               <Plus className="mr-2 h-5 w-5" /> TAMBAH ARTIKEL

@@ -199,8 +199,8 @@ const ORG_MENUS = {
       {
         groupLabel: "Administrasi",
         items: [
-          { title: "Kelola Staf/Dosen", url: "/all-members", icon: Users },
-          { title: "Kelola Jurusan", url: "/groups", icon: Building2 },
+          { title: "Members", url: "/all-members", icon: Users },
+          { title: "Groups", url: "/groups", icon: Building2 },
           { title: "Laporan Institusi", url: "/reports", icon: FileSignature },
         ],
       },
@@ -211,8 +211,8 @@ const ORG_MENUS = {
         items: [
           { title: "Dashboard", url: "/dashboard", icon: School },
           { title: "Verifikasi Mahasiswa", url: "/students", icon: UserCheck },
-          { title: "Kelola Member", url: "/all-members", icon: Users },
-          { title: "Pengaturan Grup", url: "/groups", icon: Building2 },
+          { title: "Members", url: "/all-members", icon: Users },
+          { title: "Groups", url: "/groups", icon: Building2 },
         ],
       },
     ],
@@ -236,7 +236,10 @@ const ORG_MENUS = {
         items: [
           { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
           { title: "Status Magang", url: "/my-status", icon: ClipboardCheck },
-          { title: "Laporan Harian", url: "/daily-report", icon: FileText },
+          { title: "Laporan Harian", url: "/daily-reports", icon: FileText },
+          { title: "Laporan Mingguan", url: "/weekly-reports", icon: FileText },
+          { title: "Members", url: "/all-members", icon: Users },
+          { title: "Groups", url: "/groups", icon: Building2 },
         ],
       },
     ],
