@@ -54,7 +54,7 @@ export const organizationRoles = [
     organizationId: 47,
     role: "member",
     joined_at: "2023-08-05T11:15:00",
-    ended_at: "2024-08-05T11:15:00", // Selesai setelah 1 tahun
+    ended_at: "2024-08-05T11:15:00",
   },
   {
     id: 8,
