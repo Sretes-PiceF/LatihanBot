@@ -2,14 +2,18 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import {
-  Plus,
   Calendar as CalendarIcon,
   Search,
-  Trash2,
-  X,
   RotateCcw,
   CheckCircle2,
+  Trash2,
+  X,
+  Building2,
+  Briefcase,
+  Plus,
   ImageIcon,
+  Filter,
+  MoreHorizontal,
 } from "lucide-react";
 import {
   format,
@@ -19,9 +23,10 @@ import {
   isBefore,
   isSameDay,
 } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
 
+// Shadcn UI Components
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Table,
@@ -43,7 +48,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-  DialogTrigger,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   Select,
@@ -54,48 +59,147 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { useLang } from "@/components/LanguageProvider";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Separator } from "@/components/ui/separator";
 
-export default function MemberIndustry() {
+export default function MemberIndustry({ locale, orgId, canDelete = false }) {
+  // State Filter
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedProject, setSelectedProject] = useState("all");
+  const [selectedGroupId, setSelectedGroupId] = useState("all");
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
 
-  // State data laporan
+  // State Data
   const [reports, setReports] = useState([]);
+  const [orgGroups, setOrgGroups] = useState([]);
+  const [groupMembersMap, setGroupMembersMap] = useState({});
 
-  // State untuk kontrol Dialog (Add/Edit)
+  // State Dialog
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
-  const { locale } = useLang();
 
-  // Fetch Reports awal dari API
+  // FETCH DATA API
   useEffect(() => {
-    const fetchReports = async () => {
+    const fetchAllData = async () => {
       try {
-        const res = await fetch(`/${locale}/api/reports`);
-        if (res.ok) {
-          const data = await res.json();
-          setReports(data);
+        const [groupsRes, usersRes, orgsRes, rolesRes, joinedRes] =
+          await Promise.all([
+            fetch(`/${locale}/api/groups`),
+            fetch(`/${locale}/api/users`),
+            fetch(`/${locale}/api/organization`),
+            fetch(`/${locale}/api/roles`),
+            fetch(`/${locale}/api/groups/joined`),
+          ]);
+
+        const groupsData = groupsRes.ok ? await groupsRes.json() : [];
+        const usersData = usersRes.ok ? (await usersRes.json()).data || [] : [];
+        const orgsData = orgsRes.ok ? await orgsRes.json() : [];
+        const rolesData = rolesRes.ok ? await rolesRes.json() : [];
+        const joinedData = joinedRes.ok ? await joinedRes.json() : [];
+
+        const orgMemberIds = Array.isArray(rolesData)
+          ? rolesData
+              .filter((r) => String(r.organizationId) === String(orgId))
+              .map((r) => String(r.userId))
+          : [];
+
+        const membersMap = {};
+        if (Array.isArray(joinedData)) {
+          joinedData.forEach((relation) => {
+            const gId = String(relation.groupId || relation.group_id);
+            const uId = String(relation.userId || relation.user_id);
+            if (!membersMap[gId]) membersMap[gId] = new Set();
+            membersMap[gId].add(uId);
+          });
         }
+        setGroupMembersMap(membersMap);
+
+        const reportsRes = await fetch(`/${locale}/api/reports?orgId=${orgId}`);
+        const rawReports = await reportsRes.json();
+
+        const filteredGroups = Array.isArray(groupsData)
+          ? groupsData.filter((g) => String(g.organizationId) === String(orgId))
+          : [];
+        setOrgGroups(filteredGroups);
+
+        const normalizedData = Array.isArray(rawReports)
+          ? rawReports
+              .filter((item) => orgMemberIds.includes(String(item.created_by)))
+              .map((item, index) => {
+                const user =
+                  usersData.find(
+                    (u) => String(u.id) === String(item.created_by),
+                  ) || {};
+                let org = {};
+                if (Array.isArray(orgsData)) {
+                  org =
+                    orgsData.find((o) => String(o.id) === String(item.orgId)) ||
+                    {};
+                } else if (
+                  orgsData.id &&
+                  String(orgsData.id) === String(item.orgId)
+                ) {
+                  org = orgsData;
+                }
+                const group =
+                  groupsData.find(
+                    (g) => String(g.id) === String(item.groupId),
+                  ) || {};
+                const userRoleData = rolesData.find(
+                  (r) =>
+                    String(r.userId) === String(item.created_by) &&
+                    String(r.organizationId) === String(item.orgId),
+                );
+
+                return {
+                  ...item,
+                  id: item.id || `temp-${index}`,
+                  date: item.date || new Date().toISOString(),
+                  user_id: String(item.created_by),
+                  user_name:
+                    user.name || user.username || `User #${item.created_by}`,
+                  user_avatar: user.avatar || user.image || "",
+                  user_role: userRoleData ? userRoleData.role : "Member",
+                  org_name: org.name || `Org #${item.orgId}`,
+                  group_name: group.title || `Group #${item.groupId}`,
+                  group_id: item.groupId,
+                  tasks: item.tasks || [],
+                  screenshots: item.files || [],
+                  ver1: item.ver1 || false,
+                  ver2: item.ver2 || false,
+                };
+              })
+          : [];
+        setReports(normalizedData);
       } catch (err) {
-        console.error("Gagal mengambil data laporan:", err);
+        console.error("Fetch error:", err);
       }
     };
-    fetchReports();
-  }, [locale]);
+    if (orgId) fetchAllData();
+  }, [locale, orgId]);
 
+  // LOGIKA FILTER
   const filteredReports = useMemo(() => {
     return reports.filter((item) => {
       const itemDate = new Date(item.date);
       const matchesSearch =
-        item.project.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.tasks.some((t) =>
-          t.toLowerCase().includes(searchTerm.toLowerCase()),
-        );
-      const matchesProject =
-        selectedProject === "all" || item.project === selectedProject;
+        (item.user_name || "")
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase()) ||
+        (item.group_name || "")
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase());
+
+      let matchesGroup = true;
+      if (selectedGroupId !== "all") {
+        const membersInSelectedGroup = groupMembersMap[selectedGroupId];
+        if (membersInSelectedGroup) {
+          matchesGroup = membersInSelectedGroup.has(item.user_id);
+        } else {
+          matchesGroup = false;
+        }
+      }
+
       const matchesStartDate =
         !startDate ||
         isAfter(itemDate, startOfDay(startDate)) ||
@@ -104,188 +208,243 @@ export default function MemberIndustry() {
         !endDate ||
         isBefore(itemDate, endOfDay(endDate)) ||
         isSameDay(itemDate, endDate);
+
       return (
-        matchesSearch && matchesProject && matchesStartDate && matchesEndDate
+        matchesSearch && matchesGroup && matchesStartDate && matchesEndDate
       );
     });
-  }, [searchTerm, selectedProject, startDate, endDate, reports]);
+  }, [
+    searchTerm,
+    selectedGroupId,
+    startDate,
+    endDate,
+    reports,
+    groupMembersMap,
+  ]);
 
-  const handleEditClick = (report) => {
-    setSelectedReport(report);
-    setIsDialogOpen(true);
+  const handleStartDateSelect = (date) => {
+    setStartDate(date);
+    if (date && !endDate) setEndDate(date);
   };
 
   const handleAddNew = () => {
-    setSelectedReport(null);
+    setSelectedReport(null); // Reset data untuk laporan baru
     setIsDialogOpen(true);
   };
 
-  const handleSaveReport = async (data) => {
-    const method = selectedReport ? "PUT" : "POST";
-    const url = selectedReport
-      ? `/${locale}/api/reports/${selectedReport.id}`
-      : `/${locale}/api/reports`;
-
-    try {
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-
-      if (res.ok) {
-        // Refresh data dari server
-        const updatedRes = await fetch(`/${locale}/api/reports`);
-        const updatedData = await updatedRes.json();
-        setReports(updatedData);
-        setIsDialogOpen(false);
-      } else {
-        alert("Gagal menyimpan laporan.");
-      }
-    } catch (e) {
-      console.error("Gagal simpan laporan:", e);
-    }
+  const handleSaveReport = async (entries) => {
+    // Logic untuk integrasi API simpan data baru/edit bisa ditaruh di sini
+    console.log("Saving...", entries);
+    setIsDialogOpen(false);
   };
 
   const handleDeleteReport = async (id) => {
-    try {
-      const res = await fetch(`/${locale}/api/reports/${id}`, {
-        method: "DELETE",
-      });
-
-      if (res.ok) {
-        setReports((prev) => prev.filter((r) => r.id !== id));
-        setIsDialogOpen(false);
-      } else {
-        alert("Gagal menghapus laporan.");
-      }
-    } catch (e) {
-      console.error("Gagal hapus laporan:", e);
-    }
+    setReports((prev) => prev.filter((r) => r.id !== id));
+    setIsDialogOpen(false);
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 md:p-10 text-slate-900 font-sans text-sm">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* TOOLBAR */}
-        <div className="flex items-end justify-between gap-3 overflow-x-auto ">
-          <div className="flex items-end gap-3 flex-1 min-w-0">
-            <div className="flex-1 min-w-[200px]">
-              <Input
-                placeholder="Cari laporan..."
-                className="h-9 border-slate-200 focus-visible:ring-orange-500"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            <div className="w-[160px]">
-              <Select
-                value={selectedProject}
-                onValueChange={setSelectedProject}
-              >
-                <SelectTrigger className="h-9 focus:ring-orange-500">
-                  <SelectValue placeholder="Project" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Semua Project</SelectItem>
-                  {[...new Set(reports.map((r) => r.project))].map((p) => (
-                    <SelectItem key={p} value={p}>
-                      {p}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            {/* Filter Date Picker Skip... (tetap ada di UI) */}
-            {(searchTerm ||
-              selectedProject !== "all" ||
-              startDate ||
-              endDate) && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setSearchTerm("");
-                  setSelectedProject("all");
-                  setStartDate(null);
-                  setEndDate(null);
-                }}
-                className="h-9 text-slate-400 hover:text-orange-500 px-2"
-              >
-                <RotateCcw className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
-          <Button
-            onClick={handleAddNew}
-            className="bg-orange-500 hover:bg-orange-600 text-white font-bold h-9 px-6 shadow-md transition-transform active:scale-95"
-          >
-            <Plus className="mr-2 h-4 w-4" /> Buat Laporan
-          </Button>
+    <div className="w-full max-w-7xl mx-auto py-8 px-4 space-y-6">
+      {/* HEADER & FILTERS */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold tracking-tight text-slate-900">
+            LogBook
+          </h2>
         </div>
 
-        {/* TABLE */}
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden text-slate-800">
-          <Table>
-            <TableHeader className="bg-slate-50 text-slate-500">
-              <TableRow>
-                <TableHead className="w-[140px]">Foto</TableHead>
-                <TableHead className="w-[150px]">Tanggal</TableHead>
-                <TableHead className="w-[200px]">Project</TableHead>
-                <TableHead>Laporan Pekerjaan</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredReports.length > 0 ? (
-                filteredReports.map((item) => (
-                  <TableRow
-                    key={item.id}
-                    onClick={() => handleEditClick(item)}
-                    className="cursor-pointer hover:bg-orange-50/40 border-b border-slate-100 transition-colors"
-                  >
-                    <TableCell>
-                      <div className="flex gap-1">
-                        {item.screenshots.map((ss, i) => (
-                          <div
-                            key={i}
-                            className="w-9 h-9 rounded border bg-slate-100 overflow-hidden shrink-0 shadow-sm"
-                          >
-                            <img
-                              src={ss}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                        ))}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* TOMBOL TAMBAH LAPORAN */}
+          <Button
+            onClick={handleAddNew}
+            className="bg-orange-600 hover:bg-orange-700 text-white h-9 shadow-sm mr-2"
+          >
+            <Plus className="mr-2 h-4 w-4" /> Tambah Laporan
+          </Button>
+
+          {/* Filter Group */}
+          <Select value={selectedGroupId} onValueChange={setSelectedGroupId}>
+            <SelectTrigger className="w-[180px] h-9 text-sm bg-white">
+              <Filter className="mr-2 h-3.5 w-3.5 text-slate-500" />
+              <SelectValue placeholder="Semua Group" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Semua Group</SelectItem>
+              {orgGroups.map((g) => (
+                <SelectItem key={g.id} value={String(g.id)}>
+                  {g.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {/* Date Picker */}
+          <div className="flex items-center rounded-md border border-slate-200 bg-white shadow-sm h-9">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="h-9 px-3 text-sm font-normal hover:bg-transparent"
+                >
+                  <span className={!startDate ? "text-slate-500" : ""}>
+                    {startDate
+                      ? format(startDate, "dd MMM yyyy", { locale: idLocale })
+                      : "Mulai"}
+                  </span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="end">
+                <Calendar
+                  mode="single"
+                  selected={startDate}
+                  onSelect={handleStartDateSelect}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+            <div className="h-4 w-[1px] bg-slate-200"></div>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="h-9 px-3 text-sm font-normal hover:bg-transparent"
+                >
+                  <span className={!endDate ? "text-slate-500" : ""}>
+                    {endDate
+                      ? format(endDate, "dd MMM yyyy", { locale: idLocale })
+                      : "Sampai"}
+                  </span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="end">
+                <Calendar
+                  mode="single"
+                  selected={endDate}
+                  onSelect={setEndDate}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+
+          {/* Reset Button */}
+          {(selectedGroupId !== "all" || startDate || endDate) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setSelectedGroupId("all");
+                setStartDate(null);
+                setEndDate(null);
+              }}
+              className="h-9 w-9 p-0 text-slate-400 hover:text-red-600"
+            >
+              <RotateCcw className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* TABLE */}
+      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+        <Table>
+          <TableHeader className="bg-slate-50/50">
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-[140px] font-medium text-slate-500">
+                Tanggal
+              </TableHead>
+              <TableHead className="w-[180px] font-medium text-slate-500">
+                User
+              </TableHead>
+              <TableHead className="w-[160px] font-medium text-slate-500">
+                Industri
+              </TableHead>
+              <TableHead className="font-medium text-slate-500">
+                Project
+              </TableHead>
+              <TableHead className="w-[100px] text-center font-medium text-slate-500">
+                Ver 1
+              </TableHead>
+              <TableHead className="w-[100px] text-center font-medium text-slate-500">
+                Ver 2
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredReports.length > 0 ? (
+              filteredReports.map((item, index) => (
+                <TableRow
+                  key={item.id || index}
+                  onClick={() => {
+                    setSelectedReport(item);
+                    setIsDialogOpen(true);
+                  }}
+                  className="cursor-pointer hover:bg-slate-50 transition-colors"
+                >
+                  <TableCell>
+                    <span className="text-sm text-slate-600 font-medium">
+                      {format(new Date(item.date), "dd MMM yyyy", {
+                        locale: idLocale,
+                      })}
+                    </span>
+                  </TableCell>
+                  <TableCell className="py-3">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-8 w-8 border border-slate-200">
+                        <AvatarImage src={item.user_avatar} />
+                        <AvatarFallback className="text-[10px] bg-slate-100 text-slate-600">
+                          {item.user_name
+                            ? item.user_name.substring(0, 2).toUpperCase()
+                            : "UN"}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex flex-col">
+                        <span className="font-medium text-sm text-slate-900 leading-none mb-1">
+                          {item.user_name}
+                        </span>
+                        <span className="text-[10px] text-slate-500 uppercase tracking-tighter">
+                          {item.user_role}
+                        </span>
                       </div>
-                    </TableCell>
-                    <TableCell className="text-slate-600 font-medium">
-                      {format(new Date(item.date), "dd MMM yyyy")}
-                    </TableCell>
-                    <TableCell className="font-bold text-slate-900 tracking-tight">
-                      {item.project}
-                    </TableCell>
-                    <TableCell>
-                      <ul className="list-disc list-inside text-slate-600 space-y-0.5">
-                        {item.tasks.map((t, i) => (
-                          <li key={i}>{t}</li>
-                        ))}
-                      </ul>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell
-                    colSpan={4}
-                    className="h-32 text-center text-slate-400"
-                  >
-                    Tidak ada laporan ditemukan.
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <span className="text-sm text-slate-500 truncate max-w-[120px] block">
+                      {item.org_name}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <span className="text-sm text-slate-900 font-medium truncate max-w-[150px] block">
+                      {item.group_name}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {item.ver1 ? (
+                      <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-500" />
+                    ) : (
+                      <div className="mx-auto h-1.5 w-1.5 rounded-full bg-slate-200" />
+                    )}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {item.ver2 ? (
+                      <CheckCircle2 className="mx-auto h-4 w-4 text-blue-500" />
+                    ) : (
+                      <div className="mx-auto h-1.5 w-1.5 rounded-full bg-slate-200" />
+                    )}
                   </TableCell>
                 </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={6} className="h-32 text-center">
+                  <p className="text-sm text-slate-500">
+                    Tidak ada data laporan ditemukan.
+                  </p>
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
       </div>
 
       <ReportDialog
@@ -293,153 +452,154 @@ export default function MemberIndustry() {
         onOpenChange={setIsDialogOpen}
         editData={selectedReport}
         onSave={handleSaveReport}
+        canDelete={canDelete}
         onDelete={handleDeleteReport}
+        locale={locale}
+        orgGroups={orgGroups}
       />
     </div>
   );
 }
 
-function ReportDialog({ isOpen, onOpenChange, editData, onSave, onDelete }) {
+// === DIALOG COMPONENT ===
+function ReportDialog({
+  isOpen,
+  onOpenChange,
+  editData,
+  onSave,
+  onDelete,
+  canDelete,
+  locale,
+  orgGroups,
+}) {
   const [entries, setEntries] = useState([
     { id: Date.now(), groupId: "", tasks: "", previews: [] },
   ]);
-  const [groups, setGroups] = useState([]);
   const [completedTasks, setCompletedTasks] = useState([]);
-  const { locale } = useLang();
 
-  // Logic Fetch Group & Filter berdasarkan relasi Joined + Session User
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [resGroups, resJoined] = await Promise.all([
-          fetch(`/${locale}/api/groups`),
-          fetch(`/${locale}/api/groups/joined`),
+    if (isOpen) {
+      if (editData) {
+        setEntries([
+          {
+            id: editData.id,
+            groupId: editData.group_id || "",
+            tasks: Array.isArray(editData.tasks)
+              ? editData.tasks.join("\n")
+              : editData.tasks || "",
+            previews: editData.screenshots || [],
+          },
         ]);
-
-        if (!resGroups.ok || !resJoined.ok) throw new Error("Gagal fetch data");
-
-        const allGroups = await resGroups.json();
-        const joinedData = await resJoined.json();
-
-        // Ambil ID User dari session localstorage
-        const session = localStorage.getItem("session_user");
-        const user = session ? JSON.parse(session) : null;
-
-        if (user) {
-          // Filter: Ambil groupID yang dimiliki oleh user ini di tabel joined
-          const userJoinedIds = joinedData
-            .filter((j) => j.userId === user.id)
-            .map((j) => j.groupId);
-
-          // Tampilkan hanya group yang datanya ada di daftar joined user
-          const filteredGroups = allGroups.filter((g) =>
-            userJoinedIds.includes(g.id),
-          );
-          setGroups(filteredGroups);
-        }
-      } catch (error) {
-        console.error("Fetch Data Error:", error);
+        if (editData.group_id) fetchTasksForGroup(editData.group_id);
+      } else {
+        // Mode Laporan Baru
+        setEntries([{ id: Date.now(), groupId: "", tasks: "", previews: [] }]);
+        setCompletedTasks([]);
       }
-    };
-
-    if (isOpen) fetchData();
-  }, [locale, isOpen]);
-
-  // Sinkronisasi input saat edit atau reset saat tambah baru
-  useEffect(() => {
-    if (isOpen && editData) {
-      setEntries([
-        {
-          id: editData.id,
-          groupId: editData.projectId || "",
-          tasks: editData.tasks.join("\n"),
-          previews: editData.screenshots,
-          projectName: editData.project,
-        },
-      ]);
-      if (editData.projectId) fetchTasksForGroup(editData.projectId);
-    } else if (isOpen) {
-      setEntries([{ id: Date.now(), groupId: "", tasks: "", previews: [] }]);
-      setCompletedTasks([]);
     }
-  }, [isOpen, editData]);
+  }, [isOpen, editData, locale]);
 
-  const fetchTasksForGroup = async (groupId) => {
-    try {
-      const res = await fetch(`/${locale}/api/tasks?groupId=${groupId}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      setCompletedTasks(data);
-    } catch (e) {
-      console.error("Gagal fetch tasks:", e);
-    }
+  const fetchTasksForGroup = (groupId) => {
+    fetch(`/${locale}/api/tasks?groupId=${groupId}`)
+      .then((res) => res.json())
+      .then(setCompletedTasks)
+      .catch(() => setCompletedTasks([]));
   };
 
   const handleUpdate = (index, field, value) => {
     const newEntries = [...entries];
     newEntries[index][field] = value;
-    if (field === "groupId") {
-      const g = groups.find((x) => x.id.toString() === value);
-      newEntries[index]["projectName"] = g ? g.title : "";
-      fetchTasksForGroup(value);
-    }
     setEntries(newEntries);
+  };
+
+  const handleAutoFill = (index, taskName) => {
+    const newEntries = [...entries];
+    const current = newEntries[index].tasks;
+    if (!current.includes(taskName)) {
+      newEntries[index].tasks = current
+        ? `${current}\n- ${taskName}`
+        : `- ${taskName}`;
+      setEntries(newEntries);
+    }
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto border-t-8 border-orange-500 p-0">
-        <div className="p-6">
-          <DialogHeader className="mb-4">
-            <DialogTitle className="text-orange-500 font-bold text-xl uppercase tracking-tight">
-              {editData ? "Edit Laporan" : "Buat Laporan Baru"}
-            </DialogTitle>
-          </DialogHeader>
+      <DialogContent className="sm:max-w-[700px] p-0 overflow-hidden gap-0">
+        <DialogHeader className="p-6 pb-2">
+          <DialogTitle className="text-xl font-semibold text-slate-900">
+            {editData ? "Edit Laporan" : "Laporan Baru"}
+          </DialogTitle>
+          <DialogDescription>
+            Isi detail laporan harian Anda di bawah ini.
+          </DialogDescription>
+        </DialogHeader>
 
-          <div className="space-y-6">
-            {entries.map((entry, index) => (
-              <div
-                key={entry.id}
-                className="p-5 border border-slate-200 rounded-xl bg-slate-50/50 space-y-6 relative shadow-sm"
-              >
-                {/* Hapus entry jika multi (Hanya muncul saat Add New) */}
-                {entries.length > 1 && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="absolute -top-2 -right-2 bg-white text-red-500 border rounded-full h-7 w-7 shadow-sm"
-                    onClick={() =>
-                      setEntries(entries.filter((e) => e.id !== entry.id))
-                    }
-                  >
-                    <Trash2 size={14} />
-                  </Button>
-                )}
+        <Separator />
 
-                <div className="space-y-3">
-                  <Label className="text-[10px] font-bold text-orange-500 uppercase tracking-widest italic">
-                    Lampiran Progres
+        <div className="p-6 max-h-[70vh] overflow-y-auto space-y-8 text-slate-900">
+          {entries.map((entry, index) => (
+            <div key={entry.id} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-slate-700">
+                    Project / Group
                   </Label>
-                  <div className="flex flex-wrap gap-3">
+                  <Select
+                    value={entry.groupId ? entry.groupId.toString() : ""}
+                    onValueChange={(val) => {
+                      handleUpdate(index, "groupId", val);
+                      fetchTasksForGroup(val);
+                    }}
+                  >
+                    <SelectTrigger className="w-full bg-white border-slate-200">
+                      <SelectValue placeholder="Pilih Project..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {orgGroups.length > 0 ? (
+                        orgGroups.map((g) => (
+                          <SelectItem key={g.id} value={g.id.toString()}>
+                            {g.title}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <SelectItem value="disabled" disabled>
+                          Tidak ada data project
+                        </SelectItem>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-slate-700">
+                    Lampiran Foto
+                  </Label>
+                  <div className="flex flex-wrap gap-2">
                     {entry.previews.map((src, i) => (
                       <div
                         key={i}
-                        className="w-20 h-20 rounded-lg border-2 border-white overflow-hidden shadow-md relative group ring-1 ring-slate-200"
+                        className="relative group w-16 h-16 rounded-md overflow-hidden border border-slate-200"
                       >
-                        <img src={src} className="w-full h-full object-cover" />
-                        <X
-                          className="absolute top-1 right-1 text-white bg-black/50 rounded-full cursor-pointer opacity-0 group-hover:opacity-100"
-                          size={14}
+                        <img
+                          src={src}
+                          className="w-full h-full object-cover"
+                          alt="preview"
+                        />
+                        <button
+                          className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                           onClick={() => {
                             const p = [...entry.previews];
                             p.splice(i, 1);
                             handleUpdate(index, "previews", p);
                           }}
-                        />
+                        >
+                          <X className="h-4 w-4 text-white" />
+                        </button>
                       </div>
                     ))}
-                    <label className="w-20 h-20 border-2 border-dashed border-slate-300 rounded-lg flex items-center justify-center bg-white cursor-pointer hover:bg-orange-50 transition-colors">
-                      <Plus className="text-slate-400" />
+                    <label className="w-16 h-16 rounded-md border border-dashed border-slate-300 flex items-center justify-center cursor-pointer hover:bg-slate-50 transition-colors text-slate-400 hover:text-slate-600">
+                      <Plus className="h-5 w-5" />
                       <input
                         type="file"
                         multiple
@@ -457,122 +617,90 @@ function ReportDialog({ isOpen, onOpenChange, editData, onSave, onDelete }) {
                     </label>
                   </div>
                 </div>
-
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold text-slate-500">
-                    Project
-                  </Label>
-                  <Select
-                    value={entry.groupId}
-                    onValueChange={(val) => handleUpdate(index, "groupId", val)}
-                  >
-                    <SelectTrigger className="bg-white border-slate-200 h-10">
-                      <SelectValue placeholder="Pilih Project..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {groups.map((g) => (
-                        <SelectItem key={g.id} value={g.id.toString()}>
-                          {g.title}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-3">
-                  <Label className="text-xs font-bold text-slate-500 flex justify-between items-center">
-                    Laporan Pekerjaan
-                    <span className="text-[10px] text-orange-400 italic font-normal">
-                      Klik badge tugas untuk menambahkan
-                    </span>
-                  </Label>
-                  <div className="flex flex-wrap gap-2 p-3 bg-white border border-slate-200 rounded-lg min-h-[50px] shadow-inner">
-                    {completedTasks.length > 0 ? (
-                      completedTasks.map((t) => (
-                        <Badge
-                          key={t.id}
-                          variant="outline"
-                          className="cursor-pointer hover:bg-orange-500 hover:text-white transition-colors py-1 px-3"
-                          onClick={() => {
-                            // Logika agar tugas tidak ditambah duplikat ke textarea
-                            const currentTasks = entry.tasks
-                              .split("\n")
-                              .map((task) => task.trim());
-                            if (!currentTasks.includes(t.name.trim())) {
-                              handleUpdate(
-                                index,
-                                "tasks",
-                                entry.tasks
-                                  ? `${entry.tasks}\n${t.name}`
-                                  : t.name,
-                              );
-                            }
-                          }}
-                        >
-                          + {t.name}
-                        </Badge>
-                      ))
-                    ) : (
-                      <span className="text-[10px] text-slate-400 italic">
-                        Pilih project untuk melihat tugas yang tersedia...
-                      </span>
-                    )}
-                  </div>
-                  <Textarea
-                    placeholder="Detail tugas (Pisahkan per baris)..."
-                    className="bg-white min-h-[120px] resize-none border-slate-200 focus-visible:ring-orange-500"
-                    value={entry.tasks}
-                    onChange={(e) =>
-                      handleUpdate(index, "tasks", e.target.value)
-                    }
-                  />
-                </div>
               </div>
-            ))}
 
-            {/* Tombol Tambah Project Lain (Hanya muncul saat buat laporan baru) */}
-            {!editData && (
-              <Button
-                variant="outline"
-                className="w-full border-dashed border-2 border-slate-200 text-slate-500 font-bold h-12 hover:bg-orange-50 hover:text-orange-500 transition-all"
-                onClick={() =>
-                  setEntries([
-                    ...entries,
-                    { id: Date.now(), groupId: "", tasks: "", previews: [] },
-                  ])
-                }
-              >
-                <Plus className="mr-2 h-4 w-4" /> Tambah Project Lain
-              </Button>
-            )}
-          </div>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium text-slate-700">
+                    Detail Pekerjaan
+                  </Label>
+                  <span className="text-xs text-slate-400 font-normal">
+                    Gunakan (-) untuk list item
+                  </span>
+                </div>
+
+                {completedTasks.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pb-1">
+                    {completedTasks.map((t) => (
+                      <Badge
+                        key={t.id}
+                        variant="secondary"
+                        className="cursor-pointer font-normal bg-slate-100 text-slate-600 hover:bg-orange-100 hover:text-orange-700 transition-colors border-none"
+                        onClick={() => handleAutoFill(index, t.name)}
+                      >
+                        + {t.name}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+
+                <Textarea
+                  placeholder="Deskripsikan pekerjaan yang dilakukan hari ini..."
+                  className="min-h-[120px] bg-white border-slate-200 resize-none text-sm leading-relaxed"
+                  value={entry.tasks}
+                  onChange={(e) => handleUpdate(index, "tasks", e.target.value)}
+                />
+              </div>
+
+              {index < entries.length - 1 && <Separator />}
+            </div>
+          ))}
+
+          {!editData && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full border-dashed text-slate-500 hover:text-orange-600 hover:border-orange-200 hover:bg-orange-50/30"
+              onClick={() =>
+                setEntries([
+                  ...entries,
+                  { id: Date.now(), groupId: "", tasks: "", previews: [] },
+                ])
+              }
+            >
+              <Plus className="mr-2 h-4 w-4" /> Tambah Project Lain
+            </Button>
+          )}
         </div>
 
-        <DialogFooter className="bg-slate-50 p-6 border-t flex flex-row items-center justify-between">
-          <div className="flex gap-2">
+        <DialogFooter className="p-6 pt-2 border-t bg-slate-50/50 flex sm:justify-between items-center">
+          {canDelete && editData ? (
             <Button
               variant="ghost"
-              className="text-slate-500 font-semibold px-4"
+              className="text-red-500 hover:text-red-600 hover:bg-red-50"
+              onClick={() => onDelete(editData.id)}
+            >
+              <Trash2 className="mr-2 h-4 w-4" /> Hapus
+            </Button>
+          ) : (
+            <div></div>
+          )}
+
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
               onClick={() => onOpenChange(false)}
+              className="bg-white"
             >
               Batal
             </Button>
-            {editData && (
-              <Button
-                variant="destructive"
-                className="bg-red-50 text-red-600 hover:bg-red-100 border-red-200 font-bold px-6"
-                onClick={() => onDelete(editData.id)}
-              >
-                <Trash2 className="mr-2 h-4 w-4" /> Hapus
-              </Button>
-            )}
+            <Button
+              className="bg-orange-600 hover:bg-orange-700 text-white"
+              onClick={() => onSave(entries)}
+            >
+              Simpan
+            </Button>
           </div>
-          <Button
-            onClick={() => onSave(entries)}
-            className="bg-orange-500 hover:bg-orange-600 text-white px-8 font-bold h-11 shadow-lg shadow-orange-200 uppercase tracking-wider text-xs transition-transform active:scale-95"
-          >
-            {editData ? "Simpan Perubahan" : "Simpan Laporan Sekarang"}
-          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

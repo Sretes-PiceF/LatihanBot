@@ -1,274 +1,230 @@
-const { AlertDialogHeader } = require("@/components/ui/alert-dialog");
-const { Badge } = require("@/components/ui/badge");
-const { Button } = require("@/components/ui/button");
-const {
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { X, Building2, Briefcase, ImageIcon, Trash2 } from "lucide-react";
+import { format } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
+
+// Shadcn UI Components
+import { Button } from "@/components/ui/button";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} = require("@/components/ui/dialog");
-const { Label } = require("@/components/ui/label");
-const {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} = require("@/components/ui/select");
-const { Textarea } = require("@/components/ui/textarea");
-const { Trash2, ImageIcon, Plus, X } = require("lucide-react");
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 
-function ReportDialog({
+// Gunakan export default agar sesuai dengan cara kamu meng-importnya
+export default function ReportDialog({
   isOpen,
   onOpenChange,
   editData,
-  onSave,
   onDelete,
   canDelete,
   locale,
+  orgGroups,
 }) {
   const [entries, setEntries] = useState([
-    { id: Date.now(), groupId: "", tasks: "", previews: [] },
+    {
+      id: Date.now(),
+      groupId: "",
+      tasks: [],
+      description: "",
+      previews: [],
+      ver1: false,
+      ver2: false,
+    },
   ]);
-  const [groups, setGroups] = useState([]);
-  const [completedTasks, setCompletedTasks] = useState([]);
 
-  // Fetch Group saat dialog buka
   useEffect(() => {
-    if (isOpen) {
-      // Mock fetch groups (ganti endpoint asli)
-      fetch(`/${locale}/api/groups`)
-        .then((res) => res.json())
-        .then(setGroups)
-        .catch(() => {});
-
-      if (editData) {
-        // Jika mode edit, isi form dengan data yang dipilih
-        setEntries([
-          {
-            id: editData.id,
-            groupId: editData.group_id || "", // Pastikan key sesuai API
-            tasks: editData.tasks.join("\n"),
-            previews: editData.screenshots || [],
-          },
-        ]);
-      } else {
-        // Reset form
-        setEntries([{ id: Date.now(), groupId: "", tasks: "", previews: [] }]);
+    if (isOpen && editData) {
+      // Logic parsing task list (string to array atau sebaliknya)
+      let parsedTasks = [];
+      if (Array.isArray(editData.tasks)) {
+        parsedTasks = editData.tasks;
+      } else if (typeof editData.tasks === "string") {
+        parsedTasks = editData.tasks.split("\n").filter((t) => t.trim() !== "");
       }
+
+      setEntries([
+        {
+          id: editData.id,
+          date: editData.date,
+          orgName: editData.org_name,
+          groupId: editData.group_id || "",
+          tasks: parsedTasks,
+          description: editData.description || "",
+          previews: editData.screenshots || editData.files || [],
+          ver1: editData.ver1 || false,
+          ver2: editData.ver2 || false,
+        },
+      ]);
     }
-  }, [isOpen, editData, locale]);
+  }, [isOpen, editData]);
 
-  const fetchTasksForGroup = (groupId) => {
-    fetch(`/${locale}/api/tasks?groupId=${groupId}`)
-      .then((res) => res.json())
-      .then(setCompletedTasks)
-      .catch(() => setCompletedTasks([]));
-  };
-
-  const handleUpdate = (index, field, value) => {
-    const newEntries = [...entries];
-    newEntries[index][field] = value;
-    setEntries(newEntries);
-  };
-
-  const handleAutoFill = (index, taskName) => {
-    const newEntries = [...entries];
-    const current = newEntries[index].tasks;
-    // Cek duplikat string sederhana
-    if (!current.includes(taskName)) {
-      newEntries[index].tasks = current ? `${current}\n${taskName}` : taskName;
-      setEntries(newEntries);
-    }
-  };
+  if (!editData) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto border-t-8 border-orange-500 p-0">
-        <div className="p-6">
-          <DialogHeader className="mb-4">
-            <DialogTitle className="text-orange-500 font-bold text-xl uppercase tracking-tight">
-              {editData ? "Detail Laporan" : "Laporan Baru"}
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className="space-y-8">
-            {entries.map((entry, index) => (
-              <div
-                key={entry.id}
-                className="relative p-5 border border-slate-200 rounded-xl bg-slate-50/50 space-y-6"
-              >
-                {/* Tombol Hapus Entry (Hanya jika tambah baru dan lebih dari 1) */}
-                {!editData && entries.length > 1 && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="absolute -top-2 -right-2 bg-white text-red-500 border rounded-full h-7 w-7 shadow-sm"
-                    onClick={() =>
-                      setEntries(entries.filter((e) => e.id !== entry.id))
-                    }
-                  >
-                    <Trash2 size={14} />
-                  </Button>
-                )}
-
-                {/* 1. FOTO (PALING ATAS) */}
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold text-orange-600 uppercase tracking-widest flex items-center gap-2">
-                    <ImageIcon size={14} /> 1. Bukti Pekerjaan
-                  </Label>
-                  <div className="flex flex-wrap gap-3">
-                    {entry.previews.map((src, i) => (
-                      <div
-                        key={i}
-                        className="w-24 h-24 rounded-lg border-2 border-white overflow-hidden shadow-sm relative group"
-                      >
-                        <img src={src} className="w-full h-full object-cover" />
-                        <button
-                          className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white"
-                          onClick={() => {
-                            const p = [...entry.previews];
-                            p.splice(i, 1);
-                            handleUpdate(index, "previews", p);
-                          }}
-                        >
-                          <X size={18} />
-                        </button>
-                      </div>
-                    ))}
-                    <label className="w-24 h-24 border-2 border-dashed border-slate-300 rounded-lg flex flex-col items-center justify-center bg-white hover:border-orange-500 hover:bg-orange-50 cursor-pointer transition-all">
-                      <Plus className="text-slate-400 h-8 w-8" />
-                      <input
-                        type="file"
-                        multiple
-                        className="hidden"
-                        onChange={(e) => {
-                          const files = Array.from(e.target.files).map((f) =>
-                            URL.createObjectURL(f),
-                          );
-                          handleUpdate(index, "previews", [
-                            ...entry.previews,
-                            ...files,
-                          ]);
-                        }}
-                      />
-                    </label>
-                  </div>
-                </div>
-
-                {/* 2. PILIH PROJECT */}
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold text-orange-600 uppercase tracking-widest">
-                    2. Pilih Project
-                  </Label>
-                  <Select
-                    value={entry.groupId}
-                    onValueChange={(val) => {
-                      handleUpdate(index, "groupId", val);
-                      fetchTasksForGroup(val);
-                    }}
-                  >
-                    <SelectTrigger className="bg-white border-slate-200 h-11 focus:ring-orange-500 rounded-lg">
-                      <SelectValue placeholder="Pilih Project / Group..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {groups.length > 0 ? (
-                        groups.map((g) => (
-                          <SelectItem key={g.id} value={g.id.toString()}>
-                            {g.title}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <SelectItem value="disabled" disabled>
-                          Tidak ada project
-                        </SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* 3. TUGAS (AUTO-FILL) */}
-                <div className="space-y-3">
-                  <Label className="text-xs font-bold text-orange-600 uppercase tracking-widest flex justify-between">
-                    3. Detail Pekerjaan
-                    <span className="text-[10px] text-slate-400 font-normal normal-case italic">
-                      Klik badge untuk auto-fill
-                    </span>
-                  </Label>
-
-                  <div className="bg-white p-3 border border-slate-200 rounded-lg min-h-[40px] flex flex-wrap gap-2">
-                    {completedTasks.length > 0 ? (
-                      completedTasks.map((task) => (
-                        <Badge
-                          key={task.id}
-                          variant="outline"
-                          className="cursor-pointer hover:bg-orange-500 hover:text-white border-slate-300 font-normal py-1"
-                          onClick={() => handleAutoFill(index, task.name)}
-                        >
-                          + {task.name}
-                        </Badge>
-                      ))
-                    ) : (
-                      <span className="text-xs text-slate-400 italic">
-                        Pilih project untuk melihat tugas tersedia...
-                      </span>
-                    )}
-                  </div>
-
-                  <Textarea
-                    placeholder="Deskripsikan pekerjaan manual di sini..."
-                    className="bg-white min-h-[120px] border-slate-200 focus-visible:ring-orange-500 rounded-lg"
-                    value={entry.tasks}
-                    onChange={(e) =>
-                      handleUpdate(index, "tasks", e.target.value)
-                    }
-                  />
-                </div>
-              </div>
-            ))}
-
-            {!editData && (
-              <Button
-                variant="outline"
-                className="w-full border-dashed border-2 border-slate-200 text-slate-500 font-bold h-12 hover:bg-orange-50 hover:text-orange-500"
-                onClick={() =>
-                  setEntries([
-                    ...entries,
-                    { id: Date.now(), groupId: "", tasks: "", previews: [] },
-                  ])
+      <DialogContent className="sm:max-w-[650px] p-0 overflow-hidden gap-0 border-orange-100 shadow-2xl">
+        {/* HEADER */}
+        <DialogHeader className="p-6 pb-4 bg-orange-50/50 border-b border-orange-100">
+          <div className="flex justify-between items-start">
+            <div className="text-left">
+              <DialogTitle className="text-xl font-bold text-slate-900">
+                Detail <span className="text-orange-600">Laporan Harian</span>
+              </DialogTitle>
+              <DialogDescription className="text-orange-700 font-medium mt-1">
+                {entries[0].date
+                  ? format(new Date(entries[0].date), "eeee, dd MMMM yyyy", {
+                      locale: idLocale,
+                    })
+                  : "-"}
+              </DialogDescription>
+            </div>
+            <div className="flex flex-col gap-2 items-end">
+              <Badge
+                variant={entries[0].ver1 ? "default" : "outline"}
+                className={
+                  entries[0].ver1
+                    ? "bg-emerald-500 hover:bg-emerald-600 border-none text-white"
+                    : "text-slate-400 border-slate-200"
                 }
               >
-                <Plus className="mr-2 h-4 w-4" /> Tambah Project Lain
-              </Button>
-            )}
+                {entries[0].ver1 ? "Industri Verified" : "Industri Pending"}
+              </Badge>
+              <Badge
+                variant={entries[0].ver2 ? "default" : "outline"}
+                className={
+                  entries[0].ver2
+                    ? "bg-blue-500 hover:bg-blue-600 border-none text-white"
+                    : "text-slate-400 border-slate-200"
+                }
+              >
+                {entries[0].ver2 ? "Sekolah Verified" : "Sekolah Pending"}
+              </Badge>
+            </div>
+          </div>
+        </DialogHeader>
+
+        <div className="p-6 max-h-[70vh] overflow-y-auto space-y-6">
+          {/* TEMPAT MAGANG & PROJECT */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <Label className="text-[10px] font-bold text-orange-900 uppercase tracking-widest">
+                Tempat Magang
+              </Label>
+              <div className="flex items-center gap-2 p-3 rounded-lg border border-orange-100 bg-white">
+                <Building2 className="h-4 w-4 text-orange-500" />
+                <span className="text-sm font-semibold text-slate-700">
+                  {entries[0].orgName || "Tidak diketahui"}
+                </span>
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[10px] font-bold text-orange-900 uppercase tracking-widest">
+                Project / Group
+              </Label>
+              <div className="flex items-center gap-2 p-3 rounded-lg border border-orange-100 bg-white">
+                <Briefcase className="h-4 w-4 text-orange-500" />
+                <span className="text-sm font-semibold text-slate-700">
+                  {orgGroups.find(
+                    (g) => String(g.id) === String(entries[0].groupId),
+                  )?.title || "N/A"}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* DESKRIPSI */}
+          <div className="space-y-2 text-left">
+            <Label className="text-[10px] font-bold text-orange-900 uppercase tracking-widest">
+              Deskripsi Aktivitas
+            </Label>
+            <div className="p-4 rounded-xl bg-orange-50/30 border border-orange-100 text-sm text-slate-700 leading-relaxed italic">
+              "
+              {entries[0].description ||
+                "Tidak ada deskripsi detail pekerjaan."}
+              "
+            </div>
+          </div>
+
+          {/* LIST TUGAS */}
+          <div className="space-y-2 text-left">
+            <Label className="text-[10px] font-bold text-orange-900 uppercase tracking-widest">
+              Daftar Tugas / Hasil
+            </Label>
+            <div className="grid grid-cols-1 gap-2">
+              {entries[0].tasks.length > 0 ? (
+                entries[0].tasks.map((task, i) => (
+                  <div
+                    key={i}
+                    className="flex items-start gap-3 p-3 rounded-lg border border-slate-100 bg-slate-50/50 text-sm text-slate-600"
+                  >
+                    <div className="h-1.5 w-1.5 rounded-full bg-orange-500 mt-1.5 shrink-0" />
+                    {task}
+                  </div>
+                ))
+              ) : (
+                <p className="text-sm text-slate-400 italic">
+                  Tidak ada daftar tugas.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* LAMPIRAN */}
+          <div className="space-y-2 text-left">
+            <Label className="text-[10px] font-bold text-orange-900 uppercase tracking-widest">
+              Lampiran / Bukti Foto
+            </Label>
+            <div className="flex flex-wrap gap-3 mt-1">
+              {entries[0].previews.length > 0 ? (
+                entries[0].previews.map((src, i) => (
+                  <div
+                    key={i}
+                    className="relative group w-24 h-24 rounded-xl overflow-hidden border-2 border-orange-50 shadow-sm transition-transform hover:scale-105"
+                  >
+                    <img
+                      src={src}
+                      className="w-full h-full object-cover"
+                      alt={`Lampiran ${i + 1}`}
+                    />
+                    <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <ImageIcon className="text-white h-5 w-5" />
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="w-full p-4 rounded-lg border border-dashed border-orange-200 text-center text-xs text-slate-400">
+                  Tidak ada lampiran foto.
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
-        <DialogFooter className="bg-slate-50 p-6 border-t flex flex-row items-center justify-between">
-          <div className="flex gap-2">
+        {/* FOOTER */}
+        <DialogFooter className="p-4 border-t bg-orange-50/20 flex sm:justify-between items-center gap-2">
+          {canDelete && (
             <Button
               variant="ghost"
-              className="text-slate-500 font-semibold"
-              onClick={() => onOpenChange(false)}
+              className="text-red-500 hover:text-red-600 hover:bg-red-50"
+              onClick={() => onDelete(editData.id)}
             >
-              Batal
+              <Trash2 className="mr-2 h-4 w-4" /> Hapus Laporan
             </Button>
-            {canDelete && editData && (
-              <Button
-                variant="destructive"
-                className="bg-red-50 text-red-600 hover:bg-red-100 border-red-200"
-                onClick={() => onDelete(editData.id)}
-              >
-                <Trash2 className="mr-2 h-4 w-4" /> Hapus
-              </Button>
-            )}
-          </div>
+          )}
           <Button
-            onClick={() => onSave(entries)}
-            className="bg-orange-500 hover:bg-orange-600 text-white px-8 font-bold h-10 shadow-lg shadow-orange-100"
+            variant="outline"
+            className="border-orange-200 text-orange-700 hover:bg-orange-100 ml-auto"
+            onClick={() => onOpenChange(false)}
           >
-            {editData ? "Simpan Perubahan" : "Simpan Laporan"}
+            Tutup
           </Button>
         </DialogFooter>
       </DialogContent>
