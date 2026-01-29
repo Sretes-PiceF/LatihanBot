@@ -150,7 +150,7 @@ const ORG_MENUS = {
         groupLabel: "Manajemen Internal",
         items: [
           { title: "Kelola Member", url: "/all-members", icon: ShieldCheck },
-          { title: "Manajemen Grup", url: "/groups", icon: Building2 },
+          { title: "Group", url: "/groups", icon: Building2 },
           { title: "Billing & Invoices", url: "/billing", icon: CreditCard },
         ],
       },
