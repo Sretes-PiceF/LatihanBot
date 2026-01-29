@@ -142,7 +142,7 @@ const ORG_MENUS = {
         groupLabel: "Dashboard Industri",
         items: [
           { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-          { title: "Lowongan Kerja", url: "/jobs", icon: Briefcase },
+          { title: "Lowongan", url: "/jobs", icon: Briefcase },
           { title: "Seleksi Pelamar", url: "/pelamar", icon: UserCheck },
         ],
       },
@@ -249,7 +249,7 @@ const ORG_MENUS = {
         groupLabel: "Organisasi",
         items: [
           { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-          { title: "Program Kerja", url: "/programs", icon: Layers },
+          { title: "Program", url: "/programs", icon: Layers },
         ],
       },
     ],

@@ -90,7 +90,7 @@ export default function OwnerJobPage({ params }) {
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] font-sans text-slate-900">
-      <main className="max-w-5xl mx-auto px-4 py-10">
+      <main className="max-w-7xl mx-auto px-4 py-10">
         {/* TOP BAR: SEARCH & BUTTON */}
         <div className="flex flex-col md:flex-row gap-4 justify-between items-center mb-8">
           <div className="relative w-full md:w-96">
@@ -239,7 +239,7 @@ export default function OwnerJobPage({ params }) {
                         >
                           {/* Ganti href sesuai rute kelola kandidat Anda */}
                           <Link
-                            href={`/${locale}/organizations/${slug}/${orgId}/jobs/${job.id}/candidates`}
+                            href={`/${locale}/organizations/${slug}/${orgId}/jobs/${job.id}/`}
                           >
                             <Users className="mr-2 h-4 w-4" />
                             Kelola Kandidat
