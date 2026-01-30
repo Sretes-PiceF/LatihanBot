@@ -22,6 +22,8 @@ import {
   isAfter,
   isBefore,
   isSameDay,
+  addDays,
+  differenceInDays,
 } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 
@@ -61,13 +63,15 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import ReportDialog from "./report-dialog";
 
 export default function MemberIndustry({ locale, orgId, canDelete = false }) {
-  // State Filter
+  // State Filter - Default ke hari ini
+  const today = startOfDay(new Date());
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGroupId, setSelectedGroupId] = useState("all");
-  const [startDate, setStartDate] = useState(null);
-  const [endDate, setEndDate] = useState(null);
+  const [startDate, setStartDate] = useState(today);
+  const [endDate, setEndDate] = useState(today);
 
   // State Data
   const [reports, setReports] = useState([]);
@@ -77,6 +81,7 @@ export default function MemberIndustry({ locale, orgId, canDelete = false }) {
   // State Dialog
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
+  const [isEditFormOpen, setIsEditFormOpen] = useState(false);
 
   // FETCH DATA API
   useEffect(() => {
@@ -124,7 +129,11 @@ export default function MemberIndustry({ locale, orgId, canDelete = false }) {
 
         const normalizedData = Array.isArray(rawReports)
           ? rawReports
-              .filter((item) => orgMemberIds.includes(String(item.created_by)))
+              .filter(
+                (item) =>
+                  String(item.orgId) === String(orgId) &&
+                  orgMemberIds.includes(String(item.created_by)),
+              )
               .map((item, index) => {
                 const user =
                   usersData.find(
@@ -222,18 +231,31 @@ export default function MemberIndustry({ locale, orgId, canDelete = false }) {
     groupMembersMap,
   ]);
 
+  // LOGIKA SYNC TANGGAL
   const handleStartDateSelect = (date) => {
+    if (!date) return;
     setStartDate(date);
-    if (date && !endDate) setEndDate(date);
+    // Jika tanggal selesai lebih kecil dari tanggal mulai baru, samakan
+    if (isBefore(endDate, date)) {
+      setEndDate(date);
+    }
+    // Jika jaraknya lebih dari 30 hari, paksa tanggal selesai ke max 30 hari
+    if (differenceInDays(endDate, date) > 30) {
+      setEndDate(addDays(date, 30));
+    }
+  };
+
+  const handleEndDateSelect = (date) => {
+    if (!date) return;
+    setEndDate(date);
   };
 
   const handleAddNew = () => {
-    setSelectedReport(null); // Reset data untuk laporan baru
+    setSelectedReport(null);
     setIsDialogOpen(true);
   };
 
   const handleSaveReport = async (entries) => {
-    // Logic untuk integrasi API simpan data baru/edit bisa ditaruh di sini
     console.log("Saving...", entries);
     setIsDialogOpen(false);
   };
@@ -254,7 +276,6 @@ export default function MemberIndustry({ locale, orgId, canDelete = false }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* TOMBOL TAMBAH LAPORAN */}
           <Button
             onClick={handleAddNew}
             className="bg-orange-600 hover:bg-orange-700 text-white h-9 shadow-sm mr-2"
@@ -262,7 +283,6 @@ export default function MemberIndustry({ locale, orgId, canDelete = false }) {
             <Plus className="mr-2 h-4 w-4" /> Tambah Laporan
           </Button>
 
-          {/* Filter Group */}
           <Select value={selectedGroupId} onValueChange={setSelectedGroupId}>
             <SelectTrigger className="w-[180px] h-9 text-sm bg-white">
               <Filter className="mr-2 h-3.5 w-3.5 text-slate-500" />
@@ -320,22 +340,28 @@ export default function MemberIndustry({ locale, orgId, canDelete = false }) {
                 <Calendar
                   mode="single"
                   selected={endDate}
-                  onSelect={setEndDate}
+                  onSelect={handleEndDateSelect}
                   initialFocus
+                  // Nonaktifkan tanggal sebelum StartDate dan setelah 30 hari dari StartDate
+                  disabled={[
+                    { before: startDate },
+                    { after: addDays(startDate, 30) },
+                  ]}
                 />
               </PopoverContent>
             </Popover>
           </div>
 
-          {/* Reset Button */}
-          {(selectedGroupId !== "all" || startDate || endDate) && (
+          {(selectedGroupId !== "all" ||
+            !isSameDay(startDate, today) ||
+            !isSameDay(endDate, today)) && (
             <Button
               variant="ghost"
               size="sm"
               onClick={() => {
                 setSelectedGroupId("all");
-                setStartDate(null);
-                setEndDate(null);
+                setStartDate(today);
+                setEndDate(today);
               }}
               className="h-9 w-9 p-0 text-slate-400 hover:text-red-600"
             >
@@ -356,17 +382,15 @@ export default function MemberIndustry({ locale, orgId, canDelete = false }) {
               <TableHead className="w-[180px] font-medium text-slate-500">
                 User
               </TableHead>
-              <TableHead className="w-[160px] font-medium text-slate-500">
-                Industri
-              </TableHead>
+
               <TableHead className="font-medium text-slate-500">
-                Project
+                Group
               </TableHead>
               <TableHead className="w-[100px] text-center font-medium text-slate-500">
-                Ver 1
+                Verify Industri
               </TableHead>
               <TableHead className="w-[100px] text-center font-medium text-slate-500">
-                Ver 2
+                Ver Pendidikan
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -391,7 +415,10 @@ export default function MemberIndustry({ locale, orgId, canDelete = false }) {
                   <TableCell className="py-3">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-8 w-8 border border-slate-200">
-                        <AvatarImage src={item.user_avatar} />
+                        <AvatarImage
+                          src={item.user_avatar}
+                          className="object-cover"
+                        />
                         <AvatarFallback className="text-[10px] bg-slate-100 text-slate-600">
                           {item.user_name
                             ? item.user_name.substring(0, 2).toUpperCase()
@@ -402,17 +429,10 @@ export default function MemberIndustry({ locale, orgId, canDelete = false }) {
                         <span className="font-medium text-sm text-slate-900 leading-none mb-1">
                           {item.user_name}
                         </span>
-                        <span className="text-[10px] text-slate-500 uppercase tracking-tighter">
-                          {item.user_role}
-                        </span>
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell>
-                    <span className="text-sm text-slate-500 truncate max-w-[120px] block">
-                      {item.org_name}
-                    </span>
-                  </TableCell>
+
                   <TableCell>
                     <span className="text-sm text-slate-900 font-medium truncate max-w-[150px] block">
                       {item.group_name}
@@ -451,258 +471,21 @@ export default function MemberIndustry({ locale, orgId, canDelete = false }) {
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         editData={selectedReport}
-        onSave={handleSaveReport}
-        canDelete={canDelete}
         onDelete={handleDeleteReport}
+        onEdit={(data) => {
+          setIsDialogOpen(false); // Tutup Detail
+          setIsEditFormOpen(true); // Buka Form Edit
+        }}
+        onVerify={(id) => {
+          // Logic verifikasi untuk admin jika diperlukan
+          console.log("Verifying ID:", id);
+        }}
+        userRole="member" // Kirim role
+        orgStatus="industry" // Kirim status
+        canDelete={canDelete}
         locale={locale}
         orgGroups={orgGroups}
       />
     </div>
-  );
-}
-
-// === DIALOG COMPONENT ===
-function ReportDialog({
-  isOpen,
-  onOpenChange,
-  editData,
-  onSave,
-  onDelete,
-  canDelete,
-  locale,
-  orgGroups,
-}) {
-  const [entries, setEntries] = useState([
-    { id: Date.now(), groupId: "", tasks: "", previews: [] },
-  ]);
-  const [completedTasks, setCompletedTasks] = useState([]);
-
-  useEffect(() => {
-    if (isOpen) {
-      if (editData) {
-        setEntries([
-          {
-            id: editData.id,
-            groupId: editData.group_id || "",
-            tasks: Array.isArray(editData.tasks)
-              ? editData.tasks.join("\n")
-              : editData.tasks || "",
-            previews: editData.screenshots || [],
-          },
-        ]);
-        if (editData.group_id) fetchTasksForGroup(editData.group_id);
-      } else {
-        // Mode Laporan Baru
-        setEntries([{ id: Date.now(), groupId: "", tasks: "", previews: [] }]);
-        setCompletedTasks([]);
-      }
-    }
-  }, [isOpen, editData, locale]);
-
-  const fetchTasksForGroup = (groupId) => {
-    fetch(`/${locale}/api/tasks?groupId=${groupId}`)
-      .then((res) => res.json())
-      .then(setCompletedTasks)
-      .catch(() => setCompletedTasks([]));
-  };
-
-  const handleUpdate = (index, field, value) => {
-    const newEntries = [...entries];
-    newEntries[index][field] = value;
-    setEntries(newEntries);
-  };
-
-  const handleAutoFill = (index, taskName) => {
-    const newEntries = [...entries];
-    const current = newEntries[index].tasks;
-    if (!current.includes(taskName)) {
-      newEntries[index].tasks = current
-        ? `${current}\n- ${taskName}`
-        : `- ${taskName}`;
-      setEntries(newEntries);
-    }
-  };
-
-  return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] p-0 overflow-hidden gap-0">
-        <DialogHeader className="p-6 pb-2">
-          <DialogTitle className="text-xl font-semibold text-slate-900">
-            {editData ? "Edit Laporan" : "Laporan Baru"}
-          </DialogTitle>
-          <DialogDescription>
-            Isi detail laporan harian Anda di bawah ini.
-          </DialogDescription>
-        </DialogHeader>
-
-        <Separator />
-
-        <div className="p-6 max-h-[70vh] overflow-y-auto space-y-8 text-slate-900">
-          {entries.map((entry, index) => (
-            <div key={entry.id} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium text-slate-700">
-                    Project / Group
-                  </Label>
-                  <Select
-                    value={entry.groupId ? entry.groupId.toString() : ""}
-                    onValueChange={(val) => {
-                      handleUpdate(index, "groupId", val);
-                      fetchTasksForGroup(val);
-                    }}
-                  >
-                    <SelectTrigger className="w-full bg-white border-slate-200">
-                      <SelectValue placeholder="Pilih Project..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {orgGroups.length > 0 ? (
-                        orgGroups.map((g) => (
-                          <SelectItem key={g.id} value={g.id.toString()}>
-                            {g.title}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <SelectItem value="disabled" disabled>
-                          Tidak ada data project
-                        </SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium text-slate-700">
-                    Lampiran Foto
-                  </Label>
-                  <div className="flex flex-wrap gap-2">
-                    {entry.previews.map((src, i) => (
-                      <div
-                        key={i}
-                        className="relative group w-16 h-16 rounded-md overflow-hidden border border-slate-200"
-                      >
-                        <img
-                          src={src}
-                          className="w-full h-full object-cover"
-                          alt="preview"
-                        />
-                        <button
-                          className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={() => {
-                            const p = [...entry.previews];
-                            p.splice(i, 1);
-                            handleUpdate(index, "previews", p);
-                          }}
-                        >
-                          <X className="h-4 w-4 text-white" />
-                        </button>
-                      </div>
-                    ))}
-                    <label className="w-16 h-16 rounded-md border border-dashed border-slate-300 flex items-center justify-center cursor-pointer hover:bg-slate-50 transition-colors text-slate-400 hover:text-slate-600">
-                      <Plus className="h-5 w-5" />
-                      <input
-                        type="file"
-                        multiple
-                        className="hidden"
-                        onChange={(e) => {
-                          const files = Array.from(e.target.files).map((f) =>
-                            URL.createObjectURL(f),
-                          );
-                          handleUpdate(index, "previews", [
-                            ...entry.previews,
-                            ...files,
-                          ]);
-                        }}
-                      />
-                    </label>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium text-slate-700">
-                    Detail Pekerjaan
-                  </Label>
-                  <span className="text-xs text-slate-400 font-normal">
-                    Gunakan (-) untuk list item
-                  </span>
-                </div>
-
-                {completedTasks.length > 0 && (
-                  <div className="flex flex-wrap gap-2 pb-1">
-                    {completedTasks.map((t) => (
-                      <Badge
-                        key={t.id}
-                        variant="secondary"
-                        className="cursor-pointer font-normal bg-slate-100 text-slate-600 hover:bg-orange-100 hover:text-orange-700 transition-colors border-none"
-                        onClick={() => handleAutoFill(index, t.name)}
-                      >
-                        + {t.name}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-
-                <Textarea
-                  placeholder="Deskripsikan pekerjaan yang dilakukan hari ini..."
-                  className="min-h-[120px] bg-white border-slate-200 resize-none text-sm leading-relaxed"
-                  value={entry.tasks}
-                  onChange={(e) => handleUpdate(index, "tasks", e.target.value)}
-                />
-              </div>
-
-              {index < entries.length - 1 && <Separator />}
-            </div>
-          ))}
-
-          {!editData && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full border-dashed text-slate-500 hover:text-orange-600 hover:border-orange-200 hover:bg-orange-50/30"
-              onClick={() =>
-                setEntries([
-                  ...entries,
-                  { id: Date.now(), groupId: "", tasks: "", previews: [] },
-                ])
-              }
-            >
-              <Plus className="mr-2 h-4 w-4" /> Tambah Project Lain
-            </Button>
-          )}
-        </div>
-
-        <DialogFooter className="p-6 pt-2 border-t bg-slate-50/50 flex sm:justify-between items-center">
-          {canDelete && editData ? (
-            <Button
-              variant="ghost"
-              className="text-red-500 hover:text-red-600 hover:bg-red-50"
-              onClick={() => onDelete(editData.id)}
-            >
-              <Trash2 className="mr-2 h-4 w-4" /> Hapus
-            </Button>
-          ) : (
-            <div></div>
-          )}
-
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              className="bg-white"
-            >
-              Batal
-            </Button>
-            <Button
-              className="bg-orange-600 hover:bg-orange-700 text-white"
-              onClick={() => onSave(entries)}
-            >
-              Simpan
-            </Button>
-          </div>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }

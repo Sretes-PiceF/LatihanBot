@@ -108,13 +108,12 @@ export default function DailyReportPage() {
     return (
       <div className="p-20 text-center text-slate-500 border rounded-lg m-4">
         <h2 className="text-lg font-bold text-red-500">Akses Ditolak</h2>
-        <p>Role Anda tidak ditemukan ({config.role}).</p>
+        <p>Anda tidak terdaftar sebagai anggota di organisasi ini.</p>
       </div>
     );
   }
 
   const isMember = config.role === "member";
-  // Tambahkan kemungkinan kata lain jika ada di database
   const isEducation = ["pendidikan", "sekolah", "education"].includes(
     config.orgStatus,
   );
@@ -125,15 +124,14 @@ export default function DailyReportPage() {
     "perkantoran",
   ].includes(config.orgStatus);
 
+  // Gunakan ELSE IF agar tidak tumpang tindih
   if (isEducation) {
     return isMember ? (
       <MemberEducation locale={locale} orgId={orgIdFromUrl} />
     ) : (
       <AdminEducation locale={locale} orgId={orgIdFromUrl} canDelete={true} />
     );
-  }
-
-  if (isIndustry) {
+  } else if (isIndustry) {
     return isMember ? (
       <MemberIndustry locale={locale} orgId={orgIdFromUrl} />
     ) : (
@@ -141,29 +139,15 @@ export default function DailyReportPage() {
     );
   }
 
-  // Fallback
+  // 4. Fallback (Jika status organisasi tidak dikenal)
   return (
     <div className="p-10 text-center border-2 border-dashed border-orange-200 m-10 rounded-xl">
-      <p className="font-bold text-slate-700 text-lg">
-        Halaman Tidak Ditemukan
+      <p className="font-bold text-slate-700">
+        Status Organisasi Tidak Dikenali
       </p>
-      <div className="text-sm text-slate-500 mt-4 space-y-1">
-        <p>
-          Role:{" "}
-          <span className="font-mono bg-slate-100 px-2 rounded text-orange-600">
-            {config.role}
-          </span>
-        </p>
-        <p>
-          Status Org:{" "}
-          <span className="font-mono bg-slate-100 px-2 rounded text-orange-600">
-            {config.orgStatus || "null"}
-          </span>
-        </p>
-      </div>
-      <p className="text-xs text-slate-400 mt-6 italic underline">
-        Pastikan status di database adalah salah satu dari: industry, industri,
-        perusahaan
+      <p className="text-sm text-slate-500 mt-2">
+        Status dari API:{" "}
+        <span className="text-orange-600 font-mono">{config.orgStatus}</span>
       </p>
     </div>
   );

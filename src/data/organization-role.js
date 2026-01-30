@@ -12,7 +12,7 @@ export const organizationRoles = [
     id: 2,
     userId: 1,
     organizationId: 2,
-    role: "Mentor",
+    role: "member",
     joined_at: "2023-05-20T10:00:00",
     ended_at: "2023-11-20T17:00:00", // Sudah selesai
   },

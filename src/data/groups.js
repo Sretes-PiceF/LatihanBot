@@ -95,7 +95,7 @@ export let groups = [
     profile_image: "/images/group-profiles/default.webp",
     description:
       "Eksplorasi teknologi Web3, smart contracts, dan masa depan desentralisasi di industri keuangan.",
-    organizationId: 77,
+    organizationId: 1,
     managed_by: 1,
     created_at: "2024-07-01T12:00:00Z",
   },

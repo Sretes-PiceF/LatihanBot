@@ -450,9 +450,6 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
                           <span className="font-medium text-sm text-slate-900 leading-tight">
                             {item.user_name}
                           </span>
-                          <span className="text-[10px] text-orange-500 font-medium">
-                            {item.user_role}
-                          </span>
                         </div>
                       </div>
                     </TableCell>

@@ -453,7 +453,6 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
               <TableHead className="w-[180px] font-semibold text-orange-900">
                 User
               </TableHead>
-
               <TableHead className="font-semibold text-orange-900">
                 Group
               </TableHead>
@@ -512,12 +511,12 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
                           </div>
                         </div>
                       </TableCell>
-
                       <TableCell>
                         <div className="flex items-center gap-1.5 text-sm text-slate-800 font-medium">
                           {item.group_name}
                         </div>
                       </TableCell>
+
                       <TableCell className="text-center">
                         {item.ver1 ? (
                           <CheckCircle2 className="mx-auto h-5 w-5 text-emerald-500 fill-emerald-50" />
