@@ -23,6 +23,7 @@ import {
   isAfter,
   isBefore,
   isSameDay,
+  addDays,
   differenceInDays,
 } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
@@ -66,18 +67,19 @@ import { Separator } from "@/components/ui/separator";
 import ReportDialog from "@/components/page/logbook/report-dialog";
 
 export default function MemberEducation({ locale, orgId, canDelete = false }) {
-  // State Filter (Input Sementara)
+  // State Filter - Default ke hari ini agar sistem langsung berjalan (Auto-load)
+  const today = startOfDay(new Date());
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedOrgId, setSelectedOrgId] = useState("all");
-  const [startDate, setStartDate] = useState(null);
-  const [endDate, setEndDate] = useState(null);
+  const [startDate, setStartDate] = useState(today);
+  const [endDate, setEndDate] = useState(today);
 
-  // State Filter (Yang Diterapkan)
+  // State Filter Applied (Parameter Utama untuk tabel)
   const [appliedFilters, setAppliedFilters] = useState({
     search: "",
     orgId: "all",
-    start: null,
-    end: null,
+    start: today,
+    end: today,
   });
 
   // State Data
@@ -116,7 +118,6 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
 
         setOrgGroups(groupsData);
 
-        // Ambil session user dari localStorage
         const sessionUserStr = localStorage.getItem("session_user");
         const sessionUser = sessionUserStr ? JSON.parse(sessionUserStr) : null;
         const currentUserId = sessionUser?.id;
@@ -193,7 +194,7 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
 
         setReports(normalizedData);
 
-        // Filter Dropdown Organisasi berdasarkan reports & session user
+        // Filter Dropdown Organisasi (Mencocokkan session user & data di reports)
         const userOrgIds = Array.isArray(rolesData)
           ? rolesData
               .filter((r) => String(r.userId) === String(currentUserId))
@@ -219,6 +220,21 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
     if (orgId) fetchAllData();
   }, [locale, orgId]);
 
+  // LOGIKA SINKRONISASI TANGGAL (Pencegah Crash Mulai > Selesai)
+  const handleStartDateSelect = (date) => {
+    if (!date) return;
+    setStartDate(date);
+    if (isAfter(startOfDay(date), startOfDay(endDate))) {
+      setEndDate(date);
+    }
+  };
+
+  const handleEndDateSelect = (date) => {
+    if (!date) return;
+    setEndDate(date);
+  };
+
+  // Handler Terapkan
   const handleApplyFilters = () => {
     if (!isFilterValid) return;
     setAppliedFilters({
@@ -229,8 +245,10 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
     });
   };
 
+  // LOGIKA FILTER (Berdasarkan appliedFilters)
   const filteredReports = useMemo(() => {
     if (!appliedFilters.start || !appliedFilters.end) return [];
+
     return reports.filter((item) => {
       const itemDate = new Date(item.date);
       const matchesSearch =
@@ -240,23 +258,21 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
         (item.org_name || "")
           .toLowerCase()
           .includes(appliedFilters.search.toLowerCase());
+
       const matchesOrg =
         appliedFilters.orgId === "all" ||
         String(item.org_id) === String(appliedFilters.orgId);
+
       const matchesStartDate =
         isAfter(itemDate, startOfDay(appliedFilters.start)) ||
         isSameDay(itemDate, appliedFilters.start);
       const matchesEndDate =
         isBefore(itemDate, endOfDay(appliedFilters.end)) ||
         isSameDay(itemDate, appliedFilters.end);
+
       return matchesSearch && matchesOrg && matchesStartDate && matchesEndDate;
     });
   }, [reports, appliedFilters]);
-
-  const handleStartDateSelect = (date) => {
-    setStartDate(date);
-    if (date && !endDate) setEndDate(date);
-  };
 
   const handleDeleteReport = async (id) => {
     setReports((prev) => prev.filter((r) => r.id !== id));
@@ -265,22 +281,35 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
 
   return (
     <div className="w-full max-w-7xl mx-auto py-8 px-4 space-y-6 text-slate-900">
+      {/* HEADER & FILTERS */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-slate-900 underline decoration-orange-500 decoration-2 underline-offset-4">
-            LogBook
+            LogBook Pendidikan
           </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Organisasi Filter - Diperlebar w-[200px] agar tidak kepotong */}
+          {/* SEARCH */}
+          <div className="relative">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-orange-400" />
+            <input
+              type="text"
+              placeholder="Cari user..."
+              className="pl-9 h-9 w-52 rounded-md border border-orange-100 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+
+          {/* ORGANISASI */}
           <Select value={selectedOrgId} onValueChange={setSelectedOrgId}>
             <SelectTrigger className="w-[200px] h-9 text-sm bg-white border-orange-200 focus:ring-orange-500">
               <Building2 className="mr-2 h-3.5 w-3.5 text-orange-500" />
               <SelectValue placeholder="Pilih Industri" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Industri</SelectItem>
+              <SelectItem value="all">Semua Industri Terkait</SelectItem>
               {allOrgs.map((o) => (
                 <SelectItem key={o.id} value={String(o.id)}>
                   {o.name}
@@ -289,21 +318,15 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
             </SelectContent>
           </Select>
 
-          {/* Date Picker - Diperlebar agar teks tanggal tidak kepotong */}
-          <div className="flex items-center rounded-md border border-orange-200 bg-white shadow-sm h-9">
+          {/* DATE PICKER */}
+          <div className="flex items-center rounded-md border border-orange-100 bg-white shadow-sm h-9">
             <Popover>
               <PopoverTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="h-9 px-3 text-sm font-normal hover:bg-orange-50 min-w-[110px]"
+                  className="h-9 px-4 text-xs font-semibold hover:bg-orange-50 text-slate-700 min-w-[110px]"
                 >
-                  <span
-                    className={
-                      !startDate
-                        ? "text-slate-500"
-                        : "text-orange-700 font-medium"
-                    }
-                  >
+                  <span className="text-orange-700 font-medium">
                     {startDate
                       ? format(startDate, "dd MMM yyyy", { locale: idLocale })
                       : "Mulai"}
@@ -319,20 +342,14 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
                 />
               </PopoverContent>
             </Popover>
-            <div className="h-4 w-[1px] bg-orange-200"></div>
+            <div className="h-4 w-[1px] bg-orange-100"></div>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="h-9 px-3 text-sm font-normal hover:bg-orange-50 min-w-[110px]"
+                  className="h-9 px-4 text-xs font-semibold hover:bg-orange-50 text-slate-700 min-w-[110px]"
                 >
-                  <span
-                    className={
-                      !endDate
-                        ? "text-slate-500"
-                        : "text-orange-700 font-medium"
-                    }
-                  >
+                  <span className="text-orange-700 font-medium">
                     {endDate
                       ? format(endDate, "dd MMM yyyy", { locale: idLocale })
                       : "Sampai"}
@@ -343,8 +360,12 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
                 <Calendar
                   mode="single"
                   selected={endDate}
-                  onSelect={setEndDate}
+                  onSelect={handleEndDateSelect}
                   initialFocus
+                  disabled={[
+                    { before: startDate },
+                    { after: addDays(startDate, 30) },
+                  ]}
                 />
               </PopoverContent>
             </Popover>
@@ -353,25 +374,28 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
           <Button
             onClick={handleApplyFilters}
             disabled={!isFilterValid}
-            className="h-9 px-4 text-sm bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-50 shadow-sm"
+            className="h-9 px-5 text-sm font-bold bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-50 shadow-sm"
           >
             Terapkan
           </Button>
 
-          {(appliedFilters.start || selectedOrgId !== "all") && (
+          {/* RESET */}
+          {(appliedFilters.orgId !== "all" ||
+            !isSameDay(appliedFilters.start, today) ||
+            appliedFilters.search !== "") && (
             <Button
               variant="ghost"
               size="sm"
               onClick={() => {
                 setSelectedOrgId("all");
                 setSearchTerm("");
-                setStartDate(null);
-                setEndDate(null);
+                setStartDate(today);
+                setEndDate(today);
                 setAppliedFilters({
                   search: "",
                   orgId: "all",
-                  start: null,
-                  end: null,
+                  start: today,
+                  end: today,
                 });
               }}
               className="h-9 w-9 p-0 text-slate-400 hover:text-orange-600"
@@ -382,6 +406,7 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
         </div>
       </div>
 
+      {/* WARNING 30 HARI */}
       {startDate && endDate && dateDiff > 30 && (
         <div className="flex items-center gap-2 text-xs text-orange-700 bg-orange-50 p-2 rounded-md border border-orange-200">
           <AlertCircle className="h-3.5 w-3.5" />
@@ -390,7 +415,7 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
       )}
 
       {/* TABLE */}
-      <div className="rounded-xl border border-orange-200 bg-white overflow-hidden shadow-sm">
+      <div className="rounded-xl border border-orange-100 bg-white overflow-hidden shadow-sm">
         <Table>
           <TableHeader className="bg-orange-50/50">
             <TableRow className="hover:bg-transparent border-orange-100 text-orange-950">
@@ -406,99 +431,85 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
               <TableHead className="font-semibold text-orange-900">
                 Project
               </TableHead>
-              <TableHead className="w-[100px] text-center font-semibold text-orange-900">
-                Verify Industri
+              <TableHead className="w-[120px] text-center font-semibold text-orange-900">
+                Verifikasi Industri
               </TableHead>
-              <TableHead className="w-[100px] text-center font-semibold text-orange-900">
-                Verify Pendidikan
+              <TableHead className="w-[120px] text-center font-semibold text-orange-900">
+                Verifikasi Sekolah
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {appliedFilters.start && appliedFilters.end ? (
-              filteredReports.length > 0 ? (
-                filteredReports.map((item, index) => (
-                  <TableRow
-                    key={item.id || index}
-                    onClick={() => {
-                      setSelectedReport(item);
-                      setIsDialogOpen(true);
-                    }}
-                    className="cursor-pointer hover:bg-orange-50/30 transition-colors border-orange-50"
-                  >
-                    <TableCell>
-                      <span className="text-sm text-slate-600 font-medium whitespace-nowrap">
-                        {format(new Date(item.date), "dd MMM yyyy", {
-                          locale: idLocale,
-                        })}
-                      </span>
-                    </TableCell>
-                    <TableCell className="py-3">
-                      <div className="flex items-center gap-3">
-                        <Avatar className="h-8 w-8 border border-orange-100 shadow-sm">
-                          <AvatarImage
-                            src={item.user_avatar}
-                            className="object-cover"
-                          />
-                          <AvatarFallback className="text-[10px] bg-orange-50 text-orange-600 font-bold">
-                            {item.user_name
-                              ? item.user_name.substring(0, 2).toUpperCase()
-                              : "UN"}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex flex-col">
-                          <span className="font-medium text-sm text-slate-900 leading-tight">
-                            {item.user_name}
-                          </span>
-                        </div>
+            {filteredReports.length > 0 ? (
+              filteredReports.map((item, index) => (
+                <TableRow
+                  key={item.id || index}
+                  onClick={() => {
+                    setSelectedReport(item);
+                    setIsDialogOpen(true);
+                  }}
+                  className="cursor-pointer hover:bg-orange-50/30 transition-colors border-orange-50"
+                >
+                  <TableCell>
+                    <span className="text-sm text-slate-600 font-medium whitespace-nowrap">
+                      {format(new Date(item.date), "dd MMM yyyy", {
+                        locale: idLocale,
+                      })}
+                    </span>
+                  </TableCell>
+                  <TableCell className="py-3">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-8 w-8 border border-orange-100 shadow-sm">
+                        <AvatarImage
+                          src={item.user_avatar}
+                          className="object-cover"
+                        />
+                        <AvatarFallback className="text-[10px] bg-orange-50 text-orange-600 font-bold">
+                          {item.user_name
+                            ? item.user_name.substring(0, 2).toUpperCase()
+                            : "UN"}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex flex-col">
+                        <span className="font-medium text-sm text-slate-900 leading-tight">
+                          {item.user_name}
+                        </span>
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-sm text-slate-500">
-                        {item.org_name}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-sm text-black font-medium">
-                        {item.group_name}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-center">
-                      {item.ver1 ? (
-                        <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-500" />
-                      ) : (
-                        <div className="mx-auto h-1.5 w-1.5 rounded-full bg-orange-100" />
-                      )}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      {item.ver2 ? (
-                        <CheckCircle2 className="mx-auto h-4 w-4 text-blue-500" />
-                      ) : (
-                        <div className="mx-auto h-1.5 w-1.5 rounded-full bg-orange-100" />
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell
-                    colSpan={6}
-                    className="h-32 text-center text-sm text-slate-500 italic"
-                  >
-                    Tidak ada data ditemukan.
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <span className="text-sm text-slate-500">
+                      {item.org_name}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <span className="text-sm text-black font-medium">
+                      {item.group_name}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {item.ver1 ? (
+                      <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-500" />
+                    ) : (
+                      <div className="mx-auto h-1.5 w-1.5 rounded-full bg-orange-100" />
+                    )}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {item.ver2 ? (
+                      <CheckCircle2 className="mx-auto h-4 w-4 text-blue-500" />
+                    ) : (
+                      <div className="mx-auto h-1.5 w-1.5 rounded-full bg-orange-100" />
+                    )}
                   </TableCell>
                 </TableRow>
-              )
+              ))
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="h-32 text-center">
-                  <div className="flex flex-col items-center justify-center gap-2 text-orange-300">
-                    <CalendarIcon className="h-8 w-8 opacity-40" />
-                    <p className="text-sm font-medium">
-                      Pilih rentang tanggal dan klik "Terapkan" untuk melihat
-                      data.
-                    </p>
-                  </div>
+                <TableCell
+                  colSpan={6}
+                  className="h-32 text-center text-sm text-slate-500 italic"
+                >
+                  Tidak ada data ditemukan.
                 </TableCell>
               </TableRow>
             )}
@@ -518,5 +529,3 @@ export default function MemberEducation({ locale, orgId, canDelete = false }) {
     </div>
   );
 }
-
-// === DIALOG COMPONENT ===
