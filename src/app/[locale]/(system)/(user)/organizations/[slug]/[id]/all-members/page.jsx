@@ -414,7 +414,7 @@ export default function AllMembersPage() {
                     {/* Kolom Aksi */}
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <Link href={`/${locale}/members/${member.userSlug}`}>
+                        <Link href={`/${locale}/members/${member.userSlug}`} prefetch={false}>
                           <Button
                             variant="ghost"
                             size="icon"

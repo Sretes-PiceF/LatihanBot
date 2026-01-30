@@ -243,7 +243,7 @@ export default function InternshipDetailPage({ params }) {
                       </h1>
 
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4">
-                        <Link href={`/internship-places/${job.organization_id}`}>
+                        <Link href={`/internship-places/${job.organization_id}`} prefetch={false}>
                           <span className="font-semibold text-orange-600 hover:underline cursor-pointer text-sm md:text-base dark:text-orange-400">
                             {job.company_name}
                           </span>
@@ -405,7 +405,7 @@ export default function InternshipDetailPage({ params }) {
                       {t("internship_detail.company.about")}
                     </h3>
                   </div>
-                  <Link href={`/internship-places/${job.organization_id}`}>
+                  <Link href={`/internship-places/${job.organization_id}`} prefetch={false}>
                     <div className="bg-white dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm hover:shadow-md hover:border-orange-300 dark:hover:border-orange-700 transition-all cursor-pointer group">
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 bg-gray-50 dark:bg-slate-900 rounded-lg flex items-center justify-center border border-gray-100 dark:border-slate-800 p-1">
@@ -455,7 +455,7 @@ export default function InternshipDetailPage({ params }) {
                       <CardContent className="pl-6 md:pl-7 flex flex-col h-full relative">
                         <Link
                           href={`/jobs/${job.id}`}
-                          className="absolute inset-0 z-10"
+                          className="absolute inset-0 z-10" prefetch={false}
                         />
 
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-3 relative z-20 pointer-events-none gap-1 sm:gap-0">

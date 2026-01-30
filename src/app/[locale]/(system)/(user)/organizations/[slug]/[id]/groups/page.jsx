@@ -272,7 +272,7 @@ export default function GroupPage() {
           <Link
             key={group.id}
             href={`groups/${group.id}`}
-            className="group flex"
+            className="group flex" prefetch={false}
           >
             <Card className="flex flex-col w-full border border-slate-200 bg-white transition-all duration-300 hover:shadow-lg hover:border-[#ff5a00]/30 rounded-xl overflow-hidden py-0">
               <CardContent className="p-5 flex flex-col h-full">

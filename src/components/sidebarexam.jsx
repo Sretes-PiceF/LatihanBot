@@ -652,7 +652,7 @@ export function AppSidebar({
                     >
                       <Link href={item.url}>
                         {item.icon && (
-                          <item.icon className="size-5 shrink-0 dark:text-white" />
+                          <item.icon className="size-5 shrink-0 dark:text-white" prefetch={false}/>
                         )}
                         <span className="group-data-[collapsible=icon]:hidden dark:text-white">
                           {item.title}

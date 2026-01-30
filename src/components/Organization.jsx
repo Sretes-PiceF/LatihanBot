@@ -500,7 +500,7 @@ export default function CompanyDetailPage({ params }) {
               <Link
                 href={company.website}
                 target="_blank"
-                className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
+                className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline" prefetch={false}
               >
                 Website Resmi
               </Link>
@@ -689,7 +689,7 @@ export default function CompanyDetailPage({ params }) {
                       <Link
                         key={job.id}
                         href={`/jobs/${job.slug}/${job.id}`}
-                        rel="noopener noreferrer"
+                        rel="noopener noreferrer" prefetch={false}
                       >
                         <Card className="group relative border border-gray-200 dark:border-gray-800 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden bg-white dark:bg-slate-900">
                           <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-orange-500 dark:bg-orange-600 rounded-l-lg"></div>

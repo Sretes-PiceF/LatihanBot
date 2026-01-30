@@ -52,7 +52,7 @@ export default function CookieBannerFullWidth() {
                 <div className="space-y-1">
                   <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed max-w-2xl">
                    Kami menggunakan cookies untuk menganalisis trafik dan meningkatkan kenyamanan Anda. Dengan melanjutkan, berarti Anda menyetujui penggunaan cookies sesuai Kebijakan Privasi kami.
-                    <Link href="/privacy" className="text-orange-600 dark:text-orange-500 hover:underline font-bold ml-1">
+                    <Link href="/privacy" className="text-orange-600 dark:text-orange-500 hover:underline font-bold ml-1" prefetch={false}>
                       Kebijakan Privasi
                     </Link>.
                   </p>

@@ -33,17 +33,17 @@ const Footer = () => {
               </h4>
               <ul className="space-y-3 text-sm text-gray-600">
                 <li>
-                  <Link href="#" className="hover:text-orange-600">
+                  <Link href="#" className="hover:text-orange-600" prefetch={false}>
                     Platform Magang
                   </Link>
                 </li>
                 <li>
-                  <Link href="#" className="hover:text-orange-600">
+                  <Link href="#" className="hover:text-orange-600" prefetch={false}>
                     Jurnal & Absensi Online
                   </Link>
                 </li>
                 <li>
-                  <Link href="#" className="hover:text-orange-600">
+                  <Link href="#" className="hover:text-orange-600" prefetch={false}>
                     Cari Lowongan
                   </Link>
                 </li>
@@ -56,22 +56,22 @@ const Footer = () => {
               </h4>
               <ul className="space-y-3 text-sm text-gray-600">
                 <li>
-                  <Link href="#" className="hover:text-orange-600">
+                  <Link href="#" className="hover:text-orange-600" prefetch={false}>
                     Siswa & Mahasiswa
                   </Link>
                 </li>
                 <li>
-                  <Link href="#" className="hover:text-orange-600">
+                  <Link href="#" className="hover:text-orange-600" prefetch={false}> 
                     Umum & Career Switcher
                   </Link>
                 </li>
                 <li>
-                  <Link href="#" className="hover:text-orange-600">
+                  <Link href="#" className="hover:text-orange-600" prefetch={false}>
                     Sekolah & Kampus
                   </Link>
                 </li>
                 <li>
-                  <Link href="#" className="hover:text-orange-600">
+                  <Link href="#" className="hover:text-orange-600" prefetch={false}>
                     Perusahaan
                   </Link>
                 </li>
@@ -84,17 +84,17 @@ const Footer = () => {
               </h4>
               <ul className="space-y-3 text-sm text-gray-600">
                 <li>
-                  <Link href="#" className="hover:text-orange-600">
+                  <Link href="#" className="hover:text-orange-600" prefetch={false}>
                     Pusat Bantuan
                   </Link>
                 </li>
                 <li>
-                  <Link href="#" className="hover:text-orange-600">
+                  <Link href="#" className="hover:text-orange-600" prefetch={false}>
                     Syarat & Ketentuan
                   </Link>
                 </li>
                 <li>
-                  <Link href="#" className="hover:text-orange-600">
+                  <Link href="#" className="hover:text-orange-600" prefetch={false}>
                     Kontak Kami
                   </Link>
                 </li>

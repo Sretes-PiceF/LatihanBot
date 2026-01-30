@@ -150,7 +150,7 @@ export default function AuthorBlogDetailPage() {
             >
               <Link
                 href={`/${locale}/blogs/${slugify(post.title)}`}
-                target="_blank"
+                target="_blank" prefetch={false}
               >
                 <ExternalLink className="w-4 h-4" /> Pratinjau
               </Link>
@@ -161,7 +161,7 @@ export default function AuthorBlogDetailPage() {
               asChild
             >
               {/* Gunakan komentar seperti ini jika di dalam JSX atau hapus saja // */}
-              <Link href={`/${locale}/my-blogs/${slug}/${post.id}/edit`}>
+              <Link href={`/${locale}/my-blogs/${slug}/${post.id}/edit`} prefetch={false}>
                 <Edit3 className="w-4 h-4" /> Edit Artikel
               </Link>
             </Button>
@@ -191,7 +191,7 @@ export default function AuthorBlogDetailPage() {
         <nav className="flex items-center gap-2 text-xs md:text-sm text-slate-500 dark:text-slate-400 mb-8">
           <Link
             href={`/${locale}/my-blogs`}
-            className="hover:text-orange-600 transition-colors"
+            className="hover:text-orange-600 transition-colors" prefetch={false}
           >
             My Blogs
           </Link>
@@ -323,7 +323,7 @@ export default function AuthorBlogDetailPage() {
                     <Link
                       href={`/${locale}/blog/${slugify(item.title)}`}
                       key={item.id}
-                      className="group block"
+                      className="group block" prefetch={false}
                     >
                       <div className="flex gap-3">
                         <img

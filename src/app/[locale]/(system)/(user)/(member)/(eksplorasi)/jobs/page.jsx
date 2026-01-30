@@ -822,6 +822,7 @@ export default function InternshipsPage() {
                       href={`/jobs/${job.slug}/${job.id}`}
                       rel="noopener noreferrer"
                       className="absolute inset-0 z-10"
+                      prefetch={false}
                     />
 
                     {/* --- MODE LIST --- */}

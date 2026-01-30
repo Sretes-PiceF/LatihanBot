@@ -281,7 +281,7 @@ export default function MemberSearchPage() {
       setLoading(true);
       try {
         const response = await fetch(
-          `/${locale}/api/users?role=member&publicOnly=true`
+          `/${locale}/api/users?role=member&publicOnly=true`,
         );
         const result = await response.json();
         if (result.status === "success") {
@@ -316,7 +316,7 @@ export default function MemberSearchPage() {
   const activeDistricts = useMemo(() => {
     if (!locationValue) return [];
     const found = indonesiaLocations.find(
-      (l) => l.city.toLowerCase() === locationValue.toLowerCase()
+      (l) => l.city.toLowerCase() === locationValue.toLowerCase(),
     );
     return found ? [...found.districts].sort() : [];
   }, [locationValue]);
@@ -336,22 +336,22 @@ export default function MemberSearchPage() {
         (m) =>
           m.name.toLowerCase().includes(q) ||
           m.role_display?.toLowerCase().includes(q) ||
-          m.institution?.toLowerCase().includes(q)
+          m.institution?.toLowerCase().includes(q),
       );
     }
     if (locationValue)
       result = result.filter(
-        (m) => m.city?.toLowerCase() === locationValue.toLowerCase()
+        (m) => m.city?.toLowerCase() === locationValue.toLowerCase(),
       );
     if (activeFilters.category !== "Semua Jenjang")
       result = result.filter((m) => m.category === activeFilters.category);
     if (activeFilters.districts.length > 0)
       result = result.filter((m) =>
-        activeFilters.districts.includes(m.district)
+        activeFilters.districts.includes(m.district),
       );
     if (activeFilters.skills.length > 0)
       result = result.filter((m) =>
-        m.skills?.some((s) => activeFilters.skills.includes(s))
+        m.skills?.some((s) => activeFilters.skills.includes(s)),
       );
     if (activeFilters.status.length > 0)
       result = result.filter((m) => activeFilters.status.includes(m.status));
@@ -400,7 +400,7 @@ export default function MemberSearchPage() {
                       <MapPin
                         className={cn(
                           "w-5 h-5 flex-shrink-0",
-                          openLocation ? "text-orange-500" : "text-gray-400"
+                          openLocation ? "text-orange-500" : "text-gray-400",
                         )}
                       />
                       <span className="truncate">
@@ -427,7 +427,7 @@ export default function MemberSearchPage() {
                             key={loc.value}
                             onSelect={() => {
                               setLocationValue(
-                                loc.value === locationValue ? "" : loc.value
+                                loc.value === locationValue ? "" : loc.value,
                               );
                               setOpenLocation(false);
                               setActiveFilters((p) => ({
@@ -442,7 +442,7 @@ export default function MemberSearchPage() {
                                 "mr-2 h-4 w-4",
                                 locationValue === loc.value
                                   ? "opacity-100"
-                                  : "opacity-0"
+                                  : "opacity-0",
                               )}
                             />
                             <div className="flex flex-col">
@@ -483,7 +483,7 @@ export default function MemberSearchPage() {
                 "h-8 px-3 rounded-md transition-all",
                 viewMode === "grid"
                   ? "bg-white dark:bg-slate-800 shadow-sm text-orange-600"
-                  : "text-gray-500 hover:text-gray-700 dark:text-gray-400"
+                  : "text-gray-500 hover:text-gray-700 dark:text-gray-400",
               )}
             >
               <LayoutGrid className="w-4 h-4" />
@@ -496,7 +496,7 @@ export default function MemberSearchPage() {
                 "h-8 px-3 rounded-md transition-all",
                 viewMode === "list"
                   ? "bg-white dark:bg-slate-800 shadow-sm text-orange-600"
-                  : "text-gray-500 hover:text-gray-700 dark:text-gray-400"
+                  : "text-gray-500 hover:text-gray-700 dark:text-gray-400",
               )}
             >
               <List className="w-4 h-4" />
@@ -563,7 +563,7 @@ export default function MemberSearchPage() {
                   "grid gap-4",
                   viewMode === "grid"
                     ? "grid-cols-1 md:grid-cols-2"
-                    : "grid-cols-1"
+                    : "grid-cols-1",
                 )}
               >
                 {filteredMembers.map((member) => (
@@ -577,12 +577,13 @@ export default function MemberSearchPage() {
                       className={cn(
                         "pl-6 md:pl-7 flex flex-col h-full relative",
                         // Jika mode list, ubah padding bottom agar tidak terlalu rapat
-                        viewMode === "list" ? "py-0" : "pt-0 pb-0"
+                        viewMode === "list" ? "py-0" : "pt-0 pb-0",
                       )}
                     >
                       <Link
                         href={`/members/${member.slug}/${member.id}`}
                         className="absolute inset-0 z-10"
+                        prefetch={false}
                       />
 
                       {/* Header: Category & Status */}
@@ -608,7 +609,7 @@ export default function MemberSearchPage() {
                           "flex relative z-20 pointer-events-none gap-4",
                           viewMode === "list"
                             ? "flex-col md:flex-row md:items-center"
-                            : "flex-col"
+                            : "flex-col",
                         )}
                       >
                         {/* Avatar & Identitas */}
@@ -616,7 +617,7 @@ export default function MemberSearchPage() {
                           <div
                             className={cn(
                               "flex-shrink-0",
-                              viewMode === "list" ? "h-16 w-16" : "h-14 w-14"
+                              viewMode === "list" ? "h-16 w-16" : "h-14 w-14",
                             )}
                           >
                             <img
@@ -629,7 +630,7 @@ export default function MemberSearchPage() {
                             <h2
                               className={cn(
                                 "font-bold text-gray-900 truncate group-hover:text-orange-600 transition-colors dark:text-gray-100 dark:hover:text-orange-400",
-                                viewMode === "list" ? "text-lg" : "text-[17px]"
+                                viewMode === "list" ? "text-lg" : "text-[17px]",
                               )}
                             >
                               {member.name}
@@ -650,7 +651,7 @@ export default function MemberSearchPage() {
                             "flex flex-wrap gap-2 relative z-20 pointer-events-none",
                             viewMode === "list"
                               ? "md:max-w-[40%] md:justify-end"
-                              : "mb-4"
+                              : "mb-4",
                           )}
                         >
                           {member.skills?.slice(0, 3).map((s, i) => (

@@ -222,7 +222,7 @@ export function ApplicationDialog({ open, onOpenChange, jobTitle, onSubmit }) {
                       {isVerifying ? (
                         <Loader2 className="w-4 h-4 animate-spin text-gray-300" />
                       ) : (
-                        <Link href={EDIT_URL}>
+                        <Link href={EDIT_URL} prefetch={false}>
                           <Pencil className="w-4 h-4" />
                         </Link>
                       )}

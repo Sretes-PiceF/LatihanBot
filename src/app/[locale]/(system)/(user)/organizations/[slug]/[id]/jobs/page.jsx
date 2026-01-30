@@ -112,7 +112,7 @@ export default function OwnerJobPage({ params }) {
             className="bg-orange-500 hover:bg-orange-600 text-white font-bold w-full md:w-auto"
           >
             <Link
-              href={`/${locale}/organizations/${slug}/${orgId}/jobs/create`}
+              href={`/${locale}/organizations/${slug}/${orgId}/jobs/create`} prefetch={false}
             >
               <Plus className="mr-2 h-4 w-4" strokeWidth={3} />
               Buat Lowongan
@@ -222,7 +222,7 @@ export default function OwnerJobPage({ params }) {
                           className="bg-orange-500 hover:bg-orange-600 text-white font-bold"
                         >
                           <Link
-                            href={`/${locale}/organizations/${slug}/${orgId}/jobs/edit/${job.id}`}
+                            href={`/${locale}/organizations/${slug}/${orgId}/jobs/edit/${job.id}`} prefetch={false}
                           >
                             <Edit3 className="mr-2 h-4 w-4" />
                             Edit
@@ -239,7 +239,7 @@ export default function OwnerJobPage({ params }) {
                         >
                           {/* Ganti href sesuai rute kelola kandidat Anda */}
                           <Link
-                            href={`/${locale}/organizations/${slug}/${orgId}/jobs/${job.id}/`}
+                            href={`/${locale}/organizations/${slug}/${orgId}/jobs/${job.id}/`} prefetch={false}
                           >
                             <Users className="mr-2 h-4 w-4" />
                             Kelola Kandidat
@@ -260,7 +260,7 @@ export default function OwnerJobPage({ params }) {
                             <DropdownMenuItem asChild>
                               <Link
                                 href={`/${locale}/organizations/${slug}/${orgId}/jobs/edit/${job.id}`}
-                                className="cursor-pointer w-full flex items-center"
+                                className="cursor-pointer w-full flex items-center" prefetch={false}
                               >
                                 <Edit3 className="mr-2 h-4 w-4" />
                                 Edit Lowongan
@@ -269,7 +269,7 @@ export default function OwnerJobPage({ params }) {
                             <DropdownMenuItem asChild>
                               <Link
                                 href={`/${locale}/jobs/${job.id}`} // Link ke detail public (opsional)
-                                className="cursor-pointer w-full flex items-center"
+                                className="cursor-pointer w-full flex items-center" prefetch={false}
                               >
                                 <Share className="mr-2 h-4 w-4" />
                                 Bagikan

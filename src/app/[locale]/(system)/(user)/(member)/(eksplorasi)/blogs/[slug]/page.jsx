@@ -82,6 +82,7 @@ export default function BlogDetailPage() {
           <Link
             href={`/${locale}/blog`}
             className="hover:text-orange-600 transition-colors shrink-0"
+            prefetch={false}
           >
             Blog
           </Link>
@@ -212,9 +213,10 @@ export default function BlogDetailPage() {
                 {/* LINK PERBAIKAN DI SINI */}
                 <Link
                   href={`/${locale}/members/${slugify(
-                    authorData?.name || "user"
+                    authorData?.name || "user",
                   )}/${authorData?.id || post.authorId}`}
                   className="w-full"
+                  prefetch={false}
                 >
                   <Button className="w-full bg-slate-900 dark:bg-slate-800 hover:bg-orange-600 dark:hover:bg-orange-600 text-white font-bold gap-2 transition-all">
                     <User className="w-4 h-4" /> Lihat Profil
@@ -236,6 +238,7 @@ export default function BlogDetailPage() {
                       href={`/${locale}/blog/${slugify(item.title)}`}
                       key={item.id}
                       className="group block"
+                      prefetch={false}
                     >
                       <div className="flex gap-3">
                         <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg bg-slate-100 border border-slate-200 dark:border-slate-800">

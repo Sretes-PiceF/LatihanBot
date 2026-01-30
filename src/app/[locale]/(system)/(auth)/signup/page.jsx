@@ -52,7 +52,7 @@ export default function RegisterPage() {
     <div className="flex min-h-screen w-full items-center justify-center bg-[#f8f9fa] dark:bg-[#0f172a] p-4 font-sans selection:bg-[#F04E30] selection:text-white transition-colors duration-300">
       <div className="w-full max-w-[450px] space-y-6">
         {/* Logo / Brand Name */}
-        <Link href="/" className="flex justify-center">
+        <Link href="/" className="flex justify-center" prefetch={false}>
           <div className="flex items-center justify-center mb-4 space-x-3">
             <Image
               src="/images/maganghub.webp"
@@ -165,6 +165,7 @@ export default function RegisterPage() {
               <Link
                 href="/signin"
                 className="font-bold text-[#F04E30] hover:underline"
+                prefetch={false}
               >
                 Masuk disini
               </Link>

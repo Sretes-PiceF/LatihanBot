@@ -25,13 +25,15 @@ export default function ForgotPasswordPage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email }),
-        }
+        },
       );
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data?.message || "Gagal mengirim email reset password.");
+        throw new Error(
+          data?.message || "Gagal mengirim email reset password.",
+        );
       }
 
       setSubmitted(true);
@@ -45,9 +47,8 @@ export default function ForgotPasswordPage() {
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-[#f8f9fa] dark:bg-[#0f172a] p-4 font-sans selection:bg-[#F04E30] selection:text-white transition-colors duration-300">
       <div className="w-full max-w-[450px] space-y-6">
-        
         {/* Logo / Brand Name */}
-        <Link href="/" className="flex justify-center">
+        <Link href="/" className="flex justify-center" prefetch={false}>
           <div className="flex items-center justify-center mb-4 space-x-3">
             <Image
               src="/images/maganghub.webp"
@@ -71,7 +72,8 @@ export default function ForgotPasswordPage() {
                   Lupa Password?
                 </h1>
                 <p className="text-sm text-gray-500 dark:text-slate-400 mt-2">
-                  Masukkan email Anda dan kami akan mengirimkan tautan untuk mengatur ulang password Anda.
+                  Masukkan email Anda dan kami akan mengirimkan tautan untuk
+                  mengatur ulang password Anda.
                 </p>
               </div>
 
@@ -105,7 +107,8 @@ export default function ForgotPasswordPage() {
                     <Loader2 className="animate-spin h-5 w-5" />
                   ) : (
                     <>
-                      <Mail className="h-5 w-5" />Kirim
+                      <Mail className="h-5 w-5" />
+                      Kirim
                     </>
                   )}
                 </Button>
@@ -120,10 +123,14 @@ export default function ForgotPasswordPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Cek Email Anda</h2>
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                  Cek Email Anda
+                </h2>
                 <p className="text-sm text-gray-500 dark:text-slate-400">
                   Kami telah mengirimkan instruksi reset password ke: <br />
-                  <span className="font-semibold text-gray-900 dark:text-slate-200">{email}</span>
+                  <span className="font-semibold text-gray-900 dark:text-slate-200">
+                    {email}
+                  </span>
                 </p>
               </div>
               <Button
@@ -135,7 +142,6 @@ export default function ForgotPasswordPage() {
               </Button>
             </div>
           )}
-
         </div>
       </div>
     </div>

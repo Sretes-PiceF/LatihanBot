@@ -29,7 +29,7 @@ export default function Navbar() {
     <nav className="sticky top-0 z-50 w-full bg-white border-b border-gray-200 dark:bg-gray-900 dark:border-gray-800">
       <div className="container mx-auto max-w-screen-xl px-4 h-16 flex items-center">
         {/* Logo - TETAP (Ditambah prefix locale) */}
-        <Link href={`/${locale}`} className="flex items-center gap-2">
+        <Link href={`/${locale}`} className="flex items-center gap-2" prefetch={false}>
           <Image
             src="/images/maganghublogo.webp"
             alt="MagangHub Logo"
@@ -56,7 +56,7 @@ export default function Navbar() {
                     isActive
                       ? "text-[#F04E30]"
                       : "text-gray-700 hover:text-[#F04E30] dark:text-gray-300"
-                  }`}
+                  }`} prefetch={false}
                 >
                   {item.label}
                 </Link>
@@ -79,11 +79,11 @@ export default function Navbar() {
           <LanguageSelector />
 
           <div className="flex items-center gap-4 text-xs font-bold px-6 border-l border-gray-200 dark:border-gray-700 ml-2">
-            <Link href={`/${locale}/signup`} className="hover:text-[#F04E30]">
+            <Link href={`/${locale}/signup`} className="hover:text-[#F04E30]" prefetch={false}>
               {t("navbar.auth.daftar")}
             </Link>
             <span className="w-px h-4 bg-gray-300 dark:bg-gray-600" />
-            <Link href={`/${locale}/signin`} className="hover:text-[#F04E30]">
+            <Link href={`/${locale}/signin`} className="hover:text-[#F04E30]" prefetch={false}>
               {t("navbar.auth.masuk")}
             </Link>
           </div>
@@ -120,7 +120,7 @@ export default function Navbar() {
                   isActive
                     ? "bg-orange-50 dark:bg-orange-500/10 text-[#F04E30]"
                     : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
-                }`}
+                }`} prefetch={false}
               >
                 {item.label}
                 <ArrowRight
@@ -152,14 +152,14 @@ export default function Navbar() {
               <Link
                 href={`/${locale}/signin`}
                 onClick={() => setOpen(false)}
-                className="flex items-center justify-center p-3.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold text-xs uppercase tracking-widest active:scale-[0.98] transition-all"
+                className="flex items-center justify-center p-3.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold text-xs uppercase tracking-widest active:scale-[0.98] transition-all" prefetch={false}
               >
                 {t("navbar.auth.masuk")}
               </Link>
               <Link
                 href={`/${locale}/signup`}
                 onClick={() => setOpen(false)}
-                className="flex items-center justify-center p-3.5 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 text-white font-bold text-xs uppercase tracking-widest shadow-lg shadow-orange-500/20 active:scale-[0.98] transition-all"
+                className="flex items-center justify-center p-3.5 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 text-white font-bold text-xs uppercase tracking-widest shadow-lg shadow-orange-500/20 active:scale-[0.98] transition-all" prefetch={false}
               >
                 {t("navbar.auth.daftar")}
               </Link>

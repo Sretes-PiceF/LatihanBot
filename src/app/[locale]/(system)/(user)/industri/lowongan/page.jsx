@@ -170,7 +170,7 @@ export default function KelolaLowongan() {
             <Button onClick={handleExport} variant="outline" size="sm" className="hidden md:flex gap-2 rounded-xl border-slate-200 dark:border-slate-800">
               <Download size={16} /> Export
             </Button>
-            <Link href="/industri/lowongan/pasang-lowongan">
+            <Link href="/industri/lowongan/pasang-lowongan" prefetch={false}>
               <Button size="sm" className="rounded-xl bg-gradient-to-r from-orange-500 to-yellow-500 hover:opacity-90 text-white border-none shadow-md gap-2 font-bold px-4">
                 <Plus size={18} strokeWidth={3} /> Pasang Lowongan
               </Button>

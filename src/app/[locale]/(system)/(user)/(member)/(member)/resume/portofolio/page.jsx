@@ -249,12 +249,12 @@ function ProjectCard({ project }) {
         <div className="flex items-center justify-between pt-4 border-t border-gray-50">
           <div className="flex gap-3">
              {project.links.demo && (
-                <Link href={project.links.demo} className="flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-[#F04E30] transition-colors">
+                <Link href={project.links.demo} className="flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-[#F04E30] transition-colors" prefetch={false}>
                   <ExternalLink className="size-3.5" /> Demo
                 </Link>
              )}
              {project.links.repo && (
-                <Link href={project.links.repo} className="flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-black transition-colors">
+                <Link href={project.links.repo} className="flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-black transition-colors" prefetch={false}>
                   <Github className="size-3.5" /> Code
                 </Link>
              )}

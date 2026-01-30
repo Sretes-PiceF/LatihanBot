@@ -218,7 +218,7 @@ export default function PortfolioDetailPage({ params: paramsPromise }) {
                           {proj.title}
                         </h3>
                         {proj.link && (
-                          <Link href={proj.link} target="_blank">
+                          <Link href={proj.link} target="_blank" prefetch={false}>
                             <LinkIcon className="w-4 h-4 text-gray-400 hover:text-blue-500 transition-colors" />
                           </Link>
                         )}

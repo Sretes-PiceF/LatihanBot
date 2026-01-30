@@ -602,6 +602,7 @@ export default function OrganizationPage() {
                   key={org.id}
                   href={`/education-institutions/${org.slug}/${org.id}`}
                   className="block h-full"
+                  prefetch={false}
                 >
                   <Card
                     className={cn(

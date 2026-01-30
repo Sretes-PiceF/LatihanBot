@@ -380,7 +380,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
             viewMode === "list" && "md:flex-row md:items-center md:gap-6 w-full"
           )}
         >
-          <Link href={getDetailUrl()} className="absolute inset-0 z-10" />
+          <Link href={getDetailUrl()} className="absolute inset-0 z-10" prefetch={false}/>
 
           {/* Bagian Header & Identitas */}
           <div
@@ -876,7 +876,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
   // RENDER ORGANISASI / TEMPAT MAGANG
   if (type === "internship-places" || type === "education-institutions") {
     return (
-      <Link key={item.id} href={getDetailUrl()} className="block h-full">
+      <Link key={item.id} href={getDetailUrl()} className="block h-full" prefetch={false}>
         <Card
           className={cn(
             "group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50 py-0",
@@ -1013,7 +1013,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
         <CardContent
           className={cn("pl-6 md:pl-7 flex flex-col h-full relative py-4")}
         >
-          <Link href={getDetailUrl()} className="absolute inset-0 z-10" />
+          <Link href={getDetailUrl()} className="absolute inset-0 z-10" prefetch={false}/>
 
           <div className="flex justify-between items-start mb-3 relative z-20 pointer-events-none">
             <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
@@ -1116,7 +1116,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
   // RENDER BLOG
   if (type === "blogs") {
     return (
-      <Link href={getDetailUrl()} key={item.id} className="group block h-full">
+      <Link href={getDetailUrl()} key={item.id} className="group block h-full" prefetch={false}>
         <Card
           className={cn(
             "flex h-full border-none bg-white dark:bg-gray-900 group-hover:shadow-xl transition-all duration-300 overflow-hidden shadow-sm pt-0 pb-0 gap-0 relative",

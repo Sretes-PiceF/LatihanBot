@@ -784,7 +784,7 @@ export function AppSidebar({
                       tooltip={item.title}
                       className={menuButtonClass}
                     >
-                      <Link href={`/${locale}${item.url}`}>
+                      <Link href={`/${locale}${item.url}`} prefetch={false}prefetch={false}> 
                         {item.icon && (
                           <item.icon className="size-5 shrink-0 dark:text-white" />
                         )}

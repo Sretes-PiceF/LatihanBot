@@ -138,7 +138,7 @@ export default function EditJobPage({ params }) {
               asChild
               className="rounded-full"
             >
-              <Link href={`/${locale}/organizations/${slug}/${orgId}/jobs`}>
+              <Link href={`/${locale}/organizations/${slug}/${orgId}/jobs`} prefetch={false}>
                 <ArrowLeft size={20} />
               </Link>
             </Button>

@@ -162,7 +162,7 @@ const FilterContent = ({
                           handleFilterChange(
                             "districts",
                             dist,
-                            e.target.checked
+                            e.target.checked,
                           )
                         }
                         className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 cursor-pointer dark:border-slate-600 dark:bg-slate-950 dark:checked:bg-orange-600"
@@ -268,7 +268,7 @@ export default function OrganizationPage() {
   useEffect(() => {
     if (locationValue) {
       const selectedCityData = indonesiaLocations.find(
-        (loc) => loc.city.toLowerCase() === locationValue.toLowerCase()
+        (loc) => loc.city.toLowerCase() === locationValue.toLowerCase(),
       );
       if (selectedCityData) {
         setActiveDistricts(selectedCityData.districts.sort());
@@ -285,7 +285,7 @@ export default function OrganizationPage() {
     category,
     value,
     isChecked,
-    isSingleValue = false
+    isSingleValue = false,
   ) => {
     setActiveFilters((prev) => {
       if (isSingleValue) {
@@ -410,7 +410,7 @@ export default function OrganizationPage() {
     if (searchTerm) {
       const lowerTerm = searchTerm.toLowerCase();
       result = result.filter((org) =>
-        org.name.toLowerCase().includes(lowerTerm)
+        org.name.toLowerCase().includes(lowerTerm),
       );
     }
 
@@ -418,8 +418,8 @@ export default function OrganizationPage() {
       const lowerLoc = locationValue.toLowerCase();
       result = result.filter((org) =>
         org.addresses?.some((addr) =>
-          addr.detail.toLowerCase().includes(lowerLoc)
-        )
+          addr.detail.toLowerCase().includes(lowerLoc),
+        ),
       );
     }
 
@@ -431,25 +431,25 @@ export default function OrganizationPage() {
       result = result.filter((org) =>
         org.addresses?.some((addr) =>
           activeFilters.districts.some((dist) =>
-            addr.detail.toLowerCase().includes(dist.toLowerCase())
-          )
-        )
+            addr.detail.toLowerCase().includes(dist.toLowerCase()),
+          ),
+        ),
       );
     }
 
     if (activeFilters.type && activeFilters.type.length > 0) {
       result = result.filter((org) =>
         activeFilters.type.some((filterType) =>
-          org.type.toLowerCase().includes(filterType.toLowerCase())
-        )
+          org.type.toLowerCase().includes(filterType.toLowerCase()),
+        ),
       );
     }
 
     if (activeFilters.policy && activeFilters.policy.length > 0) {
       result = result.filter((org) =>
         activeFilters.policy.some((filterPolicy) =>
-          org.internship_policies?.includes(filterPolicy)
-        )
+          org.internship_policies?.includes(filterPolicy),
+        ),
       );
     }
 
@@ -499,7 +499,7 @@ export default function OrganizationPage() {
                           ? locationOptions.find(
                               (loc) =>
                                 loc.value.toLowerCase() ===
-                                locationValue.toLowerCase()
+                                locationValue.toLowerCase(),
                             )?.label
                           : "Pilih Kota / Kabupaten"}
                       </span>
@@ -542,7 +542,7 @@ export default function OrganizationPage() {
                                 locationValue.toLowerCase() ===
                                   loc.value.toLowerCase()
                                   ? "opacity-100"
-                                  : "opacity-0"
+                                  : "opacity-0",
                               )}
                             />
                             <div className="flex flex-col text-left">
@@ -583,7 +583,7 @@ export default function OrganizationPage() {
                 "h-8 w-10 p-0 transition-all",
                 viewMode === "grid"
                   ? "bg-white shadow-sm text-orange-600 dark:bg-slate-800 dark:text-orange-400"
-                  : "text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
+                  : "text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300",
               )}
             >
               <LayoutGrid className="w-4 h-4" />
@@ -596,7 +596,7 @@ export default function OrganizationPage() {
                 "h-8 w-10 p-0 transition-all",
                 viewMode === "list"
                   ? "bg-white shadow-sm text-orange-600 dark:bg-slate-800 dark:text-orange-400"
-                  : "text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
+                  : "text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300",
               )}
             >
               <List className="w-4 h-4" />
@@ -688,7 +688,7 @@ export default function OrganizationPage() {
                 "grid gap-4",
                 viewMode === "grid"
                   ? "grid-cols-1 md:grid-cols-2"
-                  : "grid-cols-1"
+                  : "grid-cols-1",
               )}
             >
               {filteredOrganizations.map((org) => (
@@ -696,13 +696,14 @@ export default function OrganizationPage() {
                   key={org.id}
                   href={`/internship-places/${org.slug}/${org.id}`}
                   className="block h-full"
+                  prefetch={false}
                 >
                   <Card
                     className={cn(
                       "group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50 py-0",
                       viewMode === "grid"
                         ? "h-full flex flex-col"
-                        : "flex flex-col md:flex-row md:items-center"
+                        : "flex flex-col md:flex-row md:items-center",
                     )}
                   >
                     <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
@@ -712,7 +713,7 @@ export default function OrganizationPage() {
                         "flex relative w-full",
                         viewMode === "grid"
                           ? "flex-col h-full py-5"
-                          : "flex-col md:flex-row md:items-center md:py-6 gap-4 md:gap-6"
+                          : "flex-col md:flex-row md:items-center md:py-6 gap-4 md:gap-6",
                       )}
                     >
                       {/* Logo Area */}
@@ -721,7 +722,7 @@ export default function OrganizationPage() {
                           "flex shrink-0 relative z-20 pointer-events-none items-center",
                           viewMode === "grid"
                             ? "items-start gap-4 mb-5"
-                            : "gap-4 md:w-1/3"
+                            : "gap-4 md:w-1/3",
                         )}
                       >
                         <div className="w-14 h-14 md:w-16 md:h-16 flex-shrink-0 border border-gray-100 rounded-xl overflow-hidden bg-white p-0.5 flex items-center justify-center shadow-sm dark:bg-slate-950 dark:border-slate-800">
@@ -759,7 +760,7 @@ export default function OrganizationPage() {
                       <div
                         className={cn(
                           "flex flex-wrap gap-2 relative z-20 pointer-events-none",
-                          viewMode === "grid" ? "mb-4" : "flex-1"
+                          viewMode === "grid" ? "mb-4" : "flex-1",
                         )}
                       >
                         {org.internship_policies?.map((policy, idx) => (
@@ -783,7 +784,7 @@ export default function OrganizationPage() {
                           "flex justify-between items-center relative z-30",
                           viewMode === "grid"
                             ? "mt-2"
-                            : "md:w-auto md:border-l md:border-gray-100 md:pl-6 dark:md:border-slate-800"
+                            : "md:w-auto md:border-l md:border-gray-100 md:pl-6 dark:md:border-slate-800",
                         )}
                       >
                         <div
@@ -791,7 +792,7 @@ export default function OrganizationPage() {
                             "flex flex-wrap items-center gap-x-4 gap-y-1",
                             viewMode === "list"
                               ? "md:flex-col md:items-end md:gap-y-2"
-                              : ""
+                              : "",
                           )}
                         >
                           <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-600 dark:text-gray-400">
@@ -821,7 +822,7 @@ export default function OrganizationPage() {
                           <div
                             className={cn(
                               "flex items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400",
-                              viewMode === "list" ? "hidden md:flex" : ""
+                              viewMode === "list" ? "hidden md:flex" : "",
                             )}
                           >
                             <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-500" />

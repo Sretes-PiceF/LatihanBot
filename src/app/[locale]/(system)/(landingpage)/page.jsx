@@ -88,12 +88,12 @@ export default function LandingPage() {
             </h1>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/signin">
+              <Link href="/signin" prefetch={false}>
                 <Button className="h-14 px-8 text-base font-bold bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white rounded-xl shadow-lg shadow-orange-200 dark:shadow-none w-full sm:w-auto">
                   {t("landingpage.hero.cta_primary")}
                 </Button>
               </Link>
-              <Link href="/signup">
+              <Link href="/signup" prefetch={false}>
                 <Button
                   variant="outline"
                   className="h-14 px-8 text-base font-bold text-gray-700 border-gray-300 hover:bg-gray-50 rounded-xl w-full sm:w-auto dark:text-gray-200 dark:border-gray-700 dark:hover:bg-slate-800 dark:bg-transparent"
@@ -304,7 +304,7 @@ export default function LandingPage() {
               {t("landingpage.cta_bottom.desc")}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-              <Link href="/signup">
+              <Link href="/signup" prefetch={false}>
                 <Button className="h-14 px-8 bg-orange-600 hover:bg-orange-700 text-white rounded-full font-bold text-lg shadow-lg shadow-orange-900/20 w-full sm:w-auto">
                   {t("landingpage.cta_bottom.button")}
                 </Button>

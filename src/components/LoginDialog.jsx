@@ -29,7 +29,7 @@ export function LoginDialog({ open, onOpenChange }) {
 
         <div className="grid gap-4 py-4">
           <Button asChild className="w-full bg-orange-600 hover:bg-orange-700">
-            <Link href="/signin">Masuk Sekarang</Link>
+            <Link href="/signin" prefetch={false}>Masuk Sekarang</Link>
           </Button>
 
           <div className="relative">
@@ -44,7 +44,7 @@ export function LoginDialog({ open, onOpenChange }) {
           </div>
 
           <Button asChild variant="outline" className="w-full">
-            <Link href="/signup">
+            <Link href="/signup" prefetch={false}>
               <UserPlus className="mr-2 h-4 w-4" /> Daftar Akun Baru
             </Link>
           </Button>

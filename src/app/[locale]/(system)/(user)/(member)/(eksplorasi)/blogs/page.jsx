@@ -328,6 +328,7 @@ export default function BlogListPage() {
                 href={`/blogs/${slugify(post.title)}`}
                 key={post.id}
                 className="group block"
+                prefetch={false}
               >
                 <Card
                   className={cn(

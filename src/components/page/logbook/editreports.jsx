@@ -9,15 +9,12 @@ import {
   Paperclip,
   PlusCircle,
   Calendar as CalendarIcon,
-  Briefcase,
-  File,
-  Image as ImageIcon,
+  CheckSquare,
+  Square,
 } from "lucide-react";
-import { format, startOfDay } from "date-fns";
-import { id as idLocale } from "date-fns/locale";
+import { format } from "date-fns";
 
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -54,7 +51,6 @@ export default function EditFormDialog({
   const [entries, setEntries] = useState([]);
   const [completedTasks, setCompletedTasks] = useState({});
 
-  // 1. Ambil Session User untuk Filter
   const getSessionUserId = () => {
     if (typeof window !== "undefined") {
       const session = localStorage.getItem("session_user");
@@ -63,19 +59,36 @@ export default function EditFormDialog({
     return null;
   };
 
-  // 2. Inisialisasi Data
+  // Helper: Convert string/array tasks to Object Array for UI
+  const parseTasks = (tasksData) => {
+    if (Array.isArray(tasksData)) {
+      // Asumsi jika data sudah object {text, done}
+      if (typeof tasksData[0] === "object") return tasksData;
+      // Jika array string
+      return tasksData.map((t) => ({ text: t, done: false }));
+    }
+    if (typeof tasksData === "string") {
+      return tasksData
+        .split("\n")
+        .filter((t) => t.trim() !== "")
+        .map((t) => ({ text: t.replace(/^- /, ""), done: false }));
+    }
+    return [];
+  };
+
   useEffect(() => {
     if (isOpen) {
       if (editData) {
         setEntries([
           {
             id: editData.id,
-            date: new Date(editData.date),
+            startDate: new Date(editData.startDate || editData.date),
+            endDate: new Date(editData.endDate || editData.date),
             groupId: String(editData.group_id || editData.groupId || ""),
             description: editData.description || "",
-            tasks: Array.isArray(editData.tasks)
-              ? editData.tasks.join("\n")
-              : editData.tasks || "",
+            // Ubah format tasks jadi array object
+            tasks: parseTasks(editData.tasks),
+            tempTaskInput: "", // State temporary untuk input task baru
             attachments: (editData.files || []).map((f) => ({
               url: f,
               name: f.split("/").pop().split("?")[0] || "file_lampiran",
@@ -86,13 +99,16 @@ export default function EditFormDialog({
         if (editData.group_id || editData.groupId)
           fetchTasksForGroup(editData.group_id || editData.groupId);
       } else {
+        const today = new Date();
         setEntries([
           {
             id: Date.now(),
-            date: new Date(),
+            startDate: today,
+            endDate: today,
             groupId: "",
             description: "",
-            tasks: "",
+            tasks: [],
+            tempTaskInput: "",
             attachments: [],
           },
         ]);
@@ -100,7 +116,6 @@ export default function EditFormDialog({
     }
   }, [isOpen, editData]);
 
-  // 3. Fetch & Filter Tasks by User
   const fetchTasksForGroup = (groupId) => {
     const currentUserId = getSessionUserId();
     fetch(`/${locale}/api/tasks?groupId=${groupId}`)
@@ -116,16 +131,18 @@ export default function EditFormDialog({
       .catch(() => {});
   };
 
-  // 4. Handlers (addEntry sudah didefinisikan sekarang)
   const addEntry = () => {
+    const today = new Date();
     setEntries([
       ...entries,
       {
         id: Date.now(),
-        date: new Date(),
+        startDate: today,
+        endDate: today,
         groupId: "",
         description: "",
-        tasks: "",
+        tasks: [],
+        tempTaskInput: "",
         attachments: [],
       },
     ]);
@@ -140,8 +157,53 @@ export default function EditFormDialog({
   const handleUpdate = (index, field, value) => {
     const newEntries = [...entries];
     newEntries[index][field] = value;
+    if (field === "startDate" && newEntries[index].endDate < value) {
+      newEntries[index].endDate = value;
+    }
     setEntries(newEntries);
   };
+
+  // --- LOGIC TASK LIST ---
+  const handleAddTask = (index) => {
+    const currentEntry = entries[index];
+    if (!currentEntry.tempTaskInput.trim()) return;
+
+    const newTask = {
+      text: currentEntry.tempTaskInput,
+      done: false,
+    };
+
+    const newEntries = [...entries];
+    newEntries[index].tasks = [...newEntries[index].tasks, newTask];
+    newEntries[index].tempTaskInput = ""; // Reset input
+    setEntries(newEntries);
+  };
+
+  const handleToggleTask = (entryIndex, taskIndex) => {
+    const newEntries = [...entries];
+    const task = newEntries[entryIndex].tasks[taskIndex];
+    task.done = !task.done;
+    setEntries(newEntries);
+  };
+
+  const handleDeleteTask = (entryIndex, taskIndex) => {
+    const newEntries = [...entries];
+    newEntries[entryIndex].tasks = newEntries[entryIndex].tasks.filter(
+      (_, i) => i !== taskIndex,
+    );
+    setEntries(newEntries);
+  };
+
+  const handleAutoFill = (index, taskName) => {
+    const newEntries = [...entries];
+    // Cek duplikasi
+    const exists = newEntries[index].tasks.some((t) => t.text === taskName);
+    if (!exists) {
+      newEntries[index].tasks.push({ text: taskName, done: false });
+      setEntries(newEntries);
+    }
+  };
+  // -----------------------
 
   const handleFileChange = (index, files) => {
     const newFiles = Array.from(files).map((file) => ({
@@ -155,21 +217,23 @@ export default function EditFormDialog({
     ]);
   };
 
-  const handleAutoFill = (index, taskName) => {
-    const current = entries[index].tasks;
-    const taskLine = `- ${taskName}`;
-    if (!current.includes(taskName)) {
-      handleUpdate(
-        index,
-        "tasks",
-        current ? `${current}\n${taskLine}` : taskLine,
-      );
-    }
+  const handleFinalSave = () => {
+    // Bersihkan data sebelum dikirim (hapus tempTaskInput)
+    // Dan pastikan tasks dikirim dalam format yang diinginkan backend
+    // Disini saya mengirim array object tasks apa adanya
+    const cleanEntries = entries.map((e) => ({
+      ...e,
+      // Opsional: Jika backend butuh string gabungan:
+      // tasks: e.tasks.map(t => t.text).join("\n"),
+      // Jika backend terima array object:
+      tasks: e.tasks,
+    }));
+    onSave(cleanEntries);
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] p-0 overflow-hidden border-orange-100 shadow-2xl">
+      <DialogContent className="sm:max-w-[750px] p-0 overflow-hidden border-orange-100 shadow-2xl">
         <DialogHeader className="p-4 bg-orange-50/50 border-b border-orange-100 text-left">
           <DialogTitle className="text-lg font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
             <PlusCircle className="text-orange-600 h-5 w-5" />
@@ -184,7 +248,6 @@ export default function EditFormDialog({
               key={entry.id}
               className="relative space-y-4 animate-in fade-in duration-300"
             >
-              {/* Tombol Hapus Baris (Hanya mode tambah banyak) */}
               {entries.length > 1 && !editData && (
                 <Button
                   variant="ghost"
@@ -196,10 +259,11 @@ export default function EditFormDialog({
                 </Button>
               )}
 
-              <div className="grid grid-cols-2 gap-4">
+              {/* Tanggal & Project */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-1">
                   <Label className="text-[10px] font-bold uppercase text-orange-800 tracking-wider">
-                    Tanggal
+                    Mulai
                   </Label>
                   <Popover>
                     <PopoverTrigger asChild>
@@ -208,24 +272,53 @@ export default function EditFormDialog({
                         className="w-full justify-start text-xs border-orange-100 h-9 px-2 bg-white"
                       >
                         <CalendarIcon className="mr-2 h-3.5 w-3.5 text-orange-500" />
-                        {entry.date
-                          ? format(entry.date, "dd/MM/yyyy")
+                        {entry.startDate
+                          ? format(entry.startDate, "dd/MM/yyyy")
                           : "Pilih"}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0">
                       <Calendar
                         mode="single"
-                        selected={entry.date}
-                        onSelect={(d) => handleUpdate(index, "date", d)}
+                        selected={entry.startDate}
+                        onSelect={(d) => handleUpdate(index, "startDate", d)}
                         initialFocus
                       />
                     </PopoverContent>
                   </Popover>
                 </div>
+
                 <div className="space-y-1">
                   <Label className="text-[10px] font-bold uppercase text-orange-800 tracking-wider">
-                    Project
+                    Selesai
+                  </Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-start text-xs border-orange-100 h-9 px-2 bg-white"
+                      >
+                        <CalendarIcon className="mr-2 h-3.5 w-3.5 text-orange-500" />
+                        {entry.endDate
+                          ? format(entry.endDate, "dd/MM/yyyy")
+                          : "Pilih"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={entry.endDate}
+                        onSelect={(d) => handleUpdate(index, "endDate", d)}
+                        initialFocus
+                        disabled={(date) => date < entry.startDate}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+
+                <div className="space-y-1">
+                  <Label className="text-[10px] font-bold uppercase text-orange-800 tracking-wider">
+                    Group
                   </Label>
                   <Select
                     value={entry.groupId}
@@ -248,12 +341,13 @@ export default function EditFormDialog({
                 </div>
               </div>
 
+              {/* Deskripsi (Dulunya Aktivitas Utama) */}
               <div className="space-y-1">
                 <Label className="text-[10px] font-bold uppercase text-orange-800 tracking-wider">
-                  Aktivitas Utama
+                  Deskripsi
                 </Label>
                 <Input
-                  placeholder="Garis besar pekerjaan..."
+                  placeholder="Deskripsi singkat pekerjaan..."
                   className="border-orange-100 h-9 text-xs bg-white"
                   value={entry.description}
                   onChange={(e) =>
@@ -262,11 +356,13 @@ export default function EditFormDialog({
                 />
               </div>
 
+              {/* Task List (Checklist) */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
                   <Label className="text-[10px] font-bold uppercase text-orange-800 tracking-wider">
                     Rincian Tugas
                   </Label>
+                  {/* Badge Suggestions */}
                   <div className="flex flex-wrap gap-1">
                     {completedTasks[entry.groupId]?.slice(0, 4).map((t) => (
                       <Badge
@@ -280,14 +376,86 @@ export default function EditFormDialog({
                     ))}
                   </div>
                 </div>
-                <Textarea
-                  placeholder="Detail list tugas..."
-                  className="min-h-[80px] text-xs border-orange-100 focus:ring-orange-500 bg-white"
-                  value={entry.tasks}
-                  onChange={(e) => handleUpdate(index, "tasks", e.target.value)}
-                />
+
+                <div className="border border-orange-100 rounded-md p-2 bg-white space-y-2">
+                  {/* List Item Tugas */}
+                  {entry.tasks.length > 0 ? (
+                    <ul className="space-y-1">
+                      {entry.tasks.map((task, tIdx) => (
+                        <li
+                          key={tIdx}
+                          className="flex items-center gap-2 group p-1 hover:bg-slate-50 rounded"
+                        >
+                          <button
+                            onClick={() => handleToggleTask(index, tIdx)}
+                            className={`flex-shrink-0 transition-colors ${
+                              task.done
+                                ? "text-emerald-500"
+                                : "text-slate-300 hover:text-orange-500"
+                            }`}
+                          >
+                            {task.done ? (
+                              <CheckSquare className="h-4 w-4" />
+                            ) : (
+                              <Square className="h-4 w-4" />
+                            )}
+                          </button>
+                          <span
+                            className={`text-xs flex-grow ${
+                              task.done
+                                ? "text-slate-400 line-through"
+                                : "text-slate-700"
+                            }`}
+                          >
+                            {task.text}
+                          </span>
+                          <button
+                            onClick={() => handleDeleteTask(index, tIdx)}
+                            className="text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-xs text-slate-400 italic text-center py-2">
+                      Belum ada tugas. Tambahkan dibawah.
+                    </p>
+                  )}
+
+                  <Separator className="bg-slate-100" />
+
+                  {/* Input Tambah Tugas */}
+                  <div className="flex items-center gap-2 pt-1">
+                    <Plus className="h-4 w-4 text-orange-400" />
+                    <Input
+                      placeholder="Ketik tugas lalu Enter..."
+                      className="border-none shadow-none focus-visible:ring-0 h-8 text-xs p-0 placeholder:text-slate-400"
+                      value={entry.tempTaskInput}
+                      onChange={(e) =>
+                        handleUpdate(index, "tempTaskInput", e.target.value)
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleAddTask(index);
+                        }
+                      }}
+                    />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 px-2 text-xs text-orange-600 hover:bg-orange-50"
+                      onClick={() => handleAddTask(index)}
+                    >
+                      Tambah
+                    </Button>
+                  </div>
+                </div>
               </div>
 
+              {/* Lampiran */}
               <div className="space-y-2">
                 <Label className="text-[10px] font-bold uppercase text-orange-800 tracking-wider">
                   Lampiran
@@ -357,7 +525,7 @@ export default function EditFormDialog({
           </Button>
           <Button
             className="bg-orange-600 hover:bg-orange-700 text-white px-6 h-8 text-xs font-bold shadow-md"
-            onClick={() => onSave(entries)}
+            onClick={handleFinalSave}
           >
             {editData ? "Simpan Perubahan" : "Kirim Laporan"}
           </Button>

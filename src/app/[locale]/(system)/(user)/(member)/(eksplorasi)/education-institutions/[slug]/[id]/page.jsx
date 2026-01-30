@@ -539,6 +539,7 @@ export default function CompanyDetailPage({ params }) {
                 href={company.website}
                 target="_blank"
                 className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
+                prefetch={false}
               >
                 Website Resmi
               </Link>
@@ -713,7 +714,7 @@ export default function CompanyDetailPage({ params }) {
                     </h3>
                   </div>
                   {company.jobs.map((job) => (
-                    <Link key={job.id} href={`/jobs/${job.slug}/${job.id}`}>
+                    <Link key={job.id} href={`/jobs/${job.slug}/${job.id}`} prefetch={false}> 
                       <Card className="group relative border border-gray-200 dark:border-gray-800 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden bg-white dark:bg-slate-900">
                         <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-orange-500 dark:bg-orange-600 rounded-l-lg"></div>
                         <CardContent className="p-5 pl-7">
@@ -779,6 +780,7 @@ export default function CompanyDetailPage({ params }) {
                           key={member.id}
                           href={`/${locale}/members/${member.slug || member.id}`}
                           className="group flex items-center justify-between p-4 rounded-xl border border-slate-100 bg-white hover:border-orange-500 hover:shadow-sm transition-all duration-200 dark:bg-slate-900 dark:border-gray-800"
+                          prefetch={false}
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <Avatar className="h-10 w-10 border border-slate-100">

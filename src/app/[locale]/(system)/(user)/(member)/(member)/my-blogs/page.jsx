@@ -273,7 +273,7 @@ export default function MyBlogPage() {
             asChild
             className="bg-[#ff6b00] hover:bg-[#e66000] text-white font-bold h-9 px-6"
           >
-            <Link href={`/${locale}/my-blogs/create`}>
+            <Link href={`/${locale}/my-blogs/create`} prefetch={false}>
               <Plus className="mr-2 h-5 w-5" /> TAMBAH ARTIKEL
             </Link>
           </Button>
