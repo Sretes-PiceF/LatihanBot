@@ -164,7 +164,7 @@ export default function ReportDialog({
 
             <div className="space-y-1">
               <Label className="text-[10px] font-bold text-orange-900 uppercase tracking-widest">
-                Project / Group
+                Group
               </Label>
               {isEditing ? (
                 <Select
@@ -175,7 +175,7 @@ export default function ReportDialog({
                   }}
                 >
                   <SelectTrigger className="bg-white border-orange-200 h-[46px]">
-                    <SelectValue placeholder="Pilih Project..." />
+                    <SelectValue placeholder="Pilih Group..." />
                   </SelectTrigger>
                   <SelectContent>
                     {orgGroups?.map((g) => (

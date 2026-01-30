@@ -64,6 +64,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import ReportDialog from "./report-dialog";
+import EditFormDialog from "./editreports";
 
 export default function MemberIndustry({ locale, orgId, canDelete = false }) {
   // State Filter - Default ke hari ini
@@ -82,6 +83,7 @@ export default function MemberIndustry({ locale, orgId, canDelete = false }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
   const [isEditFormOpen, setIsEditFormOpen] = useState(false);
+  const [selectedReportForEdit, setSelectedReportForEdit] = useState(null);
 
   // FETCH DATA API
   useEffect(() => {
@@ -251,13 +253,13 @@ export default function MemberIndustry({ locale, orgId, canDelete = false }) {
   };
 
   const handleAddNew = () => {
-    setSelectedReport(null);
-    setIsDialogOpen(true);
+    setSelectedReportForEdit(null); // Mode Tambah
+    setIsEditFormOpen(true);
   };
 
-  const handleSaveReport = async (entries) => {
+  const handleSaveReportAction = async (entries) => {
     console.log("Saving...", entries);
-    setIsDialogOpen(false);
+    setIsEditFormOpen(false);
   };
 
   const handleDeleteReport = async (id) => {
@@ -483,6 +485,14 @@ export default function MemberIndustry({ locale, orgId, canDelete = false }) {
         userRole="member" // Kirim role
         orgStatus="industry" // Kirim status
         canDelete={canDelete}
+        locale={locale}
+        orgGroups={orgGroups}
+      />
+      <EditFormDialog
+        isOpen={isEditFormOpen}
+        onOpenChange={setIsEditFormOpen}
+        editData={selectedReportForEdit}
+        onSave={handleSaveReportAction}
         locale={locale}
         orgGroups={orgGroups}
       />
