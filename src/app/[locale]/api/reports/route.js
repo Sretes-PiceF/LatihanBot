@@ -1,15 +1,33 @@
 import { NextResponse } from "next/server";
 import { MOCK_REPORTS } from "@/data/reports";
 
-// GET: Ambil daftar laporan dengan filter Range Tanggal
+// GET: Ambil daftar laporan dengan filter OrgId, UserId, dan Range Tanggal
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const startDateParam = searchParams.get("startDate");
   const endDateParam = searchParams.get("endDate");
+  const orgIdParam = searchParams.get("orgId");
+  const userIdParam = searchParams.get("userId"); // 1. Ambil param userId
 
   let filteredData = [...MOCK_REPORTS];
 
-  // Logika Filter
+  // 2. Logika Filter Organization
+  if (orgIdParam) {
+    filteredData = filteredData.filter(
+      (report) => String(report.orgId) === String(orgIdParam),
+    );
+  }
+
+  // 3. Logika Filter User (BARU)
+  if (userIdParam) {
+    filteredData = filteredData.filter(
+      (report) =>
+        // Membandingkan created_by dengan userId yang dikirim
+        String(report.created_by) === String(userIdParam),
+    );
+  }
+
+  // 4. Logika Filter Tanggal
   if (startDateParam || endDateParam) {
     const filterStart = startDateParam
       ? new Date(startDateParam).setHours(0, 0, 0, 0)
@@ -20,37 +38,29 @@ export async function GET(request) {
       : Infinity;
 
     filteredData = filteredData.filter((report) => {
-      // Menggunakan startDate dan endDate dari model data baru
       const reportStart = new Date(report.startDate).getTime();
       const reportEnd = new Date(report.endDate || report.startDate).getTime();
 
-      /**
-       * Logika Overlap:
-       * Laporan ditampilkan jika rentang laporan bersinggungan dengan rentang filter.
-       * Rumus: (ReportStart <= FilterEnd) DAN (ReportEnd >= FilterStart)
-       */
       return reportStart <= filterEnd && reportEnd >= filterStart;
     });
   }
 
-  // Urutkan dari startDate terbaru
+  // 5. Urutkan dari startDate terbaru
   filteredData.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
 
   return NextResponse.json(filteredData);
 }
 
-// POST: Tambah laporan baru
+// POST: Tambah laporan baru (Tidak berubah, hanya disertakan untuk kelengkapan)
 export async function POST(request) {
   try {
-    const body = await request.json(); // Data array dari frontend
+    const body = await request.json();
 
     const newEntries = body.map((d) => {
-      // Pastikan format tanggal YYYY-MM-DD
       const todayStr = new Date().toISOString().split("T")[0];
 
       return {
-        id: Math.floor(Math.random() * 100000), // Mock ID numerik
-        // Jika dari UI mengirim rentang, gunakan itu. Jika tidak, default hari ini.
+        id: Math.floor(Math.random() * 100000),
         startDate: d.startDate || todayStr,
         endDate: d.endDate || d.startDate || todayStr,
         orgId: d.orgId || 47,
@@ -73,7 +83,6 @@ export async function POST(request) {
       };
     });
 
-    // Push ke array in-memory
     MOCK_REPORTS.push(...newEntries);
 
     return NextResponse.json(

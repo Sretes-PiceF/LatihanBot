@@ -8,7 +8,7 @@ import { useParams } from "next/navigation";
 // IMPORTS KOMPONEN
 import MemberIndustry from "@/components/page/logbook/memberIndustry";
 import MemberEducation from "@/components/page/logbook/memberEducation";
-// Asumsi path komponen admin ada di sini (sesuaikan jika berbeda)
+// Asumsi path komponen admin ada di sini
 import AdminEducation from "@/components/page/logbook/adminEducation";
 import AdminIndustry from "@/components/page/logbook/adminIndustry";
 
@@ -20,6 +20,7 @@ export default function DailyReportPage() {
   const [config, setConfig] = useState({
     role: null,
     orgStatus: null,
+    userId: null, // TAMBAHAN: State untuk menyimpan ID User
     loading: true,
   });
 
@@ -30,6 +31,9 @@ export default function DailyReportPage() {
         if (!sessionData) throw new Error("No session");
         const session = JSON.parse(sessionData);
 
+        // TAMBAHAN: Ambil ID dari session
+        const currentUserId = session.id;
+
         const [resOrg, resRoles] = await Promise.all([
           fetch(`/${locale}/api/organization?id=${orgIdFromUrl}`),
           fetch(`/${locale}/api/roles`),
@@ -38,9 +42,8 @@ export default function DailyReportPage() {
         let orgDataJson = await resOrg.json();
         const rolesData = await resRoles.json();
 
-        // Normalisasi orgDetail (menangani jika data dibungkus dalam properti .data)
+        // Normalisasi orgDetail
         let orgDetail = orgDataJson.data || orgDataJson;
-
         if (Array.isArray(orgDetail)) {
           orgDetail =
             orgDetail.find((o) => String(o.id) === String(orgIdFromUrl)) || {};
@@ -48,7 +51,7 @@ export default function DailyReportPage() {
 
         // 1. Ambil Status & Normalisasi
         let rawStatus = "";
-        const statusField = orgDetail.status || orgDetail.organization_status; // fallback jika nama field berbeda
+        const statusField = orgDetail.status || orgDetail.organization_status;
 
         if (Array.isArray(statusField) && statusField.length > 0) {
           rawStatus = statusField[0];
@@ -63,31 +66,30 @@ export default function DailyReportPage() {
           : rolesData?.roles || rolesData?.data || [];
 
         const foundRoleObj = rolesList.find((r) => {
-          const userId = r.userId || r.user_id;
+          const rUserId = r.userId || r.user_id;
           const rOrgId = r.organizationId || r.organization_id;
           return (
-            String(userId) === String(session.id) &&
+            String(rUserId) === String(currentUserId) && // Gunakan ID dari session
             String(rOrgId) === String(orgIdFromUrl)
           );
         });
 
         const finalRole = foundRoleObj?.role?.toLowerCase() || null;
 
-        // DEBUGGING: Cek di console browser Anda
-        console.log("DEBUG LOGBOOK:", {
-          roleFound: finalRole,
-          statusFound: finalOrgStatus,
-          fullOrgDetail: orgDetail,
-        });
-
         setConfig({
           role: finalRole,
           orgStatus: finalOrgStatus,
+          userId: currentUserId, // Simpan ke state
           loading: false,
         });
       } catch (err) {
         console.error("Context Error:", err);
-        setConfig({ role: null, orgStatus: null, loading: false });
+        setConfig({
+          role: null,
+          orgStatus: null,
+          userId: null,
+          loading: false,
+        });
       }
     };
 
@@ -97,7 +99,7 @@ export default function DailyReportPage() {
   if (config.loading) {
     return (
       <div className="h-screen w-full flex items-center justify-center">
-        <Loader2 className="animate-spin text-orange-50 h-8 w-8" />
+        <Loader2 className="animate-spin text-orange-500 h-8 w-8" />
       </div>
     );
   }
@@ -124,30 +126,44 @@ export default function DailyReportPage() {
     "perkantoran",
   ].includes(config.orgStatus);
 
-  // Gunakan ELSE IF agar tidak tumpang tindih
+  // KIRIM PROPS userId KE SEMUA KOMPONEN
   if (isEducation) {
     return isMember ? (
-      <MemberEducation locale={locale} orgId={orgIdFromUrl} />
+      <MemberEducation
+        locale={locale}
+        orgId={orgIdFromUrl}
+        userId={config.userId}
+      />
     ) : (
-      <AdminEducation locale={locale} orgId={orgIdFromUrl} canDelete={true} />
+      <AdminEducation
+        locale={locale}
+        orgId={orgIdFromUrl}
+        userId={config.userId}
+        canDelete={true}
+      />
     );
   } else if (isIndustry) {
     return isMember ? (
-      <MemberIndustry locale={locale} orgId={orgIdFromUrl} />
+      <MemberIndustry
+        locale={locale}
+        orgId={orgIdFromUrl}
+        userId={config.userId}
+      />
     ) : (
-      <AdminIndustry locale={locale} orgId={orgIdFromUrl} canDelete={true} />
+      <AdminIndustry
+        locale={locale}
+        orgId={orgIdFromUrl}
+        userId={config.userId}
+        canDelete={true}
+      />
     );
   }
 
-  // 4. Fallback (Jika status organisasi tidak dikenal)
+  // Fallback
   return (
     <div className="p-10 text-center border-2 border-dashed border-orange-200 m-10 rounded-xl">
       <p className="font-bold text-slate-700">
         Status Organisasi Tidak Dikenali
-      </p>
-      <p className="text-sm text-slate-500 mt-2">
-        Status dari API:{" "}
-        <span className="text-orange-600 font-mono">{config.orgStatus}</span>
       </p>
     </div>
   );

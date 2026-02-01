@@ -64,6 +64,8 @@ export default function ReportDialog({
 
       setFormData({
         ...editData,
+        // Fallback: Jika 'date' tidak ada, gunakan 'startDate' dari API
+        date: editData.date || editData.startDate,
         groupId: String(editData.groupId || ""),
         tasks: parsedTasks,
       });
@@ -91,7 +93,8 @@ export default function ReportDialog({
     }
   };
 
-  if (!editData || !formData.date) return null;
+  // PERBAIKAN: Hanya cek editData. formData.date mungkin belum terisi saat render pertama.
+  if (!editData) return null;
 
   const isAdmin = userRole !== "member";
   const isIndustry = orgStatus === "industry" || orgStatus === "industri";
@@ -119,7 +122,7 @@ export default function ReportDialog({
                 {isEditing ? "Edit" : "Detail"} LogBook
               </DialogTitle>
               <DialogDescription className="text-orange-700 font-medium mt-1">
-                {formatDateSafe(formData.date, "eeee, dd MMMM yyyy")}
+                {formatDateSafe(formData.date || formData.startDate, "eeee, dd MMMM yyyy")}
               </DialogDescription>
             </div>
             <div className="flex flex-col gap-2 items-end">
