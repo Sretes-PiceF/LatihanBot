@@ -3,19 +3,21 @@
 import React, { useState, useEffect } from "react";
 import {
   X,
-  Plus,
-  Trash2,
-  FileText,
+  Building2,
+  Briefcase,
   Paperclip,
-  PlusCircle,
+  Trash2,
+  Edit,
+  CheckCircle2,
+  Plus,
+  Clock,
+  User,
   Calendar as CalendarIcon,
   CheckSquare,
   Square,
-  Building2,
-  Briefcase,
-  Clock,
-  Edit,
-  CheckCircle2,
+  FileText,
+  PlusCircle,
+  ExternalLink,
 } from "lucide-react";
 import { format, isSameDay } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
@@ -28,6 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -96,49 +99,17 @@ export default function ReportDialog({
       <DialogContent className="sm:max-w-[750px] p-0 overflow-hidden border-slate-200 shadow-2xl">
         {/* HEADER - PERSIS EDITFORM */}
         <DialogHeader className="p-5 bg-slate-50/80 border-b border-slate-200 text-left">
-          <div className="flex justify-between items-center">
+          <div className="text-left">
             <DialogTitle className="text-xl font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
               <PlusCircle className="text-orange-600 h-5 w-5" />
               Detail <span className="text-orange-600">Logbook</span>
             </DialogTitle>
-            <div className="flex gap-2">
-              <Badge
-                variant={formData.ver1 ? "default" : "outline"}
-                className={
-                  formData.ver1
-                    ? "bg-emerald-500 text-white border-none"
-                    : "text-slate-400 border-slate-200 text-[10px]"
-                }
-              >
-                {formData.ver1 ? "Verified Industri" : "Pending Industri"}
-              </Badge>
-              <Badge
-                variant={formData.ver2 ? "default" : "outline"}
-                className={
-                  formData.ver2
-                    ? "bg-blue-500 text-white border-none"
-                    : "text-slate-400 border-slate-200 text-[10px]"
-                }
-              >
-                {formData.ver2 ? "Verified Sekolah" : "Pending Sekolah"}
-              </Badge>
-            </div>
           </div>
         </DialogHeader>
 
         <div className="p-6 max-h-[70vh] overflow-y-auto space-y-8 text-left">
           <div className="relative p-4 rounded-xl bg-slate-50/30 border border-slate-100 space-y-5">
-            {/* ICON X DI POJOK KANAN ATAS FORM */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute top-2 right-2 h-7 w-7 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
-              onClick={() => onOpenChange(false)}
-            >
-              <X className="h-4 w-4" />
-            </Button>
-
-            {/* BARIS 1: TANGGAL & GROUP - LAYOUT FLEX RAPAT */}
+            {/* BARIS 1: TANGGAL, GROUP, & STATUS VERIFIKASI */}
             <div className="flex flex-wrap gap-4 items-end">
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
@@ -160,11 +131,11 @@ export default function ReportDialog({
                 </div>
               </div>
 
-              <div className="space-y-1.5 flex-1 min-w-[200px]">
+              <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                   Group / Kelas
                 </Label>
-                <div className="flex items-center gap-2 border-slate-200 h-10 px-3 bg-white rounded-md border text-sm text-slate-700 font-medium shadow-sm">
+                <div className="w-52 flex items-center gap-2 border-slate-200 h-10 px-3 bg-white rounded-md border text-sm text-slate-700 font-medium shadow-sm">
                   <Briefcase className="h-4 w-4 text-orange-500" />
                   <span className="truncate">
                     {orgGroups?.find((g) => String(g.id) === formData.groupId)
@@ -174,11 +145,33 @@ export default function ReportDialog({
                   </span>
                 </div>
               </div>
+
+              {/* STATUS VERIFIKASI DI SAMPING GROUP */}
+              <div className="flex flex-row gap-2 mb-1.5">
+                <Badge
+                  variant={formData.ver1 ? "default" : "outline"}
+                  className={
+                    formData.ver1
+                      ? "bg-emerald-500 text-white border-none h-7 px-2"
+                      : "text-slate-400 border-slate-200 text-[10px] h-7 px-2"
+                  }
+                >
+                  {formData.ver1 ? "Industri Verified" : "Industri Pending"}
+                </Badge>
+                <Badge
+                  variant={formData.ver2 ? "default" : "outline"}
+                  className={
+                    formData.ver2
+                      ? "bg-blue-500 text-white border-none h-7 px-2"
+                      : "text-slate-400 border-slate-200 text-[10px] h-7 px-2"
+                  }
+                >
+                  {formData.ver2 ? "Sekolah Verified" : "Sekolah Pending"}
+                </Badge>
+              </div>
             </div>
 
-            {/* BARIS 2: DESKRIPSI - STYLE TEXTAREA BOX */}
-
-            {/* BARIS 3: TUGAS - STYLE CHECKLIST BOX */}
+            {/* BARIS 2: TUGAS - STYLE CHECKLIST BOX */}
             <div className="space-y-3">
               <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                 Tugas
@@ -230,15 +223,19 @@ export default function ReportDialog({
               <div className="flex flex-wrap gap-2.5 items-center">
                 {Array.isArray(formData.files) && formData.files.length > 0 ? (
                   formData.files.map((src, i) => (
-                    <div
+                    <a
                       key={i}
-                      className="flex items-center gap-2 pl-3 pr-2 py-1.5 bg-white border border-slate-200 rounded-lg shadow-sm"
+                      href={src}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 pl-3 pr-2 py-1.5 bg-white border border-slate-200 rounded-lg shadow-sm hover:border-orange-300 hover:bg-orange-50/50 transition-all cursor-pointer group"
                     >
                       <FileText className="h-4 w-4 text-orange-500" />
-                      <span className="text-xs font-semibold text-slate-600 truncate max-w-[150px]">
+                      <span className="text-xs font-semibold text-slate-600 truncate max-w-[150px] group-hover:text-orange-700">
                         Lampiran #{i + 1}
                       </span>
-                    </div>
+                      <ExternalLink className="h-3 w-3 text-slate-300 group-hover:text-orange-400" />
+                    </a>
                   ))
                 ) : (
                   <div className="flex items-center gap-2 text-slate-400 italic text-xs p-2 border border-dashed border-slate-200 rounded-lg w-full">
@@ -277,13 +274,13 @@ export default function ReportDialog({
         {/* FOOTER - PERSIS EDITFORM */}
         <DialogFooter className="p-4 bg-slate-50 border-t border-slate-200 flex flex-row items-center justify-between gap-2">
           <div className="flex gap-2">
-            {(isAdmin || (canModify && canDelete)) && (
+            {canModify && canDelete && (
               <Button
                 variant="ghost"
                 className="text-red-500 hover:text-red-600 hover:bg-red-50 h-9 px-3 text-xs font-bold"
                 onClick={() => onDelete(editData.id)}
               >
-                <Trash2 className="mr-2 h-4 w-4" /> HAPUS
+                <Trash2 className="mr-2 h-4 w-4" /> Hapus
               </Button>
             )}
             {canModify && (
@@ -292,7 +289,7 @@ export default function ReportDialog({
                 className="border-slate-200 text-orange-700 hover:bg-orange-50 h-9 px-3 text-xs font-bold"
                 onClick={() => onEdit(editData)}
               >
-                <Edit className="mr-2 h-4 w-4" /> EDIT DATA
+                <Edit className="mr-2 h-4 w-4" /> Edit
               </Button>
             )}
           </div>
@@ -303,14 +300,14 @@ export default function ReportDialog({
               onClick={() => onOpenChange(false)}
               className="text-sm font-semibold text-slate-500 hover:bg-slate-100 px-5 h-9"
             >
-              TUTUP
+              Tutup
             </Button>
             {isAdmin && !formData.ver1 && isIndustry && (
               <Button
                 className="bg-orange-600 hover:bg-orange-700 text-white px-8 h-10 text-sm font-bold shadow-lg transition-transform active:scale-95"
                 onClick={() => onVerify(editData.id)}
               >
-                <CheckCircle2 className="mr-2 h-4 w-4" /> VERIFIKASI SEKARANG
+                <CheckCircle2 className="mr-2 h-4 w-4" /> Verifikasi
               </Button>
             )}
           </div>
