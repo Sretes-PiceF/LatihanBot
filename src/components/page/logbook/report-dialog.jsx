@@ -3,17 +3,21 @@
 import React, { useState, useEffect } from "react";
 import {
   X,
+  Plus,
+  Trash2,
+  FileText,
+  Paperclip,
+  PlusCircle,
+  Calendar as CalendarIcon,
+  CheckSquare,
+  Square,
   Building2,
   Briefcase,
-  Paperclip,
-  Trash2,
+  Clock,
   Edit,
   CheckCircle2,
-  Plus,
-  Clock,
-  User,
 } from "lucide-react";
-import { format } from "date-fns";
+import { format, isSameDay } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 
 // Shadcn UI Components
@@ -24,18 +28,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-  DialogDescription,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 
 export default function ReportDialog({
@@ -43,69 +38,54 @@ export default function ReportDialog({
   onOpenChange,
   editData,
   onDelete,
-  onSave,
   onVerify,
   canDelete,
   locale,
   orgGroups,
   userRole = "member",
   orgStatus = "industry",
+  onEdit, // Fungsi untuk pindah ke mode edit di komponen utama
 }) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({});
-  const [completedTasks, setCompletedTasks] = useState([]);
+  const [formData, setFormData] = useState({ tasks: [], files: [] });
+
+  const parseTasks = (tasksData) => {
+    if (Array.isArray(tasksData)) {
+      if (tasksData.length > 0 && typeof tasksData[0] === "object")
+        return tasksData;
+      return tasksData.map((t) => ({ text: t, done: false }));
+    }
+    if (typeof tasksData === "string") {
+      return tasksData
+        .split("\n")
+        .filter((t) => t.trim() !== "")
+        .map((t) => ({ text: t.replace(/^- /, ""), done: false }));
+    }
+    return [];
+  };
 
   useEffect(() => {
     if (isOpen && editData) {
-      setIsEditing(false);
-      const parsedTasks = Array.isArray(editData.tasks)
-        ? editData.tasks.join("\n")
-        : editData.tasks || "";
-
       setFormData({
         ...editData,
-        // Fallback: Jika 'date' tidak ada, gunakan 'startDate' dari API
-        date: editData.date || editData.startDate,
-        groupId: String(editData.groupId || ""),
-        tasks: parsedTasks,
+        startDate: editData.startDate || editData.date,
+        endDate: editData.endDate || editData.date,
+        groupId: String(editData.group_id || editData.groupId || ""),
+        tasks: parseTasks(editData.tasks),
+        files: editData.files || [],
       });
-
-      if (editData.groupId) fetchTasksForGroup(editData.groupId);
     }
   }, [isOpen, editData]);
 
-  const fetchTasksForGroup = (groupId) => {
-    fetch(`/${locale}/api/tasks?groupId=${groupId}`)
-      .then((res) => res.json())
-      .then(setCompletedTasks)
-      .catch(() => setCompletedTasks([]));
-  };
-
-  const handleUpdateField = (field, value) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const handleAutoFill = (taskName) => {
-    const current = formData.tasks || "";
-    if (!current.includes(taskName)) {
-      const newVal = current ? `${current}\n- ${taskName}` : `- ${taskName}`;
-      handleUpdateField("tasks", newVal);
-    }
-  };
-
-  // PERBAIKAN: Hanya cek editData. formData.date mungkin belum terisi saat render pertama.
   if (!editData) return null;
 
   const isAdmin = userRole !== "member";
   const isIndustry = orgStatus === "industry" || orgStatus === "industri";
-  const canModify =
-    !formData.ver1 && !formData.ver2 && isIndustry && userRole === "member";
+  const canModify = !formData.ver1 && !formData.ver2 && userRole === "member";
 
-  // Helper untuk format tanggal aman
-  const formatDateSafe = (dateStr, formatStr = "dd MMMM yyyy HH:mm") => {
-    if (!dateStr) return "-";
+  const formatDateSafe = (dateStr) => {
+    if (!dateStr) return "Pilih Tanggal";
     try {
-      return format(new Date(dateStr), formatStr, { locale: idLocale });
+      return format(new Date(dateStr), "dd MMM yyyy", { locale: idLocale });
     } catch (e) {
       return dateStr;
     }
@@ -113,315 +93,225 @@ export default function ReportDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[650px] p-0 overflow-hidden gap-0 border-orange-100 shadow-2xl">
-        {/* HEADER */}
-        <DialogHeader className="p-6 pb-4 bg-orange-50/50 border-b border-orange-100">
-          <div className="flex justify-between items-start">
-            <div className="text-left">
-              <DialogTitle className="text-xl font-bold text-slate-900 uppercase">
-                {isEditing ? "Edit" : "Detail"} LogBook
-              </DialogTitle>
-              <DialogDescription className="text-orange-700 font-medium mt-1">
-                {formatDateSafe(formData.date || formData.startDate, "eeee, dd MMMM yyyy")}
-              </DialogDescription>
-            </div>
-            <div className="flex flex-col gap-2 items-end">
+      <DialogContent className="sm:max-w-[750px] p-0 overflow-hidden border-slate-200 shadow-2xl">
+        {/* HEADER - PERSIS EDITFORM */}
+        <DialogHeader className="p-5 bg-slate-50/80 border-b border-slate-200 text-left">
+          <div className="flex justify-between items-center">
+            <DialogTitle className="text-xl font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
+              <PlusCircle className="text-orange-600 h-5 w-5" />
+              Detail <span className="text-orange-600">Logbook</span>
+            </DialogTitle>
+            <div className="flex gap-2">
               <Badge
                 variant={formData.ver1 ? "default" : "outline"}
                 className={
                   formData.ver1
                     ? "bg-emerald-500 text-white border-none"
-                    : "text-slate-400 border-slate-200"
+                    : "text-slate-400 border-slate-200 text-[10px]"
                 }
               >
-                {formData.ver1 ? "Industri Verified" : "Industri Pending"}
+                {formData.ver1 ? "Verified Industri" : "Pending Industri"}
               </Badge>
               <Badge
                 variant={formData.ver2 ? "default" : "outline"}
                 className={
                   formData.ver2
                     ? "bg-blue-500 text-white border-none"
-                    : "text-slate-400 border-slate-200"
+                    : "text-slate-400 border-slate-200 text-[10px]"
                 }
               >
-                {formData.ver2 ? "Sekolah Verified" : "Sekolah Pending"}
+                {formData.ver2 ? "Verified Sekolah" : "Pending Sekolah"}
               </Badge>
             </div>
           </div>
         </DialogHeader>
 
-        <div className="p-6 max-h-[70vh] overflow-y-auto space-y-6 text-left transition-all">
-          {/* GRID: TEMPAT MAGANG & PROJECT (POSISI TETAP) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <Label className="text-[10px] font-bold text-orange-900 uppercase tracking-widest">
-                Tempat Magang
-              </Label>
-              <div className="flex items-center gap-2 p-3 rounded-lg border border-orange-100 bg-slate-50/50">
-                <Building2 className="h-4 w-4 text-orange-500" />
-                <span className="text-sm font-semibold text-slate-700">
-                  {formData.org_name || "N/A"}
-                </span>
-              </div>
-            </div>
+        <div className="p-6 max-h-[70vh] overflow-y-auto space-y-8 text-left">
+          <div className="relative p-4 rounded-xl bg-slate-50/30 border border-slate-100 space-y-5">
+            {/* ICON X DI POJOK KANAN ATAS FORM */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute top-2 right-2 h-7 w-7 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
+              onClick={() => onOpenChange(false)}
+            >
+              <X className="h-4 w-4" />
+            </Button>
 
-            <div className="space-y-1">
-              <Label className="text-[10px] font-bold text-orange-900 uppercase tracking-widest">
-                Group
-              </Label>
-              {isEditing ? (
-                <Select
-                  value={formData.groupId}
-                  onValueChange={(val) => {
-                    handleUpdateField("groupId", val);
-                    fetchTasksForGroup(val);
-                  }}
-                >
-                  <SelectTrigger className="bg-white border-orange-200 h-[46px]">
-                    <SelectValue placeholder="Pilih Group..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {orgGroups?.map((g) => (
-                      <SelectItem key={g.id} value={String(g.id)}>
-                        {g.title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <div className="flex items-center gap-2 p-3 rounded-lg border border-orange-100 bg-white">
+            {/* BARIS 1: TANGGAL & GROUP - LAYOUT FLEX RAPAT */}
+            <div className="flex flex-wrap gap-4 items-end">
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
+                  Mulai
+                </Label>
+                <div className="w-36 flex items-center gap-2 border-slate-200 h-10 px-3 bg-white rounded-md border text-sm text-slate-700 shadow-sm">
+                  <CalendarIcon className="h-4 w-4 text-orange-500" />
+                  {formatDateSafe(formData.startDate)}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
+                  Selesai
+                </Label>
+                <div className="w-36 flex items-center gap-2 border-slate-200 h-10 px-3 bg-white rounded-md border text-sm text-slate-700 shadow-sm">
+                  <CalendarIcon className="h-4 w-4 text-orange-500" />
+                  {formatDateSafe(formData.endDate)}
+                </div>
+              </div>
+
+              <div className="space-y-1.5 flex-1 min-w-[200px]">
+                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
+                  Group / Kelas
+                </Label>
+                <div className="flex items-center gap-2 border-slate-200 h-10 px-3 bg-white rounded-md border text-sm text-slate-700 font-medium shadow-sm">
                   <Briefcase className="h-4 w-4 text-orange-500" />
-                  <span className="text-sm font-semibold text-slate-700">
+                  <span className="truncate">
                     {orgGroups?.find((g) => String(g.id) === formData.groupId)
                       ?.title ||
                       formData.group_name ||
                       "N/A"}
                   </span>
                 </div>
-              )}
+              </div>
             </div>
-          </div>
 
-          {/* DESKRIPSI (POSISI TETAP) */}
-          <div className="space-y-2">
-            <Label className="text-[10px] font-bold text-orange-900 uppercase tracking-widest">
-              Deskripsi Aktivitas
-            </Label>
-            {isEditing ? (
-              <Textarea
-                className="border-orange-200 focus:ring-orange-500 min-h-[80px]"
-                value={formData.description}
-                onChange={(e) =>
-                  handleUpdateField("description", e.target.value)
-                }
-              />
-            ) : (
-              <div className="p-4 rounded-xl bg-orange-50/30 border border-orange-100 text-sm text-slate-700 leading-relaxed italic">
+            {/* BARIS 2: DESKRIPSI - STYLE TEXTAREA BOX */}
+
+            {/* BARIS 3: TUGAS - STYLE CHECKLIST BOX */}
+            <div className="space-y-3">
+              <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
+                Tugas
+              </Label>
+              <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+                <div className="p-2 space-y-1 max-h-[200px] overflow-y-auto bg-slate-50/30">
+                  {Array.isArray(formData.tasks) &&
+                  formData.tasks.length > 0 ? (
+                    formData.tasks.map((task, tIdx) => (
+                      <div
+                        key={tIdx}
+                        className="flex items-center gap-3 p-2 bg-white border border-slate-100 rounded-lg shadow-sm"
+                      >
+                        {task.done ? (
+                          <CheckSquare className="h-5 w-5 text-emerald-500 shrink-0" />
+                        ) : (
+                          <Square className="h-5 w-5 text-slate-300 shrink-0" />
+                        )}
+                        <span
+                          className={`text-sm flex-grow ${task.done ? "text-slate-400 line-through" : "text-slate-700 font-medium"}`}
+                        >
+                          {task.text}
+                        </span>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="py-6 text-center text-xs text-slate-400 italic">
+                      Belum ada rincian tugas.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
+                Deskripsi Aktivitas
+              </Label>
+              <div className="border-slate-200 min-h-[100px] p-3 text-sm bg-white rounded-md border text-slate-700 shadow-sm leading-relaxed italic">
                 "{formData.description || "Tidak ada rincian deskripsi."}"
               </div>
-            )}
-          </div>
+            </div>
 
-          {/* LIST TUGAS (POSISI TETAP) */}
-          <div className="space-y-2">
-            <Label className="text-[10px] font-bold text-orange-900 uppercase tracking-widest">
-              Daftar Tugas / Hasil
-            </Label>
-            {isEditing ? (
-              <div className="space-y-3">
-                {completedTasks.length > 0 && (
-                  <div className="flex flex-wrap gap-2 pb-1">
-                    {completedTasks.map((t) => (
-                      <Badge
-                        key={t.id}
-                        variant="secondary"
-                        className="cursor-pointer font-normal bg-orange-50 text-orange-700 border-none"
-                        onClick={() => handleAutoFill(t.name)}
-                      >
-                        + {t.name}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-                <Textarea
-                  className="min-h-[120px] border-orange-200 font-mono text-sm"
-                  value={formData.tasks}
-                  onChange={(e) => handleUpdateField("tasks", e.target.value)}
-                />
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-2">
-                {formData.tasks ? (
-                  formData.tasks.split("\n").map((task, i) => (
+            {/* BARIS 4: LAMPIRAN */}
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
+                Lampiran
+              </Label>
+              <div className="flex flex-wrap gap-2.5 items-center">
+                {Array.isArray(formData.files) && formData.files.length > 0 ? (
+                  formData.files.map((src, i) => (
                     <div
                       key={i}
-                      className="flex items-start gap-3 p-2.5 rounded-lg border border-slate-100 bg-slate-50/50 text-sm text-slate-600"
+                      className="flex items-center gap-2 pl-3 pr-2 py-1.5 bg-white border border-slate-200 rounded-lg shadow-sm"
                     >
-                      <div className="h-1.5 w-1.5 rounded-full bg-orange-500 mt-1.5 shrink-0" />
-                      {task}
+                      <FileText className="h-4 w-4 text-orange-500" />
+                      <span className="text-xs font-semibold text-slate-600 truncate max-w-[150px]">
+                        Lampiran #{i + 1}
+                      </span>
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-slate-400 italic">
-                    Tidak ada daftar tugas.
-                  </p>
+                  <div className="flex items-center gap-2 text-slate-400 italic text-xs p-2 border border-dashed border-slate-200 rounded-lg w-full">
+                    <Paperclip className="h-3.5 w-3.5" /> Tidak ada file
+                    dilampirkan.
+                  </div>
                 )}
+              </div>
+            </div>
+          </div>
+
+          <Separator className="bg-slate-100" />
+
+          {/* METADATA LOGS */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-8 px-1">
+            <div className="flex items-center gap-2 text-[10px] text-slate-400 font-medium">
+              <Clock className="h-3.5 w-3.5 text-orange-400" />
+              <span>
+                DIBUAT:{" "}
+                {formData.created_at
+                  ? format(new Date(formData.created_at), "dd/MM/yyyy HH:mm")
+                  : "-"}
+              </span>
+            </div>
+            {formData.ver1 && (
+              <div className="flex items-center gap-2 text-[10px] text-emerald-600 font-bold uppercase tracking-tight">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span>
+                  Verified Industri: {formatDateSafe(formData.ver1_at)}
+                </span>
               </div>
             )}
           </div>
-
-          {/* LAMPIRAN (POSISI TETAP) */}
-          <div className="space-y-2">
-            <Label className="text-[10px] font-bold text-orange-900 uppercase tracking-widest">
-              Lampiran (File/Foto)
-            </Label>
-            <div className="flex flex-wrap gap-3">
-              {(formData.files || []).map((src, i) => (
-                <div
-                  key={i}
-                  className="relative group w-20 h-20 rounded-lg overflow-hidden border-2 border-orange-50 shadow-sm"
-                >
-                  <img
-                    src={src}
-                    className="w-full h-full object-cover"
-                    alt="prev"
-                  />
-                  {isEditing && (
-                    <button
-                      onClick={() =>
-                        handleUpdateField(
-                          "files",
-                          formData.files.filter((_, idx) => idx !== i),
-                        )
-                      }
-                      className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <X className="h-4 w-4 text-white" />
-                    </button>
-                  )}
-                </div>
-              ))}
-              {isEditing && (
-                <label className="w-20 h-20 rounded-lg border-dashed border-2 border-orange-200 flex items-center justify-center cursor-pointer hover:bg-orange-50 text-orange-400">
-                  <Plus className="h-5 w-5" />
-                  <input
-                    type="file"
-                    multiple
-                    className="hidden"
-                    onChange={(e) => {
-                      const newFiles = Array.from(e.target.files).map((f) =>
-                        URL.createObjectURL(f),
-                      );
-                      handleUpdateField("files", [
-                        ...(formData.files || []),
-                        ...newFiles,
-                      ]);
-                    }}
-                  />
-                </label>
-              )}
-              {!isEditing && formData.files?.length === 0 && (
-                <p className="text-xs text-slate-400 italic">
-                  Tidak ada lampiran.
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* METADATA / LOGS (READ-ONLY) */}
-          {!isEditing && (
-            <div className="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-6">
-              <div className="flex items-center gap-2 text-[11px] text-slate-500">
-                <Clock className="h-3 w-3 text-orange-400" />
-                <span>Dibuat: {formatDateSafe(formData.created_at)}</span>
-              </div>
-              {formData.ver1 && (
-                <div className="flex items-center gap-2 text-[11px] text-emerald-600">
-                  <User className="h-3 w-3" />
-                  <span>
-                    Verif Industri oleh ID:{formData.ver1_by} (
-                    {formatDateSafe(formData.ver1_at)})
-                  </span>
-                </div>
-              )}
-              {formData.ver2 && (
-                <div className="flex items-center gap-2 text-[11px] text-blue-600">
-                  <User className="h-3 w-3" />
-                  <span>
-                    Verif Sekolah oleh ID:{formData.ver2_by} (
-                    {formatDateSafe(formData.ver2_at)})
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
         </div>
 
-        {/* FOOTER */}
-        <DialogFooter className="p-4 border-t bg-orange-50/20 flex flex-row items-center gap-2 sm:justify-between">
+        {/* FOOTER - PERSIS EDITFORM */}
+        <DialogFooter className="p-4 bg-slate-50 border-t border-slate-200 flex flex-row items-center justify-between gap-2">
           <div className="flex gap-2">
-            {!isEditing ? (
-              <>
-                {(isAdmin || (canModify && canDelete)) && (
-                  <Button
-                    variant="ghost"
-                    className="text-red-500 hover:text-red-600 hover:bg-red-50 h-9 px-3"
-                    onClick={() => onDelete(editData.id)}
-                  >
-                    <Trash2 className="mr-2 h-4 w-4" /> Hapus
-                  </Button>
-                )}
-                {canModify && (
-                  <Button
-                    variant="outline"
-                    className="border-orange-200 text-orange-700 hover:bg-orange-50 h-9 px-3"
-                    onClick={() => setIsEditing(true)}
-                  >
-                    <Edit className="mr-2 h-4 w-4" /> Edit
-                  </Button>
-                )}
-              </>
-            ) : (
+            {(isAdmin || (canModify && canDelete)) && (
               <Button
                 variant="ghost"
-                className="text-slate-500 hover:bg-slate-100 h-9 px-3"
-                onClick={() => setIsEditing(false)}
+                className="text-red-500 hover:text-red-600 hover:bg-red-50 h-9 px-3 text-xs font-bold"
+                onClick={() => onDelete(editData.id)}
               >
-                Batal
+                <Trash2 className="mr-2 h-4 w-4" /> HAPUS
+              </Button>
+            )}
+            {canModify && (
+              <Button
+                variant="outline"
+                className="border-slate-200 text-orange-700 hover:bg-orange-50 h-9 px-3 text-xs font-bold"
+                onClick={() => onEdit(editData)}
+              >
+                <Edit className="mr-2 h-4 w-4" /> EDIT DATA
               </Button>
             )}
           </div>
 
           <div className="flex gap-2">
-            {isEditing ? (
+            <Button
+              variant="ghost"
+              onClick={() => onOpenChange(false)}
+              className="text-sm font-semibold text-slate-500 hover:bg-slate-100 px-5 h-9"
+            >
+              TUTUP
+            </Button>
+            {isAdmin && !formData.ver1 && isIndustry && (
               <Button
-                className="bg-orange-600 hover:bg-orange-700 text-white h-9 px-6 shadow-md"
-                onClick={() => {
-                  onSave(formData);
-                  setIsEditing(false);
-                }}
+                className="bg-orange-600 hover:bg-orange-700 text-white px-8 h-10 text-sm font-bold shadow-lg transition-transform active:scale-95"
+                onClick={() => onVerify(editData.id)}
               >
-                <CheckCircle2 className="mr-2 h-4 w-4" /> Simpan Perubahan
+                <CheckCircle2 className="mr-2 h-4 w-4" /> VERIFIKASI SEKARANG
               </Button>
-            ) : (
-              <>
-                <Button
-                  variant="ghost"
-                  className="h-9 px-3 text-slate-600"
-                  onClick={() => onOpenChange(false)}
-                >
-                  Tutup
-                </Button>
-                {isAdmin && (
-                  <Button
-                    className="bg-orange-600 hover:bg-orange-700 text-white h-9 px-4 shadow-md"
-                    onClick={() => onVerify(editData.id)}
-                  >
-                    <CheckCircle2 className="mr-2 h-4 w-4" />{" "}
-                    {isIndustry ? "Verifikasi Industri" : "Verifikasi Sekolah"}
-                  </Button>
-                )}
-              </>
             )}
           </div>
         </DialogFooter>

@@ -387,7 +387,7 @@ export default function MemberEducation({
                   </TableCell>
                   <TableCell className="text-center">
                     {item.ver2 ? (
-                      <CheckCircle2 className="mx-auto h-4 w-4 text-blue-500" />
+                      <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-500" />
                     ) : (
                       <div className="mx-auto h-1.5 w-1.5 rounded-full bg-slate-200" />
                     )}

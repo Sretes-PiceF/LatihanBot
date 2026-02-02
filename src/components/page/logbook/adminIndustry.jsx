@@ -390,7 +390,10 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <Avatar className="h-8 w-8">
-                        <AvatarImage src={item.user_avatar} className="object-cover"/>
+                        <AvatarImage
+                          src={item.user_avatar}
+                          className="object-cover"
+                        />
                         <AvatarFallback>
                           {item.user_name.substring(0, 2)}
                         </AvatarFallback>
@@ -412,7 +415,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
                   </TableCell>
                   <TableCell className="text-center">
                     {item.ver2 ? (
-                      <CheckCircle2 className="mx-auto h-4 w-4 text-blue-500" />
+                      <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-500" />
                     ) : (
                       <div className="mx-auto h-1.5 w-1.5 rounded-full bg-slate-200" />
                     )}
