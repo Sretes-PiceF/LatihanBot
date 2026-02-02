@@ -2,7 +2,9 @@ import { organizations, getNewOrganizationId } from "@/data/organizations";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
+
   const id = searchParams.get("id");
+  const status = searchParams.get("status"); // query filter
 
   // Jika ada query ?id=...
   if (id) {
@@ -16,12 +18,39 @@ export async function GET(request) {
     return Response.json(org, { status: 200 });
   }
 
+  // Jika ada query ?status=...
+  if (status) {
+    const statusLower = status.toLowerCase().trim();
+
+    const filtered = organizations.filter((o) => {
+      const rawType = o.status;
+
+      // Case 1: type berupa array -> ["industry", "pendidikan"]
+      if (Array.isArray(rawType)) {
+        return rawType.some(
+          (t) => String(t).toLowerCase().trim() === statusLower,
+        );
+      }
+
+      // Case 2: type berupa string -> "industry, pendidikan"
+      // kita split berdasarkan koma
+      if (typeof rawType === "string") {
+        const typeList = rawType.split(",").map((x) => x.toLowerCase().trim());
+
+        return typeList.includes(statusLower);
+      }
+
+      return false;
+    });
+
+    return Response.json(filtered, { status: 200 });
+  }
+
   // Jika tidak ada query, kembalikan semua
   return Response.json(organizations, { status: 200 });
 }
 
 export async function POST(request) {
-  // ... kode POST kamu tetap sama ...
   const body = await request.json();
   const { name, type, logo_url, email, phone, website, address } = body;
 

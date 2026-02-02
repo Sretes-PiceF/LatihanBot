@@ -311,7 +311,7 @@ export default function OrganizationPage() {
         setLoading(true);
 
         const [orgRes, jobsRes] = await Promise.all([
-          fetch(`/${locale}/api/organization`),
+          fetch(`/${locale}/api/organization?status=industry`),
           fetch(`/${locale}/api/interships`),
         ]);
 
@@ -320,8 +320,7 @@ export default function OrganizationPage() {
         let jobData = [];
 
         if (orgRes.ok) {
-          const allOrgs = await orgRes.json();
-          orgData = allOrgs.filter((org) => org.status === "Industri" || "Industry" || "industry" || "industri" || "INDUSTRY" || "INDUSTRI");
+          orgData = await orgRes.json();
         } else {
           // Fallback jika API gagal
           orgData = [
