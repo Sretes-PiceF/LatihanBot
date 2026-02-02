@@ -13,9 +13,11 @@ import {
   Square,
 } from "lucide-react";
 import { format } from "date-fns";
+import { id as idLocale } from "date-fns/locale"; // Tambahkan locale Indonesia
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
@@ -115,17 +117,11 @@ export default function EditFormDialog({
     }
   }, [isOpen, editData]);
 
-  // PERBAIKAN: Fetch tugas dengan menyertakan userId dari session
   const fetchTasksForGroup = (groupId) => {
     if (!groupId) return;
-
-    const userId = getSessionUserId(); // Ambil ID User
-
-    // Bangun URL dengan groupId dan userId
+    const userId = getSessionUserId();
     let url = `/${locale}/api/tasks?groupId=${groupId}`;
-    if (userId) {
-      url += `&userId=${userId}`;
-    }
+    if (userId) url += `&userId=${userId}`;
 
     fetch(url)
       .then((res) => res.json())
@@ -170,7 +166,7 @@ export default function EditFormDialog({
     setEntries(newEntries);
   };
 
-  const handleAddTask = (index, taskText = null) => {
+  const handleAddTask = (index, taskText = null, isDone = false) => {
     const textToAdd = taskText || entries[index].tempTaskInput;
     if (!textToAdd || !textToAdd.trim()) return;
 
@@ -183,7 +179,7 @@ export default function EditFormDialog({
     const newEntries = [...entries];
     newEntries[index].tasks = [
       ...newEntries[index].tasks,
-      { text: textToAdd.trim(), done: false },
+      { text: textToAdd.trim(), done: isDone },
     ];
     newEntries[index].tempTaskInput = "";
     setEntries(newEntries);
@@ -236,20 +232,20 @@ export default function EditFormDialog({
           {entries.map((entry, index) => (
             <div
               key={entry.id}
-              className="relative space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-300"
+              className="relative p-4 rounded-xl bg-slate-50/30 border border-slate-100 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-300"
             >
               {entries.length > 1 && !editData && (
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute -right-2 -top-2 h-7 w-7 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full"
+                  className="absolute top-2 right-2 h-7 w-7 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
                   onClick={() => removeEntry(index)}
                 >
                   <X className="h-4 w-4" />
                 </Button>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="flex flex-wrap gap-4 items-end">
                 <div className="space-y-1.5">
                   <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                     Mulai
@@ -258,12 +254,14 @@ export default function EditFormDialog({
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className="w-full justify-start text-sm border-slate-200 h-10 px-3 bg-white hover:bg-slate-50 text-slate-700"
+                        className="w-36 justify-start text-sm border-slate-200 h-10 px-3 bg-white hover:bg-slate-50 text-slate-700"
                       >
                         <CalendarIcon className="mr-2 h-4 w-4 text-orange-500" />
                         {entry.startDate
-                          ? format(entry.startDate, "dd/MM/yyyy")
-                          : "Pilih Tanggal"}
+                          ? format(entry.startDate, "dd MMM yyyy", {
+                              locale: idLocale,
+                            })
+                          : "Pilih"}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
@@ -285,12 +283,14 @@ export default function EditFormDialog({
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className="w-full justify-start text-sm border-slate-200 h-10 px-3 bg-white hover:bg-slate-50 text-slate-700"
+                        className="w-36 justify-start text-sm border-slate-200 h-10 px-3 bg-white hover:bg-slate-50 text-slate-700"
                       >
                         <CalendarIcon className="mr-2 h-4 w-4 text-orange-500" />
                         {entry.endDate
-                          ? format(entry.endDate, "dd/MM/yyyy")
-                          : "Pilih Tanggal"}
+                          ? format(entry.endDate, "dd MMM yyyy", {
+                              locale: idLocale,
+                            })
+                          : "Pilih"}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
@@ -305,9 +305,9 @@ export default function EditFormDialog({
                   </Popover>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 flex-1 min-w-[200px]">
                   <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
-                    Group / Kelas
+                    Group
                   </Label>
                   <Select
                     value={entry.groupId}
@@ -330,23 +330,9 @@ export default function EditFormDialog({
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
-                  Deskripsi Aktivitas
-                </Label>
-                <Input
-                  placeholder="Apa yang Anda kerjakan dalam periode ini?"
-                  className="border-slate-200 h-10 text-sm bg-white focus-visible:ring-orange-500"
-                  value={entry.description}
-                  onChange={(e) =>
-                    handleUpdate(index, "description", e.target.value)
-                  }
-                />
-              </div>
-
               <div className="space-y-3">
                 <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
-                  Rincian Tugas
+                  Tugas
                 </Label>
 
                 <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
@@ -393,13 +379,20 @@ export default function EditFormDialog({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <span className="text-[9px] font-bold text-slate-400 uppercase">
-                          Pilih dari Templat
+                          Pilih Tugas
                         </span>
                         <Select
-                          onValueChange={(val) => handleAddTask(index, val)}
+                          onValueChange={(val) => {
+                            const selectedTask = apiTasks[entry.groupId]?.find(
+                              (t) => (t.name || t.text) === val,
+                            );
+                            const isCompleted =
+                              selectedTask?.status === "completed";
+                            handleAddTask(index, val, isCompleted);
+                          }}
                         >
                           <SelectTrigger className="h-9 text-xs border-slate-200 bg-slate-50/50">
-                            <SelectValue placeholder="Cari tugas instansi..." />
+                            <SelectValue placeholder="Pilih tugas" />
                           </SelectTrigger>
                           <SelectContent>
                             {apiTasks[entry.groupId]?.length > 0 ? (
@@ -410,7 +403,7 @@ export default function EditFormDialog({
                               ))
                             ) : (
                               <div className="p-2 text-center text-xs text-slate-400">
-                                Tidak ada templat tugas
+                                Tidak ada tugas
                               </div>
                             )}
                           </SelectContent>
@@ -419,11 +412,11 @@ export default function EditFormDialog({
 
                       <div className="space-y-1">
                         <span className="text-[9px] font-bold text-slate-400 uppercase">
-                          Tambah Kustom
+                          Tambah Tugas
                         </span>
                         <div className="flex gap-2">
                           <Input
-                            placeholder="Ketik tugas manual..."
+                            placeholder="Tambah tugas..."
                             className="h-9 text-xs border-slate-200"
                             value={entry.tempTaskInput}
                             onChange={(e) =>
@@ -440,16 +433,30 @@ export default function EditFormDialog({
                           />
                           <Button
                             size="sm"
-                            className="h-9 px-3 bg-slate-900 hover:bg-slate-800"
+                            className="h-9 px-3 bg-orange-600 hover:bg-orange-700 shadow-sm"
                             onClick={() => handleAddTask(index)}
                           >
-                            <Plus className="h-4 w-4" />
+                            <Plus className="h-4 w-4 text-white" />
                           </Button>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
+                  Deskripsi Aktivitas
+                </Label>
+                <Textarea
+                  placeholder="Tulis detail aktivitas.........."
+                  className="border-slate-200 min-h-[100px] max-h-[200px] text-sm bg-white focus-visible:ring-orange-500 shadow-sm"
+                  value={entry.description}
+                  onChange={(e) =>
+                    handleUpdate(index, "description", e.target.value)
+                  }
+                />
               </div>
 
               <div className="space-y-2">
@@ -494,7 +501,7 @@ export default function EditFormDialog({
               </div>
 
               {index < entries.length - 1 && (
-                <Separator className="bg-slate-100 my-8" />
+                <Separator className="bg-slate-100 my-4" />
               )}
             </div>
           ))}
@@ -506,7 +513,7 @@ export default function EditFormDialog({
               className="w-full border-dashed border-slate-300 text-slate-500 hover:bg-slate-50 hover:text-orange-600 text-[11px] font-bold h-10 tracking-wide"
               onClick={addEntry}
             >
-              <Plus className="mr-2 h-4 w-4" /> TAMBAH PROJECT / AKTIVITAS LAIN
+              <Plus className="mr-2 h-4 w-4" />
             </Button>
           )}
         </div>
@@ -517,13 +524,13 @@ export default function EditFormDialog({
             onClick={() => onOpenChange(false)}
             className="text-sm font-semibold text-slate-500 hover:bg-slate-100 px-5"
           >
-            BATAL
+            Batal
           </Button>
           <Button
             className="bg-orange-600 hover:bg-orange-700 text-white px-8 h-10 text-sm font-bold shadow-lg transition-transform active:scale-95"
             onClick={handleFinalSave}
           >
-            SIMPAN LAPORAN
+            Simpan
           </Button>
         </DialogFooter>
       </DialogContent>
