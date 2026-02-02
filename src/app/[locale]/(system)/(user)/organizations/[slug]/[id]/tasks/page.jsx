@@ -90,7 +90,6 @@ export default function TasksPage() {
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
-  // 1. Fetch Groups berdasarkan Org ID
   useEffect(() => {
     if (!orgId) return;
     const fetchGroups = async () => {
@@ -107,7 +106,6 @@ export default function TasksPage() {
     fetchGroups();
   }, [locale, orgId]);
 
-  // 2. Fetch Tasks saat Group Berubah
   useEffect(() => {
     if (!selectedGroupId) return;
     const fetchTasks = async () => {
@@ -146,11 +144,12 @@ export default function TasksPage() {
   return (
     <div className="min-h-screen bg-slate-50 p-6 md:p-10 text-slate-900 font-sans">
       <div className="max-w-7xl mx-auto space-y-8">
-        {/* TOOLBAR - SATU BARIS RAPI TANPA BG CARD */}
-        <div className="flex flex-row items-center justify-between gap-4 border-b border-slate-200 pb-8 overflow-x-auto">
-          <div className="flex flex-row items-center gap-3 flex-1 min-w-0">
+        {/* TOOLBAR */}
+        <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-8 overflow-x-auto">
+          {/* LEFT SIDE */}
+          <div className="flex items-center gap-3 flex-1 min-w-0 flex-nowrap">
             {/* 1. SELECT GROUP */}
-            <div className="w-[200px] shrink-0">
+            <div className="w-[220px] shrink-0">
               <Select
                 value={selectedGroupId}
                 onValueChange={setSelectedGroupId}
@@ -176,44 +175,53 @@ export default function TasksPage() {
               </Select>
             </div>
 
-            {/* 2. SELECT VIEW */}
-            <div className="w-[200px] shrink-0">
+            {/* 2. SELECT VIEW (ICON ONLY TRIGGER) */}
+            <div className="w-[52px] shrink-0">
               <Select value={view} onValueChange={setView}>
-                <SelectTrigger className="h-10 border-slate-200 focus:ring-orange-500 bg-white shadow-sm">
-                  <div className="flex items-center gap-2">
-                    <Layers className="text-orange-500 h-4 w-4 shrink-0" />
-                    <SelectValue placeholder="Tampilan" />
-                  </div>
+                <SelectTrigger className="h-10 w-[52px] border-slate-200 focus:ring-orange-500 bg-white shadow-sm px-2 gap-0 justify-center">
+                  {view === "board" ? (
+                    <LayoutGrid className="text-orange-500 h-5 w-5" />
+                  ) : (
+                    <List className="text-orange-500 h-5 w-5" />
+                  )}
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="board">Tampilan Board</SelectItem>
-                  <SelectItem value="list">Tampilan List</SelectItem>
+                <SelectContent className="min-w-[160px]">
+                  <SelectItem value="board">
+                    <div className="flex items-center gap-2">
+                      <LayoutGrid size={16} /> <span>Board</span>
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="list">
+                    <div className="flex items-center gap-2">
+                      <List size={16} /> <span>List</span>
+                    </div>
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             {/* 3. CARI TUGAS */}
-            <div className="relative flex-1 min-w-[240px]">
+            <div className="relative flex-1 min-w-[260px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <Input
                 placeholder="Cari tugas..."
-                className="pl-9 h-9 bg-white shadow-sm"
+                className="pl-9 h-9 border-slate-200 focus-visible:ring-orange-500 bg-white shadow-sm"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
           </div>
 
-          {/* 4. TAMBAH TUGAS */}
+          {/* RIGHT SIDE */}
           <Button className="bg-orange-500 hover:bg-orange-600 text-white font-bold h-9 px-6 shadow-md transition-all active:scale-95 shrink-0">
-            <Plus className="mr-2 h-4 w-4" /> Tambah Tugas
+            <Plus className="mr-2 h-4 w-4" /> Tambah
           </Button>
         </div>
 
-        {/* CONTENT AREA */}
+        {/* CONTENT */}
         {loading ? (
           <div className="h-64 flex flex-col items-center justify-center text-slate-400 gap-3">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-orange-500"></div>
+            <div className="animate-spin rounded-full h-9 w-10 border-b-2 border-orange-500"></div>
             <p className="text-sm font-medium">Sinkronisasi data...</p>
           </div>
         ) : (
@@ -342,7 +350,6 @@ export default function TasksPage() {
   );
 }
 
-// Sub-Component: Kanban Column
 function KanbanColumn({ title, status, tasks, color }) {
   const target = status.toLowerCase().replace(/_/g, " ");
   const columnTasks = tasks.filter(
@@ -373,7 +380,6 @@ function KanbanColumn({ title, status, tasks, color }) {
           <Plus size={16} />
         </Button>
       </div>
-
       <div className="flex flex-col gap-3">
         {columnTasks.map((task) => (
           <Card
@@ -390,7 +396,7 @@ function KanbanColumn({ title, status, tasks, color }) {
                 </Badge>
                 <MoreHorizontal
                   size={14}
-                  className="text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity hover:text-orange-500"
                 />
               </div>
               <CardTitle className="text-sm font-bold text-slate-800 leading-tight line-clamp-2">
