@@ -11,7 +11,6 @@ import {
   Calendar as CalendarIcon,
   CheckSquare,
   Square,
-  ListTodo,
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -50,7 +49,7 @@ export default function EditFormDialog({
   orgGroups,
 }) {
   const [entries, setEntries] = useState([]);
-  const [apiTasks, setApiTasks] = useState({}); // Menyimpan daftar tugas dari API per Group
+  const [apiTasks, setApiTasks] = useState({});
 
   const getSessionUserId = () => {
     if (typeof window !== "undefined") {
@@ -116,19 +115,27 @@ export default function EditFormDialog({
     }
   }, [isOpen, editData]);
 
-  // Fetch tugas dari API berdasarkan Group ID
+  // PERBAIKAN: Fetch tugas dengan menyertakan userId dari session
   const fetchTasksForGroup = (groupId) => {
     if (!groupId) return;
-    fetch(`/${locale}/api/tasks?groupId=${groupId}`)
+
+    const userId = getSessionUserId(); // Ambil ID User
+
+    // Bangun URL dengan groupId dan userId
+    let url = `/${locale}/api/tasks?groupId=${groupId}`;
+    if (userId) {
+      url += `&userId=${userId}`;
+    }
+
+    fetch(url)
       .then((res) => res.json())
       .then((data) => {
-        // Kita simpan semua tugas yang tersedia untuk grup ini
         setApiTasks((prev) => ({
           ...prev,
           [groupId]: Array.isArray(data) ? data : [],
         }));
       })
-      .catch(() => {});
+      .catch((err) => console.error("Error fetching tasks:", err));
   };
 
   const addEntry = () => {
@@ -163,12 +170,10 @@ export default function EditFormDialog({
     setEntries(newEntries);
   };
 
-  // Fungsi untuk menambah tugas (baik dari API maupun Manual)
   const handleAddTask = (index, taskText = null) => {
     const textToAdd = taskText || entries[index].tempTaskInput;
     if (!textToAdd || !textToAdd.trim()) return;
 
-    // Cek duplikasi
     const isDuplicate = entries[index].tasks.some(
       (t) => t.text.toLowerCase() === textToAdd.trim().toLowerCase(),
     );
@@ -180,7 +185,7 @@ export default function EditFormDialog({
       ...newEntries[index].tasks,
       { text: textToAdd.trim(), done: false },
     ];
-    newEntries[index].tempTaskInput = ""; // Reset input manual
+    newEntries[index].tempTaskInput = "";
     setEntries(newEntries);
   };
 
@@ -244,7 +249,6 @@ export default function EditFormDialog({
                 </Button>
               )}
 
-              {/* Baris 1: Tanggal & Group */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div className="space-y-1.5">
                   <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
@@ -326,7 +330,6 @@ export default function EditFormDialog({
                 </div>
               </div>
 
-              {/* Baris 2: Deskripsi */}
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                   Deskripsi Aktivitas
@@ -341,14 +344,12 @@ export default function EditFormDialog({
                 />
               </div>
 
-              {/* Baris 3: Task List */}
               <div className="space-y-3">
                 <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                   Rincian Tugas
                 </Label>
 
                 <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
-                  {/* Container List Tugas yang sudah ditambah */}
                   <div className="p-2 space-y-1 max-h-[200px] overflow-y-auto bg-slate-50/30">
                     {entry.tasks.length > 0 ? (
                       entry.tasks.map((task, tIdx) => (
@@ -388,10 +389,8 @@ export default function EditFormDialog({
                     )}
                   </div>
 
-                  {/* Input Area: Pilih dari API atau Ketik Manual */}
                   <div className="p-3 border-t border-slate-100 space-y-3 bg-white">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {/* Sub-Input 1: Pilih dari API */}
                       <div className="space-y-1">
                         <span className="text-[9px] font-bold text-slate-400 uppercase">
                           Pilih dari Templat
@@ -418,7 +417,6 @@ export default function EditFormDialog({
                         </Select>
                       </div>
 
-                      {/* Sub-Input 2: Input Manual */}
                       <div className="space-y-1">
                         <span className="text-[9px] font-bold text-slate-400 uppercase">
                           Tambah Kustom
@@ -454,7 +452,6 @@ export default function EditFormDialog({
                 </div>
               </div>
 
-              {/* Baris 4: Lampiran */}
               <div className="space-y-2">
                 <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                   Lampiran
