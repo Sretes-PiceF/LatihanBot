@@ -61,7 +61,8 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
   // --- STATE DATA ---
   const [metaData, setMetaData] = useState({
     users: [],
-    groups: [],
+    groups: [], // Digunakan untuk Dropdown Filter (Sekolah)
+    allGroups: [], // Digunakan untuk Mapping Nama di Tabel (Semua Org)
     roles: [],
     joinedGroups: [],
   });
@@ -75,15 +76,20 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
 
-  // --- HELPER: FORMAT TANGGAL ---
+  // --- HELPER: FORMAT TANGGAL (Sesuai AdminIndustry) ---
   const formatDateRange = (startStr, endStr) => {
     if (!startStr) return "-";
     const start = new Date(startStr);
     const end = endStr ? new Date(endStr) : start;
-    if (isSameDay(start, end))
+
+    if (isSameDay(start, end)) {
       return format(start, "dd MMM yyyy", { locale: idLocale });
+    }
     if (isSameMonth(start, end) && isSameYear(start, end)) {
       return `${format(start, "dd")} - ${format(end, "dd MMM yyyy", { locale: idLocale })}`;
+    }
+    if (isSameYear(start, end)) {
+      return `${format(start, "dd MMM", { locale: idLocale })} - ${format(end, "dd MMM yyyy", { locale: idLocale })}`;
     }
     return `${format(start, "dd MMM yyyy", { locale: idLocale })} - ${format(end, "dd MMM yyyy", { locale: idLocale })}`;
   };
@@ -109,9 +115,12 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
 
         setMetaData({
           users: usersData,
+          // Filter hanya untuk dropdown (Group Sekolah)
           groups: groupsData.filter(
             (g) => String(g.organizationId) === String(orgId),
           ),
+          // Simpan semua untuk mapping title industri di tabel
+          allGroups: groupsData,
           orgs: orgsData,
           roles: rolesData,
           joinedGroups: joinedData,
@@ -136,6 +145,11 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
   // --- 3. FETCH REPORTS (Manual Trigger) ---
   const fetchReports = useCallback(async () => {
     if (!orgId) return;
+    if (schoolMemberIds.length === 0) {
+      alert("Metadata belum siap atau tidak ada member di organisasi ini.");
+      return;
+    }
+
     setLoading(true);
     setHasFetched(true);
     setSelectedIds(new Set());
@@ -143,7 +157,6 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
       const startParam = startDate.toISOString();
       const endParam = endDate.toISOString();
 
-      // Fetch semua laporan berdasarkan tanggal (tanpa orgId sekolah karena orgId di report adalah industri)
       const res = await fetch(
         `/${locale}/api/reports?startDate=${startParam}&endDate=${endParam}`,
       );
@@ -151,15 +164,15 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
 
       const normalized = Array.isArray(rawReports)
         ? rawReports
-            // Filter hanya member yang terdaftar di sekolah ini
             .filter((item) => schoolMemberIds.includes(String(item.created_by)))
             .map((item, index) => {
               const user =
                 metaData.users.find(
                   (u) => String(u.id) === String(item.created_by),
                 ) || {};
+              // Gunakan allGroups agar title industri ketemu
               const groupReport =
-                metaData.groups.find(
+                metaData.allGroups.find(
                   (g) => String(g.id) === String(item.groupId),
                 ) || {};
               const orgDetail =
@@ -215,9 +228,7 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
   const handleStartDateSelect = (date) => {
     if (!date) return;
     setStartDate(date);
-    // Jika tanggal selesai lebih kecil dari mulai, samakan
     if (differenceInDays(endDate, date) < 0) setEndDate(date);
-    // Jika jarak lebih dari 30 hari, kunci di 30 hari
     if (differenceInDays(endDate, date) > 30) setEndDate(addDays(date, 30));
   };
 
@@ -252,7 +263,6 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
 
   return (
     <div className="w-full max-w-7xl mx-auto py-8 px-4 space-y-6">
-      {/* FILTER BAR */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <h2 className="text-xl font-bold text-slate-900">LogBook Pendidikan</h2>
 
@@ -348,7 +358,7 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
             size="sm"
             className="h-9 bg-orange-600 hover:bg-orange-700 text-white shadow-sm"
           >
-             Terapkan
+            Terapkan
           </Button>
 
           {(selectedGroupId !== "all" ||
@@ -447,10 +457,10 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <Avatar className="h-8 w-8">
-                        <AvatarImage src={item.user_avatar} className="object-cover"/>
-                        <AvatarFallback>
-                          {item.user_name.substring(0, 2)}
-                        </AvatarFallback>
+                        <AvatarImage
+                          src={item.user_avatar}
+                          className="object-cover"
+                        />
                       </Avatar>
                       <span className="font-medium text-sm text-slate-900">
                         {item.user_name}
@@ -515,7 +525,7 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
           fetchReports();
         }}
         locale={locale}
-        orgGroups={metaData.groups}
+        orgGroups={metaData.allGroups}
       />
       <EditFormDialog
         isOpen={isEditOpen}
@@ -527,7 +537,7 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
         }}
         canDelete={canDelete}
         locale={locale}
-        orgGroups={metaData.groups}
+        orgGroups={metaData.allGroups}
       />
     </div>
   );

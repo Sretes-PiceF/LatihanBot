@@ -334,7 +334,7 @@ export default function MemberEducation({
                 Verify Industri
               </TableHead>
               <TableHead className="w-[100px] text-center">
-                Ver Pendidikan
+                Verify Pendidikan
               </TableHead>
             </TableRow>
           </TableHeader>

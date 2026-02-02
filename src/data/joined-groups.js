@@ -1,16 +1,16 @@
 // data/joinedGroups.js
 export let joinedGroups = [
   // Anggota Grup 1 (Fokus Utama)
-  { id: 1, userId: 1, groupId: 1, joinedAt: "2023-11-01T10:00:00Z" },
-  { id: 2, userId: 41, groupId: 1, joinedAt: "2024-01-05T14:20:00Z" },
-  { id: 3, userId: 42, groupId: 1, joinedAt: "2024-01-10T09:15:00Z" },
-  { id: 4, userId: 43, groupId: 1, joinedAt: "2024-01-12T11:30:00Z" },
-  { id: 5, userId: 44, groupId: 1, joinedAt: "2024-01-15T16:45:00Z" },
-  { id: 6, userId: 45, groupId: 1, joinedAt: "2024-01-20T10:00:00Z" },
-  { id: 7, userId: 46, groupId: 1, joinedAt: "2024-01-22T08:20:00Z" },
-  { id: 8, userId: 47, groupId: 1, joinedAt: "2024-01-25T14:10:00Z" },
-  { id: 9, userId: 48, groupId: 1, joinedAt: "2024-01-28T17:55:00Z" },
-  { id: 10, userId: 49, groupId: 1, joinedAt: "2024-02-01T09:00:00Z" },
+  { id: 1, userId: 1, groupId: 10, joinedAt: "2023-11-01T10:00:00Z" },
+  { id: 2, userId: 41, groupId: 10, joinedAt: "2024-01-05T14:20:00Z" },
+  { id: 3, userId: 42, groupId: 10, joinedAt: "2024-01-10T09:15:00Z" },
+  { id: 4, userId: 43, groupId: 10, joinedAt: "2024-01-12T11:30:00Z" },
+  { id: 5, userId: 44, groupId: 10, joinedAt: "2024-01-15T16:45:00Z" },
+  { id: 6, userId: 45, groupId: 10, joinedAt: "2024-01-20T10:00:00Z" },
+  { id: 7, userId: 46, groupId: 10, joinedAt: "2024-01-22T08:20:00Z" },
+  { id: 8, userId: 47, groupId: 10, joinedAt: "2024-01-25T14:10:00Z" },
+  { id: 9, userId: 48, groupId: 10, joinedAt: "2024-01-28T17:55:00Z" },
+  { id: 10, userId: 49, groupId: 10, joinedAt: "2024-02-01T09:00:00Z" },
 
   // Anggota Grup 3
   { id: 11, userId: 1, groupId: 3, joinedAt: "2023-12-15T08:30:00Z" },

@@ -11,6 +11,7 @@ import {
   Calendar as CalendarIcon,
   CheckSquare,
   Square,
+  ListTodo,
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -49,7 +50,7 @@ export default function EditFormDialog({
   orgGroups,
 }) {
   const [entries, setEntries] = useState([]);
-  const [completedTasks, setCompletedTasks] = useState({});
+  const [apiTasks, setApiTasks] = useState({}); // Menyimpan daftar tugas dari API per Group
 
   const getSessionUserId = () => {
     if (typeof window !== "undefined") {
@@ -59,12 +60,10 @@ export default function EditFormDialog({
     return null;
   };
 
-  // Helper: Convert string/array tasks to Object Array for UI
   const parseTasks = (tasksData) => {
     if (Array.isArray(tasksData)) {
-      // Asumsi jika data sudah object {text, done}
-      if (typeof tasksData[0] === "object") return tasksData;
-      // Jika array string
+      if (tasksData.length > 0 && typeof tasksData[0] === "object")
+        return tasksData;
       return tasksData.map((t) => ({ text: t, done: false }));
     }
     if (typeof tasksData === "string") {
@@ -79,16 +78,18 @@ export default function EditFormDialog({
   useEffect(() => {
     if (isOpen) {
       if (editData) {
+        const initialGroupId = String(
+          editData.group_id || editData.groupId || "",
+        );
         setEntries([
           {
             id: editData.id,
             startDate: new Date(editData.startDate || editData.date),
             endDate: new Date(editData.endDate || editData.date),
-            groupId: String(editData.group_id || editData.groupId || ""),
+            groupId: initialGroupId,
             description: editData.description || "",
-            // Ubah format tasks jadi array object
             tasks: parseTasks(editData.tasks),
-            tempTaskInput: "", // State temporary untuk input task baru
+            tempTaskInput: "",
             attachments: (editData.files || []).map((f) => ({
               url: f,
               name: f.split("/").pop().split("?")[0] || "file_lampiran",
@@ -96,8 +97,7 @@ export default function EditFormDialog({
             })),
           },
         ]);
-        if (editData.group_id || editData.groupId)
-          fetchTasksForGroup(editData.group_id || editData.groupId);
+        if (initialGroupId) fetchTasksForGroup(initialGroupId);
       } else {
         const today = new Date();
         setEntries([
@@ -116,17 +116,17 @@ export default function EditFormDialog({
     }
   }, [isOpen, editData]);
 
+  // Fetch tugas dari API berdasarkan Group ID
   const fetchTasksForGroup = (groupId) => {
-    const currentUserId = getSessionUserId();
+    if (!groupId) return;
     fetch(`/${locale}/api/tasks?groupId=${groupId}`)
       .then((res) => res.json())
       .then((data) => {
-        const userTasks = Array.isArray(data)
-          ? data.filter(
-              (t) => String(t.created_by || t.userId) === String(currentUserId),
-            )
-          : [];
-        setCompletedTasks((prev) => ({ ...prev, [groupId]: userTasks }));
+        // Kita simpan semua tugas yang tersedia untuk grup ini
+        setApiTasks((prev) => ({
+          ...prev,
+          [groupId]: Array.isArray(data) ? data : [],
+        }));
       })
       .catch(() => {});
   };
@@ -163,26 +163,31 @@ export default function EditFormDialog({
     setEntries(newEntries);
   };
 
-  // --- LOGIC TASK LIST ---
-  const handleAddTask = (index) => {
-    const currentEntry = entries[index];
-    if (!currentEntry.tempTaskInput.trim()) return;
+  // Fungsi untuk menambah tugas (baik dari API maupun Manual)
+  const handleAddTask = (index, taskText = null) => {
+    const textToAdd = taskText || entries[index].tempTaskInput;
+    if (!textToAdd || !textToAdd.trim()) return;
 
-    const newTask = {
-      text: currentEntry.tempTaskInput,
-      done: false,
-    };
+    // Cek duplikasi
+    const isDuplicate = entries[index].tasks.some(
+      (t) => t.text.toLowerCase() === textToAdd.trim().toLowerCase(),
+    );
+
+    if (isDuplicate) return;
 
     const newEntries = [...entries];
-    newEntries[index].tasks = [...newEntries[index].tasks, newTask];
-    newEntries[index].tempTaskInput = ""; // Reset input
+    newEntries[index].tasks = [
+      ...newEntries[index].tasks,
+      { text: textToAdd.trim(), done: false },
+    ];
+    newEntries[index].tempTaskInput = ""; // Reset input manual
     setEntries(newEntries);
   };
 
   const handleToggleTask = (entryIndex, taskIndex) => {
     const newEntries = [...entries];
-    const task = newEntries[entryIndex].tasks[taskIndex];
-    task.done = !task.done;
+    newEntries[entryIndex].tasks[taskIndex].done =
+      !newEntries[entryIndex].tasks[taskIndex].done;
     setEntries(newEntries);
   };
 
@@ -193,17 +198,6 @@ export default function EditFormDialog({
     );
     setEntries(newEntries);
   };
-
-  const handleAutoFill = (index, taskName) => {
-    const newEntries = [...entries];
-    // Cek duplikasi
-    const exists = newEntries[index].tasks.some((t) => t.text === taskName);
-    if (!exists) {
-      newEntries[index].tasks.push({ text: taskName, done: false });
-      setEntries(newEntries);
-    }
-  };
-  // -----------------------
 
   const handleFileChange = (index, files) => {
     const newFiles = Array.from(files).map((file) => ({
@@ -218,66 +212,57 @@ export default function EditFormDialog({
   };
 
   const handleFinalSave = () => {
-    // Bersihkan data sebelum dikirim (hapus tempTaskInput)
-    // Dan pastikan tasks dikirim dalam format yang diinginkan backend
-    // Disini saya mengirim array object tasks apa adanya
-    const cleanEntries = entries.map((e) => ({
-      ...e,
-      // Opsional: Jika backend butuh string gabungan:
-      // tasks: e.tasks.map(t => t.text).join("\n"),
-      // Jika backend terima array object:
-      tasks: e.tasks,
-    }));
+    const cleanEntries = entries.map((e) => ({ ...e, tasks: e.tasks }));
     onSave(cleanEntries);
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[750px] p-0 overflow-hidden border-orange-100 shadow-2xl">
-        <DialogHeader className="p-4 bg-orange-50/50 border-b border-orange-100 text-left">
-          <DialogTitle className="text-lg font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
+      <DialogContent className="sm:max-w-[750px] p-0 overflow-hidden border-slate-200 shadow-2xl">
+        <DialogHeader className="p-5 bg-slate-50/80 border-b border-slate-200 text-left">
+          <DialogTitle className="text-xl font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
             <PlusCircle className="text-orange-600 h-5 w-5" />
             {editData ? "Edit" : "Tambah"}{" "}
             <span className="text-orange-600">Logbook</span>
           </DialogTitle>
         </DialogHeader>
 
-        <div className="p-5 max-h-[70vh] overflow-y-auto space-y-6 text-left">
+        <div className="p-6 max-h-[70vh] overflow-y-auto space-y-8 text-left">
           {entries.map((entry, index) => (
             <div
               key={entry.id}
-              className="relative space-y-4 animate-in fade-in duration-300"
+              className="relative space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-300"
             >
               {entries.length > 1 && !editData && (
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute -right-2 -top-2 h-6 w-6 text-red-400 hover:text-red-600"
+                  className="absolute -right-2 -top-2 h-7 w-7 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full"
                   onClick={() => removeEntry(index)}
                 >
                   <X className="h-4 w-4" />
                 </Button>
               )}
 
-              {/* Tanggal & Project */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-1">
-                  <Label className="text-[10px] font-bold uppercase text-orange-800 tracking-wider">
+              {/* Baris 1: Tanggal & Group */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                     Mulai
                   </Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className="w-full justify-start text-xs border-orange-100 h-9 px-2 bg-white"
+                        className="w-full justify-start text-sm border-slate-200 h-10 px-3 bg-white hover:bg-slate-50 text-slate-700"
                       >
-                        <CalendarIcon className="mr-2 h-3.5 w-3.5 text-orange-500" />
+                        <CalendarIcon className="mr-2 h-4 w-4 text-orange-500" />
                         {entry.startDate
                           ? format(entry.startDate, "dd/MM/yyyy")
-                          : "Pilih"}
+                          : "Pilih Tanggal"}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
+                    <PopoverContent className="w-auto p-0" align="start">
                       <Calendar
                         mode="single"
                         selected={entry.startDate}
@@ -288,23 +273,23 @@ export default function EditFormDialog({
                   </Popover>
                 </div>
 
-                <div className="space-y-1">
-                  <Label className="text-[10px] font-bold uppercase text-orange-800 tracking-wider">
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                     Selesai
                   </Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className="w-full justify-start text-xs border-orange-100 h-9 px-2 bg-white"
+                        className="w-full justify-start text-sm border-slate-200 h-10 px-3 bg-white hover:bg-slate-50 text-slate-700"
                       >
-                        <CalendarIcon className="mr-2 h-3.5 w-3.5 text-orange-500" />
+                        <CalendarIcon className="mr-2 h-4 w-4 text-orange-500" />
                         {entry.endDate
                           ? format(entry.endDate, "dd/MM/yyyy")
-                          : "Pilih"}
+                          : "Pilih Tanggal"}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
+                    <PopoverContent className="w-auto p-0" align="start">
                       <Calendar
                         mode="single"
                         selected={entry.endDate}
@@ -316,9 +301,9 @@ export default function EditFormDialog({
                   </Popover>
                 </div>
 
-                <div className="space-y-1">
-                  <Label className="text-[10px] font-bold uppercase text-orange-800 tracking-wider">
-                    Group
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
+                    Group / Kelas
                   </Label>
                   <Select
                     value={entry.groupId}
@@ -327,8 +312,8 @@ export default function EditFormDialog({
                       fetchTasksForGroup(val);
                     }}
                   >
-                    <SelectTrigger className="border-orange-100 h-9 text-xs bg-white">
-                      <SelectValue placeholder="Pilih..." />
+                    <SelectTrigger className="border-slate-200 h-10 text-sm bg-white focus:ring-orange-500">
+                      <SelectValue placeholder="Pilih Group..." />
                     </SelectTrigger>
                     <SelectContent>
                       {orgGroups.map((g) => (
@@ -341,14 +326,14 @@ export default function EditFormDialog({
                 </div>
               </div>
 
-              {/* Deskripsi (Dulunya Aktivitas Utama) */}
-              <div className="space-y-1">
-                <Label className="text-[10px] font-bold uppercase text-orange-800 tracking-wider">
-                  Deskripsi
+              {/* Baris 2: Deskripsi */}
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
+                  Deskripsi Aktivitas
                 </Label>
                 <Input
-                  placeholder="Deskripsi singkat pekerjaan..."
-                  className="border-orange-100 h-9 text-xs bg-white"
+                  placeholder="Apa yang Anda kerjakan dalam periode ini?"
+                  className="border-slate-200 h-10 text-sm bg-white focus-visible:ring-orange-500"
                   value={entry.description}
                   onChange={(e) =>
                     handleUpdate(index, "description", e.target.value)
@@ -356,56 +341,33 @@ export default function EditFormDialog({
                 />
               </div>
 
-              {/* Task List (Checklist) */}
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <Label className="text-[10px] font-bold uppercase text-orange-800 tracking-wider">
-                    Rincian Tugas
-                  </Label>
-                  {/* Badge Suggestions */}
-                  <div className="flex flex-wrap gap-1">
-                    {completedTasks[entry.groupId]?.slice(0, 4).map((t) => (
-                      <Badge
-                        key={t.id}
-                        variant="secondary"
-                        className="cursor-pointer text-[9px] py-0 px-1.5 bg-orange-100 text-orange-700 hover:bg-orange-600 hover:text-white border-none"
-                        onClick={() => handleAutoFill(index, t.name)}
-                      >
-                        + {t.name}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
+              {/* Baris 3: Task List */}
+              <div className="space-y-3">
+                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
+                  Rincian Tugas
+                </Label>
 
-                <div className="border border-orange-100 rounded-md p-2 bg-white space-y-2">
-                  {/* List Item Tugas */}
-                  {entry.tasks.length > 0 ? (
-                    <ul className="space-y-1">
-                      {entry.tasks.map((task, tIdx) => (
-                        <li
+                <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+                  {/* Container List Tugas yang sudah ditambah */}
+                  <div className="p-2 space-y-1 max-h-[200px] overflow-y-auto bg-slate-50/30">
+                    {entry.tasks.length > 0 ? (
+                      entry.tasks.map((task, tIdx) => (
+                        <div
                           key={tIdx}
-                          className="flex items-center gap-2 group p-1 hover:bg-slate-50 rounded"
+                          className="flex items-center gap-3 p-2 bg-white border border-slate-100 rounded-lg group transition-colors shadow-sm"
                         >
                           <button
                             onClick={() => handleToggleTask(index, tIdx)}
-                            className={`flex-shrink-0 transition-colors ${
-                              task.done
-                                ? "text-emerald-500"
-                                : "text-slate-300 hover:text-orange-500"
-                            }`}
+                            className={`flex-shrink-0 ${task.done ? "text-emerald-500" : "text-slate-300 hover:text-orange-500"}`}
                           >
                             {task.done ? (
-                              <CheckSquare className="h-4 w-4" />
+                              <CheckSquare className="h-5 w-5" />
                             ) : (
-                              <Square className="h-4 w-4" />
+                              <Square className="h-5 w-5" />
                             )}
                           </button>
                           <span
-                            className={`text-xs flex-grow ${
-                              task.done
-                                ? "text-slate-400 line-through"
-                                : "text-slate-700"
-                            }`}
+                            className={`text-sm flex-grow ${task.done ? "text-slate-400 line-through" : "text-slate-700 font-medium"}`}
                           >
                             {task.text}
                           </span>
@@ -413,61 +375,98 @@ export default function EditFormDialog({
                             onClick={() => handleDeleteTask(index, tIdx)}
                             className="text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                           >
-                            <X className="h-3.5 w-3.5" />
+                            <Trash2 className="h-4 w-4" />
                           </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-xs text-slate-400 italic text-center py-2">
-                      Belum ada tugas. Tambahkan dibawah.
-                    </p>
-                  )}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="py-6 text-center">
+                        <p className="text-xs text-slate-400 italic">
+                          Belum ada rincian tugas.
+                        </p>
+                      </div>
+                    )}
+                  </div>
 
-                  <Separator className="bg-slate-100" />
+                  {/* Input Area: Pilih dari API atau Ketik Manual */}
+                  <div className="p-3 border-t border-slate-100 space-y-3 bg-white">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {/* Sub-Input 1: Pilih dari API */}
+                      <div className="space-y-1">
+                        <span className="text-[9px] font-bold text-slate-400 uppercase">
+                          Pilih dari Templat
+                        </span>
+                        <Select
+                          onValueChange={(val) => handleAddTask(index, val)}
+                        >
+                          <SelectTrigger className="h-9 text-xs border-slate-200 bg-slate-50/50">
+                            <SelectValue placeholder="Cari tugas instansi..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {apiTasks[entry.groupId]?.length > 0 ? (
+                              apiTasks[entry.groupId].map((t) => (
+                                <SelectItem key={t.id} value={t.name || t.text}>
+                                  {t.name || t.text}
+                                </SelectItem>
+                              ))
+                            ) : (
+                              <div className="p-2 text-center text-xs text-slate-400">
+                                Tidak ada templat tugas
+                              </div>
+                            )}
+                          </SelectContent>
+                        </Select>
+                      </div>
 
-                  {/* Input Tambah Tugas */}
-                  <div className="flex items-center gap-2 pt-1">
-                    <Plus className="h-4 w-4 text-orange-400" />
-                    <Input
-                      placeholder="Ketik tugas lalu Enter..."
-                      className="border-none shadow-none focus-visible:ring-0 h-8 text-xs p-0 placeholder:text-slate-400"
-                      value={entry.tempTaskInput}
-                      onChange={(e) =>
-                        handleUpdate(index, "tempTaskInput", e.target.value)
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          handleAddTask(index);
-                        }
-                      }}
-                    />
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-6 px-2 text-xs text-orange-600 hover:bg-orange-50"
-                      onClick={() => handleAddTask(index)}
-                    >
-                      Tambah
-                    </Button>
+                      {/* Sub-Input 2: Input Manual */}
+                      <div className="space-y-1">
+                        <span className="text-[9px] font-bold text-slate-400 uppercase">
+                          Tambah Kustom
+                        </span>
+                        <div className="flex gap-2">
+                          <Input
+                            placeholder="Ketik tugas manual..."
+                            className="h-9 text-xs border-slate-200"
+                            value={entry.tempTaskInput}
+                            onChange={(e) =>
+                              handleUpdate(
+                                index,
+                                "tempTaskInput",
+                                e.target.value,
+                              )
+                            }
+                            onKeyDown={(e) =>
+                              e.key === "Enter" &&
+                              (e.preventDefault(), handleAddTask(index))
+                            }
+                          />
+                          <Button
+                            size="sm"
+                            className="h-9 px-3 bg-slate-900 hover:bg-slate-800"
+                            onClick={() => handleAddTask(index)}
+                          >
+                            <Plus className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Lampiran */}
+              {/* Baris 4: Lampiran */}
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-orange-800 tracking-wider">
+                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                   Lampiran
                 </Label>
-                <div className="flex flex-wrap gap-2 items-center">
+                <div className="flex flex-wrap gap-2.5 items-center">
                   {entry.attachments.map((att, attIdx) => (
                     <div
                       key={attIdx}
-                      className="flex items-center gap-1.5 pl-2 pr-1 py-1 bg-slate-50 border border-slate-200 rounded-md"
+                      className="flex items-center gap-2 pl-3 pr-2 py-1.5 bg-white border border-slate-200 rounded-lg shadow-sm"
                     >
-                      <FileText className="h-3 w-3 text-orange-500" />
-                      <span className="text-[10px] font-medium text-slate-600 truncate max-w-[80px]">
+                      <FileText className="h-4 w-4 text-orange-500" />
+                      <span className="text-xs font-semibold text-slate-600 truncate max-w-[120px]">
                         {att.name}
                       </span>
                       <button
@@ -476,16 +475,16 @@ export default function EditFormDialog({
                           a.splice(attIdx, 1);
                           handleUpdate(index, "attachments", a);
                         }}
-                        className="p-0.5 hover:bg-red-100 rounded text-red-400"
+                        className="p-1 hover:bg-red-50 rounded text-slate-300 hover:text-red-500 transition-colors"
                       >
-                        <X className="h-3 w-3" />
+                        <X className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   ))}
-                  <label className="flex items-center gap-1 px-3 h-7 rounded-md border border-dashed border-orange-300 bg-orange-50/50 hover:bg-orange-100 cursor-pointer transition-all text-orange-600">
-                    <Paperclip className="h-3 w-3" />
-                    <span className="text-[10px] font-bold uppercase">
-                      Tambah
+                  <label className="flex items-center gap-2 px-4 h-9 rounded-lg border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-100 hover:border-slate-300 cursor-pointer transition-all text-slate-500">
+                    <Paperclip className="h-4 w-4" />
+                    <span className="text-xs font-bold uppercase tracking-tight">
+                      Pilih File
                     </span>
                     <input
                       type="file"
@@ -498,7 +497,7 @@ export default function EditFormDialog({
               </div>
 
               {index < entries.length - 1 && (
-                <Separator className="bg-orange-100/50" />
+                <Separator className="bg-slate-100 my-8" />
               )}
             </div>
           ))}
@@ -507,27 +506,27 @@ export default function EditFormDialog({
             <Button
               variant="outline"
               size="sm"
-              className="w-full border-dashed border-orange-200 text-orange-600 hover:bg-orange-50 text-[10px] h-8"
+              className="w-full border-dashed border-slate-300 text-slate-500 hover:bg-slate-50 hover:text-orange-600 text-[11px] font-bold h-10 tracking-wide"
               onClick={addEntry}
             >
-              <Plus className="mr-1 h-3 w-3" /> Tambah Project Lain
+              <Plus className="mr-2 h-4 w-4" /> TAMBAH PROJECT / AKTIVITAS LAIN
             </Button>
           )}
         </div>
 
-        <DialogFooter className="p-3 bg-slate-50 border-t flex items-center justify-between">
+        <DialogFooter className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
           <Button
             variant="ghost"
             onClick={() => onOpenChange(false)}
-            className="text-xs text-slate-500 h-8"
+            className="text-sm font-semibold text-slate-500 hover:bg-slate-100 px-5"
           >
-            Batal
+            BATAL
           </Button>
           <Button
-            className="bg-orange-600 hover:bg-orange-700 text-white px-6 h-8 text-xs font-bold shadow-md"
+            className="bg-orange-600 hover:bg-orange-700 text-white px-8 h-10 text-sm font-bold shadow-lg transition-transform active:scale-95"
             onClick={handleFinalSave}
           >
-            {editData ? "Simpan Perubahan" : "Kirim Laporan"}
+            SIMPAN LAPORAN
           </Button>
         </DialogFooter>
       </DialogContent>

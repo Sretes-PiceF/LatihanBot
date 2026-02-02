@@ -184,7 +184,7 @@ const ORG_MENUS = {
         groupLabel: "Member Area",
         items: [
           { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-          { title: "Tugas Saya", url: "/tasks", icon: ClipboardList },
+          { title: "Groups", url: "/groups", icon: Building2 },
           { title: "LogBook", url: "/logbook", icon: FileText },
         ],
       },
@@ -784,7 +784,11 @@ export function AppSidebar({
                       tooltip={item.title}
                       className={menuButtonClass}
                     >
-                      <Link href={`/${locale}${item.url}`} prefetch={false}prefetch={false}> 
+                      <Link
+                        href={`/${locale}${item.url}`}
+                        prefetch={false}
+                        prefetch={false}
+                      >
                         {item.icon && (
                           <item.icon className="size-5 shrink-0 dark:text-white" />
                         )}
