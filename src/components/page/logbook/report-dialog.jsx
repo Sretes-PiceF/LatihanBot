@@ -45,8 +45,8 @@ export default function ReportDialog({
   canDelete,
   locale,
   orgGroups,
-  userRole = "member",
-  orgStatus = "industry",
+  userRole,
+  orgStatus,
   onEdit, // Fungsi untuk pindah ke mode edit di komponen utama
 }) {
   const [formData, setFormData] = useState({ tasks: [], files: [] });
@@ -84,6 +84,13 @@ export default function ReportDialog({
   const isAdmin = userRole !== "member";
   const isIndustry = orgStatus === "industry" || orgStatus === "industri";
   const canModify = !formData.ver1 && !formData.ver2 && userRole === "member";
+  // Logika pengecekan tombol
+  const showDelete = canModify && canDelete;
+  const showEdit = canModify;
+  const showVerify = isAdmin && !formData.ver1 && isIndustry;
+
+  // Footer hanya tampil jika ada salah satu aksi di atas
+  const hasActions = showDelete || showEdit || showVerify;
 
   const formatDateSafe = (dateStr) => {
     if (!dateStr) return "Pilih Tanggal";
@@ -133,7 +140,7 @@ export default function ReportDialog({
 
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
-                  Group / Kelas
+                  Group
                 </Label>
                 <div className="w-52 flex items-center gap-2 border-slate-200 h-10 px-3 bg-white rounded-md border text-sm text-slate-700 font-medium shadow-sm">
                   <Briefcase className="h-4 w-4 text-orange-500" />
@@ -272,46 +279,53 @@ export default function ReportDialog({
         </div>
 
         {/* FOOTER - PERSIS EDITFORM */}
-        <DialogFooter className="p-4 bg-slate-50 border-t border-slate-200 flex flex-row items-center justify-between gap-2">
-          <div className="flex gap-2">
-            {canModify && canDelete && (
+        {/* FOOTER - Hanya muncul jika ada aksi (Hapus, Edit, atau Verifikasi) */}
+        {hasActions && (
+          <DialogFooter className="p-4 bg-slate-50 border-t border-slate-200 flex flex-row items-center justify-between gap-2">
+            {/* Bagian Kiri: Tombol Hapus */}
+            <div className="flex gap-2">
+              {showDelete && (
+                <Button
+                  variant="ghost"
+                  className="text-red-500 hover:text-red-600 hover:bg-red-50 h-9 px-3 text-xs font-bold"
+                  onClick={() => onDelete(editData.id)}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" /> Hapus
+                </Button>
+              )}
+            </div>
+
+            {/* Bagian Kanan: Tombol Edit / Verifikasi / Tutup */}
+            <div className="flex gap-2">
+              {showEdit && (
+                <Button
+                  variant="outline"
+                  className="border-slate-200 text-orange-700 hover:bg-orange-50 h-9 px-3 text-xs font-bold"
+                  onClick={() => onEdit(editData)}
+                >
+                  <Edit className="mr-2 h-4 w-4" /> Edit
+                </Button>
+              )}
+
+              {showVerify && (
+                <Button
+                  className="bg-orange-600 hover:bg-orange-700 text-white px-8 h-10 text-sm font-bold shadow-lg transition-transform active:scale-95"
+                  onClick={() => onVerify(editData.id)}
+                >
+                  <CheckCircle2 className="mr-2 h-4 w-4" /> Verifikasi
+                </Button>
+              )}
+
               <Button
                 variant="ghost"
-                className="text-red-500 hover:text-red-600 hover:bg-red-50 h-9 px-3 text-xs font-bold"
-                onClick={() => onDelete(editData.id)}
+                onClick={() => onOpenChange(false)}
+                className="text-sm font-semibold text-slate-500 hover:bg-slate-100 px-5 h-9"
               >
-                <Trash2 className="mr-2 h-4 w-4" /> Hapus
+                Tutup
               </Button>
-            )}
-            {canModify && (
-              <Button
-                variant="outline"
-                className="border-slate-200 text-orange-700 hover:bg-orange-50 h-9 px-3 text-xs font-bold"
-                onClick={() => onEdit(editData)}
-              >
-                <Edit className="mr-2 h-4 w-4" /> Edit
-              </Button>
-            )}
-          </div>
-
-          <div className="flex gap-2">
-            <Button
-              variant="ghost"
-              onClick={() => onOpenChange(false)}
-              className="text-sm font-semibold text-slate-500 hover:bg-slate-100 px-5 h-9"
-            >
-              Tutup
-            </Button>
-            {isAdmin && !formData.ver1 && isIndustry && (
-              <Button
-                className="bg-orange-600 hover:bg-orange-700 text-white px-8 h-10 text-sm font-bold shadow-lg transition-transform active:scale-95"
-                onClick={() => onVerify(editData.id)}
-              >
-                <CheckCircle2 className="mr-2 h-4 w-4" /> Verifikasi
-              </Button>
-            )}
-          </div>
-        </DialogFooter>
+            </div>
+          </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   );
