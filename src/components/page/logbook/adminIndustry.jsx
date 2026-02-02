@@ -90,7 +90,11 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
           fetch(`/${locale}/api/users`),
           fetch(`/${locale}/api/roles`),
         ]);
-        const groupsData = groupsRes.ok ? await groupsRes.json() : [];
+        let groupsData = [];
+        if (groupsRes.ok) {
+          const json = await groupsRes.json();
+          groupsData = Array.isArray(json) ? json : json.data || [];
+        }
         const usersData = usersRes.ok ? (await usersRes.json()).data || [] : [];
         const rolesData = rolesRes.ok ? await rolesRes.json() : [];
         setMetaData({
