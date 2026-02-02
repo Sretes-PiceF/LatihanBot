@@ -44,6 +44,7 @@ import {
   InboxIcon,
   Bookmark,
   Book,
+  FilePenLine,
 } from "lucide-react";
 
 import {
@@ -185,6 +186,7 @@ const ORG_MENUS = {
         items: [
           { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
           { title: "Groups", url: "/groups", icon: Building2 },
+          { title: "Tasks", url: "/tasks", icon: FilePenLine },
           { title: "LogBook", url: "/logbook", icon: FileText },
         ],
       },

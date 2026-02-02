@@ -321,7 +321,7 @@ export default function OrganizationPage() {
 
         if (orgRes.ok) {
           const allOrgs = await orgRes.json();
-          orgData = allOrgs.filter((org) => org.status === "Tempat Magang");
+          orgData = allOrgs.filter((org) => org.status === "Industri" || "Industry" || "industry" || "industri" || "INDUSTRY" || "");
         } else {
           // Fallback jika API gagal
           orgData = [

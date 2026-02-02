@@ -1,37 +1,39 @@
 import { NextResponse } from "next/server";
-import { groups } from "@/data/groups"; // Pastikan path ini benar (cek folder src jika ada)
+import { groups } from "@/data/groups";
 
-// PAKSA Next.js untuk tidak melakukan caching
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function GET(request) {
   try {
-    // DEBUG: Cek di TERMINAL (bukan browser), data muncul atau tidak?
-    console.log("DEBUG: Data yang diimport adalah:", groups);
-
     const { searchParams } = new URL(request.url);
-    const orgId = searchParams.get("organizationId");
 
-    // Jika ada filter organizationId
+    // PERBAIKAN: Ambil "orgId" sesuai dengan yang dikirim Frontend
+    // Kita buat fleksibel: cek "orgId" atau "organizationId"
+    const orgId =
+      searchParams.get("orgId") || searchParams.get("organizationId");
+
     if (orgId) {
+      // Pastikan tipe datanya sama (parseInt) karena ID di data biasanya Number
       const filtered = groups.filter(
-        (g) => g.organizationId === parseInt(orgId),
+        (g) => String(g.organizationId) === String(orgId),
+      );
+
+      console.log(
+        `DEBUG: Memfilter untuk OrgID ${orgId}. Ketemu: ${filtered.length} data`,
       );
       return NextResponse.json(filtered);
     }
 
-    // Jika data ternyata kosong dari import, kita kirim status 500 supaya ketahuan
+    // Jika data ternyata kosong dari import
     if (!groups || groups.length === 0) {
       return NextResponse.json(
-        {
-          error: "Data kosong! Cek file data/groups.js Anda",
-          path: "@/data/groups",
-        },
+        { error: "Data kosong! Cek file data/groups.js Anda" },
         { status: 500 },
       );
     }
 
+    // Jika tidak ada filter, tampilkan semua (atau bisa balikkan [] tergantung kebutuhan)
     return NextResponse.json(groups);
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
