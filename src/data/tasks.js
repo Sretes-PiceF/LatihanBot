@@ -11,6 +11,10 @@ export const TASKS_DATA = [
     createdBy: 1,
     updatedAt: "2024-01-12T10:30:00.000Z",
     updatedBy: 1,
+    dueDate: "2024-01-12T17:00:00.000Z",
+    attachment: "https://figma.com/file/landing-page-design",
+    description:
+      "Mengonversi desain Figma landing page menjadi komponen React yang responsif dan pixel-perfect.",
   },
   {
     id: 2,
@@ -23,6 +27,10 @@ export const TASKS_DATA = [
     createdBy: 1,
     updatedAt: "2024-01-13T14:20:00.000Z",
     updatedBy: 2,
+    dueDate: "2024-01-13T23:59:59.000Z",
+    attachment: null,
+    description:
+      "Menghubungkan form login frontend dengan endpoint autentikasi backend menggunakan Axios dan menyimpan token di cookies.",
   },
   {
     id: 3,
@@ -35,6 +43,10 @@ export const TASKS_DATA = [
     createdBy: 1,
     updatedAt: "2024-01-15T11:00:00.000Z",
     updatedBy: 1,
+    dueDate: "2024-02-20T10:00:00.000Z",
+    attachment: "https://github.com/org/repo/contracts/test.sol",
+    description:
+      "Menjalankan unit testing untuk fungsionalitas minting dan transfer pada smart contract ERC-721 menggunakan Hardhat.",
   },
   {
     id: 8,
@@ -47,6 +59,10 @@ export const TASKS_DATA = [
     createdBy: 1,
     updatedAt: "2024-01-19T09:00:00.000Z",
     updatedBy: 1,
+    dueDate: null,
+    attachment: null,
+    description:
+      "Membersihkan kode pada komponen Navbar untuk meningkatkan performa rendering dan memperbaiki struktur conditional rendering user profile.",
   },
   {
     id: 9,
@@ -59,6 +75,10 @@ export const TASKS_DATA = [
     createdBy: 2,
     updatedAt: "2023-12-15T10:00:00.000Z",
     updatedBy: 2,
+    dueDate: "2023-12-10T12:00:00.000Z",
+    attachment: "https://storage.provider.com/files/poc-v1.pdf",
+    description:
+      "Proof of Concept awal untuk integrasi blockchain yang sekarang sudah digantikan oleh arsitektur baru v2.",
   },
 
   // GROUP 11 - Backend & Infrastructure
@@ -73,6 +93,10 @@ export const TASKS_DATA = [
     createdBy: 1,
     updatedAt: "2024-01-14T09:00:00.000Z",
     updatedBy: 1,
+    dueDate: "2024-01-14T00:00:00.000Z",
+    attachment: null,
+    description:
+      "Membuat abstraksi class database menggunakan Singleton pattern untuk manajemen koneksi PostgreSQL yang lebih efisien.",
   },
   {
     id: 7,
@@ -85,6 +109,10 @@ export const TASKS_DATA = [
     createdBy: 1,
     updatedAt: "2024-01-16T15:20:00.000Z",
     updatedBy: 1,
+    dueDate: "2024-01-25T15:00:00.000Z",
+    attachment: "https://error-logs.com/log/12345",
+    description:
+      "Menyelidiki masalah pada session middleware yang menyebabkan user logout secara otomatis setiap 5 menit.",
   },
   {
     id: 10,
@@ -97,6 +125,10 @@ export const TASKS_DATA = [
     createdBy: 1,
     updatedAt: "2024-01-07T11:00:00.000Z",
     updatedBy: 1,
+    dueDate: "2024-01-07T23:59:59.000Z",
+    attachment: "https://docs.company.com/migration-plan.docx",
+    description:
+      "Migrasi skema database dan data dari MySQL ke PostgreSQL untuk mendukung fitur query JSONB.",
   },
   {
     id: 11,
@@ -109,6 +141,10 @@ export const TASKS_DATA = [
     createdBy: 1,
     updatedAt: "2024-01-21T16:00:00.000Z",
     updatedBy: 1,
+    dueDate: "2024-01-28T09:00:00.000Z",
+    attachment: null,
+    description:
+      "Menambahkan layer caching pada endpoint produk untuk mengurangi beban query database sebesar 40%.",
   },
   {
     id: 12,
@@ -121,6 +157,10 @@ export const TASKS_DATA = [
     createdBy: 1,
     updatedAt: "2023-11-20T17:00:00.000Z",
     updatedBy: 1,
+    dueDate: "2023-11-15T17:00:00.000Z",
+    attachment: null,
+    description:
+      "Kode autentikasi lama berbasis PHP Native yang sudah tidak digunakan setelah migrasi ke Node.js.",
   },
 
   // GROUP 12 - UI/UX Design
@@ -135,6 +175,10 @@ export const TASKS_DATA = [
     createdBy: 3,
     updatedAt: "2024-01-08T16:45:00.000Z",
     updatedBy: 3,
+    dueDate: "2024-01-10T10:00:00.000Z",
+    attachment: "https://adobe.ly/3xyz789",
+    description:
+      "Menyusun panduan tipografi, palet warna, dan library komponen UI dasar untuk konsistensi desain antar platform.",
   },
   {
     id: 5,
@@ -147,6 +191,10 @@ export const TASKS_DATA = [
     createdBy: 3,
     updatedAt: "2024-01-11T11:00:00.000Z",
     updatedBy: 1,
+    dueDate: "2024-01-11T18:00:00.000Z",
+    attachment: null,
+    description:
+      "Membuat lo-fi wireframe untuk dashboard admin guna menentukan alur navigasi dan tata letak widget statistik.",
   },
   {
     id: 13,
@@ -159,6 +207,10 @@ export const TASKS_DATA = [
     createdBy: 3,
     updatedAt: "2024-01-19T13:00:00.000Z",
     updatedBy: 3,
+    dueDate: "2024-02-15T09:00:00.000Z",
+    attachment: "https://figma.com/file/mobile-mockup-v2",
+    description:
+      "Desain hi-fi untuk aplikasi mobile versi Android dan iOS berdasarkan alur user journey yang telah disetujui.",
   },
   {
     id: 14,
@@ -171,6 +223,10 @@ export const TASKS_DATA = [
     createdBy: 3,
     updatedAt: "2024-01-13T15:00:00.000Z",
     updatedBy: 1,
+    dueDate: "2024-01-13T12:00:00.000Z",
+    attachment: "https://youtube.com/watch?v=testing-recording-01",
+    description:
+      "Merangkum poin-poin kesulitan user saat mencoba fitur checkout pada prototype v1.",
   },
   {
     id: 15,
@@ -183,5 +239,9 @@ export const TASKS_DATA = [
     createdBy: 3,
     updatedAt: "2023-10-05T11:00:00.000Z",
     updatedBy: 3,
+    dueDate: null,
+    attachment: "https://drive.google.com/file/d/old-proposal",
+    description:
+      "Dokumen proposal redesign lama yang dibatalkan karena perubahan arah branding perusahaan.",
   },
 ];

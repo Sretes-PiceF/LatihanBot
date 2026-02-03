@@ -1,107 +1,172 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import {
-  Type,
-  CheckSquare,
+  Paperclip,
   Calendar as CalendarIcon,
-  Layers,
+  ExternalLink,
+  AlignLeft,
+  User,
 } from "lucide-react";
-
-const getStatusColor = (status) => {
-  const s = status ? status.toLowerCase() : "pending";
-  switch (s) {
-    case "completed":
-    case "done":
-      return "bg-green-100 text-green-700 border-green-200";
-    case "in_progress":
-    case "doing":
-      return "bg-blue-100 text-blue-700 border-blue-200";
-    case "backlog":
-      return "bg-slate-100 text-slate-700 border-slate-200";
-    case "archived":
-      return "bg-zinc-200 text-zinc-700 border-zinc-300";
-    default:
-      return "bg-orange-100 text-orange-700 border-orange-200";
-  }
-};
+import { useLang } from "@/components/LanguageProvider";
 
 export function TaskDetailDialog({ task, open, onOpenChange }) {
+  const [users, setUsers] = useState({});
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const { locale } = useLang();
+
+  useEffect(() => {
+    if (open && task) {
+      const fetchUsers = async () => {
+        setLoadingUsers(true);
+        try {
+          const userIds = [
+            ...new Set([task.done_by, task.createdBy, task.updatedBy]),
+          ].filter(Boolean);
+
+          const userPromises = userIds.map((id) =>
+            fetch(`/${locale}/api/users/${id}`).then((res) => res.json()),
+          );
+
+          const results = await Promise.all(userPromises);
+          const userMap = {};
+          results.forEach((user) => {
+            userMap[user.id] = user;
+          });
+          setUsers(userMap);
+        } catch (error) {
+          console.error("Gagal mengambil data user", error);
+        } finally {
+          setLoadingUsers(false);
+        }
+      };
+      fetchUsers();
+    }
+  }, [open, task, locale]);
+
   if (!task) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl bg-white p-0 overflow-hidden rounded-xl border-none shadow-2xl">
-        <div className="bg-slate-50 p-6 border-b border-slate-100">
-          <div className="flex items-center gap-2 mb-2">
-            <Layers className="text-orange-500 h-5 w-5" />
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-              Detail Tugas
-            </span>
-          </div>
-          <DialogTitle className="text-2xl font-extrabold text-slate-800 leading-tight">
-            {task.name}
-          </DialogTitle>
-          <div className="flex items-center gap-3 mt-4">
-            <Badge
-              className={`${getStatusColor(task.status)} border px-3 py-1 font-bold text-[10px] uppercase`}
-            >
-              {task.status.replace("_", " ")}
-            </Badge>
-            <Badge
-              variant="secondary"
-              className="px-3 py-1 text-slate-500 text-[10px] uppercase font-bold"
-            >
-              {task.priority} Priority
-            </Badge>
-          </div>
-        </div>
-
-        <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="md:col-span-2 space-y-6">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
-                <Type size={18} className="text-orange-500" />
-                <h3>Deskripsi</h3>
-              </div>
-              <p className="text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-lg border border-slate-100">
-                {task.description || "Tidak ada deskripsi."}
-              </p>
+      <DialogContent className="max-w-2xl bg-white p-0 overflow-hidden rounded-2xl border-none shadow-2xl">
+        <div className="p-8">
+          {/* 1. ISDONE (CHECKBOX) & NAMA (SEBELAHNYA) */}
+          <div className="flex items-start gap-4 mb-6">
+            <Checkbox
+              checked={task.isDone}
+              disabled
+              className="h-6 w-6 mt-1 rounded-md border-2 border-slate-300 data-[state=checked]:bg-green-500 data-[state=checked]:border-green-500 disabled:opacity-100"
+            />
+            <div className="flex-1">
+              <DialogTitle className="text-2xl font-bold text-slate-800 leading-tight">
+                {task.name}
+              </DialogTitle>
+              <Badge className="mt-1 bg-slate-100 text-slate-500 border-none text-[10px] uppercase font-bold">
+                {task.status}
+              </Badge>
             </div>
           </div>
 
-          <div className="space-y-6 border-l border-slate-100 pl-4">
-            <div className="space-y-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                Assignee
+          {/* 2. BAWAHNYA: TOMBOL ATTACHMENT & DUE DATE */}
+          <div className="flex gap-3 mb-8">
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-lg border-slate-200 text-slate-600 hover:bg-slate-50 gap-2"
+              onClick={() => {}} // Tambah Attachment Logic
+            >
+              <Paperclip size={14} />
+              {task.attachment ? "Ubah Lampiran" : "Tambah Lampiran"}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-lg border-slate-200 text-slate-600 hover:bg-slate-50 gap-2"
+              onClick={() => {}} // Tambah Due Date Logic
+            >
+              <CalendarIcon size={14} />
+              {task.dueDate ? "Ubah Tenggat" : "Tambah Tenggat Waktu"}
+            </Button>
+          </div>
+
+          {/* 3. BAWAHNYA: DONE_BY & SAMPING KANANNYA DUE DATE */}
+          <div className="grid grid-cols-2 gap-8 mb-8 items-center border-t border-b border-slate-50 py-6">
+            {/* Done By */}
+            <div className="flex items-center gap-3">
+              <Avatar className="h-10 w-10 border border-slate-100">
+                <AvatarImage src={users[task.done_by]?.avatar} />
+                <AvatarFallback className="bg-orange-500 text-white font-bold text-xs uppercase">
+                  {users[task.done_by]?.name?.substring(0, 2) || "U"}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  Diselesaikan Oleh
+                </span>
+                <p className="text-sm font-bold text-slate-700">
+                  {loadingUsers
+                    ? "..."
+                    : users[task.done_by]?.name || `User ID: ${task.done_by}`}
+                </p>
+              </div>
+            </div>
+
+            {/* Due Date (Samping Kanannya) */}
+            <div>
+              <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                Tenggat Waktu
               </span>
-              <div className="flex items-center gap-3 p-2 rounded-lg bg-slate-50 border border-slate-100">
-                <Avatar className="h-8 w-8">
-                  <AvatarImage src={task.assignee?.avatar} />
-                  <AvatarFallback className="bg-orange-500 text-white font-bold text-xs">
-                    {task.assignee?.name?.substring(0, 2)}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex flex-col">
-                  <span className="text-sm font-bold text-slate-700">
-                    {task.assignee?.name || "Unassigned"}
+              {task.dueDate ? (
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-700">
+                  <CalendarIcon size={14} className="text-orange-500" />
+                  {format(new Date(task.dueDate), "dd MMMM yyyy")}
+                </div>
+              ) : (
+                <span className="text-xs text-slate-300 italic">
+                  Tidak ada tenggat
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* 4. BAWAHNYA: ATTACHMENT (JIKA ADA) */}
+          {task.attachment && (
+            <div className="mb-8">
+              <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+                Lampiran
+              </span>
+              <a
+                href={task.attachment}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-between p-3 rounded-xl border border-blue-100 bg-blue-50/50 hover:bg-blue-50 transition-colors"
+              >
+                <div className="flex items-center gap-3 text-blue-700">
+                  <Paperclip size={16} />
+                  <span className="text-sm font-semibold truncate max-w-[400px]">
+                    {task.attachment.split("/").pop()}
                   </span>
                 </div>
-              </div>
+                <ExternalLink size={14} className="text-blue-400" />
+              </a>
             </div>
-            <div className="space-y-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                Deadline
-              </span>
-              <div className="flex items-center gap-2 text-slate-600 text-sm font-medium">
-                <CalendarIcon size={14} className="text-orange-500" />
-                {format(new Date(task.dueDate), "dd MMM yyyy")}
-              </div>
+          )}
+
+          {/* 5. BAWAHNYA LAGI: DESKRIPSI */}
+          <div className="space-y-2">
+            <span className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              <AlignLeft size={12} /> Deskripsi
+            </span>
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <p className="text-sm text-slate-600 leading-relaxed">
+                {task.description || "Tidak ada deskripsi."}
+              </p>
             </div>
           </div>
         </div>
