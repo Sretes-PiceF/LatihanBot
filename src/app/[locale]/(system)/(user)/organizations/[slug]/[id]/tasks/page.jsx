@@ -1,17 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useParams } from "next/navigation";
 import { DragDropContext } from "@hello-pangea/dnd";
 import { format } from "date-fns";
-import {
-  LayoutGrid,
-  List,
-  Plus,
-  Search,
-  MoreHorizontal,
-  Briefcase,
-} from "lucide-react";
+import { LayoutGrid, List, Plus, Search, Briefcase, X } from "lucide-react";
 
 // UI & Components
 import { Button } from "@/components/ui/button";
@@ -35,7 +28,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useLang } from "@/components/LanguageProvider";
 
-// Import File yang kita pisah tadi
+// Import File komponen yang dipisah
 import { KanbanColumn } from "@/components/page/tasks/kanbancolumn";
 import { TaskDetailDialog } from "@/components/page/tasks/tasksDetail";
 
@@ -68,33 +61,36 @@ export default function TasksPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTask, setSelectedTask] = useState(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-  // State untuk menyimpan ID User dari localStorage
   const [userId, setUserId] = useState(null);
 
-  // 1. Ambil session_user dari localStorage saat komponen pertama kali dimuat
+  // LOGIK STATUS/KOLOM DINAMIS
+  const [columns, setColumns] = useState([]);
+  const [isAddingStatus, setIsAddingStatus] = useState(false);
+  const [newStatusTitle, setNewStatusTitle] = useState("");
+  const inputRef = useRef(null);
+
+  // 1. Ambil session_user dari localStorage
   useEffect(() => {
     const session = localStorage.getItem("session_user");
     if (session) {
       try {
-        const user = JSON.parse(session);
-        setUserId(user.id);
+        setUserId(JSON.parse(session).id);
       } catch (e) {
-        console.error("Gagal parse session_user", e);
+        console.error(e);
       }
     }
   }, []);
 
-  // LOGIC FETCH GROUPS
+  // 2. Fetch Groups
   useEffect(() => {
     if (!orgId) return;
     const fetchGroups = async () => {
       try {
         const res = await fetch(`/${locale}/api/groups?orgId=${orgId}`);
         const data = await res.json();
-        const groupList = Array.isArray(data) ? data : [];
-        setGroups(groupList);
-        if (groupList.length > 0) setSelectedGroupId(String(groupList[0].id));
+        const list = Array.isArray(data) ? data : [];
+        setGroups(list);
+        if (list.length > 0) setSelectedGroupId(String(list[0].id));
       } catch (error) {
         console.error(error);
       }
@@ -102,15 +98,38 @@ export default function TasksPage() {
     fetchGroups();
   }, [locale, orgId]);
 
-  // 2. FETCH TASKS (Sekarang pakai userId)
+  // 3. Fetch Statuses (Columns) berdasarkan Group yang dipilih
   useEffect(() => {
-    // Tunggu sampai groupId dan userId tersedia
-    if (!selectedGroupId || !userId) return;
+    if (!selectedGroupId) return;
 
+    const fetchStatuses = async () => {
+      try {
+        const res = await fetch(
+          `/${locale}/api/statuses?groupId=${selectedGroupId}`,
+        );
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setColumns(
+            data.map((s) => ({
+              id: s.id,
+              title: s.name,
+              color: s.color || "border-t-slate-400",
+            })),
+          );
+        }
+      } catch (error) {
+        console.error("Failed to fetch statuses", error);
+      }
+    };
+    fetchStatuses();
+  }, [selectedGroupId, locale]);
+
+  // 4. Fetch Tasks (Filter by Group & User ID)
+  useEffect(() => {
+    if (!selectedGroupId || !userId) return;
     const fetchTasks = async () => {
       setLoading(true);
       try {
-        // Tambahkan userId ke query params
         const res = await fetch(
           `/${locale}/api/tasks?groupId=${selectedGroupId}&userId=${userId}`,
         );
@@ -133,7 +152,14 @@ export default function TasksPage() {
       }
     };
     fetchTasks();
-  }, [selectedGroupId, locale, userId]); // Tambahkan userId ke dependency
+  }, [selectedGroupId, locale, userId]);
+
+  // Auto focus input saat mode tambah status aktif
+  useEffect(() => {
+    if (isAddingStatus && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [isAddingStatus]);
 
   const onDragEnd = (result) => {
     const { destination, source, draggableId } = result;
@@ -152,6 +178,56 @@ export default function TasksPage() {
   const openDetails = (task) => {
     setSelectedTask(task);
     setIsDialogOpen(true);
+  };
+
+  // FUNGSI KONFIRMASI TAMBAH STATUS KE DATABASE & UI
+  const handleConfirmStatus = async () => {
+    const title = newStatusTitle.trim();
+    if (!title) {
+      setIsAddingStatus(false);
+      setNewStatusTitle("");
+      return;
+    }
+
+    const newId = title.toLowerCase().replace(/\s+/g, "_");
+
+    // Validasi lokal agar tidak duplikat
+    if (columns.find((c) => c.id === newId)) {
+      alert("Status ini sudah ada!");
+      setNewStatusTitle("");
+      return;
+    }
+
+    const newStatusData = {
+      id: newId,
+      name: title,
+      groupId: selectedGroupId,
+      color: "border-t-orange-300",
+    };
+
+    try {
+      const res = await fetch(`/${locale}/api/statuses`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newStatusData),
+      });
+
+      if (res.ok) {
+        setColumns([
+          ...columns,
+          {
+            id: newId,
+            title: title,
+            color: newStatusData.color,
+          },
+        ]);
+      }
+    } catch (error) {
+      console.error("Gagal menyimpan status", error);
+    }
+
+    setNewStatusTitle("");
+    setIsAddingStatus(false);
   };
 
   const filteredTasks = useMemo(
@@ -173,7 +249,7 @@ export default function TasksPage() {
                 value={selectedGroupId}
                 onValueChange={setSelectedGroupId}
               >
-                <SelectTrigger className="h-10 border-slate-200 bg-white">
+                <SelectTrigger className="h-10 border-slate-200 bg-white shadow-sm">
                   <div className="flex items-center gap-2 truncate">
                     <Briefcase className="text-orange-500 h-4 w-4" />
                     <SelectValue placeholder="Pilih Group" />
@@ -206,15 +282,18 @@ export default function TasksPage() {
             <div className="relative flex-1 min-w-[260px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <Input
-                placeholder="Cari tugas..."
+                placeholder="Cari tugas saya..."
                 className="pl-9 h-9 border-slate-200"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
           </div>
-          <Button className="bg-orange-500 text-white font-bold h-9 px-6">
-            <Plus className="mr-2 h-4 w-4" /> Tambah
+          <Button
+            className="bg-orange-500 text-white font-bold h-9 px-6 shadow-md"
+            onClick={() => {}}
+          >
+            <Plus className="mr-2 h-4 w-4" /> Tambah Tugas
           </Button>
         </div>
 
@@ -226,35 +305,64 @@ export default function TasksPage() {
           <div className="animate-in fade-in duration-500">
             {view === "board" ? (
               <DragDropContext onDragEnd={onDragEnd}>
-                <div className="flex gap-6 overflow-x-auto pb-6 items-start">
-                  <KanbanColumn
-                    title="To Do"
-                    status="todo"
-                    tasks={filteredTasks}
-                    color="border-t-slate-400"
-                    onCardClick={openDetails}
-                  />
-                  <KanbanColumn
-                    title="In Progress"
-                    status="in_progress"
-                    tasks={filteredTasks}
-                    color="border-t-blue-500"
-                    onCardClick={openDetails}
-                  />
-                  <KanbanColumn
-                    title="Review"
-                    status="review"
-                    tasks={filteredTasks}
-                    color="border-t-purple-500"
-                    onCardClick={openDetails}
-                  />
-                  <KanbanColumn
-                    title="Done"
-                    status="completed"
-                    tasks={filteredTasks}
-                    color="border-t-green-500"
-                    onCardClick={openDetails}
-                  />
+                <div className="flex gap-6 overflow-x-auto pb-12 items-start">
+                  {columns.map((col) => (
+                    <KanbanColumn
+                      key={col.id}
+                      title={col.title}
+                      status={col.id}
+                      tasks={filteredTasks}
+                      color={col.color}
+                      onCardClick={openDetails}
+                    />
+                  ))}
+
+                  {/* PLACEHOLDER KOLOM TAMBAH STATUS */}
+                  {isAddingStatus ? (
+                    <div className="bg-white p-3 rounded-xl border-t-4 border-t-orange-500 border-slate-200 w-[300px] shrink-0 flex flex-col gap-3 shadow-md animate-in zoom-in-95 duration-200">
+                      <div className="flex items-center justify-between px-1">
+                        <Input
+                          ref={inputRef}
+                          placeholder="Ketik nama status..."
+                          className="h-8 text-xs font-bold border-none bg-slate-50 focus-visible:ring-1 focus-visible:ring-orange-500"
+                          value={newStatusTitle}
+                          onChange={(e) => setNewStatusTitle(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") handleConfirmStatus();
+                            if (e.key === "Escape") {
+                              setIsAddingStatus(false);
+                              setNewStatusTitle("");
+                            }
+                          }}
+                          onBlur={handleConfirmStatus}
+                        />
+                        <button
+                          onClick={() => setIsAddingStatus(false)}
+                          className="ml-2 text-slate-400 hover:text-red-500"
+                        >
+                          <X size={16} />
+                        </button>
+                      </div>
+                      <div className="h-24 border-2 border-dashed border-slate-100 rounded-lg flex items-center justify-center text-[10px] text-slate-300 italic">
+                        Tekan Enter untuk membuat...
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setIsAddingStatus(true)}
+                      className="w-[300px] shrink-0 h-[120px] border-2 border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center text-slate-400 hover:text-orange-500 hover:border-orange-200 hover:bg-orange-50/30 transition-all gap-2 group"
+                    >
+                      <div className="p-2 bg-slate-100 rounded-full group-hover:bg-orange-100 transition-colors">
+                        <Plus
+                          size={20}
+                          className="group-hover:scale-110 transition-transform"
+                        />
+                      </div>
+                      <span className="text-xs font-bold uppercase tracking-wider">
+                        Tambah Status Baru
+                      </span>
+                    </button>
+                  )}
                 </div>
               </DragDropContext>
             ) : (
@@ -295,7 +403,7 @@ export default function TasksPage() {
                             variant="outline"
                             className={getStatusColor(task.status)}
                           >
-                            {task.status}
+                            {task.status.replace("_", " ")}
                           </Badge>
                         </TableCell>
                         <TableCell>

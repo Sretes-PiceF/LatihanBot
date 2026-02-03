@@ -2,12 +2,7 @@
 
 import React from "react";
 import { format } from "date-fns";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -76,15 +71,6 @@ export function TaskDetailDialog({ task, open, onOpenChange }) {
                 {task.description || "Tidak ada deskripsi."}
               </p>
             </div>
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
-                <CheckSquare size={18} className="text-orange-500" />
-                <h3>Checklist</h3>
-              </div>
-              <div className="p-3 bg-white border border-slate-100 rounded-md text-xs text-slate-500 italic">
-                Belum ada item checklist.
-              </div>
-            </div>
           </div>
 
           <div className="space-y-6 border-l border-slate-100 pl-4">
@@ -115,9 +101,6 @@ export function TaskDetailDialog({ task, open, onOpenChange }) {
                 {format(new Date(task.dueDate), "dd MMM yyyy")}
               </div>
             </div>
-            <Button className="w-full bg-slate-900 hover:bg-black text-white text-xs font-bold h-10 mt-4">
-              Edit Tugas
-            </Button>
           </div>
         </div>
       </DialogContent>

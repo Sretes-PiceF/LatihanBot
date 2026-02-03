@@ -10,7 +10,7 @@ import { MoreHorizontal, Eye, CheckSquare, Paperclip } from "lucide-react";
 
 export function TaskCard({ task, index, onCardClick }) {
   return (
-    <Draggable draggableId={task.id} index={index}>
+    <Draggable draggableId={String(task.id)} index={index}>
       {(provided, snapshot) => (
         <div
           ref={provided.innerRef}
@@ -19,13 +19,19 @@ export function TaskCard({ task, index, onCardClick }) {
           onClick={() => onCardClick(task)}
         >
           <Card
-            className={`border-slate-200 shadow-sm hover:border-orange-200 transition-all cursor-grab active:cursor-grabbing group bg-white rounded-lg overflow-hidden ${snapshot.isDragging ? "shadow-2xl rotate-2" : ""}`}
+            className={`border-slate-200 shadow-sm hover:border-orange-200 transition-all cursor-grab active:cursor-grabbing group bg-white rounded-lg overflow-hidden ${
+              snapshot.isDragging ? "shadow-2xl rotate-2" : ""
+            }`}
           >
             <CardHeader className="p-3 pb-2 space-y-0">
               <div className="flex justify-between items-start mb-1">
                 <Badge
                   variant="outline"
-                  className={`text-[8px] py-0 h-4 border rounded-sm ${task.priority === "High" ? "text-red-600 border-red-200 bg-red-50" : "text-slate-500 border-slate-100 bg-slate-50"}`}
+                  className={`text-[8px] py-0 h-4 border rounded-sm ${
+                    task.priority === "High"
+                      ? "text-red-600 border-red-200 bg-red-50"
+                      : "text-slate-500 border-slate-100 bg-slate-50"
+                  }`}
                 >
                   {task.priority}
                 </Badge>

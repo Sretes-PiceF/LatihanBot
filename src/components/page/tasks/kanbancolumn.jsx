@@ -7,9 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { TaskCard } from "./taskCard";
 
 export function KanbanColumn({ title, status, tasks, color, onCardClick }) {
-  const target = status.toLowerCase().replace(/_/g, " ");
   const columnTasks = tasks.filter(
-    (t) => (t.status || "").toLowerCase().replace(/_/g, " ") === target,
+    (t) => String(t.status).toLowerCase() === String(status).toLowerCase(),
   );
 
   return (
@@ -39,7 +38,9 @@ export function KanbanColumn({ title, status, tasks, color, onCardClick }) {
           <div
             {...provided.droppableProps}
             ref={provided.innerRef}
-            className={`flex-1 flex flex-col gap-3 overflow-y-auto min-h-[100px] rounded-lg transition-colors ${snapshot.isDraggingOver ? "bg-slate-300/40" : ""}`}
+            className={`flex-1 flex flex-col gap-3 overflow-y-auto min-h-[100px] rounded-lg transition-colors ${
+              snapshot.isDraggingOver ? "bg-slate-300/40" : ""
+            }`}
           >
             {columnTasks.map((task, index) => (
               <TaskCard
