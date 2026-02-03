@@ -20,12 +20,14 @@ const getStatusColor = (status) => {
     case "done":
       return "bg-green-100 text-green-700 border-green-200";
     case "in_progress":
-    case "ongoing":
+    case "doing":
       return "bg-blue-100 text-blue-700 border-blue-200";
-    case "review":
-      return "bg-purple-100 text-purple-700 border-purple-200";
-    default:
+    case "backlog":
       return "bg-slate-100 text-slate-700 border-slate-200";
+    case "archived":
+      return "bg-zinc-200 text-zinc-700 border-zinc-300";
+    default:
+      return "bg-orange-100 text-orange-700 border-orange-200";
   }
 };
 

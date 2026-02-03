@@ -19,7 +19,7 @@ export function TaskCard({ task, index, onCardClick }) {
           onClick={() => onCardClick(task)}
         >
           <Card
-            className={`border-slate-200 shadow-sm hover:border-orange-200 transition-all cursor-grab active:cursor-grabbing group bg-white rounded-lg overflow-hidden ${
+            className={`border-slate-200 shadow-sm hover:border-orange-200 transition-all cursor-grab active:cursor-grabbing group bg-white rounded-lg overflow-hidden py-0 ${
               snapshot.isDragging ? "shadow-2xl rotate-2" : ""
             }`}
           >
@@ -43,28 +43,28 @@ export function TaskCard({ task, index, onCardClick }) {
               <CardTitle className="text-[13px] font-bold text-slate-800 leading-snug line-clamp-2">
                 {task.name}
               </CardTitle>
-            </CardHeader>
-            <CardFooter className="p-3 pt-2 flex justify-between items-center border-t border-slate-50 mt-1 bg-slate-50/20">
-              <div className="flex items-center gap-2">
-                <Eye size={10} className="text-slate-400" />
-                <div className="flex items-center gap-1 text-[9px] text-green-600 font-bold bg-green-50 px-1 rounded border border-green-100">
-                  <CheckSquare size={9} />
-                  <span>0/2</span>
+              <div className="pt- flex justify-between items-center border-slate-50 mt-1 bg-slate-50/20">
+                <div className="flex items-center gap-2">
+                  <Eye size={10} className="text-slate-400" />
+                  <div className="flex items-center gap-1 text-[9px] text-green-600 font-bold bg-green-50 px-1 rounded border border-green-100">
+                    <CheckSquare size={9} />
+                    <span>0/2</span>
+                  </div>
+                  <Paperclip size={10} className="text-slate-400 rotate-45" />
                 </div>
-                <Paperclip size={10} className="text-slate-400 rotate-45" />
+                <div className="flex items-center gap-2">
+                  <span className="text-[9px] font-bold text-slate-400">
+                    {format(new Date(task.dueDate), "d MMM")}
+                  </span>
+                  <Avatar className="h-5 w-5 border border-white">
+                    <AvatarImage src={task.assignee?.avatar} />
+                    <AvatarFallback className="bg-orange-500 text-white text-[7px] font-bold">
+                      {task.assignee?.name?.substring(0, 1) || "U"}
+                    </AvatarFallback>
+                  </Avatar>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[9px] font-bold text-slate-400">
-                  {format(new Date(task.dueDate), "d MMM")}
-                </span>
-                <Avatar className="h-5 w-5 border border-white">
-                  <AvatarImage src={task.assignee?.avatar} />
-                  <AvatarFallback className="bg-orange-500 text-white text-[7px] font-bold">
-                    {task.assignee?.name?.substring(0, 1) || "U"}
-                  </AvatarFallback>
-                </Avatar>
-              </div>
-            </CardFooter>
+            </CardHeader>
           </Card>
         </div>
       )}

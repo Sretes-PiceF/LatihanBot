@@ -1,10 +1,17 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { DragDropContext } from "@hello-pangea/dnd";
 import { format } from "date-fns";
-import { LayoutGrid, List, Plus, Search, Briefcase, X } from "lucide-react";
+import {
+  LayoutGrid,
+  List,
+  Plus,
+  Search,
+  Briefcase,
+  Archive,
+} from "lucide-react";
 
 // UI & Components
 import { Button } from "@/components/ui/button";
@@ -31,20 +38,32 @@ import { useLang } from "@/components/LanguageProvider";
 // Import File komponen yang dipisah
 import { KanbanColumn } from "@/components/page/tasks/kanbancolumn";
 import { TaskDetailDialog } from "@/components/page/tasks/tasksDetail";
+import { AddTaskDialog } from "@/components/page/tasks/addTaskDialog";
+import { ArchiveDialog } from "@/components/page/tasks/archieveDialog";
+
+const STATIC_COLUMNS = [
+  { id: "backlog", title: "Backlog", color: "border-t-slate-300" },
+  { id: "todo", title: "To Do", color: "border-t-slate-400" },
+  { id: "doing", title: "Doing", color: "border-t-blue-500" },
+  { id: "in_review", title: "In Review", color: "border-t-purple-500" },
+  { id: "done", title: "Done", color: "border-t-green-500" },
+];
 
 const getStatusColor = (status) => {
-  const s = status ? status.toLowerCase() : "pending";
+  const s = status ? status.toLowerCase() : "backlog";
   switch (s) {
     case "completed":
     case "done":
       return "bg-green-100 text-green-700 border-green-200";
-    case "in_progress":
+    case "in_review":
+      return "bg-purple-100 text-purple-700 border-purple-200";
+    case "doing":
     case "ongoing":
       return "bg-blue-100 text-blue-700 border-blue-200";
-    case "review":
-      return "bg-purple-100 text-purple-700 border-purple-200";
-    default:
+    case "backlog":
       return "bg-slate-100 text-slate-700 border-slate-200";
+    default:
+      return "bg-orange-100 text-orange-700 border-orange-200";
   }
 };
 
@@ -61,15 +80,12 @@ export default function TasksPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTask, setSelectedTask] = useState(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isAddCardOpen, setIsAddCardOpen] = useState(false);
+  const [isArchiveOpen, setIsArchiveOpen] = useState(false);
+
   const [userId, setUserId] = useState(null);
+  const [userRole, setUserRole] = useState(null);
 
-  // LOGIK STATUS/KOLOM DINAMIS
-  const [columns, setColumns] = useState([]);
-  const [isAddingStatus, setIsAddingStatus] = useState(false);
-  const [newStatusTitle, setNewStatusTitle] = useState("");
-  const inputRef = useRef(null);
-
-  // 1. Ambil session_user dari localStorage
   useEffect(() => {
     const session = localStorage.getItem("session_user");
     if (session) {
@@ -81,7 +97,23 @@ export default function TasksPage() {
     }
   }, []);
 
-  // 2. Fetch Groups
+  useEffect(() => {
+    if (!orgId || !userId) return;
+    const fetchUserRole = async () => {
+      try {
+        const res = await fetch(
+          `/${locale}/api/roles?organizationId=${orgId}&userId=${userId}`,
+        );
+        const data = await res.json();
+        const roleData = Array.isArray(data) ? data[0]?.role : data?.role;
+        setUserRole(roleData || "Member");
+      } catch (error) {
+        setUserRole("Member");
+      }
+    };
+    fetchUserRole();
+  }, [orgId, userId, locale]);
+
   useEffect(() => {
     if (!orgId) return;
     const fetchGroups = async () => {
@@ -98,68 +130,61 @@ export default function TasksPage() {
     fetchGroups();
   }, [locale, orgId]);
 
-  // 3. Fetch Statuses (Columns) berdasarkan Group yang dipilih
-  useEffect(() => {
-    if (!selectedGroupId) return;
-
-    const fetchStatuses = async () => {
-      try {
-        const res = await fetch(
-          `/${locale}/api/statuses?groupId=${selectedGroupId}`,
-        );
-        const data = await res.json();
-        if (Array.isArray(data)) {
-          setColumns(
-            data.map((s) => ({
-              id: s.id,
-              title: s.name,
-              color: s.color || "border-t-slate-400",
-            })),
-          );
-        }
-      } catch (error) {
-        console.error("Failed to fetch statuses", error);
-      }
-    };
-    fetchStatuses();
-  }, [selectedGroupId, locale]);
-
-  // 4. Fetch Tasks (Filter by Group & User ID)
-  useEffect(() => {
-    if (!selectedGroupId || !userId) return;
-    const fetchTasks = async () => {
-      setLoading(true);
-      try {
-        const res = await fetch(
-          `/${locale}/api/tasks?groupId=${selectedGroupId}&userId=${userId}`,
-        );
-        const data = await res.json();
-        setTasks(
-          Array.isArray(data)
-            ? data.map((t, i) => ({
-                ...t,
-                id: String(t.id || i),
-                status: t.status || "todo",
-                priority: t.priority || "Medium",
-                dueDate: t.dueDate || new Date().toISOString(),
-              }))
-            : [],
-        );
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchTasks();
-  }, [selectedGroupId, locale, userId]);
-
-  // Auto focus input saat mode tambah status aktif
-  useEffect(() => {
-    if (isAddingStatus && inputRef.current) {
-      inputRef.current.focus();
+  const fetchTasks = useCallback(async () => {
+    if (!selectedGroupId || userRole === null) return;
+    setLoading(true);
+    try {
+      let url = `/${locale}/api/tasks?groupId=${selectedGroupId}`;
+      if (userRole.toLowerCase() === "member" && userId)
+        url += `&userId=${userId}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      setTasks(
+        Array.isArray(data)
+          ? data.map((t, i) => ({
+              ...t,
+              id: String(t.id || i),
+              status: t.status || "todo",
+              priority: t.priority || "Medium",
+              dueDate: t.dueDate || new Date().toISOString(),
+            }))
+          : [],
+      );
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
     }
-  }, [isAddingStatus]);
+  }, [selectedGroupId, locale, userId, userRole]);
+
+  useEffect(() => {
+    fetchTasks();
+  }, [fetchTasks]);
+
+  const handleQuickAddTask = async (name, statusId) => {
+    if (!userId || !selectedGroupId) return;
+    const newTask = {
+      name,
+      status: statusId,
+      groupId: Number(selectedGroupId),
+      done_by: userId,
+      priority: "Medium",
+      dueDate: new Date().toISOString(),
+      createdAt: new Date().toISOString(),
+      createdBy: userId,
+      isDone: statusId === "done",
+    };
+    try {
+      const res = await fetch(`/${locale}/api/tasks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newTask),
+      });
+      if (res.ok) fetchTasks();
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const onDragEnd = (result) => {
     const { destination, source, draggableId } = result;
@@ -175,81 +200,44 @@ export default function TasksPage() {
     setTasks(updatedTasks);
   };
 
+  const handleRestoreTask = (taskId) => {
+    const updatedTasks = tasks.map((t) =>
+      t.id === taskId ? { ...t, status: "todo" } : t,
+    );
+    setTasks(updatedTasks);
+  };
+
   const openDetails = (task) => {
     setSelectedTask(task);
     setIsDialogOpen(true);
   };
 
-  // FUNGSI KONFIRMASI TAMBAH STATUS KE DATABASE & UI
-  const handleConfirmStatus = async () => {
-    const title = newStatusTitle.trim();
-    if (!title) {
-      setIsAddingStatus(false);
-      setNewStatusTitle("");
-      return;
-    }
-
-    const newId = title.toLowerCase().replace(/\s+/g, "_");
-
-    // Validasi lokal agar tidak duplikat
-    if (columns.find((c) => c.id === newId)) {
-      alert("Status ini sudah ada!");
-      setNewStatusTitle("");
-      return;
-    }
-
-    const newStatusData = {
-      id: newId,
-      name: title,
-      groupId: selectedGroupId,
-      color: "border-t-orange-300",
-    };
-
-    try {
-      const res = await fetch(`/${locale}/api/statuses`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newStatusData),
-      });
-
-      if (res.ok) {
-        setColumns([
-          ...columns,
-          {
-            id: newId,
-            title: title,
-            color: newStatusData.color,
-          },
-        ]);
-      }
-    } catch (error) {
-      console.error("Gagal menyimpan status", error);
-    }
-
-    setNewStatusTitle("");
-    setIsAddingStatus(false);
-  };
-
   const filteredTasks = useMemo(
     () =>
-      tasks.filter((t) =>
-        t.name.toLowerCase().includes(searchTerm.toLowerCase()),
+      tasks.filter(
+        (t) =>
+          t.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
+          t.status !== "archived",
       ),
     [tasks, searchTerm],
   );
+  const archivedTasksData = useMemo(
+    () => tasks.filter((t) => t.status === "archived"),
+    [tasks],
+  );
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 md:p-10 text-slate-900 font-sans">
-      <div className="max-w-7xl mx-auto space-y-8">
-        {/* TOOLBAR */}
-        <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-8 overflow-x-auto">
-          <div className="flex items-center gap-3 flex-1 min-w-0 flex-nowrap">
+    <div className="h-screen flex flex-col bg-slate-50 text-slate-900 font-sans overflow-hidden">
+      {/* TOOLBAR */}
+      <div className="flex-none border-b border-slate-200">
+        <div className="max-w-7xl mx-auto p-6 md:p-10 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 flex-1">
             <div className="w-[220px] shrink-0">
               <Select
                 value={selectedGroupId}
                 onValueChange={setSelectedGroupId}
               >
-                <SelectTrigger className="h-10 border-slate-200 bg-white shadow-sm">
+                <SelectTrigger className="h-10 border-slate-200 bg-white">
                   <div className="flex items-center gap-2 truncate">
                     <Briefcase className="text-orange-500 h-4 w-4" />
                     <SelectValue placeholder="Pilih Group" />
@@ -282,150 +270,160 @@ export default function TasksPage() {
             <div className="relative flex-1 min-w-[260px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <Input
-                placeholder="Cari tugas saya..."
+                placeholder="Cari tugas aktif..."
                 className="pl-9 h-9 border-slate-200"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
           </div>
-          <Button
-            className="bg-orange-500 text-white font-bold h-9 px-6 shadow-md"
-            onClick={() => {}}
-          >
-            <Plus className="mr-2 h-4 w-4" /> Tambah Tugas
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              className="h-9 border-slate-200 text-slate-600 relative"
+              onClick={() => setIsArchiveOpen(true)}
+            >
+              <Archive className="mr-2 h-4 w-4" /> Archive{" "}
+              {archivedTasksData.length > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold">
+                  {archivedTasksData.length}
+                </span>
+              )}
+            </Button>
+            <Button
+              className="bg-orange-500 text-white font-bold h-9 px-6 shadow-md"
+              onClick={() => setIsAddCardOpen(true)}
+            >
+              <Plus className="mr-2 h-4 w-4" /> Tambah Tugas
+            </Button>
+          </div>
         </div>
-
-        {loading ? (
-          <div className="h-64 flex flex-col items-center justify-center">
-            <div className="animate-spin rounded-full h-9 w-10 border-b-2 border-orange-500"></div>
-          </div>
-        ) : (
-          <div className="animate-in fade-in duration-500">
-            {view === "board" ? (
-              <DragDropContext onDragEnd={onDragEnd}>
-                <div className="flex gap-6 overflow-x-auto pb-12 items-start">
-                  {columns.map((col) => (
-                    <KanbanColumn
-                      key={col.id}
-                      title={col.title}
-                      status={col.id}
-                      tasks={filteredTasks}
-                      color={col.color}
-                      onCardClick={openDetails}
-                    />
-                  ))}
-
-                  {/* PLACEHOLDER KOLOM TAMBAH STATUS */}
-                  {isAddingStatus ? (
-                    <div className="bg-white p-3 rounded-xl border-t-4 border-t-orange-500 border-slate-200 w-[300px] shrink-0 flex flex-col gap-3 shadow-md animate-in zoom-in-95 duration-200">
-                      <div className="flex items-center justify-between px-1">
-                        <Input
-                          ref={inputRef}
-                          placeholder="Ketik nama status..."
-                          className="h-8 text-xs font-bold border-none bg-slate-50 focus-visible:ring-1 focus-visible:ring-orange-500"
-                          value={newStatusTitle}
-                          onChange={(e) => setNewStatusTitle(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") handleConfirmStatus();
-                            if (e.key === "Escape") {
-                              setIsAddingStatus(false);
-                              setNewStatusTitle("");
-                            }
-                          }}
-                          onBlur={handleConfirmStatus}
-                        />
-                        <button
-                          onClick={() => setIsAddingStatus(false)}
-                          className="ml-2 text-slate-400 hover:text-red-500"
-                        >
-                          <X size={16} />
-                        </button>
-                      </div>
-                      <div className="h-24 border-2 border-dashed border-slate-100 rounded-lg flex items-center justify-center text-[10px] text-slate-300 italic">
-                        Tekan Enter untuk membuat...
-                      </div>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => setIsAddingStatus(true)}
-                      className="w-[300px] shrink-0 h-[120px] border-2 border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center text-slate-400 hover:text-orange-500 hover:border-orange-200 hover:bg-orange-50/30 transition-all gap-2 group"
-                    >
-                      <div className="p-2 bg-slate-100 rounded-full group-hover:bg-orange-100 transition-colors">
-                        <Plus
-                          size={20}
-                          className="group-hover:scale-110 transition-transform"
-                        />
-                      </div>
-                      <span className="text-xs font-bold uppercase tracking-wider">
-                        Tambah Status Baru
-                      </span>
-                    </button>
-                  )}
-                </div>
-              </DragDropContext>
-            ) : (
-              <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-                <Table>
-                  <TableHeader className="bg-slate-50 border-b border-slate-200">
-                    <TableRow>
-                      <TableHead>Nama Tugas</TableHead>
-                      <TableHead>Assignee</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Priority</TableHead>
-                      <TableHead>Deadline</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredTasks.map((task) => (
-                      <TableRow
-                        key={task.id}
-                        className="cursor-pointer hover:bg-slate-50"
-                        onClick={() => openDetails(task)}
-                      >
-                        <TableCell className="font-semibold">
-                          {task.name}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <Avatar className="h-7 w-7">
-                              <AvatarImage src={task.assignee?.avatar} />
-                              <AvatarFallback>
-                                {task.assignee?.name?.substring(0, 2)}
-                              </AvatarFallback>
-                            </Avatar>
-                            <span>{task.assignee?.name || "User"}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant="outline"
-                            className={getStatusColor(task.status)}
-                          >
-                            {task.status.replace("_", " ")}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="secondary">{task.priority}</Badge>
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          {format(new Date(task.dueDate), "dd MMM yyyy")}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </div>
-        )}
-        <TaskDetailDialog
-          task={selectedTask}
-          open={isDialogOpen}
-          onOpenChange={setIsDialogOpen}
-        />
       </div>
+
+      {/* CONTENT AREA */}
+      <div className="flex-1 overflow-hidden">
+        <div className="max-w-7xl mx-auto h-full">
+          {loading ? (
+            <div className="h-full flex items-center justify-center">
+              <div className="animate-spin rounded-full h-9 w-10 border-b-2 border-orange-500"></div>
+            </div>
+          ) : (
+            <div className="h-full animate-in fade-in duration-500">
+              {view === "board" ? (
+                <DragDropContext onDragEnd={onDragEnd}>
+                  <div className="h-full overflow-x-auto p-6 md:p-10 pt-4 pb-12">
+                    <div className="flex gap-6 h-full items-start">
+                      {STATIC_COLUMNS.map((col) => (
+                        <KanbanColumn
+                          key={col.id}
+                          title={col.title}
+                          status={col.id}
+                          tasks={filteredTasks}
+                          color={col.color}
+                          onCardClick={openDetails}
+                          onQuickAdd={handleQuickAddTask}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </DragDropContext>
+              ) : (
+                <div className="h-full p-6 md:p-10 pt-4 overflow-y-auto">
+                  <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden mb-20">
+                    <Table>
+                      <TableHeader className="bg-slate-50 sticky top-0 z-10">
+                        <TableRow>
+                          <TableHead>Nama Tugas</TableHead>
+                          <TableHead>Anggota</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead>Prioritas</TableHead>
+                          <TableHead>Deadline</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {filteredTasks.length > 0 ? (
+                          filteredTasks.map((task) => (
+                            <TableRow
+                              key={task.id}
+                              className="cursor-pointer hover:bg-slate-50 transition-colors"
+                              onClick={() => openDetails(task)}
+                            >
+                              <TableCell className="font-semibold text-slate-800">
+                                {task.name}
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex items-center gap-2">
+                                  <Avatar className="h-7 w-7">
+                                    <AvatarImage src={task.assignee?.avatar} />
+                                    <AvatarFallback className="bg-orange-100 text-orange-600 font-bold text-[10px]">
+                                      {task.assignee?.name?.substring(0, 2)}
+                                    </AvatarFallback>
+                                  </Avatar>
+                                  <span className="text-sm">
+                                    {task.assignee?.name || "User"}
+                                  </span>
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <Badge
+                                  variant="outline"
+                                  className={getStatusColor(task.status)}
+                                >
+                                  {task.status.replace("_", " ")}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <Badge
+                                  variant="secondary"
+                                  className="text-slate-600 bg-slate-100"
+                                >
+                                  {task.priority}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-xs text-slate-500">
+                                {format(new Date(task.dueDate), "dd MMM yyyy")}
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        ) : (
+                          <TableRow>
+                            <TableCell
+                              colSpan={5}
+                              className="text-center py-10 text-slate-400"
+                            >
+                              Tidak ada tugas aktif.
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <AddTaskDialog
+        open={isAddCardOpen}
+        onOpenChange={setIsAddCardOpen}
+        columns={STATIC_COLUMNS}
+        groupId={selectedGroupId}
+        userId={userId}
+        onSuccess={fetchTasks}
+      />
+      <TaskDetailDialog
+        task={selectedTask}
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+      />
+      <ArchiveDialog
+        open={isArchiveOpen}
+        onOpenChange={setIsArchiveOpen}
+        tasks={tasks}
+        onRestore={handleRestoreTask}
+      />
     </div>
   );
 }
