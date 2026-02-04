@@ -431,7 +431,7 @@ export function TaskDetailDialog({ task, open, onOpenChange, onUpdate }) {
             {/* 2. DATE INFO */}
             <div className="flex flex-col gap-2">
               <span className="text-xs font-bold text-slate-700">
-                Info Waktu
+                Batas Waktu
               </span>
               <div className="h-8 flex items-center">
                 {formData.dueDate ? (

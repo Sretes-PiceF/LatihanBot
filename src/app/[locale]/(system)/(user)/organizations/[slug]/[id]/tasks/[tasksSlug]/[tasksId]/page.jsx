@@ -362,7 +362,6 @@ export default function TasksPage() {
                           <TableHead>Nama Tugas</TableHead>
                           <TableHead>Anggota</TableHead>
                           <TableHead>Status</TableHead>
-                          <TableHead>Prioritas</TableHead>
                           <TableHead>Deadline</TableHead>
                         </TableRow>
                       </TableHeader>
@@ -399,14 +398,7 @@ export default function TasksPage() {
                                   {task.status.replace("_", " ")}
                                 </Badge>
                               </TableCell>
-                              <TableCell>
-                                <Badge
-                                  variant="secondary"
-                                  className="text-slate-600 bg-slate-100 shadow-none"
-                                >
-                                  {task.priority}
-                                </Badge>
-                              </TableCell>
+
                               <TableCell className="text-xs text-slate-500">
                                 {format(new Date(task.dueDate), "dd MMM yyyy")}
                               </TableCell>

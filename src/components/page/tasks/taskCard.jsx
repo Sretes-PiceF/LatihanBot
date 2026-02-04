@@ -1,14 +1,25 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Draggable } from "@hello-pangea/dnd";
 import { format } from "date-fns";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export function TaskCard({ task, index, onCardClick }) {
-  // task.assignee sudah diisi di parent (TasksPage) lewat API Users
+  const [checked, setChecked] = useState(task.isDone || false);
   const assignee = task.assignee || {};
+
+  useEffect(() => {
+    setChecked(task.isDone);
+  }, [task.isDone]);
+
+  const handleToggle = (e) => {
+    e.stopPropagation(); // Biar dialog detail nggak kebuka pas nge-klik checkbox
+    setChecked(!checked);
+    // Tambahkan logic update API di sini jika perlu
+  };
 
   return (
     <Draggable draggableId={String(task.id)} index={index}>
@@ -25,9 +36,20 @@ export function TaskCard({ task, index, onCardClick }) {
             }`}
           >
             <CardHeader className="p-3 pb-2 space-y-0">
-              <CardTitle className="text-[13px] font-bold text-slate-800 leading-snug line-clamp-2">
-                {task.name}
-              </CardTitle>
+              <div className="flex items-start gap-2">
+                {/* CHECKBOX */}
+                <div onClick={handleToggle} className="mt-0.5">
+                  <Checkbox
+                    checked={checked}
+                    className="h-4 w-4 border-slate-300 data-[state=checked]:bg-green-500 data-[state=checked]:border-green-500"
+                  />
+                </div>
+
+                <CardTitle className="text-[13px] font-bold leading-snug line-clamp-2 text-slate-800">
+                  {task.name}
+                </CardTitle>
+              </div>
+
               <div className="flex justify-between items-center border-t border-slate-50 mt-2 pt-2 bg-slate-50/20">
                 <div className="flex items-center gap-2">
                   <span className="text-[9px] font-bold text-slate-400">
