@@ -18,13 +18,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Loader2 } from "lucide-react";
 
 export function AddTaskDialog({
   open,
   onOpenChange,
   columns,
-  groupId,
+  projectId, // Diganti dari groupId
   userId,
   onSuccess,
 }) {
@@ -34,7 +34,7 @@ export function AddTaskDialog({
     status: "",
   });
 
-  // Set default status dari kolom pertama saat dialog dibuka
+  // Set default status dari kolom pertama
   React.useEffect(() => {
     if (open && columns.length > 0 && !formData.status) {
       setFormData((prev) => ({ ...prev, status: columns[0].id }));
@@ -47,13 +47,13 @@ export function AddTaskDialog({
 
     setLoading(true);
     try {
-      // Sesuaikan dengan struktur database
+      // Struktur payload disesuaikan dengan Project
       const newTask = {
         name: formData.name,
-        groupId: Number(groupId),
+        projectId: Number(projectId), // Menggunakan projectId
         status: formData.status,
         done_by: Number(userId),
-        isDone: formData.status === "completed", // Sesuai contoh: status "completed" = isDone true
+        isDone: formData.status === "completed",
         createdAt: new Date().toISOString(),
         createdBy: Number(userId),
         updatedAt: new Date().toISOString(),
@@ -83,7 +83,7 @@ export function AddTaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md bg-white rounded-xl shadow-2xl border-none p-0 overflow-hidden">
+      <DialogContent className="max-w-md bg-white rounded-xl shadow-2xl border-none p-0 overflow-hidden font-sans">
         <DialogHeader className="bg-slate-50 p-6 border-b border-slate-100">
           <div className="flex items-center gap-2 mb-1">
             <PlusCircle className="text-orange-500 h-5 w-5" />
@@ -105,7 +105,7 @@ export function AddTaskDialog({
             <Input
               required
               placeholder="Contoh: Slicing Landing Page"
-              className="border-slate-200 focus:ring-orange-500 h-11"
+              className="border-slate-200 focus:ring-orange-500 h-11 text-sm"
               value={formData.name}
               onChange={(e) =>
                 setFormData({ ...formData, name: e.target.value })
@@ -122,7 +122,7 @@ export function AddTaskDialog({
               value={formData.status}
               onValueChange={(val) => setFormData({ ...formData, status: val })}
             >
-              <SelectTrigger className="border-slate-200 h-11">
+              <SelectTrigger className="border-slate-200 h-11 text-sm">
                 <SelectValue placeholder="Pilih Status" />
               </SelectTrigger>
               <SelectContent>
@@ -131,14 +131,13 @@ export function AddTaskDialog({
                     {col.title}
                   </SelectItem>
                 ))}
-                {/* Pastikan ada value "completed" jika ingin isDone otomatis true */}
                 {!columns.find((c) => c.id === "completed") && (
                   <SelectItem value="completed">Completed</SelectItem>
                 )}
               </SelectContent>
             </Select>
             <p className="text-[10px] text-slate-400">
-              *Jika status "completed", tugas akan otomatis ditandai selesai.
+              *Tugas akan langsung muncul di kolom yang dipilih.
             </p>
           </div>
 
@@ -156,7 +155,13 @@ export function AddTaskDialog({
               disabled={loading}
               className="bg-orange-500 hover:bg-orange-600 text-white font-bold px-8 shadow-lg shadow-orange-100"
             >
-              {loading ? "Menyimpan..." : "Simpan Tugas"}
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Menyimpan...
+                </>
+              ) : (
+                "Simpan Tugas"
+              )}
             </Button>
           </DialogFooter>
         </form>

@@ -9,9 +9,14 @@ import {
   List,
   Plus,
   Search,
-  Briefcase,
   Archive,
+  ArrowLeft,
+  MoreHorizontal,
+  Settings,
+  Image as ImageIcon,
+  Type,
 } from "lucide-react";
+import Link from "next/link";
 
 // UI & Components
 import { Button } from "@/components/ui/button";
@@ -21,8 +26,15 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -70,21 +82,22 @@ const getStatusColor = (status) => {
 export default function TasksPage() {
   const { locale } = useLang();
   const params = useParams();
-  const orgId = params.id;
+
+  const projectId = params.tasksId;
+  const tasksSlug = params.tasksSlug;
 
   const [view, setView] = useState("board");
-  const [groups, setGroups] = useState([]);
-  const [selectedGroupId, setSelectedGroupId] = useState("");
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTask, setSelectedTask] = useState(null);
+
+  // Dialog States
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isAddCardOpen, setIsAddCardOpen] = useState(false);
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
 
   const [userId, setUserId] = useState(null);
-  const [userRole, setUserRole] = useState(null);
 
   useEffect(() => {
     const session = localStorage.getItem("session_user");
@@ -97,109 +110,62 @@ export default function TasksPage() {
     }
   }, []);
 
-  // Fetch Role
-  useEffect(() => {
-    if (!orgId || !userId) return;
-    const fetchUserRole = async () => {
-      try {
-        const res = await fetch(
-          `/${locale}/api/roles?organizationId=${orgId}&userId=${userId}`,
-        );
-        const data = await res.json();
-        const roleData = Array.isArray(data) ? data[0]?.role : data?.role;
-        setUserRole(roleData || "Member");
-      } catch (error) {
-        setUserRole("Member");
-      }
-    };
-    fetchUserRole();
-  }, [orgId, userId, locale]);
-
-  // Fetch Groups
-  useEffect(() => {
-    if (!orgId) return;
-    const fetchGroups = async () => {
-      try {
-        const res = await fetch(`/${locale}/api/groups?orgId=${orgId}`);
-        const data = await res.json();
-        const list = Array.isArray(data) ? data : [];
-        setGroups(list);
-        if (list.length > 0) setSelectedGroupId(String(list[0].id));
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    fetchGroups();
-  }, [locale, orgId]);
-
-  // --- LOGIC UTAMA: FETCH TASKS & ENRICH WITH USERS ---
   const fetchTasks = useCallback(async () => {
-    if (!selectedGroupId || userRole === null) return;
+    if (!projectId) return;
     setLoading(true);
     try {
-      // 1. Ambil Data Tasks
-      let url = `/${locale}/api/tasks?groupId=${selectedGroupId}`;
-      if (userRole.toLowerCase() === "member" && userId)
-        url += `&userId=${userId}`;
-
+      let url = `/${locale}/api/tasks?projectId=${projectId}`;
       const res = await fetch(url);
       const data = await res.json();
-      // Pastikan handle jika data dibungkus .data juga (tergantung api tasks),
-      // tapi asumsi tasks mengembalikan array langsung:
       const rawTasks = Array.isArray(data) ? data : data.data || [];
 
-      // 2. Kumpulkan ID unik
       const userIdsToFetch = [
         ...new Set(rawTasks.map((t) => t.done_by).filter((id) => id)),
       ];
 
-      // 3. Ambil data User (PERBAIKAN DISINI)
       const userPromises = userIdsToFetch.map((id) =>
         fetch(`/${locale}/api/users/${id}`).then(async (r) => {
           if (!r.ok) return null;
           const json = await r.json();
-          // AMBIL PROPERTI .data KARENA STRUKTUR JSON ANDA: { status: 'success', data: { ... } }
           return json.data || json;
         }),
       );
 
       const usersData = await Promise.all(userPromises);
-
-      // 4. Mapping User
       const userMap = {};
       usersData.forEach((user) => {
-        // Pastikan user valid dan punya id
         if (user && user.id) {
           userMap[user.id] = user;
         }
       });
 
-      // 5. Gabungkan ke Task
       const enrichedTasks = rawTasks.map((t, i) => ({
         ...t,
         id: String(t.id || i),
         status: t.status || "todo",
+        priority: t.priority || "Medium",
+        dueDate: t.dueDate || new Date().toISOString(),
         assignee: userMap[t.done_by] || { name: "Unassigned", avatar: null },
       }));
 
       setTasks(enrichedTasks);
     } catch (error) {
-      console.error("Error fetching tasks/users:", error);
+      console.error("Error fetching tasks:", error);
     } finally {
       setLoading(false);
     }
-  }, [selectedGroupId, locale, userId, userRole]);
+  }, [projectId, locale]);
 
   useEffect(() => {
     fetchTasks();
   }, [fetchTasks]);
 
   const handleQuickAddTask = async (name, statusId) => {
-    if (!userId || !selectedGroupId) return;
+    if (!userId || !projectId) return;
     const newTask = {
       name,
       status: statusId,
-      groupId: Number(selectedGroupId),
+      projectId: Number(projectId),
       done_by: userId,
       priority: "Medium",
       dueDate: new Date().toISOString(),
@@ -207,6 +173,7 @@ export default function TasksPage() {
       createdBy: userId,
       isDone: statusId === "done",
     };
+
     try {
       const res = await fetch(`/${locale}/api/tasks`, {
         method: "POST",
@@ -219,7 +186,7 @@ export default function TasksPage() {
     }
   };
 
-  const onDragEnd = (result) => {
+  const onDragEnd = async (result) => {
     const { destination, source, draggableId } = result;
     if (!destination) return;
     if (
@@ -227,10 +194,21 @@ export default function TasksPage() {
       destination.index === source.index
     )
       return;
+
     const updatedTasks = Array.from(tasks);
     const taskIndex = updatedTasks.findIndex((t) => t.id === draggableId);
     updatedTasks[taskIndex].status = destination.droppableId;
     setTasks(updatedTasks);
+
+    try {
+      await fetch(`/${locale}/api/tasks/${draggableId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: destination.droppableId }),
+      });
+    } catch (e) {
+      console.error("Gagal update status via drag", e);
+    }
   };
 
   const handleRestoreTask = (taskId) => {
@@ -254,6 +232,7 @@ export default function TasksPage() {
       ),
     [tasks, searchTerm],
   );
+
   const archivedTasksData = useMemo(
     () => tasks.filter((t) => t.status === "archived"),
     [tasks],
@@ -261,37 +240,18 @@ export default function TasksPage() {
 
   return (
     <div className="h-screen flex flex-col bg-slate-50 text-slate-900 font-sans overflow-hidden">
-      {/* TOOLBAR */}
-      <div className="flex-none border-b border-slate-200">
-        <div className="max-w-7xl mx-auto p-6 md:p-10 flex items-center justify-between gap-4">
+      {/* TOOLBAR - Background disatukan menjadi Putih Bersih */}
+      <div className="flex-none border-b border-slate-200 bg-white">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-1">
-            <div className="w-[220px] shrink-0">
-              <Select
-                value={selectedGroupId}
-                onValueChange={setSelectedGroupId}
-              >
-                <SelectTrigger className="h-10 border-slate-200 bg-white">
-                  <div className="flex items-center gap-2 truncate">
-                    <Briefcase className="text-orange-500 h-4 w-4" />
-                    <SelectValue placeholder="Pilih Group" />
-                  </div>
-                </SelectTrigger>
-                <SelectContent>
-                  {groups.map((g) => (
-                    <SelectItem key={g.id} value={String(g.id)}>
-                      {g.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            {/* View Switcher - Background disamakan dengan input */}
             <div className="w-[52px] shrink-0">
               <Select value={view} onValueChange={setView}>
-                <SelectTrigger className="h-10 w-[52px] border-slate-200 bg-white px-2 justify-center">
+                <SelectTrigger className="h-9 w-[52px] border-slate-200 bg-white px-2 justify-center shadow-none focus:ring-1 focus:ring-orange-500">
                   {view === "board" ? (
-                    <LayoutGrid className="text-orange-500 h-5 w-5" />
+                    <LayoutGrid className="text-orange-500 h-4 w-4" />
                   ) : (
-                    <List className="text-orange-500 h-5 w-5" />
+                    <List className="text-orange-500 h-4 w-4" />
                   )}
                 </SelectTrigger>
                 <SelectContent>
@@ -300,51 +260,84 @@ export default function TasksPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="relative flex-1 min-w-[260px]">
+
+            {/* Search Bar */}
+            <div className="relative flex-1 max-w-[300px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <Input
-                placeholder="Cari tugas aktif..."
-                className="pl-9 h-9 border-slate-200"
+                placeholder="Cari tugas..."
+                className="pl-9 h-9 border-slate-200 bg-white focus-visible:ring-1 focus-visible:ring-orange-500 text-sm shadow-none"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
           </div>
+
           <div className="flex items-center gap-2">
             <Button
-              variant="outline"
-              className="h-9 border-slate-200 text-slate-600 relative"
-              onClick={() => setIsArchiveOpen(true)}
-            >
-              <Archive className="mr-2 h-4 w-4" /> Archive{" "}
-              {archivedTasksData.length > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold">
-                  {archivedTasksData.length}
-                </span>
-              )}
-            </Button>
-            <Button
-              className="bg-orange-500 text-white font-bold h-9 px-6 shadow-md"
+              className="bg-orange-500 hover:bg-orange-600 text-white font-bold h-9 px-4 text-xs shadow-sm transition-all"
               onClick={() => setIsAddCardOpen(true)}
             >
               <Plus className="mr-2 h-4 w-4" /> Tambah Tugas
             </Button>
+
+            {/* MENU TITIK TIGA */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-9 w-9 border-slate-200 bg-white hover:bg-slate-50 text-slate-600 shadow-none"
+                >
+                  <MoreHorizontal size={18} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>Opsi Project</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => setIsArchiveOpen(true)}
+                  className="cursor-pointer"
+                >
+                  <Archive className="mr-2 h-4 w-4" />
+                  <span>Lihat Arsip</span>
+                  {archivedTasksData.length > 0 && (
+                    <span className="ml-auto bg-orange-100 text-orange-600 text-[10px] px-1.5 py-0.5 rounded-full font-bold">
+                      {archivedTasksData.length}
+                    </span>
+                  )}
+                </DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer">
+                  <Type className="mr-2 h-4 w-4" />
+                  <span>Ganti Judul Project</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer">
+                  <ImageIcon className="mr-2 h-4 w-4" />
+                  <span>Ganti Background</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="cursor-pointer text-red-600 focus:text-red-600">
+                  <Settings className="mr-2 h-4 w-4" />
+                  <span>Pengaturan Board</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </div>
 
-      {/* CONTENT AREA */}
-      <div className="flex-1 overflow-hidden">
+      {/* AREA KONTEN */}
+      <div className="flex-1 overflow-hidden bg-[#F1F2F4]">
         <div className="max-w-7xl mx-auto h-full">
           {loading ? (
             <div className="h-full flex items-center justify-center">
-              <div className="animate-spin rounded-full h-9 w-10 border-b-2 border-orange-500"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
             </div>
           ) : (
             <div className="h-full animate-in fade-in duration-500">
               {view === "board" ? (
                 <DragDropContext onDragEnd={onDragEnd}>
-                  <div className="h-full overflow-x-auto p-6 md:p-10 pt-4 pb-12">
+                  <div className="h-full overflow-x-auto p-4 md:p-8 pt-6 pb-12">
                     <div className="flex gap-6 h-full items-start">
                       {STATIC_COLUMNS.map((col) => (
                         <KanbanColumn
@@ -361,7 +354,7 @@ export default function TasksPage() {
                   </div>
                 </DragDropContext>
               ) : (
-                <div className="h-full p-6 md:p-10 pt-4 overflow-y-auto">
+                <div className="h-full p-4 md:p-8 pt-4 overflow-y-auto">
                   <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden mb-20">
                     <Table>
                       <TableHeader className="bg-slate-50 sticky top-0 z-10">
@@ -386,7 +379,6 @@ export default function TasksPage() {
                               </TableCell>
                               <TableCell>
                                 <div className="flex items-center gap-2">
-                                  {/* TAMPILKAN AVATAR DARI DATA HASIL FETCH */}
                                   <Avatar className="h-7 w-7 border border-slate-100">
                                     <AvatarImage src={task.assignee?.avatar} />
                                     <AvatarFallback className="bg-orange-100 text-orange-600 font-bold text-[10px]">
@@ -410,7 +402,7 @@ export default function TasksPage() {
                               <TableCell>
                                 <Badge
                                   variant="secondary"
-                                  className="text-slate-600 bg-slate-100"
+                                  className="text-slate-600 bg-slate-100 shadow-none"
                                 >
                                   {task.priority}
                                 </Badge>
@@ -426,7 +418,7 @@ export default function TasksPage() {
                               colSpan={5}
                               className="text-center py-10 text-slate-400"
                             >
-                              Tidak ada tugas aktif.
+                              Tidak ada tugas aktif di project ini.
                             </TableCell>
                           </TableRow>
                         )}
@@ -444,21 +436,18 @@ export default function TasksPage() {
         open={isAddCardOpen}
         onOpenChange={setIsAddCardOpen}
         columns={STATIC_COLUMNS}
-        groupId={selectedGroupId}
+        projectId={projectId}
         userId={userId}
         onSuccess={fetchTasks}
       />
 
-      {/* 
-         TaskDetailDialog tetap akan melakukan fetching detail user (createdBy/updatedBy)
-         secara internal untuk kelengkapan, tapi kita passing task yang sudah ada assignee
-         untuk tampilan awal yang lebih cepat.
-      */}
       <TaskDetailDialog
         task={selectedTask}
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         onUpdate={fetchTasks}
+        projectId={projectId}
+        tasksSlug={tasksSlug}
       />
 
       <ArchiveDialog
