@@ -1,429 +1,266 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { useParams } from "next/navigation";
-import { DragDropContext } from "@hello-pangea/dnd";
-import { format } from "date-fns";
+import React, { useEffect, useState } from "react";
 import {
-  LayoutGrid,
-  List,
   Plus,
   Search,
-  Briefcase,
-  Archive,
+  Loader2,
+  X,
+  ChevronDown,
+  Users,
+  Check,
 } from "lucide-react";
-
-// UI & Components
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useLang } from "@/components/LanguageProvider";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
-// Import File komponen yang dipisah
-import { KanbanColumn } from "@/components/page/tasks/kanbancolumn";
-import { TaskDetailDialog } from "@/components/page/tasks/tasksDetail";
-import { AddTaskDialog } from "@/components/page/tasks/addTaskDialog";
-import { ArchiveDialog } from "@/components/page/tasks/archieveDialog";
-
-const STATIC_COLUMNS = [
-  { id: "backlog", title: "Backlog", color: "border-t-slate-300" },
-  { id: "todo", title: "To Do", color: "border-t-slate-400" },
-  { id: "doing", title: "Doing", color: "border-t-blue-500" },
-  { id: "in_review", title: "In Review", color: "border-t-purple-500" },
-  { id: "done", title: "Done", color: "border-t-green-500" },
+const backgrounds = [
+  {
+    id: 1,
+    type: "image",
+    url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=200",
+  },
+  {
+    id: 2,
+    type: "image",
+    url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=200",
+  },
+  {
+    id: 3,
+    type: "image",
+    url: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?q=80&w=200",
+  },
+  {
+    id: 4,
+    type: "image",
+    url: "https://images.unsplash.com/photo-1433086566089-f7244bc1131b?q=80&w=200",
+  },
+  { id: 5, type: "color", value: "bg-blue-700" },
+  { id: 6, type: "color", value: "bg-sky-500" },
+  { id: 7, type: "color", value: "bg-blue-600" },
+  { id: 8, type: "color", value: "bg-pink-600" },
 ];
 
-const getStatusColor = (status) => {
-  const s = status ? status.toLowerCase() : "backlog";
-  switch (s) {
-    case "completed":
-    case "done":
-      return "bg-green-100 text-green-700 border-green-200";
-    case "in_review":
-      return "bg-purple-100 text-purple-700 border-purple-200";
-    case "doing":
-    case "ongoing":
-      return "bg-blue-100 text-blue-700 border-blue-200";
-    case "backlog":
-      return "bg-slate-100 text-slate-700 border-slate-200";
-    default:
-      return "bg-orange-100 text-orange-700 border-orange-200";
-  }
-};
-
-export default function TasksPage() {
+export default function ProjectsPage() {
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
   const { locale } = useLang();
-  const params = useParams();
-  const orgId = params.id;
 
-  const [view, setView] = useState("board");
-  const [groups, setGroups] = useState([]);
-  const [selectedGroupId, setSelectedGroupId] = useState("");
-  const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedTask, setSelectedTask] = useState(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [isAddCardOpen, setIsAddCardOpen] = useState(false);
-  const [isArchiveOpen, setIsArchiveOpen] = useState(false);
-
-  const [userId, setUserId] = useState(null);
-  const [userRole, setUserRole] = useState(null);
+  const [title, setTitle] = useState("");
+  const [selectedBg, setSelectedBg] = useState(backgrounds[0]);
 
   useEffect(() => {
-    const session = localStorage.getItem("session_user");
-    if (session) {
+    const fetchProjects = async () => {
       try {
-        setUserId(JSON.parse(session).id);
-      } catch (e) {
-        console.error(e);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!orgId || !userId) return;
-    const fetchUserRole = async () => {
-      try {
-        const res = await fetch(
-          `/${locale}/api/roles?organizationId=${orgId}&userId=${userId}`,
-        );
-        const data = await res.json();
-        const roleData = Array.isArray(data) ? data[0]?.role : data?.role;
-        setUserRole(roleData || "Member");
+        const res = await fetch(`/${locale}/api/project`);
+        const json = await res.json();
+        setProjects(json.data);
       } catch (error) {
-        setUserRole("Member");
+        console.error("Error fetching data:", error);
+      } finally {
+        setLoading(false);
       }
     };
-    fetchUserRole();
-  }, [orgId, userId, locale]);
+    fetchProjects();
+  }, [locale]);
 
-  useEffect(() => {
-    if (!orgId) return;
-    const fetchGroups = async () => {
-      try {
-        const res = await fetch(`/${locale}/api/groups?orgId=${orgId}`);
-        const data = await res.json();
-        const list = Array.isArray(data) ? data : [];
-        setGroups(list);
-        if (list.length > 0) setSelectedGroupId(String(list[0].id));
-      } catch (error) {
-        console.error(error);
-      }
+  const handleCreate = () => {
+    if (!title) return;
+
+    // Logic untuk update tampilan sementara (Optimistic UI)
+    const newBoard = {
+      id: Date.now(),
+      nama_project: title,
+      bg_image: selectedBg.type === "image" ? selectedBg.url : "",
+      idorganization: 1, // dummy
+      updated_by: "Me",
+      updated_at: new Date().toISOString(),
     };
-    fetchGroups();
-  }, [locale, orgId]);
 
-  const fetchTasks = useCallback(async () => {
-    if (!selectedGroupId || userRole === null) return;
-    setLoading(true);
-    try {
-      let url = `/${locale}/api/tasks?groupId=${selectedGroupId}`;
-      if (userRole.toLowerCase() === "member" && userId)
-        url += `&userId=${userId}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      setTasks(
-        Array.isArray(data)
-          ? data.map((t, i) => ({
-              ...t,
-              id: String(t.id || i),
-              status: t.status || "todo",
-              priority: t.priority || "Medium",
-              dueDate: t.dueDate || new Date().toISOString(),
-            }))
-          : [],
-      );
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedGroupId, locale, userId, userRole]);
+    setProjects([newBoard, ...projects]);
 
-  useEffect(() => {
-    fetchTasks();
-  }, [fetchTasks]);
-
-  const handleQuickAddTask = async (name, statusId) => {
-    if (!userId || !selectedGroupId) return;
-    const newTask = {
-      name,
-      status: statusId,
-      groupId: Number(selectedGroupId),
-      done_by: userId,
-      priority: "Medium",
-      dueDate: new Date().toISOString(),
-      createdAt: new Date().toISOString(),
-      createdBy: userId,
-      isDone: statusId === "done",
-    };
-    try {
-      const res = await fetch(`/${locale}/api/tasks`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newTask),
-      });
-      if (res.ok) fetchTasks();
-    } catch (error) {
-      console.error(error);
-    }
+    // Reset form
+    setOpen(false);
+    setTitle("");
+    setSelectedBg(backgrounds[0]);
   };
-
-  const onDragEnd = (result) => {
-    const { destination, source, draggableId } = result;
-    if (!destination) return;
-    if (
-      destination.droppableId === source.droppableId &&
-      destination.index === source.index
-    )
-      return;
-    const updatedTasks = Array.from(tasks);
-    const taskIndex = updatedTasks.findIndex((t) => t.id === draggableId);
-    updatedTasks[taskIndex].status = destination.droppableId;
-    setTasks(updatedTasks);
-  };
-
-  const handleRestoreTask = (taskId) => {
-    const updatedTasks = tasks.map((t) =>
-      t.id === taskId ? { ...t, status: "todo" } : t,
-    );
-    setTasks(updatedTasks);
-  };
-
-  const openDetails = (task) => {
-    setSelectedTask(task);
-    setIsDialogOpen(true);
-  };
-
-  const filteredTasks = useMemo(
-    () =>
-      tasks.filter(
-        (t) =>
-          t.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
-          t.status !== "archived",
-      ),
-    [tasks, searchTerm],
-  );
-  const archivedTasksData = useMemo(
-    () => tasks.filter((t) => t.status === "archived"),
-    [tasks],
-  );
 
   return (
-    <div className="h-screen flex flex-col bg-slate-50 text-slate-900 font-sans overflow-hidden">
-      {/* TOOLBAR */}
-      <div className="flex-none border-b border-slate-200">
-        <div className="max-w-7xl mx-auto p-6 md:p-10 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 flex-1">
-            <div className="w-[220px] shrink-0">
-              <Select
-                value={selectedGroupId}
-                onValueChange={setSelectedGroupId}
-              >
-                <SelectTrigger className="h-10 border-slate-200 bg-white">
-                  <div className="flex items-center gap-2 truncate">
-                    <Briefcase className="text-orange-500 h-4 w-4" />
-                    <SelectValue placeholder="Pilih Group" />
-                  </div>
-                </SelectTrigger>
-                <SelectContent>
-                  {groups.map((g) => (
-                    <SelectItem key={g.id} value={String(g.id)}>
-                      {g.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="w-[52px] shrink-0">
-              <Select value={view} onValueChange={setView}>
-                <SelectTrigger className="h-10 w-[52px] border-slate-200 bg-white px-2 justify-center">
-                  {view === "board" ? (
-                    <LayoutGrid className="text-orange-500 h-5 w-5" />
-                  ) : (
-                    <List className="text-orange-500 h-5 w-5" />
-                  )}
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="board">Board</SelectItem>
-                  <SelectItem value="list">List</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="relative flex-1 min-w-[260px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <Input
-                placeholder="Cari tugas aktif..."
-                className="pl-9 h-9 border-slate-200"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              className="h-9 border-slate-200 text-slate-600 relative"
-              onClick={() => setIsArchiveOpen(true)}
-            >
-              <Archive className="mr-2 h-4 w-4" /> Archive{" "}
-              {archivedTasksData.length > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold">
-                  {archivedTasksData.length}
-                </span>
-              )}
-            </Button>
-            <Button
-              className="bg-orange-500 text-white font-bold h-9 px-6 shadow-md"
-              onClick={() => setIsAddCardOpen(true)}
-            >
-              <Plus className="mr-2 h-4 w-4" /> Tambah Tugas
-            </Button>
-          </div>
-        </div>
-      </div>
+    <div className="min-h-screen bg-[#1d2125] text-[#9fadbc] p-4 md:p-8 font-sans">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-[#9fadbc]">
+            Your Workspaces
+          </h2>
 
-      {/* CONTENT AREA */}
-      <div className="flex-1 overflow-hidden">
-        <div className="max-w-7xl mx-auto h-full">
-          {loading ? (
-            <div className="h-full flex items-center justify-center">
-              <div className="animate-spin rounded-full h-9 w-10 border-b-2 border-orange-500"></div>
-            </div>
-          ) : (
-            <div className="h-full animate-in fade-in duration-500">
-              {view === "board" ? (
-                <DragDropContext onDragEnd={onDragEnd}>
-                  <div className="h-full overflow-x-auto p-6 md:p-10 pt-4 pb-12">
-                    <div className="flex gap-6 h-full items-start">
-                      {STATIC_COLUMNS.map((col) => (
-                        <KanbanColumn
-                          key={col.id}
-                          title={col.title}
-                          status={col.id}
-                          tasks={filteredTasks}
-                          color={col.color}
-                          onCardClick={openDetails}
-                          onQuickAdd={handleQuickAddTask}
-                        />
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <button className="flex items-center gap-1.5 bg-orange-600 hover:bg-orange-700 text-white px-3 py-1.5 rounded-md text-xs font-medium transition-all">
+                <Plus className="w-3.5 h-3.5" />
+                New Board
+              </button>
+            </DialogTrigger>
+
+            {/* FIX: Kunci lebar di w-[304px] dan pastikan tidak melebar */}
+            <DialogContent className="w-[304px] sm:w-[304px] max-w-[304px] bg-[#282e33] border border-[#ffffff1a] text-[#b6c2cf] p-0 overflow-hidden shadow-2xl gap-0">
+              <div className="flex flex-col">
+                <DialogHeader className="p-3 relative border-b border-white/5">
+                  <DialogTitle className="text-center text-sm font-semibold text-[#9fadbc]">
+                    Create board
+                  </DialogTitle>
+                </DialogHeader>
+
+                <div className="p-4">
+                  {/* Preview Area */}
+                  <div
+                    className={`w-full h-32 rounded-lg mb-4 flex items-center justify-center relative overflow-hidden shadow-lg ${selectedBg.type === "color" ? selectedBg.value : ""}`}
+                  >
+                    {selectedBg.type === "image" && (
+                      <img
+                        src={selectedBg.url}
+                        className="absolute inset-0 w-full h-full object-cover"
+                        alt="preview"
+                      />
+                    )}
+                    {/* Skeleton UI inside preview */}
+                    <div className="relative z-10 w-24 h-14 bg-white/20 backdrop-blur-md rounded p-1 flex gap-1">
+                      <div className="w-1/3 h-full bg-white/40 rounded-sm"></div>
+                      <div className="w-1/3 h-full bg-white/40 rounded-sm"></div>
+                      <div className="w-1/3 h-full bg-white/40 rounded-sm"></div>
+                    </div>
+                  </div>
+
+                  {/* Background Selector */}
+                  <div className="mb-4">
+                    <label className="text-[11px] font-bold mb-2 block text-[#9fadbc] uppercase">
+                      Background
+                    </label>
+                    <div className="grid grid-cols-4 gap-2">
+                      {backgrounds.map((bg) => (
+                        <button
+                          key={bg.id}
+                          onClick={() => setSelectedBg(bg)}
+                          className={`aspect-video w-full rounded-sm relative overflow-hidden hover:opacity-80 transition-all ${bg.type === "color" ? bg.value : ""}`}
+                        >
+                          {bg.type === "image" && (
+                            <img
+                              src={bg.url}
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                          {selectedBg.id === bg.id && (
+                            <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                              <Check
+                                className="w-3 h-3 text-white"
+                                strokeWidth={4}
+                              />
+                            </div>
+                          )}
+                        </button>
                       ))}
                     </div>
                   </div>
-                </DragDropContext>
-              ) : (
-                <div className="h-full p-6 md:p-10 pt-4 overflow-y-auto">
-                  <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden mb-20">
-                    <Table>
-                      <TableHeader className="bg-slate-50 sticky top-0 z-10">
-                        <TableRow>
-                          <TableHead>Nama Tugas</TableHead>
-                          <TableHead>Anggota</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead>Prioritas</TableHead>
-                          <TableHead>Deadline</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {filteredTasks.length > 0 ? (
-                          filteredTasks.map((task) => (
-                            <TableRow
-                              key={task.id}
-                              className="cursor-pointer hover:bg-slate-50 transition-colors"
-                              onClick={() => openDetails(task)}
-                            >
-                              <TableCell className="font-semibold text-slate-800">
-                                {task.name}
-                              </TableCell>
-                              <TableCell>
-                                <div className="flex items-center gap-2">
-                                  <Avatar className="h-7 w-7">
-                                    <AvatarImage src={task.assignee?.avatar} />
-                                    <AvatarFallback className="bg-orange-100 text-orange-600 font-bold text-[10px]">
-                                      {task.assignee?.name?.substring(0, 2)}
-                                    </AvatarFallback>
-                                  </Avatar>
-                                  <span className="text-sm">
-                                    {task.assignee?.name || "User"}
-                                  </span>
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <Badge
-                                  variant="outline"
-                                  className={getStatusColor(task.status)}
-                                >
-                                  {task.status.replace("_", " ")}
-                                </Badge>
-                              </TableCell>
-                              <TableCell>
-                                <Badge
-                                  variant="secondary"
-                                  className="text-slate-600 bg-slate-100"
-                                >
-                                  {task.priority}
-                                </Badge>
-                              </TableCell>
-                              <TableCell className="text-xs text-slate-500">
-                                {format(new Date(task.dueDate), "dd MMM yyyy")}
-                              </TableCell>
-                            </TableRow>
-                          ))
-                        ) : (
-                          <TableRow>
-                            <TableCell
-                              colSpan={5}
-                              className="text-center py-10 text-slate-400"
-                            >
-                              Tidak ada tugas aktif.
-                            </TableCell>
-                          </TableRow>
-                        )}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
 
-      <AddTaskDialog
-        open={isAddCardOpen}
-        onOpenChange={setIsAddCardOpen}
-        columns={STATIC_COLUMNS}
-        groupId={selectedGroupId}
-        userId={userId}
-        onSuccess={fetchTasks}
-      />
-      <TaskDetailDialog
-        task={selectedTask}
-        open={isDialogOpen}
-        onOpenChange={setIsDialogOpen}
-      />
-      <ArchiveDialog
-        open={isArchiveOpen}
-        onOpenChange={setIsArchiveOpen}
-        tasks={tasks}
-        onRestore={handleRestoreTask}
-      />
+                  {/* Input Title */}
+                  <div className="mb-4">
+                    <label className="text-[11px] font-bold mb-1 block text-[#9fadbc] uppercase">
+                      Board title <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      autoFocus
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      className={`w-full bg-[#22272b] border-2 ${title ? "border-[#388bff]" : "border-red-500"} rounded-md px-3 py-2 text-sm text-white focus:outline-none transition-all`}
+                    />
+                    {!title && (
+                      <p className="text-[10px] mt-1.5 text-[#f87171] font-medium flex items-center gap-1">
+                        👋 Board title is required
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Visibility */}
+                  <div className="mb-6">
+                    <label className="text-[11px] font-bold mb-1 block text-[#9fadbc] uppercase">
+                      Visibility
+                    </label>
+                    <button className="w-full bg-[#22272b] flex items-center justify-between px-3 py-2 rounded-md text-sm hover:bg-[#2c333a] transition-colors border-none">
+                      <div className="flex items-center gap-2">
+                        <Users size={14} />
+                        <span>Workspace</span>
+                      </div>
+                      <ChevronDown size={14} />
+                    </button>
+                  </div>
+
+                  {/* Action Button */}
+                  <button
+                    disabled={!title}
+                    onClick={handleCreate}
+                    className={`w-full py-2 rounded-md text-sm font-bold transition-all ${
+                      title
+                        ? "bg-orange-600 hover:bg-orange-700 text-white shadow-lg shadow-orange-900/20"
+                        : "bg-[#a6c5e214] text-[#738496] cursor-not-allowed"
+                    }`}
+                  >
+                    Create
+                  </button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        {/* Grid Content */}
+        {loading ? (
+          <div className="flex justify-center py-10">
+            <Loader2 className="animate-spin text-orange-500" />
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {projects.map((p) => (
+              <ProjectCard key={p.id} data={p} />
+            ))}
+            <div
+              onClick={() => setOpen(true)}
+              className="flex items-center justify-center bg-[#a6c5e214] hover:bg-[#a6c5e229] rounded-md h-[116px] cursor-pointer transition-all border-2 border-dashed border-transparent hover:border-orange-500/50 text-xs text-[#9fadbc]"
+            >
+              Create new board
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ProjectCard({ data }) {
+  return (
+    <div className="group relative w-full overflow-hidden rounded-md bg-[#1d2125] shadow-md hover:brightness-110 cursor-pointer transition-all active:scale-95 border border-transparent hover:border-orange-500/30">
+      <div className="relative h-20 w-full overflow-hidden">
+        {data.bg_image ? (
+          <img
+            src={data.bg_image}
+            alt={data.nama_project}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="h-full w-full bg-gradient-to-br from-orange-600/40 via-[#1d2125] to-[#2c333a]"></div>
+        )}
+        <div className="absolute inset-0 bg-black/10"></div>
+      </div>
+      <div className="bg-[#17191c] p-2">
+        <h3 className="text-xs font-bold text-[#b6c2cf] truncate group-hover:text-orange-500 transition-colors">
+          {data.nama_project}
+        </h3>
+      </div>
     </div>
   );
 }
