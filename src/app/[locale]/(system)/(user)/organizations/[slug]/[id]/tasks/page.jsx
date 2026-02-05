@@ -43,7 +43,7 @@ export default function ProjectsPage() {
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-sm font-bold uppercase tracking-wider text-[#9fadbc]">
-            Your Workspaces
+            Your Projects
           </h2>
           <button className="flex items-center gap-1.5 bg-[#a6c5e229] hover:bg-[#a6c5e23d] text-[#9fadbc] px-3 py-1.5 rounded-md text-xs font-medium transition-all">
             <Plus className="w-3.5 h-3.5" />

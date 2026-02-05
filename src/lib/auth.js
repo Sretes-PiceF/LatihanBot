@@ -2,6 +2,9 @@
 "use client";
 
 const STORAGE_KEY = "session_user";
+const ORG_KEY = "maganghub_active_org";
+const VIEWMODE_KEY = "maganghub_view_mode";
+const COOKIES = "cookiesAccepted";
 
 export const auth = {
   // =========================
@@ -22,7 +25,7 @@ export const auth = {
     try {
       const parsed = JSON.parse(data);
       // Mengambil token dari dalam objek user
-      return parsed.token || parsed.accessToken || null; 
+      return parsed.token || parsed.accessToken || null;
     } catch (e) {
       return null;
     }
@@ -77,8 +80,10 @@ export const auth = {
   // =========================
   logout: () => {
     if (typeof window === "undefined") return;
-
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(ORG_KEY);
+    localStorage.removeItem(VIEWMODE_KEY);
+    localStorage.removeItem(COOKIES);
     window.dispatchEvent(new Event("storage"));
   },
 

@@ -18,7 +18,7 @@ export function middleware(request) {
 
   // 2. Cek apakah URL sudah memiliki locale (id/en)
   const pathnameHasLocale = LOCALES.some(
-    (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`
+    (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`,
   );
 
   // 3. Jika TIDAK ada locale, redirect ke default locale (/id/...)
@@ -43,7 +43,7 @@ export function middleware(request) {
   if (segments.length === 0) return NextResponse.next();
 
   const currentSegment = segments[0];
- return NextResponse.next();
+  return NextResponse.next();
 }
 
 export const config = {
