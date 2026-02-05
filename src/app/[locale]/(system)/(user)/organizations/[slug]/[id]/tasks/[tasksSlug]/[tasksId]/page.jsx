@@ -379,7 +379,10 @@ export default function TasksPage() {
                               <TableCell>
                                 <div className="flex items-center gap-2">
                                   <Avatar className="h-7 w-7 border border-slate-100">
-                                    <AvatarImage src={task.assignee?.avatar} />
+                                    <AvatarImage
+                                      src={task.assignee?.avatar}
+                                      className="object-cover"
+                                    />
                                     <AvatarFallback className="bg-orange-100 text-orange-600 font-bold text-[10px]">
                                       {task.assignee?.name?.substring(0, 2) ||
                                         "??"}

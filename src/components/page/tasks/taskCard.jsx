@@ -58,7 +58,7 @@ export function TaskCard({ task, index, onCardClick }) {
                 </div>
                 <div className="flex items-center gap-2">
                   <Avatar className="h-5 w-5 border border-white">
-                    <AvatarImage src={assignee.avatar} />
+                    <AvatarImage src={assignee.avatar} className="object-cover" />
                     <AvatarFallback className="bg-orange-500 text-white text-[7px] font-bold">
                       {assignee.name ? assignee.name.substring(0, 1) : "?"}
                     </AvatarFallback>

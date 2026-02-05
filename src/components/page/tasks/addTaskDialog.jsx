@@ -258,7 +258,7 @@ export function AddTaskDialog({
                     key={user.id}
                     className="h-8 w-8 border border-slate-200"
                   >
-                    <AvatarImage src={user.avatar} />
+                    <AvatarImage src={user.avatar} className="object-cover" />
                     <AvatarFallback className="bg-orange-100 text-orange-600 font-bold text-[10px]">
                       {user.name?.substring(0, 2)}
                     </AvatarFallback>
@@ -294,7 +294,7 @@ export function AddTaskDialog({
                                 onClick={() => handleRemoveMember(user.id)}
                               >
                                 <Avatar className="h-6 w-6">
-                                  <AvatarImage src={user.avatar} />
+                                  <AvatarImage src={user.avatar} className="object-cover" />
                                   <AvatarFallback className="text-[9px]">
                                     {user.name?.substring(0, 2)}
                                   </AvatarFallback>
@@ -318,7 +318,7 @@ export function AddTaskDialog({
                               onClick={() => handleAddMember(user.id)}
                             >
                               <Avatar className="h-6 w-6">
-                                <AvatarImage src={user.avatar} />
+                                <AvatarImage src={user.avatar} className="object-cover" />
                                 <AvatarFallback className="text-[9px]">
                                   {user.name?.substring(0, 2)}
                                 </AvatarFallback>

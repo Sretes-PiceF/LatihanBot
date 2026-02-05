@@ -303,7 +303,7 @@ export function TaskDetailDialog({ task, open, onOpenChange, onUpdate }) {
                 {selectedUser && (
                   <div className="group relative">
                     <Avatar className="h-8 w-8 border border-slate-200 cursor-pointer hover:opacity-90 transition-opacity">
-                      <AvatarImage src={selectedUser.avatar} />
+                      <AvatarImage src={selectedUser.avatar} className="object-cover" />
                       <AvatarFallback className="bg-orange-100 text-orange-600 font-bold text-[10px]">
                         {selectedUser.name?.substring(0, 2)}
                       </AvatarFallback>
@@ -369,7 +369,7 @@ export function TaskDetailDialog({ task, open, onOpenChange, onUpdate }) {
                                 title="Klik untuk menghapus"
                               >
                                 <Avatar className="h-7 w-7">
-                                  <AvatarImage src={user.avatar} />
+                                  <AvatarImage src={user.avatar} className="object-cover" />
                                   <AvatarFallback className="text-[9px] bg-slate-200">
                                     {user.name?.substring(0, 2)}
                                   </AvatarFallback>
@@ -404,7 +404,7 @@ export function TaskDetailDialog({ task, open, onOpenChange, onUpdate }) {
                                   } // Assign
                                 >
                                   <Avatar className="h-7 w-7">
-                                    <AvatarImage src={user.avatar} />
+                                    <AvatarImage src={user.avatar} className="object-cover" />
                                     <AvatarFallback className="text-[9px] bg-slate-200">
                                       {user.name?.substring(0, 2)}
                                     </AvatarFallback>
