@@ -42,7 +42,7 @@ export function KanbanColumn({
 
   return (
     <div
-      className={`bg-slate-200/60 p-3 rounded-xl border border-t-orange-500 w-[300px] shrink-0 flex flex-col gap-3 max-h-[80vh] ${color} border-t-4`}
+      className={`bg-slate-200/60 p-3 rounded-xl border border-t-orange-500 w-[300px] shrink-0 flex flex-col gap-3 max-h-[80vh] border-t-4`}
     >
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2">

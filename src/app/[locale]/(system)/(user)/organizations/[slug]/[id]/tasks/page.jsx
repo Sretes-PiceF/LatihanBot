@@ -39,7 +39,7 @@ export default function ProjectsPage() {
   }, [locale]);
 
   return (
-    <div className="min-h-screen bg-[#1d2125] text-[#9fadbc] p-4 md:p-8 font-sans">
+    <div className="min-h-screen bg-slate-100 dark:bg-[#1d2125] text-[#9fadbc] p-4 md:p-8 font-sans">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-sm font-bold uppercase tracking-wider text-[#9fadbc]">
