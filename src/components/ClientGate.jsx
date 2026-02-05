@@ -71,8 +71,59 @@ export default function ClientGate({ children }) {
     "/forgot-password",
   ];
 
+  const PAGE_RULES = {
+    admin: {
+      requireLogin: true,
+      requireRole: ["developer"],
+    },
+    dashboard: {
+      requireLogin: true,
+    },
+    org: {
+      requireLogin: true,
+      requireOrg: true,
+      orgStatus: ["industry", "school"],
+    },
+  };
+
+  const isPageAllowed = (pathname, locale) => {
+    const segments = pathname
+      .replace(`/${locale}`, "")
+      .split("/")
+      .filter(Boolean);
+    const firstSegment = segments[0];
+
+    if (!PAGE_RULES[firstSegment]) return true;
+
+    const rule = PAGE_RULES[firstSegment];
+
+    const sessionUserRaw = localStorage.getItem("session_user");
+    const orgRaw = localStorage.getItem("maganghub_active_org");
+
+    if (rule.requireLogin && !sessionUserRaw) return false;
+
+    const user = sessionUserRaw ? JSON.parse(sessionUserRaw) : null;
+    const org = orgRaw ? JSON.parse(orgRaw) : null;
+
+    if (rule.requireRole) {
+      const userRoles = user?.role || [];
+      const hasRole = rule.requireRole.some((r) => userRoles.includes(r));
+      if (!hasRole) return false;
+    }
+
+    if (rule.requireOrg) {
+      if (!org) return false;
+
+      if (rule.orgStatus) {
+        if (!rule.orgStatus.includes(org.status)) return false;
+      }
+    }
+
+    return true;
+  };
+
   const isAuthPage = authPaths.some(
-    (path) => pathname === path || pathname === `/${locale}${path}`
+    (path) => pathname === path || pathname === `/${locale}${path}`,
   );
   // ------------------------------------------------
 
@@ -141,7 +192,11 @@ export default function ClientGate({ children }) {
 
   useEffect(() => {
     checkLogin();
-  }, [pathname]);
+
+    if (!isPageAllowed(pathname, locale)) {
+      router.replace(`/${locale}/404-not-found`);
+    }
+  }, [pathname, locale]);
 
   // Trigger fetch API ketika user ID ditemukan dari localStorage
   useEffect(() => {
