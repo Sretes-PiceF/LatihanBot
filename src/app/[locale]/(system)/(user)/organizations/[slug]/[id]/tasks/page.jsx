@@ -82,7 +82,7 @@ function ProjectCard({ data }) {
       // URL diarahkan ke /[locale]/task/[tasksSlug]/[tasksId]
       href={`tasks/${projectSlug}/${data.id}`}
     >
-      <div className="group relative w-full overflow-hidden rounded-md bg-[#1d2125] shadow-md hover:brightness-110 cursor-pointer transition-all active:scale-95 border border-transparent hover:border-chamber-500/30">
+      <div className="group relative w-full overflow-hidden rounded-md bg-slate-100 dark:bg-[#1d2125] shadow-md hover:brightness-110 cursor-pointer transition-all active:scale-95 border border-transparent hover:border-chamber-500/30">
         <div className="relative h-20 w-full overflow-hidden">
           {data.bg_image ? (
             <img
