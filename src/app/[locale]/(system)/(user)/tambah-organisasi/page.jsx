@@ -1,177 +1,254 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useMemo, useEffect } from "react";
 import {
-  Plus,
-  Trash2,
-  Upload,
-  Globe,
-  Phone,
-  Mail,
-  MapPin,
   Building2,
   Check,
+  Camera,
+  Mail,
+  Phone,
+  MapPin,
+  ChevronsUpDown,
 } from "lucide-react";
 
 // Import Shadcn UI Components
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+
+// Import Data Dummy
+import { indonesiaLocations } from "@/data/indonesia-locations";
 
 export default function RegisterOrganization() {
   const [loading, setLoading] = useState(false);
+  const [logoPreview, setLogoPreview] = useState(null);
+  const [isBrandEdited, setIsBrandEdited] = useState(false);
+  const fileInputRef = useRef(null);
+
+  const [openProv, setOpenProv] = useState(false);
+  const [openCity, setOpenCity] = useState(false);
+  const [openDistrict, setOpenDistrict] = useState(false);
+  const [openType, setOpenType] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
-    type: "",
+    brand: "",
+    type: [], // Array untuk multi-select
     status: [],
     description: "",
     email: "",
     phone: "",
-    website: "",
-    addresses: [{ label: "", detail: "" }],
-    internship_policies: [],
     logo: null,
-    banner: null,
-    legal_doc: null,
+    province: "",
+    city: "",
+    district: "",
+    addressDetail: "",
   });
 
-  const categories = [
-    "Perusahaan Teknologi",
+  // --- AUTO-FILL DARI LOCALSTORAGE ---
+  useEffect(() => {
+    const savedUser = localStorage.getItem("session_user");
+    if (savedUser) {
+      try {
+        const user = JSON.parse(savedUser);
+        setFormData((prev) => ({
+          ...prev,
+          email: user.email || "",
+          phone: user.phone || "",
+        }));
+      } catch (error) {
+        console.error("Error parsing session_user:", error);
+      }
+    }
+  }, []);
+
+  // --- LOGIKA KATEGORI DINAMIS ---
+  const industryOptions = [
+    "Teknologi",
     "Manufaktur",
-    "Kesehatan",
-    "Pendidikan",
     "Finansial",
     "Kreatif",
+    "Kesehatan",
+    "Logistik",
+    "Konstruksi",
+    "Pertambangan",
+  ];
+  const educationOptions = [
+    "SMK",
+    "SMA",
+    "Perguruan Tinggi",
+    "Lembaga Pelatihan",
+    "Yayasan Pendidikan",
+    "Kursus",
+    "Pesantren",
   ];
 
-  const statusOptions = ["INDUSTRI", "PENDIDIKAN"];
-  const policyOptions = ["Hybrid", "Onsite", "Remote"];
+  const currentCategories = useMemo(() => {
+    let opts = [];
+    if (formData.status.includes("INDUSTRI"))
+      opts = [...opts, ...industryOptions];
+    if (formData.status.includes("PENDIDIKAN"))
+      opts = [...opts, ...educationOptions];
+    return Array.from(new Set(opts)).sort();
+  }, [formData.status]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
-  };
-
+  // --- HANDLERS ---
   const handleStatusToggle = (s) => {
-    const updatedStatus = formData.status.includes(s)
-      ? formData.status.filter((item) => item !== s)
-      : [...formData.status, s];
-    setFormData({ ...formData, status: updatedStatus });
-  };
-
-  const handleAddressChange = (index, field, value) => {
-    const newAddresses = [...formData.addresses];
-    newAddresses[index][field] = value;
-    setFormData({ ...formData, addresses: newAddresses });
-  };
-
-  const addAddress = () => {
-    setFormData({
-      ...formData,
-      addresses: [...formData.addresses, { label: "", detail: "" }],
+    setFormData((prev) => {
+      const updatedStatus = prev.status.includes(s)
+        ? prev.status.filter((item) => item !== s)
+        : [...prev.status, s];
+      return { ...prev, status: updatedStatus, type: [] }; // Reset tipe saat status berubah
     });
   };
 
-  const removeAddress = (index) => {
-    const newAddresses = formData.addresses.filter((_, i) => i !== index);
-    setFormData({ ...formData, addresses: newAddresses });
+  const handleTypeToggle = (val) => {
+    setFormData((prev) => ({
+      ...prev,
+      type: prev.type.includes(val)
+        ? prev.type.filter((t) => t !== val)
+        : [...prev.type, val],
+    }));
   };
 
-  const handlePolicyChange = (policy) => {
-    const updated = formData.internship_policies.includes(policy)
-      ? formData.internship_policies.filter((p) => p !== policy)
-      : [...formData.internship_policies, policy];
-    setFormData({ ...formData, internship_policies: updated });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => {
+      const newData = { ...prev, [name]: value };
+      if (name === "name" && !isBrandEdited) newData.brand = value;
+      return newData;
+    });
+    if (name === "brand") setIsBrandEdited(true);
   };
+
+  // --- LOGIKA LOKASI (PROVINSI, KOTA, KECAMATAN) ---
+  const provinces = useMemo(
+    () =>
+      Array.from(new Set(indonesiaLocations.map((loc) => loc.province))).sort(),
+    [],
+  );
+  const availableCities = useMemo(
+    () =>
+      indonesiaLocations
+        .filter((loc) => loc.province === formData.province)
+        .map((loc) => loc.city)
+        .sort(),
+    [formData.province],
+  );
+  const availableDistricts = useMemo(() => {
+    const cityData = indonesiaLocations.find(
+      (loc) => loc.city === formData.city,
+    );
+    return cityData ? [...cityData.districts].sort() : [];
+  }, [formData.city]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setLoading(true);
-    // Logic submit di sini
-    console.log("Submitting:", formData);
+    console.log("Final Data:", formData);
+    setTimeout(() => setLoading(false), 2000);
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10 px-4 font-sans">
+    <div className="min-h-screen bg-gray-50 py-10 px-4 font-sans text-gray-900">
       <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
-        {/* Header Orange Chamber (TETAP SAMA) */}
-        <div className="bg-[#f26522] p-8 text-white relative overflow-hidden">
-          <div className="relative z-10">
-            <h1 className="text-3xl font-extrabold tracking-tight">
-              Registrasi Organisasi
-            </h1>
-            <p className="text-orange-100 mt-2 opacity-90">
-              Lengkapi seluruh data untuk memverifikasi organisasi Anda dalam
-              satu langkah.
-            </p>
-          </div>
-          <div className="absolute top-[-20px] right-[-20px] w-32 h-32 bg-white opacity-10 rounded-full"></div>
+        {/* Header */}
+        <div className="bg-[#f26522] p-8 text-white relative">
+          <h1 className="text-3xl font-extrabold tracking-tight">
+            Registrasi Organisasi
+          </h1>
+          <p className="text-orange-100 mt-2 opacity-90">
+            Lengkapi profil untuk verifikasi sistem.
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="p-8 space-y-10">
-          {/* SECTION 1: PROFIL DASAR */}
+          {/* SECTION 1: DASAR */}
           <div className="space-y-6">
             <div className="flex items-center gap-2 border-b pb-2">
               <Building2 size={20} className="text-[#f26522]" />
-              <h2 className="text-lg font-bold text-gray-800">
-                Informasi Dasar
-              </h2>
+              <h2 className="text-lg font-bold">Informasi Dasar</h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="col-span-2 space-y-2">
-                <Label className="text-sm font-bold text-gray-700">
-                  Nama Organisasi
-                </Label>
-                <Input
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  className="rounded-xl border-gray-200 focus-visible:ring-[#f26522]"
-                  placeholder="Contoh: Glints Indonesia"
-                  required
+            <div className="flex flex-col md:flex-row gap-8 items-start">
+              <div className="space-y-2 flex-shrink-0">
+                <Label className="text-sm font-bold text-gray-700">Logo</Label>
+                <div
+                  onClick={() => fileInputRef.current.click()}
+                  className="w-32 h-32 border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:border-[#f26522] transition-colors relative overflow-hidden bg-gray-50"
+                >
+                  {logoPreview ? (
+                    <img
+                      src={logoPreview}
+                      className="w-full h-full object-cover"
+                      alt="Preview"
+                    />
+                  ) : (
+                    <div className="text-center p-2 text-gray-400">
+                      <Camera className="mx-auto mb-1" size={24} />
+                      <span className="text-[10px] font-bold">UPLOAD</span>
+                    </div>
+                  )}
+                </div>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  className="hidden"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                      setFormData({ ...formData, logo: file });
+                      setLogoPreview(URL.createObjectURL(file));
+                    }
+                  }}
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label className="text-sm font-bold text-gray-700">
-                  Tipe Industri Utama
-                </Label>
-                <Select
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, type: value })
-                  }
-                  value={formData.type}
-                >
-                  <SelectTrigger className="rounded-xl border-gray-200 focus:ring-[#f26522]">
-                    <SelectValue placeholder="Pilih Tipe" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="flex-1 w-full space-y-4">
+                <div className="space-y-2">
+                  <Label className="text-sm font-bold">Nama Resmi</Label>
+                  <Input
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="PT / Yayasan / CV..."
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-sm font-bold">Nama Brand</Label>
+                  <Input
+                    name="brand"
+                    value={formData.brand}
+                    onChange={handleChange}
+                    placeholder="Nama populer..."
+                    required
+                  />
+                </div>
               </div>
+            </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label className="text-sm font-bold text-gray-700">
-                  Status Organisasi
-                </Label>
-                <div className="flex flex-wrap gap-2">
-                  {statusOptions.map((s) => (
+                <Label className="text-sm font-bold">Status Organisasi</Label>
+                <div className="flex gap-2">
+                  {["INDUSTRI", "PENDIDIKAN"].map((s) => (
                     <Button
                       key={s}
                       type="button"
@@ -179,12 +256,12 @@ export default function RegisterOrganization() {
                         formData.status.includes(s) ? "default" : "outline"
                       }
                       onClick={() => handleStatusToggle(s)}
-                      className={`rounded-full px-4 h-9 text-xs font-bold transition-all
-                        ${
-                          formData.status.includes(s)
-                            ? "bg-[#f26522] hover:bg-[#d6561d] text-white"
-                            : "bg-white text-gray-500 border-gray-200 hover:border-[#f26522] hover:text-[#f26522]"
-                        }`}
+                      className={cn(
+                        "rounded-full px-5 text-xs font-bold transition-all",
+                        formData.status.includes(s)
+                          ? "bg-[#f26522] text-white"
+                          : "text-gray-500 border-gray-200",
+                      )}
                     >
                       {formData.status.includes(s) && (
                         <Check size={14} className="mr-1" />
@@ -194,215 +271,299 @@ export default function RegisterOrganization() {
                   ))}
                 </div>
               </div>
+
+              {/* MULTI-SELECT OPTIMIZED */}
+              <div
+                className={cn(
+                  "space-y-2",
+                  formData.status.length === 0 && "opacity-40",
+                )}
+              >
+                <Label className="text-sm font-bold">Tipe Organisasi</Label>
+                <Popover open={openType} onOpenChange={setOpenType}>
+                  <PopoverTrigger
+                    asChild
+                    disabled={formData.status.length === 0}
+                  >
+                    <Button
+                      variant="outline"
+                      className="w-full justify-between rounded-xl border-gray-200 font-normal h-11"
+                    >
+                      <span className="truncate">
+                        {formData.type.length === 0
+                          ? "Pilih Tipe"
+                          : formData.type.length === 1
+                            ? formData.type[0]
+                            : `${formData.type[0]} (+${formData.type.length - 1} lainnya)`}
+                      </span>
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    className="w-[var(--radix-popover-trigger-width)] p-0"
+                    align="start"
+                  >
+                    <Command>
+                      <CommandInput placeholder="Cari tipe..." />
+                      <CommandList>
+                        <CommandEmpty>Tidak ditemukan.</CommandEmpty>
+                        <CommandGroup>
+                          {currentCategories.map((c) => (
+                            <CommandItem
+                              key={c}
+                              value={c}
+                              onSelect={() => handleTypeToggle(c)}
+                              className="flex items-center justify-between"
+                            >
+                              {c}
+                              <Check
+                                className={cn(
+                                  "h-4 w-4 text-[#f26522]",
+                                  formData.type.includes(c)
+                                    ? "opacity-100"
+                                    : "opacity-0",
+                                )}
+                              />
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+              </div>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-bold text-gray-700">
-                Deskripsi Singkat
-              </Label>
+              <Label className="text-sm font-bold">Deskripsi</Label>
               <Textarea
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
-                className="rounded-xl border-gray-200 focus-visible:ring-[#f26522] min-h-[100px]"
-                placeholder="Jelaskan visi atau fokus utama organisasi Anda..."
+                placeholder="Jelaskan fokus organisasi..."
+                className="rounded-xl min-h-[80px]"
               />
             </div>
           </div>
 
-          {/* SECTION 2: KONTAK & MEDIA SOSIAL */}
+          {/* SECTION 2: KONTAK */}
           <div className="space-y-6">
             <div className="flex items-center gap-2 border-b pb-2">
               <Mail size={20} className="text-[#f26522]" />
-              <h2 className="text-lg font-bold text-gray-800">
-                Kontak & Website
-              </h2>
+              <h2 className="text-lg font-bold">Kontak</h2>
             </div>
-
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-sm font-bold text-gray-700">
-                  Email Resmi
-                </Label>
+                <Label className="text-sm font-bold">Email</Label>
                 <Input
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="rounded-xl border-gray-200 focus-visible:ring-[#f26522]"
-                  placeholder="corporate@mail.com"
+                  required
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-bold text-gray-700">
-                  No. Telepon
-                </Label>
+                <Label className="text-sm font-bold">No. Telepon</Label>
                 <Input
                   name="phone"
                   value={formData.phone}
                   onChange={handleChange}
-                  className="rounded-xl border-gray-200 focus-visible:ring-[#f26522]"
-                  placeholder="+62..."
-                />
-              </div>
-              <div className="col-span-2 space-y-2">
-                <Label className="text-sm font-bold text-gray-700">
-                  Website
-                </Label>
-                <Input
-                  type="url"
-                  name="website"
-                  value={formData.website}
-                  onChange={handleChange}
-                  className="rounded-xl border-gray-200 focus-visible:ring-[#f26522]"
-                  placeholder="https://organization.com"
+                  required
                 />
               </div>
             </div>
           </div>
 
-          {/* SECTION 3: LOKASI KANTOR */}
-          <div className="space-y-6">
-            <div className="flex justify-between items-center border-b pb-2">
-              <div className="flex items-center gap-2">
-                <MapPin size={20} className="text-[#f26522]" />
-                <h2 className="text-lg font-bold text-gray-800">
-                  Lokasi Kantor
-                </h2>
-              </div>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={addAddress}
-                className="text-xs bg-orange-50 text-[#f26522] h-8 hover:bg-orange-100 font-bold"
-              >
-                <Plus size={14} className="mr-1" /> Tambah Cabang
-              </Button>
-            </div>
-
-            <div className="space-y-4">
-              {formData.addresses.map((addr, idx) => (
-                <div
-                  key={idx}
-                  className="p-4 border border-gray-100 rounded-2xl bg-gray-50 relative group space-y-2"
-                >
-                  {idx > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => removeAddress(idx)}
-                      className="absolute top-3 right-3 text-gray-400 hover:text-red-500 transition"
-                    >
-                      <Trash2 size={18} />
-                    </button>
-                  )}
-                  <Input
-                    placeholder="Label Lokasi (Contoh: Head Office)"
-                    className="bg-white border-gray-200 rounded-lg focus-visible:ring-[#f26522]"
-                    value={addr.label}
-                    onChange={(e) =>
-                      handleAddressChange(idx, "label", e.target.value)
-                    }
-                  />
-                  <Textarea
-                    placeholder="Detail Alamat Lengkap"
-                    className="bg-white border-gray-200 rounded-lg focus-visible:ring-[#f26522]"
-                    value={addr.detail}
-                    onChange={(e) =>
-                      handleAddressChange(idx, "detail", e.target.value)
-                    }
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* SECTION 4: KEBIJAKAN & VERIFIKASI */}
+          {/* SECTION 3: LOKASI */}
           <div className="space-y-6">
             <div className="flex items-center gap-2 border-b pb-2">
-              <Check size={20} className="text-[#f26522]" />
-              <h2 className="text-lg font-bold text-gray-800">
-                Kebijakan & Legalitas
-              </h2>
+              <MapPin size={20} className="text-[#f26522]" />
+              <h2 className="text-lg font-bold">Lokasi</h2>
             </div>
 
-            <div className="space-y-3">
-              <Label className="text-sm font-bold text-gray-700">
-                Kebijakan Kerja / Magang
-              </Label>
-              <div className="flex flex-wrap gap-2">
-                {policyOptions.map((policy) => (
-                  <Button
-                    key={policy}
-                    type="button"
-                    variant={
-                      formData.internship_policies.includes(policy)
-                        ? "default"
-                        : "outline"
-                    }
-                    onClick={() => handlePolicyChange(policy)}
-                    className={`rounded-full px-6 h-10 text-sm font-bold transition-all
-                      ${
-                        formData.internship_policies.includes(policy)
-                          ? "bg-[#f26522] hover:bg-[#d6561d] text-white shadow-sm"
-                          : "bg-white text-gray-500 border-gray-200 hover:border-[#f26522] hover:text-[#f26522]"
-                      }`}
-                  >
-                    {policy}
-                  </Button>
-                ))}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Provinsi */}
+              <div className="space-y-2">
+                <Label className="text-sm font-bold">Provinsi</Label>
+                <Popover open={openProv} onOpenChange={setOpenProv}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-between rounded-xl border-gray-200 font-normal"
+                    >
+                      <span className="truncate">
+                        {formData.province || "Cari..."}
+                      </span>
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+                    <Command>
+                      <CommandInput placeholder="Cari..." />
+                      <CommandList>
+                        <CommandEmpty>Tidak ditemukan.</CommandEmpty>
+                        <CommandGroup>
+                          {provinces.map((p) => (
+                            <CommandItem
+                              key={p}
+                              value={p}
+                              onSelect={(v) => {
+                                setFormData({
+                                  ...formData,
+                                  province: v,
+                                  city: "",
+                                  district: "",
+                                });
+                                setOpenProv(false);
+                              }}
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  formData.province === p
+                                    ? "opacity-100"
+                                    : "opacity-0",
+                                )}
+                              />
+                              {p}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
               </div>
-            </div>
 
-            <div className="bg-red-50 border border-red-100 p-6 rounded-2xl space-y-4">
-              <h3 className="text-red-700 font-bold flex items-center text-sm uppercase tracking-wide">
-                <Upload size={18} className="mr-2" /> Upload Dokumen Legal
-                (Wajib)
-              </h3>
-              <p className="text-xs text-red-600 leading-relaxed">
-                Mohon unggah NIB, Akta, atau SK Resmi untuk memverifikasi
-                keaslian organisasi Anda.
-              </p>
-              <div className="bg-white border-2 border-dashed border-red-200 rounded-xl p-6 text-center group hover:border-red-400 transition-colors cursor-pointer relative">
-                <Input type="file" className="hidden" id="legal-upload" />
-                <Label htmlFor="legal-upload" className="cursor-pointer">
-                  <Upload className="mx-auto text-red-300 mb-2 group-hover:text-red-500 transition-colors" />
-                  <span className="text-xs font-bold text-red-700">
-                    Pilih File (PDF/JPG/PNG)
-                  </span>
-                </Label>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 bg-gray-50 p-4 rounded-xl border border-gray-100 transition-colors hover:bg-orange-50/30">
-              <Checkbox
-                id="agreement"
-                required
-                className="mt-1 data-[state=checked]:bg-[#f26522] data-[state=checked]:border-[#f26522]"
-              />
-              <Label
-                htmlFor="agreement"
-                className="text-[11px] text-gray-500 leading-relaxed font-medium cursor-pointer"
+              {/* Kota */}
+              <div
+                className={cn("space-y-2", !formData.province && "opacity-40")}
               >
-                Saya menyatakan bahwa data organisasi  adalah benar dan sah. Saya
-                bersedia menerima sanksi jika ditemukan pemalsuan data.
-              </Label>
+                <Label className="text-sm font-bold">Kota</Label>
+                <Popover open={openCity} onOpenChange={setOpenCity}>
+                  <PopoverTrigger asChild disabled={!formData.province}>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-between rounded-xl border-gray-200 font-normal"
+                    >
+                      <span className="truncate">
+                        {formData.city || "Cari..."}
+                      </span>
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+                    <Command>
+                      <CommandInput placeholder="Cari..." />
+                      <CommandList>
+                        <CommandEmpty>Tidak ditemukan.</CommandEmpty>
+                        <CommandGroup>
+                          {availableCities.map((c) => (
+                            <CommandItem
+                              key={c}
+                              value={c}
+                              onSelect={(v) => {
+                                setFormData({
+                                  ...formData,
+                                  city: v,
+                                  district: "",
+                                });
+                                setOpenCity(false);
+                              }}
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  formData.city === c
+                                    ? "opacity-100"
+                                    : "opacity-0",
+                                )}
+                              />
+                              {c}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+              </div>
+
+              {/* Kecamatan */}
+              <div className={cn("space-y-2", !formData.city && "opacity-40")}>
+                <Label className="text-sm font-bold">Kecamatan</Label>
+                <Popover open={openDistrict} onOpenChange={setOpenDistrict}>
+                  <PopoverTrigger asChild disabled={!formData.city}>
+                    <Button
+                      variant="outline"
+                      className="w-full justify-between rounded-xl border-gray-200 font-normal"
+                    >
+                      <span className="truncate">
+                        {formData.district || "Cari..."}
+                      </span>
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+                    <Command>
+                      <CommandInput placeholder="Cari..." />
+                      <CommandList>
+                        <CommandEmpty>Tidak ditemukan.</CommandEmpty>
+                        <CommandGroup>
+                          {availableDistricts.map((d) => (
+                            <CommandItem
+                              key={d}
+                              value={d}
+                              onSelect={(v) => {
+                                setFormData({ ...formData, district: v });
+                                setOpenDistrict(false);
+                              }}
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  formData.district === d
+                                    ? "opacity-100"
+                                    : "opacity-0",
+                                )}
+                              />
+                              {d}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </div>
+
+            <div
+              className={cn("space-y-2", !formData.district && "opacity-40")}
+            >
+              <Label className="text-sm font-bold">Alamat Lengkap</Label>
+              <Textarea
+                name="addressDetail"
+                value={formData.addressDetail}
+                onChange={handleChange}
+                disabled={!formData.district}
+                placeholder="Nama jalan, RT/RW, gedung..."
+                className="rounded-xl"
+                required
+              />
             </div>
           </div>
 
-          {/* SUBMIT BUTTON */}
           <Button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#f26522] hover:bg-[#d6561d] text-white h-14 rounded-xl font-extrabold shadow-lg shadow-orange-100 transition-all transform hover:scale-[1.01]"
+            className="w-full bg-[#f26522] hover:bg-[#d6561d] text-white h-14 rounded-xl font-extrabold shadow-lg active:scale-95 transition-all"
           >
             {loading ? "Memproses..." : "Daftarkan Organisasi Sekarang"}
           </Button>
         </form>
       </div>
-
-      <p className="text-center mt-8 text-gray-400 text-xs tracking-wide uppercase">
-        &copy; 2024 Orange Chamber System • Secure Verification Hub
-      </p>
     </div>
   );
 }
