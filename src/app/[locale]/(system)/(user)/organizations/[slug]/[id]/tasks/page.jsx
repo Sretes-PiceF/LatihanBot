@@ -96,8 +96,8 @@ function ProjectCard({ data }) {
           <div className="absolute inset-0 bg-black/10"></div>
         </div>
 
-        <div className="bg-[#17191c] p-2">
-          <h3 className="text-xs font-bold text-[#b6c2cf] truncate group-hover:text-orange-500 transition-colors">
+        <div className="bg-white dark:bg-[#17191c] p-2">
+          <h3 className="text-xs font-bold text-black dark:text-[#b6c2cf] truncate group-hover:text-orange-500 transition-colors">
             {data.nama_project}
           </h3>
         </div>
