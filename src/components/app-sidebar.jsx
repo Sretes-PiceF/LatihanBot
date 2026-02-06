@@ -533,6 +533,7 @@ export function AppSidebar({
   const handleSwitchMode = (mode, orgData = null) => {
     setViewMode(mode);
     localStorage.setItem("maganghub_view_mode", mode);
+
     if (mode === "org" && orgData) {
       setIsOrgMode(true);
       setActiveOrg(orgData);
@@ -544,7 +545,11 @@ export function AppSidebar({
 
       router.push(`/organizations/${orgSlug}/${orgId}/dashboard`);
     } else {
+      // KETIKA PINDAH KE MODE PERSONAL ATAU GLOBAL
       setIsOrgMode(false);
+      setActiveOrg(null); // Reset state active org menjadi null
+      localStorage.removeItem("maganghub_active_org"); // HAPUS DARI LOCALSTORAGE
+
       router.push(
         mode === "global" ? `/${user?.role}/dashboard` : "/dashboard",
       );

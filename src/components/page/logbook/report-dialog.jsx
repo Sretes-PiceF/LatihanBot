@@ -19,7 +19,7 @@ import {
   PlusCircle,
   ExternalLink,
 } from "lucide-react";
-import { format, isSameDay } from "date-fns";
+import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 
 // Shadcn UI Components
@@ -30,7 +30,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-  DialogDescription,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -50,6 +49,7 @@ export default function ReportDialog({
   onEdit, // Fungsi untuk pindah ke mode edit di komponen utama
 }) {
   const [formData, setFormData] = useState({ tasks: [], files: [] });
+  const [viewMode, setViewMode] = useState("");
 
   const parseTasks = (tasksData) => {
     if (Array.isArray(tasksData)) {
@@ -67,15 +67,21 @@ export default function ReportDialog({
   };
 
   useEffect(() => {
-    if (isOpen && editData) {
-      setFormData({
-        ...editData,
-        startDate: editData.startDate || editData.date,
-        endDate: editData.endDate || editData.date,
-        groupId: String(editData.group_id || editData.groupId || ""),
-        tasks: parseTasks(editData.tasks),
-        files: editData.files || [],
-      });
+    if (isOpen) {
+      // Ambil view mode dari localStorage
+      const mode = localStorage.getItem("maganghub_view_mode") || "";
+      setViewMode(mode);
+
+      if (editData) {
+        setFormData({
+          ...editData,
+          startDate: editData.startDate || editData.date,
+          endDate: editData.endDate || editData.date,
+          groupId: String(editData.group_id || editData.groupId || ""),
+          tasks: parseTasks(editData.tasks),
+          files: editData.files || [],
+        });
+      }
     }
   }, [isOpen, editData]);
 
@@ -84,12 +90,11 @@ export default function ReportDialog({
   const isAdmin = userRole !== "member";
   const isIndustry = orgStatus === "industry" || orgStatus === "industri";
   const canModify = !formData.ver1 && !formData.ver2 && userRole === "member";
-  // Logika pengecekan tombol
+
   const showDelete = canModify && canDelete;
   const showEdit = canModify;
   const showVerify = isAdmin && !formData.ver1 && isIndustry;
 
-  // Footer hanya tampil jika ada salah satu aksi di atas
   const hasActions = showDelete || showEdit || showVerify;
 
   const formatDateSafe = (dateStr) => {
@@ -104,7 +109,6 @@ export default function ReportDialog({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[750px] p-0 overflow-hidden border-slate-200 shadow-2xl">
-        {/* HEADER - PERSIS EDITFORM */}
         <DialogHeader className="p-5 bg-slate-50/80 border-b border-slate-200 text-left">
           <div className="text-left">
             <DialogTitle className="text-xl font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
@@ -116,7 +120,29 @@ export default function ReportDialog({
 
         <div className="p-6 max-h-[70vh] overflow-y-auto space-y-8 text-left">
           <div className="relative p-4 rounded-xl bg-slate-50/30 border border-slate-100 space-y-5">
-            {/* BARIS 1: TANGGAL, GROUP, & STATUS VERIFIKASI */}
+            {/* BARIS 1: INSTANSI (HANYA TAMPIL JIKA MODE PERSONAL) */}
+            {viewMode === "personal" && (
+              <div className="space-y-1.5 animate-in fade-in duration-300">
+                <Label className="text-[10px] font-bold uppercase text-orange-600 tracking-widest flex items-center gap-1.5">
+                  <Building2 className="h-3 w-3" /> Instansi / Organisasi
+                </Label>
+                <div className="flex items-center gap-3 p-3 bg-orange-50/50 border border-orange-100 rounded-lg shadow-sm">
+                  <div className="h-8 w-8 rounded-full bg-white flex items-center justify-center border border-orange-200 shrink-0">
+                    <Building2 className="h-4 w-4 text-orange-500" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-bold text-slate-900 leading-none">
+                      {formData.organization_name || formData.org_name || "N/A"}
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-medium uppercase tracking-tighter mt-1">
+                      Target Laporan Terdaftar
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* BARIS 2: TANGGAL, GROUP, & STATUS VERIFIKASI */}
             <div className="flex flex-wrap gap-4 items-end">
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
@@ -153,7 +179,6 @@ export default function ReportDialog({
                 </div>
               </div>
 
-              {/* STATUS VERIFIKASI DI SAMPING GROUP */}
               <div className="flex flex-row gap-2 mb-1.5">
                 <Badge
                   variant={formData.ver1 ? "default" : "outline"}
@@ -178,7 +203,7 @@ export default function ReportDialog({
               </div>
             </div>
 
-            {/* BARIS 2: TUGAS - STYLE CHECKLIST BOX */}
+            {/* TUGAS */}
             <div className="space-y-3">
               <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                 Tugas
@@ -213,6 +238,7 @@ export default function ReportDialog({
               </div>
             </div>
 
+            {/* DESKRIPSI */}
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                 Deskripsi Aktivitas
@@ -222,7 +248,7 @@ export default function ReportDialog({
               </div>
             </div>
 
-            {/* BARIS 4: LAMPIRAN */}
+            {/* LAMPIRAN */}
             <div className="space-y-2">
               <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                 Lampiran
@@ -278,11 +304,9 @@ export default function ReportDialog({
           </div>
         </div>
 
-        {/* FOOTER - PERSIS EDITFORM */}
-        {/* FOOTER - Hanya muncul jika ada aksi (Hapus, Edit, atau Verifikasi) */}
+        {/* FOOTER */}
         {hasActions && (
           <DialogFooter className="p-4 bg-slate-50 border-t border-slate-200 flex flex-row items-center justify-between gap-2">
-            {/* Bagian Kiri: Tombol Hapus */}
             <div className="flex gap-2">
               {showDelete && (
                 <Button
@@ -295,7 +319,6 @@ export default function ReportDialog({
               )}
             </div>
 
-            {/* Bagian Kanan: Tombol Edit / Verifikasi / Tutup */}
             <div className="flex gap-2">
               {showEdit && (
                 <Button

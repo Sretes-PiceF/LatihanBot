@@ -11,9 +11,10 @@ import {
   Calendar as CalendarIcon,
   CheckSquare,
   Square,
+  Building2, // Icon tambahan untuk Organisasi
 } from "lucide-react";
 import { format } from "date-fns";
-import { id as idLocale } from "date-fns/locale"; // Tambahkan locale Indonesia
+import { id as idLocale } from "date-fns/locale";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,10 +49,16 @@ export default function EditFormDialog({
   editData,
   onSave,
   locale,
-  orgGroups,
+  orgGroups, // Ini adalah grup yang dikirim jika mode organisasi
 }) {
   const [entries, setEntries] = useState([]);
   const [apiTasks, setApiTasks] = useState({});
+
+  // --- STATE TAMBAHAN UNTUK MODE PERSONAL ---
+  const [viewMode, setViewMode] = useState("");
+  const [userOrganizations, setUserOrganizations] = useState([]);
+  const [personalGroups, setPersonalGroups] = useState([]);
+  const [selectedOrgId, setSelectedOrgId] = useState("");
 
   const getSessionUserId = () => {
     if (typeof window !== "undefined") {
@@ -76,12 +83,46 @@ export default function EditFormDialog({
     return [];
   };
 
+  // --- FUNGSI FETCH GRUP BERDASARKAN ORGANISASI (PERSONAL MODE) ---
+  const fetchGroupsForOrg = (orgId) => {
+    if (!orgId) return;
+    fetch(`/${locale}/api/groups?organizationId=${orgId}`)
+      .then((res) => res.json())
+      .then((data) => {
+        setPersonalGroups(Array.isArray(data) ? data : data.data || []);
+      })
+      .catch((err) => console.error("Error fetching groups:", err));
+  };
+
   useEffect(() => {
     if (isOpen) {
+      // 1. Cek Mode View
+      const mode = localStorage.getItem("maganghub_view_mode") || "personal";
+      setViewMode(mode);
+
+      // 2. Jika Personal, ambil daftar organisasi user
+      if (mode === "personal") {
+        const userId = getSessionUserId();
+        fetch(`/${locale}/api/organization?userId=${userId}`)
+          .then((res) => res.json())
+          .then((data) => {
+            setUserOrganizations(Array.isArray(data) ? data : data.data || []);
+          });
+      }
+
       if (editData) {
         const initialGroupId = String(
           editData.group_id || editData.groupId || "",
         );
+        const initialOrgId = String(
+          editData.organization_id || editData.organizationId || "",
+        );
+
+        setSelectedOrgId(initialOrgId);
+        if (mode === "personal" && initialOrgId) {
+          fetchGroupsForOrg(initialOrgId);
+        }
+
         setEntries([
           {
             id: editData.id,
@@ -213,9 +254,18 @@ export default function EditFormDialog({
   };
 
   const handleFinalSave = () => {
-    const cleanEntries = entries.map((e) => ({ ...e, tasks: e.tasks }));
+    // Masukkan info organisasi jika dalam mode personal
+    const cleanEntries = entries.map((e) => ({
+      ...e,
+      tasks: e.tasks,
+      organizationId:
+        viewMode === "personal" ? selectedOrgId : e.organizationId,
+    }));
     onSave(cleanEntries);
   };
+
+  // Tentukan daftar grup yang akan ditampilkan di Select
+  const currentGroups = viewMode === "personal" ? personalGroups : orgGroups;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -229,6 +279,33 @@ export default function EditFormDialog({
         </DialogHeader>
 
         <div className="p-6 max-h-[70vh] overflow-y-auto space-y-8 text-left">
+          {/* --- SELECT ORGANISASI (MUNCUL HANYA DI MODE PERSONAL) --- */}
+          {viewMode === "personal" && (
+            <div className="space-y-2 p-4 bg-orange-50/50 rounded-xl border border-orange-100 mb-2">
+              <Label className="text-[10px] font-bold uppercase text-orange-600 tracking-widest flex items-center gap-2">
+                <Building2 className="h-3.5 w-3.5" /> Pilih Organisasi
+              </Label>
+              <Select
+                value={selectedOrgId}
+                onValueChange={(val) => {
+                  setSelectedOrgId(val);
+                  fetchGroupsForOrg(val);
+                }}
+              >
+                <SelectTrigger className="border-orange-200 h-10 bg-white">
+                  <SelectValue placeholder="Pilih organisasi tujuan laporan..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {userOrganizations.map((org) => (
+                    <SelectItem key={org.id} value={String(org.id)}>
+                      {org.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
           {entries.map((entry, index) => (
             <div
               key={entry.id}
@@ -315,12 +392,20 @@ export default function EditFormDialog({
                       handleUpdate(index, "groupId", val);
                       fetchTasksForGroup(val);
                     }}
+                    // Disable jika dalam mode personal tapi belum pilih organisasi
+                    disabled={viewMode === "personal" && !selectedOrgId}
                   >
                     <SelectTrigger className="border-slate-200 h-10 text-sm bg-white focus:ring-orange-500">
-                      <SelectValue placeholder="Pilih Group..." />
+                      <SelectValue
+                        placeholder={
+                          viewMode === "personal" && !selectedOrgId
+                            ? "Pilih organisasi dulu"
+                            : "Pilih Group..."
+                        }
+                      />
                     </SelectTrigger>
                     <SelectContent>
-                      {orgGroups.map((g) => (
+                      {currentGroups.map((g) => (
                         <SelectItem key={g.id} value={String(g.id)}>
                           {g.title}
                         </SelectItem>
@@ -529,6 +614,8 @@ export default function EditFormDialog({
           <Button
             className="bg-orange-600 hover:bg-orange-700 text-white px-8 h-10 text-sm font-bold shadow-lg transition-transform active:scale-95"
             onClick={handleFinalSave}
+            // Button simpan disable jika mode personal belum pilih org
+            disabled={viewMode === "personal" && !selectedOrgId}
           >
             Simpan
           </Button>
