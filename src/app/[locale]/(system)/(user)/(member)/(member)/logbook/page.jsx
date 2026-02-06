@@ -142,7 +142,6 @@ export default function MemberLogbookPage() {
     try {
       const startParam = startDate.toISOString();
       const endParam = endDate.toISOString();
-      // Tambahkan groupId ke query jika bukan "all"
       const groupQuery =
         selectedGroupId !== "all" ? `&groupId=${selectedGroupId}` : "";
 
@@ -160,6 +159,10 @@ export default function MemberLogbookPage() {
             const group = groups.find(
               (g) => String(g.id) === String(item.groupId),
             );
+            const org = organizations.find(
+              (o) =>
+                String(o.id) === String(item.organizationId || selectedOrgId),
+            );
             return {
               ...item,
               id: item.id || `temp-${index}`,
@@ -167,6 +170,7 @@ export default function MemberLogbookPage() {
                 user.name || user.username || `User #${item.created_by}`,
               user_avatar: user.avatar || user.image || "",
               group_name: group ? group.title : `Group #${item.groupId}`,
+              organization_name: org ? org.name || org.title : "N/A",
             };
           })
         : [];
@@ -428,6 +432,7 @@ export default function MemberLogbookPage() {
           setIsEditFormOpen(true);
         }}
         userRole="member"
+        userOrganizations={organizations}
         orgStatus="industry"
         canDelete={true}
         locale={locale}
@@ -441,6 +446,7 @@ export default function MemberLogbookPage() {
           handleTerapkan();
           setIsEditFormOpen(false);
         }}
+        userOrganizations={organizations}
         locale={locale}
         orgGroups={groups}
       />

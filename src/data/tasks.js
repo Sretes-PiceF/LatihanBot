@@ -1,9 +1,10 @@
 export const TASKS_DATA = [
-  // GROUP 10 - Frontend & Blockchain
+  // GROUP 10 - Frontend & Blockchain (Organization 3)
   {
     id: 1,
     name: "Slicing Landing Page",
     groupId: 10,
+    organizationId: 3, // Diubah menjadi 3
     status: "completed",
     done_by: 1,
     isDone: true,
@@ -20,6 +21,7 @@ export const TASKS_DATA = [
     id: 2,
     name: "Integrasi API Login",
     groupId: 10,
+    organizationId: 3, // Diubah menjadi 3
     status: "completed",
     done_by: 2,
     isDone: true,
@@ -36,6 +38,7 @@ export const TASKS_DATA = [
     id: 3,
     name: "Testing Smart Contract",
     groupId: 10,
+    organizationId: 3, // Diubah menjadi 3
     status: "todo",
     done_by: 1,
     isDone: false,
@@ -52,6 +55,7 @@ export const TASKS_DATA = [
     id: 8,
     name: "Refactor Navbar Component",
     groupId: 10,
+    organizationId: 3, // Diubah menjadi 3
     status: "in_progress",
     done_by: 1,
     isDone: false,
@@ -68,6 +72,7 @@ export const TASKS_DATA = [
     id: 9,
     name: "Old Smart Contract POC",
     groupId: 10,
+    organizationId: 3, // Diubah menjadi 3
     status: "archived",
     done_by: 2,
     isDone: true,
@@ -81,11 +86,12 @@ export const TASKS_DATA = [
       "Proof of Concept awal untuk integrasi blockchain yang sekarang sudah digantikan oleh arsitektur baru v2.",
   },
 
-  // GROUP 11 - Backend & Infrastructure
+  // GROUP 11 - Backend & Infrastructure (Organization 2)
   {
     id: 6,
     name: "Setup Database Class",
     groupId: 11,
+    organizationId: 2,
     status: "completed",
     done_by: 1,
     isDone: true,
@@ -102,6 +108,7 @@ export const TASKS_DATA = [
     id: 7,
     name: "Fixing Auth Bug",
     groupId: 11,
+    organizationId: 2,
     status: "todo",
     done_by: 4,
     isDone: false,
@@ -118,6 +125,7 @@ export const TASKS_DATA = [
     id: 10,
     name: "Migration to PostgreSQL",
     groupId: 11,
+    organizationId: 2,
     status: "completed",
     done_by: 1,
     isDone: true,
@@ -134,6 +142,7 @@ export const TASKS_DATA = [
     id: 11,
     name: "Implementation of Redis Cache",
     groupId: 11,
+    organizationId: 2,
     status: "review",
     done_by: 1,
     isDone: false,
@@ -150,6 +159,7 @@ export const TASKS_DATA = [
     id: 12,
     name: "Legacy PHP Auth Logic",
     groupId: 11,
+    organizationId: 2,
     status: "archived",
     done_by: 1,
     isDone: true,
@@ -163,11 +173,12 @@ export const TASKS_DATA = [
       "Kode autentikasi lama berbasis PHP Native yang sudah tidak digunakan setelah migrasi ke Node.js.",
   },
 
-  // GROUP 12 - UI/UX Design
+  // GROUP 12 - UI/UX Design (Organization 3)
   {
     id: 4,
     name: "Membuat Design System",
     groupId: 12,
+    organizationId: 3,
     status: "completed",
     done_by: 3,
     isDone: true,
@@ -184,6 +195,7 @@ export const TASKS_DATA = [
     id: 5,
     name: "Wireframing Dashboard",
     groupId: 12,
+    organizationId: 3,
     status: "completed",
     done_by: 1,
     isDone: true,
@@ -200,6 +212,7 @@ export const TASKS_DATA = [
     id: 13,
     name: "Mobile App Mockup",
     groupId: 12,
+    organizationId: 3,
     status: "todo",
     done_by: 3,
     isDone: false,
@@ -216,6 +229,7 @@ export const TASKS_DATA = [
     id: 14,
     name: "User Testing Feedback Session 1",
     groupId: 12,
+    organizationId: 3,
     status: "completed",
     done_by: 1,
     isDone: true,
@@ -224,7 +238,7 @@ export const TASKS_DATA = [
     updatedAt: "2024-01-13T15:00:00.000Z",
     updatedBy: 1,
     dueDate: "2024-01-13T12:00:00.000Z",
-    attachment: "https://youtube.com/watch?v=testing-recording-01",
+    attachment: null,
     description:
       "Merangkum poin-poin kesulitan user saat mencoba fitur checkout pada prototype v1.",
   },
@@ -232,6 +246,7 @@ export const TASKS_DATA = [
     id: 15,
     name: "Draft Proposal Redesign 2023",
     groupId: 12,
+    organizationId: 3,
     status: "archived",
     done_by: 3,
     isDone: true,
