@@ -30,34 +30,48 @@ export default function NotFound() {
   };
 
   return (
-    <html lang="id">
-      <body>
-        <div className="flex h-screen w-full flex-col items-center justify-center bg-white dark:bg-black p-4 text-center font-sans">
-          <div className="space-y-6">
-            <h1 className="text-9xl font-bold text-[#ff841f] select-none tracking-tight">
-              404
-            </h1>
-            <div className="space-y-4 max-w-[600px] mx-auto">
-              <h2 className="text-3xl font-bold text-[#1E293B] dark:text-white">
-                Halaman Tidak Ditemukan
-              </h2>
-              <p className="text-gray-500 dark:text-gray-400 text-base leading-relaxed">
-                Maaf, halaman yang Anda cari tidak dapat ditemukan.
-                <br />
-                Mungkin halaman telah dipindahkan atau dihapus.
-              </p>
-              <div className="flex items-center justify-center gap-4 pt-4">
-                <Button
-                  onClick={handleGoHome}
-                  className="rounded-md bg-[#ff841f] hover:bg-[#ffc31f] text-white font-medium px-6 h-10 shadow-sm transition-colors cursor-pointer"
-                >
-                  Kembali ke Beranda
-                </Button>
-              </div>
-            </div>
+    <div className="relative flex h-screen w-full items-center justify-center overflow-hidden bg-white dark:bg-black p-4 text-center font-sans">
+      {/* ORANGE CHAMBER / GLOW */}
+      <div className="absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full bg-orange-400/30 blur-[120px]" />
+      <div className="absolute -bottom-40 -right-40 h-[500px] w-[500px] rounded-full bg-orange-500/30 blur-[140px]" />
+
+      <div className="relative z-10 space-y-8">
+        {/* 404 */}
+        <h1 className="text-[10rem] leading-none font-extrabold tracking-tight text-orange-500 drop-shadow-[0_0_40px_rgba(255,132,31,0.5)] select-none">
+          404
+        </h1>
+
+        <div className="space-y-4 max-w-[520px] mx-auto">
+          <h2 className="text-3xl font-bold text-slate-900 dark:text-white">
+            Halaman Tidak Ditemukan
+          </h2>
+
+          <p className="text-slate-500 dark:text-slate-400 text-base leading-relaxed">
+            Maaf, halaman yang Anda cari tidak dapat ditemukan.
+            <br />
+            Mungkin halaman telah dipindahkan atau dihapus.
+          </p>
+
+          <div className="flex items-center justify-center pt-6">
+            <Button
+              onClick={handleGoHome}
+              className="
+              relative overflow-hidden
+              bg-orange-500 hover:bg-orange-400
+              text-white font-medium px-7 h-11 rounded-md
+              shadow-lg shadow-orange-500/30
+              transition-all
+              before:absolute before:inset-0
+              before:bg-gradient-to-r before:from-orange-300/0 before:via-orange-300/30 before:to-orange-300/0
+              before:translate-x-[-100%] hover:before:translate-x-[100%]
+              before:transition-transform before:duration-700
+            "
+            >
+              Kembali ke Beranda
+            </Button>
           </div>
         </div>
-      </body>
-    </html>
+      </div>
+    </div>
   );
 }

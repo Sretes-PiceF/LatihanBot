@@ -7,7 +7,7 @@ const DEFAULT_LOCALE = "id";
 const BLOCKED_PATHS = ["secret", "hidden"];
 
 // halaman yang butuh kondisi (contoh: login)
-const PROTECTED_PATHS = ["admin", "dashboard"];
+const PROTECTED_PATHS = ["admin"];
 
 export function middleware(request) {
   const { pathname } = request.nextUrl;
