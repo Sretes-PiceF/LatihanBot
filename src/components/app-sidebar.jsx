@@ -513,6 +513,7 @@ export function AppSidebar({
             icon: MessageSquare,
           },
           { title: t("sidebar.myblogs"), url: "/my-blogs", icon: Book },
+          { title: "LogBook", url: "/logbook", icon: FileText },
           {
             title: t("sidebar.profiles"),
             url: profileDynamicUrl,
