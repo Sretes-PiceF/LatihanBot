@@ -1,12 +1,15 @@
 import { organizations, getNewOrganizationId } from "@/data/organizations";
+// Tambahkan import organizationRoles untuk mengecek hubungan User dan Organisasi
+import { organizationRoles } from "@/data/organization-role";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
 
   const id = searchParams.get("id");
-  const status = searchParams.get("status"); // query filter
+  const status = searchParams.get("status");
+  const userId = searchParams.get("userId"); // Ambil query userId
 
-  // Jika ada query ?id=...
+  // 1. Filter berdasarkan ID Organisasi
   if (id) {
     const org = organizations.find((o) => String(o.id) === String(id));
     if (!org) {
@@ -18,25 +21,36 @@ export async function GET(request) {
     return Response.json(org, { status: 200 });
   }
 
-  // Jika ada query ?status=...
+  // 2. Filter berdasarkan userId (Mencari organisasi yang diikuti user)
+  if (userId) {
+    // Cari semua organizationId di data organizationRoles yang userId-nya cocok
+    const userOrgIds = organizationRoles
+      .filter((r) => String(r.userId || r.user_id) === String(userId))
+      .map((r) => String(r.organizationId || r.organization_id));
+
+    // Ambil detail organisasi yang ID-nya ada dalam daftar di atas
+    const userOrgs = organizations.filter((org) =>
+      userOrgIds.includes(String(org.id)),
+    );
+
+    return Response.json(userOrgs, { status: 200 });
+  }
+
+  // 3. Filter berdasarkan status
   if (status) {
     const statusLower = status.toLowerCase().trim();
 
     const filtered = organizations.filter((o) => {
-      const rawType = o.status;
+      const rawType = o.status || o.organization_status; // fallback jika field berbeda
 
-      // Case 1: type berupa array -> ["industry", "pendidikan"]
       if (Array.isArray(rawType)) {
         return rawType.some(
           (t) => String(t).toLowerCase().trim() === statusLower,
         );
       }
 
-      // Case 2: type berupa string -> "industry, pendidikan"
-      // kita split berdasarkan koma
       if (typeof rawType === "string") {
         const typeList = rawType.split(",").map((x) => x.toLowerCase().trim());
-
         return typeList.includes(statusLower);
       }
 
