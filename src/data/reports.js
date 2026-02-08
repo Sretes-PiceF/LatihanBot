@@ -1,6 +1,7 @@
 export let MOCK_REPORTS = [
   {
     id: 1,
+    projectId: 1,
     startDate: "2026-01-20",
     endDate: "2026-01-20",
     orgId: 47,
@@ -22,6 +23,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 2,
+    projectId: 2,
     startDate: "2026-01-20",
     endDate: "2026-01-20",
     orgId: 12,
@@ -43,8 +45,9 @@ export let MOCK_REPORTS = [
   },
   {
     id: 3,
+    projectId: 3,
     startDate: "2026-01-21",
-    endDate: "2026-01-28", // Rentang 1 minggu
+    endDate: "2026-01-28",
     orgId: 44,
     groupId: 2,
     tasks: ["Refactor Komponen Button", "Implementasi Dark Mode"],
@@ -64,6 +67,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 4,
+    projectId: 4,
     startDate: "2026-01-21",
     endDate: "2026-01-21",
     orgId: 23,
@@ -85,6 +89,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 5,
+    projectId: 1,
     startDate: "2026-01-22",
     endDate: "2026-01-22",
     orgId: 47,
@@ -106,6 +111,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 6,
+    projectId: 2,
     startDate: "2026-01-22",
     endDate: "2026-01-22",
     orgId: 5,
@@ -127,6 +133,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 7,
+    projectId: 3,
     startDate: "2026-01-23",
     endDate: "2026-01-23",
     orgId: 89,
@@ -148,8 +155,9 @@ export let MOCK_REPORTS = [
   },
   {
     id: 8,
+    projectId: 4,
     startDate: "2026-01-23",
-    endDate: "2026-01-30", // Rentang 1 minggu
+    endDate: "2026-01-30",
     orgId: 101,
     groupId: 7,
     tasks: ["Konfigurasi Docker Compose", "Setup CI/CD Pipeline"],
@@ -169,6 +177,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 9,
+    projectId: 1,
     startDate: "2026-01-24",
     endDate: "2026-01-24",
     orgId: 3,
@@ -190,6 +199,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 10,
+    projectId: 2,
     startDate: "2026-01-24",
     endDate: "2026-01-24",
     orgId: 34,
@@ -211,6 +221,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 11,
+    projectId: 3,
     startDate: "2026-01-25",
     endDate: "2026-01-25",
     orgId: 44,
@@ -232,6 +243,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 12,
+    projectId: 4,
     startDate: "2026-01-25",
     endDate: "2026-01-25",
     orgId: 47,
@@ -253,6 +265,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 13,
+    projectId: 1,
     startDate: "2026-01-26",
     endDate: "2026-01-26",
     orgId: 44,
@@ -274,6 +287,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 14,
+    projectId: 2,
     startDate: "2026-01-26",
     endDate: "2026-01-26",
     orgId: 12,
@@ -295,8 +309,9 @@ export let MOCK_REPORTS = [
   },
   {
     id: 15,
+    projectId: 3,
     startDate: "2026-01-27",
-    endDate: "2026-06-03", // Rentang 1 minggu
+    endDate: "2026-06-03",
     orgId: 44,
     groupId: 1,
     tasks: ["Meeting Koordinasi", "Persiapan Webinar"],
@@ -316,6 +331,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 16,
+    projectId: 4,
     startDate: "2026-01-27",
     endDate: "2026-01-27",
     orgId: 23,
@@ -337,6 +353,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 17,
+    projectId: 1,
     startDate: "2026-01-28",
     endDate: "2026-01-28",
     orgId: 5,
@@ -358,6 +375,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 18,
+    projectId: 2,
     startDate: "2026-01-28",
     endDate: "2026-01-28",
     orgId: 47,
@@ -379,6 +397,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 19,
+    projectId: 3,
     startDate: "2026-01-29",
     endDate: "2026-01-29",
     orgId: 101,
@@ -400,6 +419,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 20,
+    projectId: 4,
     startDate: "2026-01-29",
     endDate: "2026-01-29",
     orgId: 89,
@@ -421,6 +441,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 21,
+    projectId: 1,
     startDate: "2026-01-25",
     endDate: "2026-01-25",
     orgId: 1,
@@ -442,6 +463,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 22,
+    projectId: 2,
     startDate: "2026-01-26",
     endDate: "2026-01-26",
     orgId: 2,
@@ -463,8 +485,9 @@ export let MOCK_REPORTS = [
   },
   {
     id: 23,
+    projectId: 3,
     startDate: "2026-01-27",
-    endDate: "2026-02-03", // Rentang 1 minggu
+    endDate: "2026-02-03",
     orgId: 3,
     groupId: 10,
     tasks: ["Audit Smart Contract", "Unit Testing Waffle"],
@@ -484,6 +507,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 24,
+    projectId: 4,
     startDate: "2026-01-28",
     endDate: "2026-01-28",
     orgId: 1,
@@ -505,6 +529,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 25,
+    projectId: 1,
     startDate: "2026-02-01",
     endDate: "2026-02-01",
     orgId: 2,
@@ -526,6 +551,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 26,
+    projectId: 2,
     startDate: "2026-02-02",
     endDate: "2026-02-02",
     orgId: 3,
@@ -547,6 +573,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 27,
+    projectId: 3,
     startDate: "2026-02-03",
     endDate: "2026-02-03",
     orgId: 1,
@@ -568,6 +595,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 28,
+    projectId: 4,
     startDate: "2026-02-04",
     endDate: "2026-02-04",
     orgId: 2,
@@ -589,8 +617,9 @@ export let MOCK_REPORTS = [
   },
   {
     id: 29,
+    projectId: 1,
     startDate: "2026-02-01",
-    endDate: "2026-02-12", // Rentang 1 minggu
+    endDate: "2026-02-12",
     orgId: 3,
     groupId: 10,
     tasks: ["Setup IPFS", "Metadata NFT Generation"],
@@ -610,6 +639,7 @@ export let MOCK_REPORTS = [
   },
   {
     id: 30,
+    projectId: 2,
     startDate: "2026-02-06",
     endDate: "2026-02-06",
     orgId: 1,

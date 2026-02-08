@@ -5,7 +5,7 @@ export const project = [
     bg_image:
       "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1000&auto=format&fit=crop", // Gambar Gunung
     idgroup: 101,
-    idorganization: 501,
+    idorganization: 1,
     created_by: "Budi Santoso",
     created_at: "2023-10-01T09:00:00Z",
     updated_by: "Siti Aminah",
@@ -16,7 +16,7 @@ export const project = [
     nama_project: "Chamber Dashboard",
     bg_image: "", // Kosong, nanti jadi Gradient/Solid Color
     idgroup: 102,
-    idorganization: 502,
+    idorganization: 1,
     created_by: "Andi Wijaya",
     created_at: "2023-11-12T10:15:00Z",
     updated_by: "Andi Wijaya",
@@ -28,7 +28,7 @@ export const project = [
     bg_image:
       "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?q=80&w=1000&auto=format&fit=crop", // Gambar Kantor
     idgroup: 101,
-    idorganization: 501,
+    idorganization: 1,
     created_by: "Diana Prince",
     created_at: "2024-01-05T08:45:00Z",
     updated_by: "Bruce Wayne",
@@ -39,7 +39,7 @@ export const project = [
     nama_project: "Logistic System",
     bg_image: "", // Kosong
     idgroup: 103,
-    idorganization: 503,
+    idorganization: 1,
     created_by: "Rina Nose",
     created_at: "2024-02-10T13:00:00Z",
     updated_by: "Rina Nose",
