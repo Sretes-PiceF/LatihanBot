@@ -3,21 +3,19 @@
 import React, { useState, useEffect } from "react";
 import {
   X,
-  Plus,
-  Trash2,
   FileText,
   Paperclip,
-  PlusCircle,
   Calendar as CalendarIcon,
   CheckSquare,
   Square,
-  Building2, // Icon tambahan untuk Organisasi
+  Building2,
+  FolderKanban,
+  PlusCircle,
 } from "lucide-react";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
@@ -40,7 +38,6 @@ import {
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
 export default function EditFormDialog({
@@ -49,15 +46,19 @@ export default function EditFormDialog({
   editData,
   onSave,
   locale,
-  orgGroups, // Ini adalah grup yang dikirim jika mode organisasi
 }) {
-  const [entries, setEntries] = useState([]);
-  const [apiTasks, setApiTasks] = useState({});
+  const [entry, setEntry] = useState({
+    startDate: new Date(),
+    endDate: new Date(),
+    projectId: "",
+    description: "",
+    tasks: [], // Ini akan menyimpan list tugas yang dipilih/di-check
+    attachments: [],
+  });
 
-  // --- STATE TAMBAHAN UNTUK MODE PERSONAL ---
-  const [viewMode, setViewMode] = useState("");
+  const [projectTasks, setProjectTasks] = useState([]); // List tugas dari API project
   const [userOrganizations, setUserOrganizations] = useState([]);
-  const [personalGroups, setPersonalGroups] = useState([]);
+  const [userProjects, setUserProjects] = useState([]);
   const [selectedOrgId, setSelectedOrgId] = useState("");
 
   const getSessionUserId = () => {
@@ -68,554 +69,332 @@ export default function EditFormDialog({
     return null;
   };
 
-  const parseTasks = (tasksData) => {
-    if (Array.isArray(tasksData)) {
-      if (tasksData.length > 0 && typeof tasksData[0] === "object")
-        return tasksData;
-      return tasksData.map((t) => ({ text: t, done: false }));
-    }
-    if (typeof tasksData === "string") {
-      return tasksData
-        .split("\n")
-        .filter((t) => t.trim() !== "")
-        .map((t) => ({ text: t.replace(/^- /, ""), done: false }));
-    }
-    return [];
-  };
-
-  // --- FUNGSI FETCH GRUP BERDASARKAN ORGANISASI (PERSONAL MODE) ---
-  const fetchGroupsForOrg = (orgId) => {
+  const fetchProjectsForOrg = (orgId) => {
     if (!orgId) return;
-    fetch(`/${locale}/api/groups?organizationId=${orgId}`)
+    const userId = getSessionUserId();
+    fetch(`/${locale}/api/project?orgId=${orgId}&userId=${userId}`)
       .then((res) => res.json())
       .then((data) => {
-        setPersonalGroups(Array.isArray(data) ? data : data.data || []);
+        setUserProjects(Array.isArray(data) ? data : data.data || []);
       })
-      .catch((err) => console.error("Error fetching groups:", err));
+      .catch((err) => console.error("Error fetching projects:", err));
   };
 
-  useEffect(() => {
-    if (isOpen) {
-      // 1. Cek Mode View
-      const mode = localStorage.getItem("maganghub_view_mode") || "personal";
-      setViewMode(mode);
-
-      // 2. Jika Personal, ambil daftar organisasi user
-      if (mode === "personal") {
-        const userId = getSessionUserId();
-        fetch(`/${locale}/api/organization?userId=${userId}`)
-          .then((res) => res.json())
-          .then((data) => {
-            setUserOrganizations(Array.isArray(data) ? data : data.data || []);
-          });
-      }
-
-      if (editData) {
-        const initialGroupId = String(
-          editData.group_id || editData.groupId || "",
-        );
-        const initialOrgId = String(
-          editData.organization_id || editData.organizationId || "",
-        );
-
-        setSelectedOrgId(initialOrgId);
-        if (mode === "personal" && initialOrgId) {
-          fetchGroupsForOrg(initialOrgId);
-        }
-
-        setEntries([
-          {
-            id: editData.id,
-            startDate: new Date(editData.startDate || editData.date),
-            endDate: new Date(editData.endDate || editData.date),
-            groupId: initialGroupId,
-            description: editData.description || "",
-            tasks: parseTasks(editData.tasks),
-            tempTaskInput: "",
-            attachments: (editData.files || []).map((f) => ({
-              url: f,
-              name: f.split("/").pop().split("?")[0] || "file_lampiran",
-              isExisting: true,
-            })),
-          },
-        ]);
-        if (initialGroupId) fetchTasksForGroup(initialGroupId);
-      } else {
-        const today = new Date();
-        setEntries([
-          {
-            id: Date.now(),
-            startDate: today,
-            endDate: today,
-            groupId: "",
-            description: "",
-            tasks: [],
-            tempTaskInput: "",
-            attachments: [],
-          },
-        ]);
-      }
-    }
-  }, [isOpen, editData]);
-
-  const fetchTasksForGroup = (groupId) => {
-    if (!groupId) return;
-    const userId = getSessionUserId();
-    let url = `/${locale}/api/tasks?groupId=${groupId}`;
-    if (userId) url += `&userId=${userId}`;
-
-    fetch(url)
+  const fetchTasksForProject = (projectId) => {
+    if (!projectId) return;
+    fetch(`/${locale}/api/tasks?projectId=${projectId}`)
       .then((res) => res.json())
       .then((data) => {
-        setApiTasks((prev) => ({
-          ...prev,
-          [groupId]: Array.isArray(data) ? data : [],
-        }));
+        const tasks = Array.isArray(data) ? data : data.data || [];
+        setProjectTasks(tasks);
+
+        // Jika data baru, rincian tugas (entry.tasks) otomatis diisi dari daftar ini dengan status false
+        if (!editData) {
+          const initialTasks = tasks.map((t) => ({
+            text: t.name || t.text,
+            done: false,
+          }));
+          setEntry((prev) => ({ ...prev, tasks: initialTasks }));
+        }
       })
       .catch((err) => console.error("Error fetching tasks:", err));
   };
 
-  const addEntry = () => {
-    const today = new Date();
-    setEntries([
-      ...entries,
-      {
-        id: Date.now(),
-        startDate: today,
-        endDate: today,
-        groupId: "",
-        description: "",
-        tasks: [],
-        tempTaskInput: "",
-        attachments: [],
-      },
-    ]);
-  };
+  useEffect(() => {
+    if (isOpen) {
+      const userId = getSessionUserId();
+      fetch(`/${locale}/api/organization?userId=${userId}`)
+        .then((res) => res.json())
+        .then((data) => {
+          const orgs = Array.isArray(data) ? data : data.data || [];
+          setUserOrganizations(orgs);
+        });
 
-  const removeEntry = (index) => {
-    if (entries.length > 1) {
-      setEntries(entries.filter((_, i) => i !== index));
+      if (editData) {
+        const initialOrgId = String(
+          editData.orgId || editData.organizationId || "",
+        );
+        const initialProjId = String(editData.projectId || "");
+        setSelectedOrgId(initialOrgId);
+        if (initialOrgId) fetchProjectsForOrg(initialOrgId);
+        if (initialProjId) fetchTasksForProject(initialProjId);
+
+        setEntry({
+          startDate: new Date(editData.startDate),
+          endDate: new Date(editData.endDate),
+          projectId: initialProjId,
+          description: editData.description || "",
+          tasks: Array.isArray(editData.tasks)
+            ? editData.tasks.map((t) =>
+                typeof t === "string" ? { text: t, done: false } : t,
+              )
+            : [],
+          attachments: (editData.files || []).map((f) => ({
+            url: f,
+            name: f.split("/").pop(),
+            isExisting: true,
+          })),
+        });
+      } else {
+        const today = new Date();
+        setEntry({
+          startDate: today,
+          endDate: today,
+          projectId: "",
+          description: "",
+          tasks: [],
+          attachments: [],
+        });
+        setProjectTasks([]);
+      }
     }
+  }, [isOpen, editData]);
+
+  const handleUpdate = (field, value) =>
+    setEntry((prev) => ({ ...prev, [field]: value }));
+
+  const handleToggleTask = (taskIndex) => {
+    const newTasks = [...entry.tasks];
+    newTasks[taskIndex].done = !newTasks[taskIndex].done;
+    handleUpdate("tasks", newTasks);
   };
 
-  const handleUpdate = (index, field, value) => {
-    const newEntries = [...entries];
-    newEntries[index][field] = value;
-    if (field === "startDate" && newEntries[index].endDate < value) {
-      newEntries[index].endDate = value;
-    }
-    setEntries(newEntries);
-  };
-
-  const handleAddTask = (index, taskText = null, isDone = false) => {
-    const textToAdd = taskText || entries[index].tempTaskInput;
-    if (!textToAdd || !textToAdd.trim()) return;
-
-    const isDuplicate = entries[index].tasks.some(
-      (t) => t.text.toLowerCase() === textToAdd.trim().toLowerCase(),
-    );
-
-    if (isDuplicate) return;
-
-    const newEntries = [...entries];
-    newEntries[index].tasks = [
-      ...newEntries[index].tasks,
-      { text: textToAdd.trim(), done: isDone },
-    ];
-    newEntries[index].tempTaskInput = "";
-    setEntries(newEntries);
-  };
-
-  const handleToggleTask = (entryIndex, taskIndex) => {
-    const newEntries = [...entries];
-    newEntries[entryIndex].tasks[taskIndex].done =
-      !newEntries[entryIndex].tasks[taskIndex].done;
-    setEntries(newEntries);
-  };
-
-  const handleDeleteTask = (entryIndex, taskIndex) => {
-    const newEntries = [...entries];
-    newEntries[entryIndex].tasks = newEntries[entryIndex].tasks.filter(
-      (_, i) => i !== taskIndex,
-    );
-    setEntries(newEntries);
-  };
-
-  const handleFileChange = (index, files) => {
+  const handleFileChange = (files) => {
     const newFiles = Array.from(files).map((file) => ({
       file,
       name: file.name,
       url: URL.createObjectURL(file),
     }));
-    handleUpdate(index, "attachments", [
-      ...entries[index].attachments,
-      ...newFiles,
-    ]);
+    handleUpdate("attachments", [...entry.attachments, ...newFiles]);
   };
 
-  const handleFinalSave = () => {
-    // Masukkan info organisasi jika dalam mode personal
-    const cleanEntries = entries.map((e) => ({
-      ...e,
-      tasks: e.tasks,
-      organizationId:
-        viewMode === "personal" ? selectedOrgId : e.organizationId,
-    }));
-    onSave(cleanEntries);
-  };
-
-  // Tentukan daftar grup yang akan ditampilkan di Select
-  const currentGroups = viewMode === "personal" ? personalGroups : orgGroups;
+  const handleSave = () =>
+    onSave([{ ...entry, organizationId: selectedOrgId }]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[750px] p-0 overflow-hidden border-slate-200 shadow-2xl">
-        <DialogHeader className="p-5 bg-slate-50/80 border-b border-slate-200 text-left">
-          <DialogTitle className="text-xl font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
+      <DialogContent className="sm:max-w-[850px] p-0 overflow-hidden border-slate-200 shadow-2xl">
+        <DialogHeader className="p-4 bg-slate-50 border-b border-slate-200 text-left">
+          <DialogTitle className="text-lg font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
             <PlusCircle className="text-orange-600 h-5 w-5" />
             {editData ? "Edit" : "Tambah"}{" "}
             <span className="text-orange-600">Logbook</span>
           </DialogTitle>
         </DialogHeader>
 
-        <div className="p-6 max-h-[70vh] overflow-y-auto space-y-8 text-left">
-          {/* --- SELECT ORGANISASI (MUNCUL HANYA DI MODE PERSONAL) --- */}
-          {viewMode === "personal" && (
-            <div className="space-y-2 p-4 bg-orange-50/50 rounded-xl border border-orange-100 mb-2">
-              <Label className="text-[10px] font-bold uppercase text-orange-600 tracking-widest flex items-center gap-2">
-                <Building2 className="h-3.5 w-3.5" /> Pilih Organisasi
+        <div className="p-5 max-h-[75vh] overflow-y-auto space-y-5 text-left">
+          {/* HEADER: ORGANISASI, PROJECT, TANGGAL (RAPAT & SEJAJAR) */}
+          <div className="flex flex-row items-end gap-2 flex-wrap">
+            <div className="w-[160px] space-y-1">
+              <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
+                Organisasi
               </Label>
               <Select
                 value={selectedOrgId}
-                onValueChange={(val) => {
-                  setSelectedOrgId(val);
-                  fetchGroupsForOrg(val);
+                onValueChange={(v) => {
+                  setSelectedOrgId(v);
+                  fetchProjectsForOrg(v);
+                  handleUpdate("projectId", "");
                 }}
               >
-                <SelectTrigger className="border-orange-200 h-10 bg-white">
-                  <SelectValue placeholder="Pilih organisasi tujuan laporan..." />
+                <SelectTrigger className="h-8 bg-white border-slate-200 text-xs px-2">
+                  <SelectValue placeholder="Pilih..." />
                 </SelectTrigger>
                 <SelectContent>
-                  {userOrganizations.map((org) => (
-                    <SelectItem key={org.id} value={String(org.id)}>
-                      {org.name}
+                  {userOrganizations.map((o) => (
+                    <SelectItem key={o.id} value={String(o.id)}>
+                      {o.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-          )}
 
-          {entries.map((entry, index) => (
-            <div
-              key={entry.id}
-              className="relative p-4 rounded-xl bg-slate-50/30 border border-slate-100 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-300"
-            >
-              {entries.length > 1 && !editData && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute top-2 right-2 h-7 w-7 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
-                  onClick={() => removeEntry(index)}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              )}
+            <div className="w-[180px] space-y-1">
+              <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
+                Project
+              </Label>
+              <Select
+                value={entry.projectId}
+                onValueChange={(v) => {
+                  handleUpdate("projectId", v);
+                  fetchTasksForProject(v);
+                }}
+                disabled={!selectedOrgId}
+              >
+                <SelectTrigger className="h-8 border-slate-200 text-xs px-2">
+                  <SelectValue placeholder="Pilih..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {userProjects.map((p) => (
+                    <SelectItem key={p.id} value={String(p.id)}>
+                      {p.nama_project || p.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-              <div className="flex flex-wrap gap-4 items-end">
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
-                    Mulai
-                  </Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="w-36 justify-start text-sm border-slate-200 h-10 px-3 bg-white hover:bg-slate-50 text-slate-700"
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4 text-orange-500" />
-                        {entry.startDate
-                          ? format(entry.startDate, "dd MMM yyyy", {
-                              locale: idLocale,
-                            })
-                          : "Pilih"}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={entry.startDate}
-                        onSelect={(d) => handleUpdate(index, "startDate", d)}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
-                    Selesai
-                  </Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="w-36 justify-start text-sm border-slate-200 h-10 px-3 bg-white hover:bg-slate-50 text-slate-700"
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4 text-orange-500" />
-                        {entry.endDate
-                          ? format(entry.endDate, "dd MMM yyyy", {
-                              locale: idLocale,
-                            })
-                          : "Pilih"}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={entry.endDate}
-                        onSelect={(d) => handleUpdate(index, "endDate", d)}
-                        initialFocus
-                        disabled={(date) => date < entry.startDate}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
-
-                <div className="space-y-1.5 flex-1 min-w-[200px]">
-                  <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
-                    Group
-                  </Label>
-                  <Select
-                    value={entry.groupId}
-                    onValueChange={(val) => {
-                      handleUpdate(index, "groupId", val);
-                      fetchTasksForGroup(val);
-                    }}
-                    // Disable jika dalam mode personal tapi belum pilih organisasi
-                    disabled={viewMode === "personal" && !selectedOrgId}
+            <div className="w-[140px] space-y-1">
+              <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
+                Mulai
+              </Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start h-8 border-slate-200 px-2 text-xs"
                   >
-                    <SelectTrigger className="border-slate-200 h-10 text-sm bg-white focus:ring-orange-500">
-                      <SelectValue
-                        placeholder={
-                          viewMode === "personal" && !selectedOrgId
-                            ? "Pilih organisasi dulu"
-                            : "Pilih Group..."
-                        }
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {currentGroups.map((g) => (
-                        <SelectItem key={g.id} value={String(g.id)}>
-                          {g.title}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
+                    <CalendarIcon className="mr-1 h-3 w-3 text-orange-500" />
+                    {format(entry.startDate, "dd MMM yyyy", {
+                      locale: idLocale,
+                    })}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={entry.startDate}
+                    onSelect={(d) => d && handleUpdate("startDate", d)}
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
 
-              <div className="space-y-3">
-                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
-                  Tugas
-                </Label>
+            <div className="w-[140px] space-y-1">
+              <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
+                Selesai
+              </Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start h-8 border-slate-200 px-2 text-xs"
+                  >
+                    <CalendarIcon className="mr-1 h-3 w-3 text-orange-500" />
+                    {format(entry.endDate, "dd MMM yyyy", { locale: idLocale })}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={entry.endDate}
+                    onSelect={(d) => d && handleUpdate("endDate", d)}
+                    disabled={(date) => date < entry.startDate}
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+          </div>
 
-                <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
-                  <div className="p-2 space-y-1 max-h-[200px] overflow-y-auto bg-slate-50/30">
-                    {entry.tasks.length > 0 ? (
-                      entry.tasks.map((task, tIdx) => (
-                        <div
-                          key={tIdx}
-                          className="flex items-center gap-3 p-2 bg-white border border-slate-100 rounded-lg group transition-colors shadow-sm"
-                        >
-                          <button
-                            onClick={() => handleToggleTask(index, tIdx)}
-                            className={`flex-shrink-0 ${task.done ? "text-emerald-500" : "text-slate-300 hover:text-orange-500"}`}
-                          >
-                            {task.done ? (
-                              <CheckSquare className="h-5 w-5" />
-                            ) : (
-                              <Square className="h-5 w-5" />
-                            )}
-                          </button>
-                          <span
-                            className={`text-sm flex-grow ${task.done ? "text-slate-400 line-through" : "text-slate-700 font-medium"}`}
-                          >
-                            {task.text}
-                          </span>
-                          <button
-                            onClick={() => handleDeleteTask(index, tIdx)}
-                            className="text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="py-6 text-center">
-                        <p className="text-xs text-slate-400 italic">
-                          Belum ada rincian tugas.
-                        </p>
-                      </div>
-                    )}
-                  </div>
+          <Separator className="bg-slate-100" />
 
-                  <div className="p-3 border-t border-slate-100 space-y-3 bg-white">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="space-y-1">
-                        <span className="text-[9px] font-bold text-slate-400 uppercase">
-                          Pilih Tugas
-                        </span>
-                        <Select
-                          onValueChange={(val) => {
-                            const selectedTask = apiTasks[entry.groupId]?.find(
-                              (t) => (t.name || t.text) === val,
-                            );
-                            const isCompleted =
-                              selectedTask?.status === "completed";
-                            handleAddTask(index, val, isCompleted);
-                          }}
-                        >
-                          <SelectTrigger className="h-9 text-xs border-slate-200 bg-slate-50/50">
-                            <SelectValue placeholder="Pilih tugas" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {apiTasks[entry.groupId]?.length > 0 ? (
-                              apiTasks[entry.groupId].map((t) => (
-                                <SelectItem key={t.id} value={t.name || t.text}>
-                                  {t.name || t.text}
-                                </SelectItem>
-                              ))
-                            ) : (
-                              <div className="p-2 text-center text-xs text-slate-400">
-                                Tidak ada tugas
-                              </div>
-                            )}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <span className="text-[9px] font-bold text-slate-400 uppercase">
-                          Tambah Tugas
-                        </span>
-                        <div className="flex gap-2">
-                          <Input
-                            placeholder="Tambah tugas..."
-                            className="h-9 text-xs border-slate-200"
-                            value={entry.tempTaskInput}
-                            onChange={(e) =>
-                              handleUpdate(
-                                index,
-                                "tempTaskInput",
-                                e.target.value,
-                              )
-                            }
-                            onKeyDown={(e) =>
-                              e.key === "Enter" &&
-                              (e.preventDefault(), handleAddTask(index))
-                            }
-                          />
-                          <Button
-                            size="sm"
-                            className="h-9 px-3 bg-orange-600 hover:bg-orange-700 shadow-sm"
-                            onClick={() => handleAddTask(index)}
-                          >
-                            <Plus className="h-4 w-4 text-white" />
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
-                  Deskripsi Aktivitas
-                </Label>
-                <Textarea
-                  placeholder="Tulis detail aktivitas.........."
-                  className="border-slate-200 min-h-[100px] max-h-[200px] text-sm bg-white focus-visible:ring-orange-500 shadow-sm"
-                  value={entry.description}
-                  onChange={(e) =>
-                    handleUpdate(index, "description", e.target.value)
-                  }
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
-                  Lampiran
-                </Label>
-                <div className="flex flex-wrap gap-2.5 items-center">
-                  {entry.attachments.map((att, attIdx) => (
+          {/* RINCIAN TUGAS: AUTO TAMPIL, TINGGI DINAMIS */}
+          <div className="space-y-2">
+            <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
+              Rincian Tugas
+            </Label>
+            <div
+              className={`border border-slate-200 rounded-lg overflow-hidden bg-white shadow-sm transition-all ${entry.tasks.length === 0 ? "h-[60px]" : "max-h-[200px] overflow-y-auto"}`}
+            >
+              {entry.tasks.length > 0 ? (
+                <div className="p-2 space-y-1">
+                  {entry.tasks.map((task, tIdx) => (
                     <div
-                      key={attIdx}
-                      className="flex items-center gap-2 pl-3 pr-2 py-1.5 bg-white border border-slate-200 rounded-lg shadow-sm"
+                      key={tIdx}
+                      onClick={() => handleToggleTask(tIdx)}
+                      className="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-md cursor-pointer group transition-colors"
                     >
-                      <FileText className="h-4 w-4 text-orange-500" />
-                      <span className="text-xs font-semibold text-slate-600 truncate max-w-[120px]">
-                        {att.name}
-                      </span>
-                      <button
-                        onClick={() => {
-                          const a = [...entry.attachments];
-                          a.splice(attIdx, 1);
-                          handleUpdate(index, "attachments", a);
-                        }}
-                        className="p-1 hover:bg-red-50 rounded text-slate-300 hover:text-red-500 transition-colors"
+                      {task.done ? (
+                        <CheckSquare className="h-4 w-4 text-emerald-500" />
+                      ) : (
+                        <Square className="h-4 w-4 text-slate-300 group-hover:text-orange-400" />
+                      )}
+                      <span
+                        className={`text-sm ${task.done ? "text-slate-400 line-through" : "text-slate-700 font-medium"}`}
                       >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
+                        {task.text}
+                      </span>
                     </div>
                   ))}
-                  <label className="flex items-center gap-2 px-4 h-9 rounded-lg border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-100 hover:border-slate-300 cursor-pointer transition-all text-slate-500">
-                    <Paperclip className="h-4 w-4" />
-                    <span className="text-xs font-bold uppercase tracking-tight">
-                      Pilih File
-                    </span>
-                    <input
-                      type="file"
-                      multiple
-                      className="hidden"
-                      onChange={(e) => handleFileChange(index, e.target.files)}
-                    />
-                  </label>
                 </div>
-              </div>
-
-              {index < entries.length - 1 && (
-                <Separator className="bg-slate-100 my-4" />
+              ) : (
+                <div className="h-full flex items-center justify-center text-[11px] text-slate-400 italic font-medium">
+                  {entry.projectId
+                    ? "Tidak ada tugas tersedia"
+                    : "Pilih project terlebih dahulu"}
+                </div>
               )}
             </div>
-          ))}
+          </div>
 
-          {!editData && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full border-dashed border-slate-300 text-slate-500 hover:bg-slate-50 hover:text-orange-600 text-[11px] font-bold h-10 tracking-wide"
-              onClick={addEntry}
-            >
-              <Plus className="mr-2 h-4 w-4" />
-            </Button>
-          )}
+          {/* DESKRIPSI */}
+          <div className="space-y-2">
+            <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
+              Deskripsi Aktivitas
+            </Label>
+            <Textarea
+              placeholder="Tulis detail aktivitas..."
+              className="border-slate-200 min-h-[120px] text-sm focus-visible:ring-orange-500 shadow-sm"
+              value={entry.description}
+              onChange={(e) => handleUpdate("description", e.target.value)}
+            />
+          </div>
+
+          {/* LAMPIRAN */}
+          <div className="space-y-2">
+            <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
+              Lampiran
+            </Label>
+            <div className="flex flex-wrap gap-2 items-center">
+              {entry.attachments.map((att, attIdx) => (
+                <div
+                  key={attIdx}
+                  className="flex items-center gap-2 pl-3 pr-2 py-1.5 bg-white border border-slate-200 rounded-lg shadow-sm"
+                >
+                  <FileText className="h-4 w-4 text-orange-500" />
+                  <span className="text-xs font-semibold text-slate-600 truncate max-w-[120px]">
+                    {att.name}
+                  </span>
+                  <button
+                    onClick={() =>
+                      handleUpdate(
+                        "attachments",
+                        entry.attachments.filter((_, i) => i !== attIdx),
+                      )
+                    }
+                    className="text-slate-300 hover:text-red-500"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ))}
+              <label className="flex items-center gap-2 px-4 h-9 rounded-lg border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-100 cursor-pointer text-slate-500 transition-all">
+                <Paperclip className="h-4 w-4" />
+                <span className="text-xs font-bold uppercase">Pilih File</span>
+                <input
+                  type="file"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => handleFileChange(e.target.files)}
+                />
+              </label>
+            </div>
+          </div>
         </div>
 
         <DialogFooter className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
           <Button
             variant="ghost"
             onClick={() => onOpenChange(false)}
-            className="text-sm font-semibold text-slate-500 hover:bg-slate-100 px-5"
+            className="text-slate-500 font-semibold text-xs uppercase tracking-wider"
           >
             Batal
           </Button>
           <Button
-            className="bg-orange-600 hover:bg-orange-700 text-white px-8 h-10 text-sm font-bold shadow-lg transition-transform active:scale-95"
-            onClick={handleFinalSave}
-            // Button simpan disable jika mode personal belum pilih org
-            disabled={viewMode === "personal" && !selectedOrgId}
+            className="bg-orange-600 hover:bg-orange-700 text-white px-8 font-bold shadow-lg"
+            onClick={handleSave}
+            disabled={!selectedOrgId || !entry.projectId}
           >
             Simpan
           </Button>
