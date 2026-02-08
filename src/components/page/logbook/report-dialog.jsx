@@ -3,11 +3,8 @@
 import React, { useState, useEffect } from "react";
 import {
   Building2,
-  Briefcase,
-  Paperclip,
   Trash2,
   Edit,
-  CheckCircle2,
   Clock,
   Calendar as CalendarIcon,
   CheckSquare,
@@ -15,6 +12,8 @@ import {
   FileText,
   PlusCircle,
   ExternalLink,
+  FolderKanban,
+  CheckCircle2, // Ikon untuk verifikasi
 } from "lucide-react";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
@@ -29,7 +28,6 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
 export default function ReportDialog({
@@ -40,7 +38,6 @@ export default function ReportDialog({
   onVerify,
   canDelete,
   locale,
-  orgGroups,
   userOrganizations,
   userRole,
   orgStatus,
@@ -70,20 +67,10 @@ export default function ReportDialog({
       setViewMode(mode);
 
       if (editData) {
-        const orgId =
-          editData.organizationId ||
-          editData.organization_id ||
-          editData.orgId ||
-          editData.org_id ||
-          "";
-        const groupId = editData.groupId || editData.group_id || "";
-
         setFormData({
           ...editData,
           startDate: editData.startDate || editData.date,
           endDate: editData.endDate || editData.date,
-          groupId: String(groupId),
-          organizationId: String(orgId),
           tasks: parseTasks(editData.tasks),
           files: editData.files || [],
         });
@@ -98,46 +85,28 @@ export default function ReportDialog({
         String(o.id) === String(formData.organizationId) ||
         String(o.organizationId) === String(formData.organizationId),
     );
-    return (
-      foundOrg?.name ||
-      foundOrg?.title ||
-      formData.organization_name ||
-      formData.org_name ||
-      "Organisasi"
-    );
-  }, [
-    formData.organizationId,
-    userOrganizations,
-    formData.organization_name,
-    formData.org_name,
-  ]);
+    return foundOrg?.name || formData.organization_name || "Organisasi";
+  }, [formData.organizationId, userOrganizations, formData.organization_name]);
 
-  const groupName = React.useMemo(() => {
-    if (!formData.groupId) return "N/A";
-    const foundGroup = orgGroups?.find(
-      (g) => String(g.id) === String(formData.groupId),
-    );
-    return (
-      foundGroup?.title || foundGroup?.name || formData.group_name || "Group"
-    );
-  }, [formData.groupId, orgGroups]);
+  const projectName = React.useMemo(() => {
+    return formData.project_name || formData.project?.title || "N/A";
+  }, [formData.project_name, formData.project]);
 
   if (!editData) return null;
 
   const isAdmin = userRole !== "member";
-  const isIndustry = orgStatus === "industry" || orgStatus === "industri";
+  const isIndustry = String(orgStatus).toLowerCase().includes("indust");
   const canModify = !formData.ver1 && !formData.ver2 && userRole === "member";
 
   const showDelete = canModify && canDelete;
   const showEdit = canModify;
   const showVerify = isAdmin && !formData.ver1 && isIndustry;
-  const hasActions = showDelete || showEdit || showVerify;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[850px] p-0 overflow-hidden border-slate-200 shadow-2xl">
-        <DialogHeader className="p-5 bg-slate-50/80 border-b border-slate-200">
-          <DialogTitle className="text-xl font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight text-left">
+        <DialogHeader className="p-4 bg-slate-50 border-b border-slate-200 text-left">
+          <DialogTitle className="text-lg font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
             <PlusCircle className="text-orange-600 h-5 w-5" />
             Detail <span className="text-orange-600">Logbook</span>
           </DialogTitle>
@@ -145,21 +114,45 @@ export default function ReportDialog({
 
         <div className="p-6 max-h-[70vh] overflow-y-auto space-y-6 text-left">
           <div className="relative p-5 rounded-xl bg-slate-50/30 border border-slate-100 space-y-6">
-            {/* BARIS UTAMA: FLEXIBLE & COMPACT */}
-            <div className="flex flex-wrap gap-y-5 gap-x-3 items-end">
-              {/* TANGGAL */}
-              <div className="space-y-1 w-fit">
-                <Label className="text-[9px] font-bold uppercase text-slate-400 tracking-tighter">
-                  Mulai - Selesai
+            {/* HEADER BAR: RAPAT DAN SEJAJAR */}
+            <div className="flex flex-row items-end gap-3 flex-wrap">
+              {/* ORGANISASI */}
+              {viewMode === "personal" && (
+                <div className="w-[160px] space-y-1">
+                  <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
+                    Organisasi
+                  </Label>
+                  <div className="h-8 flex items-center border border-slate-200 bg-slate-50/50 rounded-md px-2 text-xs font-semibold text-slate-700 truncate">
+                    <Building2 className="mr-1.5 h-3 w-3 text-orange-500 shrink-0" />
+                    <span className="truncate">{organizationName}</span>
+                  </div>
+                </div>
+              )}
+
+              {/* PROJECT */}
+              <div className="w-[180px] space-y-1">
+                <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
+                  Project
                 </Label>
-                <div className="flex items-center gap-2 border-slate-200 h-9 px-3 bg-white rounded-lg border text-[13px] text-slate-700 shadow-sm w-fit">
-                  <CalendarIcon className="h-3.5 w-3.5 text-orange-500 shrink-0" />
+                <div className="h-8 flex items-center border border-slate-200 bg-slate-50/50 rounded-md px-2 text-xs font-semibold text-slate-900 truncate">
+                  <FolderKanban className="mr-1.5 h-3 w-3 text-orange-500 shrink-0" />
+                  <span className="truncate">{projectName}</span>
+                </div>
+              </div>
+
+              {/* PERIODE */}
+              <div className="w-fit space-y-1">
+                <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
+                  Periode
+                </Label>
+                <div className="h-8 flex items-center border border-slate-200 bg-white rounded-md px-2 text-xs text-slate-700 font-medium">
+                  <CalendarIcon className="mr-1.5 h-3 w-3 text-orange-500 shrink-0" />
                   <span>
                     {formData.startDate
                       ? format(new Date(formData.startDate), "dd MMM yy")
                       : "-"}
                   </span>
-                  <span className="text-slate-300 mx-0.5">→</span>
+                  <span className="mx-1 text-slate-300">→</span>
                   <span>
                     {formData.endDate
                       ? format(new Date(formData.endDate), "dd MMM yy")
@@ -168,59 +161,45 @@ export default function ReportDialog({
                 </div>
               </div>
 
-              {/* ORGANISASI - SEKARANG W-FIT */}
-              {viewMode === "personal" && (
-                <div className="space-y-1 w-fit max-w-[200px]">
-                  <Label className="text-[9px] font-bold uppercase text-orange-500 tracking-tighter">
-                    Organisasi
-                  </Label>
-                  <div className="flex items-center gap-2 border-orange-200 h-9 px-3 bg-orange-50/40 rounded-lg border text-[13px] text-slate-900 font-bold shadow-sm w-fit">
-                    <Building2 className="h-3.5 w-3.5 text-orange-500 shrink-0" />
-                    <span className="truncate">{organizationName}</span>
-                  </div>
+              {/* VERIFIKASI STATUS (Centang Hijau/Abu) */}
+              <div className="flex items-end gap-3 ml-auto mb-0.5">
+                {/* Industri */}
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle2
+                    className={`h-4 w-4 ${formData.ver1 ? "text-emerald-500" : "text-slate-300"}`}
+                  />
+                  <span className="text-[10px] font-bold uppercase text-slate-500 tracking-tight">
+                    Industri
+                  </span>
                 </div>
-              )}
-
-              {/* GROUP - SEKARANG W-FIT */}
-              <div className="space-y-1 w-fit max-w-[180px]">
-                <Label className="text-[9px] font-bold uppercase text-slate-400 tracking-tighter">
-                  Group
-                </Label>
-                <div className="flex items-center gap-2 border-slate-200 h-9 px-3 bg-white rounded-lg border text-[13px] text-slate-700 font-medium shadow-sm w-fit">
-                  <Briefcase className="h-3.5 w-3.5 text-orange-500 shrink-0" />
-                  <span className="truncate">{groupName}</span>
+                {/* Pendidikan */}
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle2
+                    className={`h-4 w-4 ${formData.ver2 ? "text-emerald-500" : "text-slate-300"}`}
+                  />
+                  <span className="text-[10px] font-bold uppercase text-slate-500 tracking-tight">
+                    Pendidikan
+                  </span>
                 </div>
-              </div>
-
-              {/* BADGES VERIFIKASI */}
-              <div className="flex gap-1.5 mb-1 ml-auto">
-                <Badge
-                  className={`h-5 text-[9px] px-1.5 ${formData.ver1 ? "bg-emerald-500" : "bg-slate-100 text-slate-400"}`}
-                >
-                  Industri {formData.ver1 ? "✓" : "?"}
-                </Badge>
-                <Badge
-                  className={`h-5 text-[9px] px-1.5 ${formData.ver2 ? "bg-blue-500" : "bg-slate-100 text-slate-400"}`}
-                >
-                  Sekolah {formData.ver2 ? "✓" : "?"}
-                </Badge>
               </div>
             </div>
 
             <Separator className="bg-slate-200/50" />
 
-            {/* TUGAS & DESKRIPSI (SAMA SEPERTI SEBELUMNYA) */}
-            <div className="space-y-3">
+            {/* RINCIAN TUGAS */}
+            <div className="space-y-2">
               <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                 Rincian Tugas
               </Label>
-              <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
-                <div className="p-2 space-y-1 max-h-[180px] overflow-y-auto bg-slate-50/20">
-                  {formData.tasks.length > 0 ? (
-                    formData.tasks.map((task, tIdx) => (
+              <div
+                className={`border border-slate-200 rounded-lg overflow-hidden bg-white shadow-sm transition-all ${formData.tasks.length === 0 ? "h-[60px]" : "max-h-[180px] overflow-y-auto"}`}
+              >
+                {formData.tasks.length > 0 ? (
+                  <div className="p-2 space-y-1">
+                    {formData.tasks.map((task, tIdx) => (
                       <div
                         key={tIdx}
-                        className="flex items-center gap-2.5 p-2 bg-white border border-slate-100 rounded-lg shadow-sm"
+                        className="flex items-center gap-2.5 p-2 bg-slate-50/30 rounded-md"
                       >
                         {task.done ? (
                           <CheckSquare className="h-4 w-4 text-emerald-500 shrink-0" />
@@ -233,25 +212,27 @@ export default function ReportDialog({
                           {task.text}
                         </span>
                       </div>
-                    ))
-                  ) : (
-                    <div className="py-4 text-center text-xs text-slate-400 italic">
-                      Belum ada tugas.
-                    </div>
-                  )}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="h-full flex items-center justify-center text-[11px] text-slate-400 italic font-medium">
+                    Belum ada tugas.
+                  </div>
+                )}
               </div>
             </div>
 
+            {/* AKTIVITAS */}
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                 Aktivitas
               </Label>
-              <div className="border-slate-200 min-h-[80px] p-4 text-[13px] bg-white rounded-xl text-slate-700 shadow-sm leading-relaxed">
+              <div className="border border-slate-200 min-h-[80px] p-4 text-[13px] bg-white rounded-xl text-slate-700 shadow-sm leading-relaxed whitespace-pre-wrap">
                 {formData.description || "Tidak ada deskripsi."}
               </div>
             </div>
 
+            {/* LAMPIRAN */}
             <div className="space-y-2">
               <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                 Lampiran

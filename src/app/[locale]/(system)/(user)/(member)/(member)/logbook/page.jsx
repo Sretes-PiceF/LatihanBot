@@ -388,7 +388,7 @@ export default function MemberLogbookPage() {
         <Table>
           <TableHeader className="bg-slate-50/50">
             <TableRow>
-              <TableHead className="w-[120px]">Tanggal</TableHead>
+              <TableHead className="w-[120px]">Tgl Laporan</TableHead>
               <TableHead className="w-[100px]">Periode</TableHead>
               <TableHead className="w-[180px]">Project</TableHead>
               <TableHead>Uraian</TableHead>
