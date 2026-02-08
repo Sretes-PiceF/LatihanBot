@@ -350,11 +350,9 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
               <TableHead className="w-[200px]">Tanggal</TableHead>
               <TableHead className="w-[180px]">Member</TableHead>
               <TableHead>Group</TableHead>
+              <TableHead className="w-[120px] text-center">Industri</TableHead>
               <TableHead className="w-[120px] text-center">
-                Verify Industri
-              </TableHead>
-              <TableHead className="w-[120px] text-center">
-                Verify Pendidikan
+                Pendidikan
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -411,18 +409,14 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
                     {item.group_name}
                   </TableCell>
                   <TableCell className="text-center">
-                    {item.ver1 ? (
-                      <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-500" />
-                    ) : (
-                      <div className="mx-auto h-1.5 w-1.5 rounded-full bg-slate-200" />
-                    )}
+                    <CheckCircle2
+                      className={`mx-auto h-4 w-4 ${item.ver1 ? "text-emerald-500" : "text-slate-300"}`}
+                    />
                   </TableCell>
                   <TableCell className="text-center">
-                    {item.ver2 ? (
-                      <CheckCircle2 className="mx-auto h-4 w-4 text-emerald-500" />
-                    ) : (
-                      <div className="mx-auto h-1.5 w-1.5 rounded-full bg-slate-200" />
-                    )}
+                    <CheckCircle2
+                      className={`mx-auto h-4 w-4 ${item.ver2 ? "text-emerald-500" : "text-slate-300"}`}
+                    />
                   </TableCell>
                 </TableRow>
               ))
