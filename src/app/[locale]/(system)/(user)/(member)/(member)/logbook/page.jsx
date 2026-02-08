@@ -113,7 +113,6 @@ export default function MemberLogbookPage() {
           ? rawReports
           : rawReports.data || [];
 
-        // MAPPING DATA: Menggunakan projectsMetadata yang sudah di-fetch sekali di useEffect
         const normalized = reportsData.map((item, index) => {
           const user =
             usersMetadata.find(
@@ -124,7 +123,6 @@ export default function MemberLogbookPage() {
             (g) => String(g.id) === String(item.groupId),
           );
 
-          // Cari project dari state projectsMetadata
           const project = projectsMetadata.find(
             (p) => String(p.id) === String(item.projectId),
           );
@@ -135,7 +133,6 @@ export default function MemberLogbookPage() {
             user_name: user.name || user.username || `User #${item.created_by}`,
             user_avatar: user.avatar || user.image || "",
             group_name: group ? group.title : `Group #${item.groupId}`,
-            // Perbaikan mapping nama project: cek field nama_project, name, atau title
             project_name: project
               ? project.nama_project || project.name || project.title
               : "N/A",
@@ -159,7 +156,7 @@ export default function MemberLogbookPage() {
       selectedProjectId,
       locale,
       groups,
-      projectsMetadata, // Dependence pada metadata project
+      projectsMetadata,
       usersMetadata,
     ],
   );
@@ -177,11 +174,23 @@ export default function MemberLogbookPage() {
           `/${locale}/api/organization?userId=${session.id}`,
         );
         const result = await res.json();
-        const orgList = Array.isArray(result) ? result : result.data || [];
-        setOrganizations(orgList);
+        const rawList = Array.isArray(result) ? result : result.data || [];
 
-        if (orgList.length > 0) {
-          setSelectedOrgId(String(orgList[0].id));
+        // --- FILTER DENGAN KONVERSI STRING YANG AMAN ---
+        const industryList = rawList.filter((org) => {
+          // Paksa jadi string dulu pakai String() untuk menghindari error .toLowerCase()
+          const status = String(org.status || "")
+            .toLowerCase()
+            .trim();
+          const validStatuses = ["industry", "industri", "indsutri"];
+
+          return validStatuses.includes(status);
+        });
+
+        setOrganizations(industryList);
+
+        if (industryList.length > 0) {
+          setSelectedOrgId(String(industryList[0].id));
         }
       } catch (err) {
         console.error("Init Error:", err);
@@ -192,7 +201,7 @@ export default function MemberLogbookPage() {
     fetchInitialData();
   }, [locale]);
 
-  // 2. FETCH METADATA (Hanya Sekali per perubahan Org)
+  // 2. FETCH METADATA
   useEffect(() => {
     const fetchMetadata = async () => {
       if (!selectedOrgId || !userId) return;
@@ -200,7 +209,7 @@ export default function MemberLogbookPage() {
         const [resGroups, resUsers, resProjects] = await Promise.all([
           fetch(`/${locale}/api/groups`),
           fetch(`/${locale}/api/users`),
-          fetch(`/${locale}/api/project?orgId=${selectedOrgId}`), // Fetch semua project dalam org ini sekaligus
+          fetch(`/${locale}/api/project?orgId=${selectedOrgId}`),
         ]);
 
         const groupsJson = await resGroups.json();
@@ -217,7 +226,7 @@ export default function MemberLogbookPage() {
         setUsersMetadata(usersJson.data || []);
 
         const projectsJson = await resProjects.json();
-        setProjectsMetadata(projectsJson.data || []); // Simpan data project untuk dropdown & tabel
+        setProjectsMetadata(projectsJson.data || []);
       } catch (err) {
         console.error("Metadata fetch error:", err);
       }
@@ -225,14 +234,14 @@ export default function MemberLogbookPage() {
     fetchMetadata();
   }, [locale, selectedOrgId, userId]);
 
-  // 3. AUTO-APPLY (Setelah Org dan Metadata Project siap)
+  // 3. AUTO-APPLY
   useEffect(() => {
     if (
       selectedOrgId &&
       userId &&
       !hasAutoApplied.current &&
       usersMetadata.length > 0 &&
-      projectsMetadata.length > 0 // Pastikan data project sudah ada agar tidak N/A
+      projectsMetadata.length > 0
     ) {
       handleTerapkan(selectedOrgId, userId);
       hasAutoApplied.current = true;
@@ -263,7 +272,7 @@ export default function MemberLogbookPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* PILIH ORGANISASI */}
+          {/* PILIH ORGANISASI (SUDAH TERFILTER INDUSTRY) */}
           <Select
             value={selectedOrgId}
             onValueChange={(val) => {
@@ -272,9 +281,9 @@ export default function MemberLogbookPage() {
               hasAutoApplied.current = false;
             }}
           >
-            <SelectTrigger className="w-[150px] h-9 text-sm bg-white">
+            <SelectTrigger className="w-[180px] h-9 text-sm bg-white">
               <Building2 className="mr-2 h-4 w-4 text-slate-500" />
-              <SelectValue placeholder="Pilih Organisasi" />
+              <SelectValue placeholder="Pilih Industri" />
             </SelectTrigger>
             <SelectContent>
               {organizations.map((org) => (
