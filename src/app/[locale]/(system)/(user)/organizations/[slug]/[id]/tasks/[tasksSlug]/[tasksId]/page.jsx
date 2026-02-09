@@ -92,6 +92,9 @@ export default function TasksPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTask, setSelectedTask] = useState(null);
 
+  // State baru untuk background
+  const [projectBg, setProjectBg] = useState(null);
+
   // Dialog States
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isAddCardOpen, setIsAddCardOpen] = useState(false);
@@ -109,6 +112,31 @@ export default function TasksPage() {
       }
     }
   }, []);
+
+  // --- 1. Fetch Project Details untuk mengambil bg_image ---
+  useEffect(() => {
+    if (!projectId) return;
+
+    const fetchProjectDetails = async () => {
+      try {
+        const res = await fetch(`/${locale}/api/projects/${projectId}`);
+        if (res.ok) {
+          const json = await res.json();
+          // Sesuaikan dengan struktur respons API Anda (misal: json.data atau json langsung)
+          const projectData = json.data || json;
+
+          if (projectData.bg_image) {
+            setProjectBg(projectData.bg_image);
+          }
+        }
+      } catch (error) {
+        console.error("Gagal mengambil detail project:", error);
+      }
+    };
+
+    fetchProjectDetails();
+  }, [projectId, locale]);
+  // ---------------------------------------------------------
 
   const fetchTasks = useCallback(async () => {
     if (!projectId) return;
@@ -240,11 +268,11 @@ export default function TasksPage() {
 
   return (
     <div className="h-screen flex flex-col bg-slate-50 text-slate-900 font-sans overflow-hidden">
-      {/* TOOLBAR - Background disatukan menjadi Putih Bersih */}
-      <div className="flex-none border-b border-slate-200 bg-white">
+      {/* TOOLBAR */}
+      <div className="flex-none border-b border-slate-200 bg-white/95 backdrop-blur-sm z-20">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-1">
-            {/* View Switcher - Background disamakan dengan input */}
+            {/* View Switcher */}
             <div className="w-[52px] shrink-0">
               <Select value={view} onValueChange={setView}>
                 <SelectTrigger className="h-9 w-[52px] border-slate-200 bg-white px-2 justify-center shadow-none focus:ring-1 focus:ring-orange-500">
@@ -326,12 +354,23 @@ export default function TasksPage() {
         </div>
       </div>
 
-      {/* AREA KONTEN */}
-      <div className="flex-1 overflow-hidden bg-[#F1F2F4]">
+      {/* 
+         AREA KONTEN 
+         Di sini logika background diterapkan.
+         Jika projectBg ada, gunakan sebagai backgroundImage.
+         Jika tidak, gunakan fallback bg-[#F1F2F4].
+      */}
+      <div
+        className="flex-1 overflow-hidden bg-[#F1F2F4] bg-cover bg-center bg-no-repeat transition-all duration-500"
+        style={projectBg ? { backgroundImage: `url(${projectBg})` } : {}}
+      >
         <div className="max-w-7xl mx-auto h-full">
           {loading ? (
             <div className="h-full flex items-center justify-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+              {/* Tambahkan background putih transparan agar spinner terlihat jelas jika background gelap */}
+              <div className="bg-white/80 p-4 rounded-full shadow-lg">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+              </div>
             </div>
           ) : (
             <div className="h-full animate-in fade-in duration-500">
@@ -355,7 +394,7 @@ export default function TasksPage() {
                 </DragDropContext>
               ) : (
                 <div className="h-full p-4 md:p-8 pt-4 overflow-y-auto">
-                  <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden mb-20">
+                  <div className="bg-white/95 border border-slate-200 rounded-xl shadow-sm overflow-hidden mb-20">
                     <Table>
                       <TableHeader className="bg-slate-50 sticky top-0 z-10">
                         <TableRow>
@@ -382,7 +421,7 @@ export default function TasksPage() {
                                     <AvatarImage
                                       src={task.assignee?.avatar}
                                       className="object-cover"
-                                      />
+                                    />
                                     <AvatarFallback className="bg-orange-100 text-orange-600 font-bold text-[10px]">
                                       {task.assignee?.name?.substring(0, 2) ||
                                         "??"}
@@ -454,3 +493,4 @@ export default function TasksPage() {
     </div>
   );
 }
+  

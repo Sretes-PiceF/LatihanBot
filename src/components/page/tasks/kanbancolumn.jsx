@@ -20,9 +20,13 @@ export function KanbanColumn({
   const inputRef = useRef(null);
 
   // Filter tugas berdasarkan status kolom ini
-  const columnTasks = tasks.filter(
-    (t) => String(t.status).toLowerCase() === String(status).toLowerCase(),
-  );
+  const columnTasks = React.useMemo(() => {
+    return tasks
+      .filter(
+        (t) => String(t.status).toLowerCase() === String(status).toLowerCase(),
+      )
+      .sort((a, b) => (a.position || 0) - (b.position || 0));
+  }, [tasks, status]);
 
   useEffect(() => {
     if (isAdding && inputRef.current) {
