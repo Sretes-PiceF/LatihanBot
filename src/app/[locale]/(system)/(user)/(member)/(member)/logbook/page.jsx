@@ -379,7 +379,7 @@ export default function MemberLogbookPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm relative min-h-[300px]">
+      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm relative min-h-auto">
         {loading && (
           <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center">
             <Loader2 className="animate-spin text-orange-500" />
