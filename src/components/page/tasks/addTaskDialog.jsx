@@ -777,7 +777,7 @@ export function AddTaskDialog({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Add a more detailed description..."
-              className="min-h-[120px] resize-none bg-slate-50 border-slate-200 focus:bg-white text-sm"
+              className="min-h-[50px] max-h-[300px] resize-none bg-slate-50 border-slate-200 focus:bg-white text-sm"
             />
           </div>
 
