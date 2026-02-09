@@ -10,13 +10,11 @@ import {
   Plus,
   Search,
   Archive,
-  ArrowLeft,
   MoreHorizontal,
   Settings,
   Image as ImageIcon,
   Type,
 } from "lucide-react";
-import Link from "next/link";
 
 // UI & Components
 import { Button } from "@/components/ui/button";
@@ -83,6 +81,7 @@ export default function TasksPage() {
   const { locale } = useLang();
   const params = useParams();
 
+  // Pastikan ambil ID dengan benar dari params
   const projectId = params.tasksId;
   const tasksSlug = params.tasksSlug;
 
@@ -113,30 +112,42 @@ export default function TasksPage() {
     }
   }, []);
 
-  // --- 1. Fetch Project Details untuk mengambil bg_image ---
+  // --- REVISI: FETCH PROJECT DETAILS ---
   useEffect(() => {
     if (!projectId) return;
 
     const fetchProjectDetails = async () => {
       try {
-        const res = await fetch(`/${locale}/api/projects/${projectId}`);
-        if (res.ok) {
-          const json = await res.json();
-          // Sesuaikan dengan struktur respons API Anda (misal: json.data atau json langsung)
-          const projectData = json.data || json;
+        // PERBAIKAN: Menggunakan Query Parameter (?id=...) agar tidak 404
+        // Jika API Anda mengharapkan ?projectId=, ganti 'id' menjadi 'projectId'
+        const response = await fetch(`/${locale}/api/project?id=${projectId}`);
 
-          if (projectData.bg_image) {
-            setProjectBg(projectData.bg_image);
-          }
+        if (!response.ok) {
+          console.error("Gagal fetch project, status:", response.status);
+          return;
+        }
+
+        const json = await response.json();
+        // Handle jika data dibungkus { data: ... } atau langsung object
+        const projectData = json.data ? json.data : json;
+
+        // Jika endpoint return array (karena search by query), ambil elemen pertama
+        const project = Array.isArray(projectData)
+          ? projectData[0]
+          : projectData;
+
+        if (project && project.bg_image) {
+          console.log("Background Image Found:", project.bg_image);
+          setProjectBg(project.bg_image);
         }
       } catch (error) {
-        console.error("Gagal mengambil detail project:", error);
+        console.error("Error fetching project details:", error);
       }
     };
 
     fetchProjectDetails();
   }, [projectId, locale]);
-  // ---------------------------------------------------------
+  // -------------------------------------
 
   const fetchTasks = useCallback(async () => {
     if (!projectId) return;
@@ -356,19 +367,23 @@ export default function TasksPage() {
 
       {/* 
          AREA KONTEN 
-         Di sini logika background diterapkan.
-         Jika projectBg ada, gunakan sebagai backgroundImage.
-         Jika tidak, gunakan fallback bg-[#F1F2F4].
+         Background Logic:
+         Menggunakan style backgroundImage jika projectBg tersedia.
       */}
       <div
-        className="flex-1 overflow-hidden bg-[#F1F2F4] bg-cover bg-center bg-no-repeat transition-all duration-500"
-        style={projectBg ? { backgroundImage: `url(${projectBg})` } : {}}
+        className="flex-1 overflow-hidden transition-all duration-500 bg-cover bg-center bg-no-repeat"
+        style={{
+          // Gunakan backgroundColor default HANYA jika projectBg null
+          backgroundColor: projectBg ? "transparent" : "#F1F2F4",
+          // Tambahkan tanda kutip ('') di dalam url()
+          backgroundImage: projectBg ? `url('${projectBg}')` : "none",
+        }}
       >
         <div className="max-w-7xl mx-auto h-full">
           {loading ? (
             <div className="h-full flex items-center justify-center">
-              {/* Tambahkan background putih transparan agar spinner terlihat jelas jika background gelap */}
-              <div className="bg-white/80 p-4 rounded-full shadow-lg">
+              {/* Spinner Container */}
+              <div className="bg-white/80 p-4 rounded-full shadow-lg backdrop-blur-sm">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
               </div>
             </div>
@@ -394,7 +409,7 @@ export default function TasksPage() {
                 </DragDropContext>
               ) : (
                 <div className="h-full p-4 md:p-8 pt-4 overflow-y-auto">
-                  <div className="bg-white/95 border border-slate-200 rounded-xl shadow-sm overflow-hidden mb-20">
+                  <div className="bg-white/95 border border-slate-200 rounded-xl shadow-sm overflow-hidden mb-20 backdrop-blur-sm">
                     <Table>
                       <TableHeader className="bg-slate-50 sticky top-0 z-10">
                         <TableRow>
@@ -493,4 +508,3 @@ export default function TasksPage() {
     </div>
   );
 }
-  
