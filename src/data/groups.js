@@ -1,7 +1,7 @@
 export let groups = [
   {
     id: 1,
-    title: "MagangHub Community",
+    title: "XII RPL 1",
     profile_image: "/images/group-profiles/default.webp",
     description:
       "Komunitas utama untuk para profesional dan pelajar yang ingin membangun karier di bidang teknologi.",
@@ -11,7 +11,7 @@ export let groups = [
   },
   {
     id: 2,
-    title: "Frontend Avengers",
+    title: "XII RPL 2",
     profile_image: "/images/group-profiles/default.webp",
     description:
       "Diskusi mendalam seputar React, Next.js, Tailwind CSS, dan tren desain UI/UX terbaru.",
@@ -81,7 +81,7 @@ export let groups = [
   },
   {
     id: 9,
-    title: "Quality Assurance Hub",
+    title: "XII RPL 3",
     profile_image: "/images/group-profiles/default.webp",
     description:
       "Berbagi metodologi testing, automation testing dengan Selenium/Cypress, dan menjaga kualitas software.",

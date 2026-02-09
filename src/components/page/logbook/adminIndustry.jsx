@@ -362,7 +362,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
             size="sm"
             className="h-9 bg-orange-600 hover:bg-orange-700 text-white"
           >
-            Terapkan
+            Tampilkan
           </Button>
 
           {(selectedGroupId !== "all" ||

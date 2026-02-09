@@ -1,12 +1,16 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import React, {
+  useState,
+  useMemo,
+  useEffect,
+  useCallback,
+  useRef,
+} from "react";
 import {
-  RotateCcw,
   CheckCircle2,
   Filter,
   Loader2,
-  Play,
   Search,
   Building2,
   Users,
@@ -15,14 +19,14 @@ import {
   format,
   startOfDay,
   addDays,
-  differenceInDays,
+  subDays,
   isSameDay,
   isSameMonth,
   isSameYear,
+  differenceInDays,
 } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 
-// Shadcn UI Components
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -51,20 +55,23 @@ import ReportDialog from "./report-dialog";
 
 export default function AdminEducation({ locale, orgId, canDelete = false }) {
   const today = startOfDay(new Date());
+  const isFirstLoad = useRef(true);
 
-  // --- STATE FILTER ---
+  // --- STATE FILTER (UI ONLY) ---
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGroupId, setSelectedGroupId] = useState("all");
-  const [startDate, setStartDate] = useState(today);
+  const [selectedIndustryId, setSelectedIndustryId] = useState("all");
+  const [startDate, setStartDate] = useState(subDays(today, 30));
   const [endDate, setEndDate] = useState(today);
 
   // --- STATE DATA ---
   const [metaData, setMetaData] = useState({
     users: [],
-    groups: [], // Digunakan untuk Dropdown Filter (Sekolah)
-    allGroups: [], // Digunakan untuk Mapping Nama di Tabel (Semua Org)
+    groups: [],
+    allGroups: [],
     roles: [],
     joinedGroups: [],
+    orgs: [],
   });
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -76,21 +83,26 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
 
-  // --- HELPER: FORMAT TANGGAL (Sesuai AdminIndustry) ---
+  const handleStartDateSelect = (date) => {
+    if (!date) return;
+    setStartDate(date);
+    if (differenceInDays(endDate, date) < 0) setEndDate(date);
+    if (differenceInDays(endDate, date) > 30) setEndDate(addDays(date, 30));
+  };
+
+  const handleEndDateSelect = (date) => {
+    if (!date) return;
+    setEndDate(date);
+  };
+
   const formatDateRange = (startStr, endStr) => {
     if (!startStr) return "-";
     const start = new Date(startStr);
     const end = endStr ? new Date(endStr) : start;
-
-    if (isSameDay(start, end)) {
+    if (isSameDay(start, end))
       return format(start, "dd MMM yyyy", { locale: idLocale });
-    }
-    if (isSameMonth(start, end) && isSameYear(start, end)) {
+    if (isSameMonth(start, end) && isSameYear(start, end))
       return `${format(start, "dd")} - ${format(end, "dd MMM yyyy", { locale: idLocale })}`;
-    }
-    if (isSameYear(start, end)) {
-      return `${format(start, "dd MMM", { locale: idLocale })} - ${format(end, "dd MMM yyyy", { locale: idLocale })}`;
-    }
     return `${format(start, "dd MMM yyyy", { locale: idLocale })} - ${format(end, "dd MMM yyyy", { locale: idLocale })}`;
   };
 
@@ -113,18 +125,22 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
         const rolesData = rolesRes.ok ? await rolesRes.json() : [];
         const joinedData = joinedRes.ok ? await joinedRes.json() : [];
 
+        const filteredGroups = groupsData.filter(
+          (g) => String(g.organizationId) === String(orgId),
+        );
+
         setMetaData({
           users: usersData,
-          // Filter hanya untuk dropdown (Group Sekolah)
-          groups: groupsData.filter(
-            (g) => String(g.organizationId) === String(orgId),
-          ),
-          // Simpan semua untuk mapping title industri di tabel
+          groups: filteredGroups,
           allGroups: groupsData,
           orgs: orgsData,
           roles: rolesData,
           joinedGroups: joinedData,
         });
+
+        if (isFirstLoad.current && filteredGroups.length > 0) {
+          setSelectedGroupId(String(filteredGroups[0].id));
+        }
       } catch (err) {
         console.error("Metadata fetch error:", err);
       }
@@ -142,13 +158,10 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
       .map((jg) => String(jg.userId || jg.user_id));
   }, [metaData.groups, metaData.joinedGroups]);
 
-  // --- 3. FETCH REPORTS (Manual Trigger) ---
+  // --- 3. FETCH REPORTS (UTAMA - REQUEST DATA) ---
   const fetchReports = useCallback(async () => {
     if (!orgId) return;
-    if (schoolMemberIds.length === 0) {
-      alert("Metadata belum siap atau tidak ada member di organisasi ini.");
-      return;
-    }
+    if (schoolMemberIds.length === 0) return;
 
     setLoading(true);
     setHasFetched(true);
@@ -170,16 +183,27 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
                 metaData.users.find(
                   (u) => String(u.id) === String(item.created_by),
                 ) || {};
-              // Gunakan allGroups agar title industri ketemu
-              const groupReport =
-                metaData.allGroups.find(
-                  (g) => String(g.id) === String(item.groupId),
-                ) || {};
               const orgDetail =
                 (Array.isArray(metaData.orgs)
                   ? metaData.orgs
                   : [metaData.orgs]
                 ).find((o) => String(o.id) === String(item.orgId)) || {};
+
+              const schoolGroupIds = metaData.groups.map((g) => String(g.id));
+              const userSchoolGroupLink = metaData.joinedGroups.find(
+                (jg) =>
+                  String(jg.userId || jg.user_id) === String(item.created_by) &&
+                  schoolGroupIds.includes(String(jg.groupId || jg.group_id)),
+              );
+
+              const studentGroupInSchool = metaData.groups.find(
+                (g) =>
+                  String(g.id) ===
+                  String(
+                    userSchoolGroupLink?.groupId ||
+                      userSchoolGroupLink?.group_id,
+                  ),
+              );
 
               return {
                 ...item,
@@ -187,13 +211,13 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
                 user_name:
                   user.name || user.username || `User #${item.created_by}`,
                 user_avatar: user.avatar || user.image || "",
-                group_name: groupReport.title || `Group #${item.groupId}`,
-                group_id: item.groupId,
+                group_name: studentGroupInSchool?.title || "N/A",
+                group_id: studentGroupInSchool?.id || null,
                 org_name: orgDetail.name || `Industri #${item.orgId}`,
+                org_id: item.orgId,
               };
             })
         : [];
-
       setReports(normalized);
     } catch (err) {
       console.error("Reports fetch error:", err);
@@ -202,54 +226,49 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
     }
   }, [startDate, endDate, locale, orgId, schoolMemberIds, metaData]);
 
-  // --- 4. FILTER LOCAL (Search & Group Global) ---
-  const filteredReports = useMemo(() => {
-    let userIdsInFilteredGroup = [];
-    if (selectedGroupId !== "all") {
-      userIdsInFilteredGroup = metaData.joinedGroups
-        .filter(
-          (jg) => String(jg.groupId || jg.group_id) === String(selectedGroupId),
-        )
-        .map((jg) => String(jg.userId || jg.user_id));
+  // --- AUTO-FETCH SAAT HALAMAN DIBUKA ---
+  useEffect(() => {
+    if (orgId && schoolMemberIds.length > 0 && isFirstLoad.current) {
+      fetchReports();
+      isFirstLoad.current = false;
     }
+  }, [orgId, schoolMemberIds.length, fetchReports]);
 
+  // --- 4. DATA INDUSTRI UNTUK DROPDOWN ---
+  const industryListForFilter = useMemo(() => {
+    const validStatuses = ["industry", "industri"];
+    return (metaData.orgs || []).filter((org) =>
+      validStatuses.includes(String(org.status || "").toLowerCase()),
+    );
+  }, [metaData.orgs]);
+
+  // --- 5. FILTER LOCAL (Hanya Search, Group, dan Industry) ---
+  const filteredReports = useMemo(() => {
     return reports.filter((item) => {
       const matchesSearch = (item.user_name || "")
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
       const matchesGroup =
         selectedGroupId === "all" ||
-        userIdsInFilteredGroup.includes(String(item.created_by));
-      return matchesSearch && matchesGroup;
+        String(item.group_id) === String(selectedGroupId);
+      const matchesIndustry =
+        selectedIndustryId === "all" ||
+        String(item.org_id) === String(selectedIndustryId);
+      return matchesSearch && matchesGroup && matchesIndustry;
     });
-  }, [searchTerm, selectedGroupId, reports, metaData.joinedGroups]);
-
-  // --- 5. LOGIKA HANDLERS TANGGAL (DETAIL) ---
-  const handleStartDateSelect = (date) => {
-    if (!date) return;
-    setStartDate(date);
-    if (differenceInDays(endDate, date) < 0) setEndDate(date);
-    if (differenceInDays(endDate, date) > 30) setEndDate(addDays(date, 30));
-  };
-
-  const handleEndDateSelect = (date) => {
-    if (!date) return;
-    setEndDate(date);
-  };
-
-  // --- 6. LOGIKA CHECKBOX ---
-  const pendingReports = useMemo(
-    () => filteredReports.filter((r) => !r.ver2),
-    [filteredReports],
-  );
-  const isAllSelected =
-    pendingReports.length > 0 &&
-    pendingReports.every((r) => selectedIds.has(r.id));
+  }, [searchTerm, selectedGroupId, selectedIndustryId, reports]);
 
   const handleSelectAll = (checked) => {
-    if (checked) setSelectedIds(new Set(pendingReports.map((r) => r.id)));
-    else setSelectedIds(new Set());
+    if (checked) {
+      const pending = filteredReports.filter((r) => !r.ver2);
+      setSelectedIds(new Set(pending.map((r) => r.id)));
+    } else setSelectedIds(new Set());
   };
+
+  const isAllSelected = useMemo(() => {
+    const pending = filteredReports.filter((r) => !r.ver2);
+    return pending.length > 0 && pending.every((r) => selectedIds.has(r.id));
+  }, [filteredReports, selectedIds]);
 
   const handleBulkVerify = async () => {
     setLoading(true);
@@ -262,10 +281,9 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto py-8 px-4 space-y-6">
+    <div className="w-full max-w-7xl mx-auto py-8 px-4 space-y-6 text-left">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <h2 className="text-xl font-bold text-slate-900">LogBook Pendidikan</h2>
-
         <div className="flex flex-wrap items-center gap-2">
           {selectedIds.size > 0 && (
             <Button
@@ -281,17 +299,34 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
               Verifikasi ({selectedIds.size})
             </Button>
           )}
-
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
             <input
               type="text"
               placeholder="Cari member..."
-              className="pl-9 h-9 w-[180px] rounded-md border border-slate-200 bg-white text-sm focus:ring-1 focus:ring-orange-500 outline-none"
+              className="pl-9 h-9 w-[160px] rounded-md border border-slate-200 bg-white text-sm outline-none focus:ring-1 focus:ring-orange-500"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
+
+          <Select
+            value={selectedIndustryId}
+            onValueChange={setSelectedIndustryId}
+          >
+            <SelectTrigger className="w-[160px] h-9 text-sm bg-white border-slate-200">
+              <Building2 className="mr-2 h-3.5 w-3.5 text-slate-500" />
+              <SelectValue placeholder="Semua Industri" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Semua Industri</SelectItem>
+              {industryListForFilter.map((ind) => (
+                <SelectItem key={ind.id} value={String(ind.id)}>
+                  {ind.name || ind.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
           <Select value={selectedGroupId} onValueChange={setSelectedGroupId}>
             <SelectTrigger className="w-[160px] h-9 text-sm bg-white border-slate-200">
@@ -308,7 +343,6 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
             </SelectContent>
           </Select>
 
-          {/* DATE PICKER SYSTEM (DETAILED) */}
           <div className="flex items-center rounded-md border border-slate-200 bg-white shadow-sm h-9 overflow-hidden">
             <Popover>
               <PopoverTrigger asChild>
@@ -328,7 +362,7 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
                 />
               </PopoverContent>
             </Popover>
-            <div className="h-4 w-[1px] bg-slate-200"></div>
+            <div className="h-4 w-[1px] bg-slate-200" />
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -360,30 +394,9 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
           >
             Terapkan
           </Button>
-
-          {(selectedGroupId !== "all" ||
-            !isSameDay(startDate, today) ||
-            searchTerm !== "") && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setSelectedGroupId("all");
-                setSearchTerm("");
-                setStartDate(today);
-                setEndDate(today);
-                setReports([]);
-                setHasFetched(false);
-              }}
-              className="h-9 w-9 p-0 text-slate-400 hover:text-red-600"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </Button>
-          )}
         </div>
       </div>
 
-      {/* TABLE */}
       <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm relative">
         {loading && (
           <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center">
@@ -404,9 +417,9 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
               <TableHead className="w-[180px]">Tanggal</TableHead>
               <TableHead className="w-[180px]">Member</TableHead>
               <TableHead className="w-[180px]">Industri</TableHead>
-              <TableHead>Project</TableHead>
-              <TableHead className="w-[120px] text-center">Industri</TableHead>
-              <TableHead className="w-[120px] text-center">
+              <TableHead>Group</TableHead>
+              <TableHead className="w-[100px] text-center">Industri</TableHead>
+              <TableHead className="w-[100px] text-center">
                 Pendidikan
               </TableHead>
             </TableRow>
@@ -418,8 +431,7 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
                   colSpan={7}
                   className="h-32 text-center text-slate-500"
                 >
-                  Silakan pilih rentang tanggal dan klik{" "}
-                  <strong>Terapkan</strong> untuk memuat data.
+                  Klik <strong>Terapkan</strong> untuk memuat data laporan.
                 </TableCell>
               </TableRow>
             ) : filteredReports.length > 0 ? (
@@ -446,7 +458,7 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
                         else next.delete(item.id);
                         setSelectedIds(next);
                       }}
-                      className={`h-4 w-4 rounded border-slate-300 ${item.ver2 ? "accent-slate-400 cursor-not-allowed opacity-70" : "accent-orange-600 cursor-pointer"}`}
+                      className={`h-4 w-4 rounded border-slate-300 ${item.ver2 ? "accent-slate-400 cursor-not-allowed" : "accent-orange-600 cursor-pointer"}`}
                     />
                   </TableCell>
                   <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
@@ -454,13 +466,13 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage
-                          src={item.user_avatar}
-                          className="object-cover"
-                        />
+                      <Avatar className="h-8 w-8 text-[10px]">
+                        <AvatarImage src={item.user_avatar} />
+                        <AvatarFallback>
+                          {item.user_name.substring(0, 2)}
+                        </AvatarFallback>
                       </Avatar>
-                      <span className="font-medium text-sm text-slate-900">
+                      <span className="font-medium text-sm text-slate-900 truncate max-w-[100px]">
                         {item.user_name}
                       </span>
                     </div>
@@ -468,15 +480,13 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
                   <TableCell>
                     <div className="flex items-center gap-1.5 text-sm text-slate-600">
                       <Building2 className="h-3.5 w-3.5 text-slate-400" />
-                      <span className="truncate max-w-[150px]">
+                      <span className="truncate max-w-[120px]">
                         {item.org_name}
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell>
-                    <span className="text-sm text-slate-900 font-medium">
-                      {item.group_name}
-                    </span>
+                  <TableCell className="text-sm text-slate-600 font-medium">
+                    {item.group_name}
                   </TableCell>
                   <TableCell className="text-center">
                     <CheckCircle2

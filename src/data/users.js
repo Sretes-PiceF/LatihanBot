@@ -1,71 +1,33 @@
 export const users = [
   {
     id: 1,
-    name: "Muhammad Nur Rosyid",
-    username: "mnurrosyid",
-    email: "rosyid@gmail.com",
+    name: "Daffa Aziz Ghiffari",
+    username: "daffaryadi",
+    email: "daffa@gmail.com",
     password: "password123",
     phone: "+6281234567890",
-    role: ["member", "developer"],
-
-    /* -------------------------------------------------------------------------------- */
-    //Ini nanti jadi satu ketika response dan request seperti ini:
-    /*
-    status: {
-      isActive: true,
-      isPublic: true,
-      isProfileVerified: true,
-      isCVVerified: true,
-      isIdentityVerified: true,
-    } 
-    */
+    role: "member",
     isActive: true,
     isPublic: true,
     isProfileVerified: true,
     isCVVerified: true,
     isIdentityVerified: true,
-    /* -------------------------------------------------------------------------------- */
-
-    /* -------------------------------------------------------------------------------- */
-    //Ini nanti jadi satu ketika response dan request seperti ini:
-    /* Url: {
-
     ktp_url: "https://storage.amikom.ac.id/verify/ktp/rosyid-identity.jpg",
     student_card_url: "https://storage.amikom.ac.id/verify/ktm/22-11-xxxx.jpg",
     cv_url: "https://rosyid.dev/files/cv-muhammad-nur-rosyid-2026.pdf",
-
-    }*/
-    ktp_url: "https://storage.amikom.ac.id/verify/ktp/rosyid-identity.jpg",
-    student_card_url: "https://storage.amikom.ac.id/verify/ktm/22-11-xxxx.jpg",
-    cv_url: "https://rosyid.dev/files/cv-muhammad-nur-rosyid-2026.pdf",
-    /* -------------------------------------------------------------------------------- */
-
     verificationDate: "2026-01-05",
-
     role_display: "Technical Unity Game Developer",
     headline:
       "Unity Game Developer | AR/VR Enthusiast | Specialized in Gameplay Programming & Optimization | Informatics Engineering Student",
     about:
       "Mahasiswa Teknik Informatika tahun ke-3 dengan spesialisasi pengembangan Game Engine Unity. Berpengalaman dalam membangun mekanik gameplay yang kompleks, optimasi performa pada perangkat mobile, serta pengembangan teknologi imersif (AR/VR). Memiliki antusiasme tinggi pada Clean Code (C#), Design Patterns, dan integrasi Artificial Intelligence dalam game. Terbiasa bekerja dalam tim dengan metodologi Agile/Scrum.",
-
-    /* -------------------------------------------------------------------------------- */
-    /* 
-    Connections: {
     connections: 420,
     connectionList: [46, 4, 5, 42, 45, 101, 202],
-    }
-    */
-
-    connections: 420,
-    connectionList: [46, 4, 5, 42, 45, 101, 202],
-    /* -------------------------------------------------------------------------------- */
-
     institution: "Universitas Amikom Yogyakarta",
     level: "Semester 6",
     category: "Mahasiswa",
     status: "Siap Magang",
-    avatar:
-      "https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=400",
+    avatar: "/images/avatar/IMG-20250720-WA0013.jpg",
     bannerUrl:
       "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2070",
     city: "Sleman",
@@ -73,7 +35,6 @@ export const users = [
     address:
       "Jl. Ring Road Utara, Condongcatur, Kec. Depok, Kabupaten Sleman, DIY",
     updatedAt: "1 jam lalu",
-
     socials: {
       github: "github.com/mnurrosyid",
       linkedin: "linkedin.com/in/mnurrosyid",
@@ -81,14 +42,12 @@ export const users = [
       itchio: "rosyid.itch.io",
       medium: "medium.com/@mnurrosyid",
     },
-
     currentOrg: {
       name: "Amikom Game Dev (AGD)",
       logo: "/images/amikom.webp",
       role: "Lead Programmer Intern",
       department: "Technical Development",
     },
-
     internship_activity: [
       {
         place: "Amikom Game Dev (Internal)",
@@ -103,7 +62,6 @@ export const users = [
         status: "Completed",
       },
     ],
-
     skills: [
       "Unity 3D/2D",
       "C# Programming",
@@ -119,7 +77,6 @@ export const users = [
       "Unit Testing in Unity",
       "Mobile Optimization (Android/iOS)",
     ],
-
     experience: [
       {
         title: "Unity Game Programmer Intern",
@@ -195,9 +152,6 @@ export const users = [
         link: "https://rosyid.itch.io/cursed-forest",
       },
     ],
-    // Bagian yang sudah di upload di database
-    /*================================================================================================================================ */
-
     projects: [
       {
         name: "Global Game Jam 2024 Participant",

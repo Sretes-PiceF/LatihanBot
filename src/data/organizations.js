@@ -900,10 +900,10 @@ export const organizations = [
   {
     id: 38,
     user_id: 6, // Admin UI
-    name: "Universitas Indonesia",
+    name: "Universitas NUsantara",
     type: "Universitas Negeri",
     status: "Pendidikan",
-    logo: "/images/ui.webp",
+    logo: "/images/company.webp",
     banner: "/images/banners/ui_banner.jpg",
     description:
       "Universitas Indonesia adalah kampus modern, komprehensif, terbuka, multi budaya, dan humanis.",
@@ -926,10 +926,10 @@ export const organizations = [
   {
     id: 39,
     user_id: 7, // Admin ITB
-    name: "Institut Teknologi Bandung",
+    name: "Institut Teknologi Malang",
     type: "Institut Negeri",
     status: "Pendidikan",
-    logo: "/images/itb.webp",
+    logo: "/images/company.webp",
     banner: "/images/banners/itb_banner.jpg",
     description: "ITB adalah sekolah tinggi teknik pertama di Indonesia.",
     email: "humas@itb.ac.id",
@@ -950,10 +950,10 @@ export const organizations = [
   {
     id: 40,
     user_id: 8, // Admin UGM
-    name: "Universitas Gadjah Mada",
+    name: "Universitas Gadjah Mana",
     type: "Universitas Negeri",
     status: "Pendidikan",
-    logo: "/images/ugm.webp",
+    logo: "/images/company.webp",
     banner: "/images/banners/ugm_banner.jpg",
     description:
       "Universitas Gadjah Mada adalah universitas negeri tertua di Indonesia.",
@@ -975,10 +975,10 @@ export const organizations = [
   {
     id: 41,
     user_id: 9, // Admin PNJ
-    name: "Politeknik Negeri Jakarta",
+    name: "Politeknik Negeri 100 Jakarta",
     type: "Politeknik Negeri",
     status: "Pendidikan",
-    logo: "/images/pnj.webp",
+    logo: "/images/company.webp",
     banner: "/images/banners/pnj_banner.jpg",
     description:
       "PNJ adalah perguruan tinggi vokasi negeri yang berlokasi di Depok.",
@@ -1000,10 +1000,10 @@ export const organizations = [
   {
     id: 42,
     user_id: 10, // Admin SMK Telkom
-    name: "SMK Telkom Malang",
+    name: "SMK Telkom Mana",
     type: "Sekolah Menengah Kejuruan",
     status: ["Pendidikan", "industry"],
-    logo: "/images/smk_telkom.webp",
+    logo: "/images/company.webp",
     banner: "/images/banners/smk_telkom_banner.jpg",
     description: "Sekolah kejuruan terbaik di bidang IT dan Telekomunikasi.",
     email: "info@smktelkom-mlg.sch.id",
@@ -1024,10 +1024,10 @@ export const organizations = [
   {
     id: 43,
     user_id: 6,
-    name: "Universitas Bina Nusantara",
+    name: "Universitas Bina Karya Bangsa",
     type: "Universitas Swasta",
     status: "Pendidikan",
-    logo: "/images/binus.webp",
+    logo: "/images/company.webp",
     banner: "/images/banners/binus_banner.jpg",
     description:
       "Binus University adalah universitas swasta terkemuka di Indonesia.",
@@ -1049,10 +1049,10 @@ export const organizations = [
   {
     id: 44,
     user_id: 7,
-    name: "SMK Negeri 1 Jakarta",
+    name: "SMK Negeri 100 Jakarta",
     type: "Sekolah Menengah Kejuruan",
     status: "Pendidikan",
-    logo: "/images/smkn1jkt.webp",
+    logo: "/images/company.webp",
     banner: "/images/banners/smkn1jkt_banner.jpg",
     description: "Salah satu SMK teknik tertua di Jakarta.",
     email: "info@smkn1jakarta.sch.id",
@@ -1073,10 +1073,10 @@ export const organizations = [
   {
     id: 45,
     user_id: 8,
-    name: "Politeknik Elektronika Negeri Surabaya",
-    type: "Politeknik Negeri",
+    name: "Politeknik Elektronika Swasta Harapan",
+    type: "Politeknik Swasta",
     status: "Pendidikan",
-    logo: "/images/pens.webp",
+    logo: "/images/company.webp",
     banner: "/images/banners/pens_banner.jpg",
     description:
       "PENS adalah politeknik yang mengkhususkan diri pada bidang elektronika.",
@@ -1095,10 +1095,10 @@ export const organizations = [
   {
     id: 46,
     user_id: 9,
-    name: "Universitas Airlangga",
+    name: "Universitas Air Terjun",
     type: "Universitas Negeri",
     status: "Pendidikan",
-    logo: "/images/unair.webp",
+    logo: "/images/company.webp",
     banner: "/images/banners/unair_banner.jpg",
     description: "Unair adalah universitas tertua kedua di Jawa Timur.",
     email: "info@unair.ac.id",
@@ -1116,10 +1116,10 @@ export const organizations = [
   {
     id: 47,
     user_id: 10,
-    name: "SMK Raden Umar Said Kudus",
+    name: "SMK Raden Umar 30",
     type: "Sekolah Menengah Kejuruan",
     status: ["Pendidikan"],
-    logo: "/images/rus.webp",
+    logo: "/images/company.webp",
     banner: "/images/banners/rus_banner.jpg",
     description:
       "SMK yang terkenal dengan jurusan Animasi dan DKV berstandar industri.",
