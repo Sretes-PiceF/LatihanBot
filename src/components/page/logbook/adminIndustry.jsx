@@ -428,7 +428,10 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <Avatar className="h-8 w-8 text-[10px]">
-                        <AvatarImage src={item.user_avatar} />
+                        <AvatarImage
+                          src={item.user_avatar}
+                          className="object-cover"
+                        />
                         <AvatarFallback>
                           {item.user_name.substring(0, 2)}
                         </AvatarFallback>

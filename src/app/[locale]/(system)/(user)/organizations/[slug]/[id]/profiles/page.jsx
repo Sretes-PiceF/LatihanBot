@@ -760,7 +760,8 @@ export default function OrganizationOwnerProfilePage({ params }) {
                       <Link
                         key={member.id}
                         href={`/${locale}/members/${member.slug || member.id}`}
-                        className="group flex items-center justify-between p-4 rounded-xl border border-slate-100 bg-white hover:border-orange-500 hover:shadow-sm transition-all duration-200 dark:bg-slate-900 dark:border-gray-800" prefetch={false}
+                        className="group flex items-center justify-between p-4 rounded-xl border border-slate-100 bg-white hover:border-orange-500 hover:shadow-sm transition-all duration-200 dark:bg-slate-900 dark:border-gray-800"
+                        prefetch={false}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <Avatar className="h-10 w-10 border border-slate-100">
@@ -830,7 +831,10 @@ export default function OrganizationOwnerProfilePage({ params }) {
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-3">
                           <Avatar className="w-10 h-10">
-                            <AvatarImage src={r.avatar} />
+                            <AvatarImage
+                              src={r.avatar}
+                              className="object-cover"
+                            />
                             <AvatarFallback>U</AvatarFallback>
                           </Avatar>
                           <div>

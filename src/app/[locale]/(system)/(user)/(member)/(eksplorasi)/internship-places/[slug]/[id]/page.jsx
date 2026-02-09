@@ -917,7 +917,10 @@ export default function CompanyDetailPage({ params }) {
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex items-center gap-3">
                             <Avatar className="w-10 h-10">
-                              <AvatarImage src={review.avatar} />
+                              <AvatarImage
+                                src={review.avatar}
+                                className="object-cover"
+                              />
                               <AvatarFallback>
                                 {review.name.substring(0, 2)}
                               </AvatarFallback>

@@ -256,7 +256,7 @@ export default function DaftarAnggotaPerusahaan() {
                   <TableCell>
                     <div className="flex items-center gap-3 py-1">
                       <Avatar className="size-9 border border-white dark:border-slate-700 shadow-sm">
-                        <AvatarImage src={member.avatar} />
+                        <AvatarImage src={member.avatar} className="object-cover"/>
                         <AvatarFallback className="bg-orange-100 text-orange-600 dark:bg-orange-900/40 text-[10px] font-bold">
                           <User size={14} />
                         </AvatarFallback>

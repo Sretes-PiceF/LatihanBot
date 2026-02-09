@@ -186,7 +186,7 @@ export default function FavoritesPage() {
                     "h-8 px-3 rounded-md transition-all",
                     viewMode === "grid"
                       ? "bg-white dark:bg-slate-800 shadow-sm text-orange-600"
-                      : "text-gray-500"
+                      : "text-gray-500",
                   )}
                 >
                   <LayoutGrid className="w-4 h-4" />
@@ -199,7 +199,7 @@ export default function FavoritesPage() {
                     "h-8 px-3 rounded-md transition-all",
                     viewMode === "list"
                       ? "bg-white dark:bg-slate-800 shadow-sm text-orange-600"
-                      : "text-gray-500"
+                      : "text-gray-500",
                   )}
                 >
                   <List className="w-4 h-4" />
@@ -233,9 +233,9 @@ export default function FavoritesPage() {
                         ? tabId === "semua"
                           ? "grid-cols-1 md:grid-cols-2" // -> Semua jadi 2 kolom (md+)
                           : tabId === "blogs"
-                          ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-                          : "grid-cols-1 md:grid-cols-2"
-                        : "grid-cols-1"
+                            ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                            : "grid-cols-1 md:grid-cols-2"
+                        : "grid-cols-1",
                     )}
                   >
                     {getFilteredData(tabId).map((fav) => {
@@ -368,7 +368,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
       <Card
         className={cn(
           "group relative border border-slate-200 h-full flex flex-col shadow-sm hover:shadow-md transition-all overflow-hidden",
-          viewMode === "list" && "md:flex-row md:items-center"
+          viewMode === "list" && "md:flex-row md:items-center",
         )}
       >
         {/* Garis Aksen Kiri */}
@@ -377,16 +377,21 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
         <CardContent
           className={cn(
             "p-5 flex flex-col flex-grow relative pl-7",
-            viewMode === "list" && "md:flex-row md:items-center md:gap-6 w-full"
+            viewMode === "list" &&
+              "md:flex-row md:items-center md:gap-6 w-full",
           )}
         >
-          <Link href={getDetailUrl()} className="absolute inset-0 z-10" prefetch={false}/>
+          <Link
+            href={getDetailUrl()}
+            className="absolute inset-0 z-10"
+            prefetch={false}
+          />
 
           {/* Bagian Header & Identitas */}
           <div
             className={cn(
               "flex items-start gap-4",
-              viewMode === "list" ? "md:w-1/3" : "mb-4"
+              viewMode === "list" ? "md:w-1/3" : "mb-4",
             )}
           >
             <div className="w-12 h-12 shrink-0 rounded-lg overflow-hidden border border-slate-100 bg-white p-1 flex items-center justify-center">
@@ -402,7 +407,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
                 <span
                   className={cn(
                     "text-[10px] font-bold uppercase tracking-wider",
-                    config.color
+                    config.color,
                   )}
                 >
                   {config.label}
@@ -424,7 +429,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
           <div
             className={cn(
               "flex-grow",
-              viewMode === "grid" ? "mb-6" : "md:flex-1"
+              viewMode === "grid" ? "mb-6" : "md:flex-1",
             )}
           >
             <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
@@ -441,7 +446,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
           <div
             className={cn(
               "flex items-center justify-between pt-4 border-t border-slate-100 mt-auto",
-              viewMode === "list" && "md:border-t-0 md:pt-0 md:w-fit md:gap-6"
+              viewMode === "list" && "md:border-t-0 md:pt-0 md:w-fit md:gap-6",
             )}
           >
             <div className="flex items-center gap-3 text-[11px] text-slate-400 font-medium">
@@ -490,7 +495,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
           "group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50",
           viewMode === "grid"
             ? "h-full flex flex-col"
-            : "flex flex-col md:flex-row md:items-center"
+            : "flex flex-col md:flex-row md:items-center",
         )}
       >
         <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
@@ -498,7 +503,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
         <CardContent
           className={cn(
             "pl-6 md:pl-7 flex relative w-full",
-            viewMode === "grid" ? "flex-col h-full" : "flex-row gap-6 md:gap-8"
+            viewMode === "grid" ? "flex-col h-full" : "flex-row gap-6 md:gap-8",
           )}
         >
           <Link
@@ -552,7 +557,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
                     <span
                       className={cn(
                         "px-2 py-1 rounded-sm flex items-center gap-1 text-[10px] font-medium",
-                        getLocationTypeBadge(item.location_type)
+                        getLocationTypeBadge(item.location_type),
                       )}
                     >
                       {item.location_type === "Remote" ||
@@ -628,7 +633,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
                                     ((item.total_hired || 0) /
                                       (item.quota || 1)) *
                                       100,
-                                    100
+                                    100,
                                   )}%`,
                                 }}
                               />
@@ -637,7 +642,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
                               {item.quota - item.total_hired > 0
                                 ? t("internships.card.stats.remaining").replace(
                                     "{count}",
-                                    item.quota - item.total_hired
+                                    item.quota - item.total_hired,
                                   )
                                 : t("internships.card.stats.full")}
                             </p>
@@ -719,7 +724,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
                     <span
                       className={cn(
                         "px-2 py-1 rounded-sm flex items-center gap-1",
-                        getLocationTypeBadge(item.location_type)
+                        getLocationTypeBadge(item.location_type),
                       )}
                     >
                       {item.location_type === "Remote" ||
@@ -827,7 +832,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
                                     ((item.total_hired || 0) /
                                       (item.quota || 1)) *
                                       100,
-                                    100
+                                    100,
                                   )}%`,
                                 }}
                               ></div>
@@ -836,7 +841,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
                               {item.quota - item.total_hired > 0
                                 ? t("internships.card.stats.remaining").replace(
                                     "{count}",
-                                    item.quota - item.total_hired
+                                    item.quota - item.total_hired,
                                   )
                                 : t("internships.card.stats.full")}
                             </p>
@@ -876,13 +881,18 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
   // RENDER ORGANISASI / TEMPAT MAGANG
   if (type === "internship-places" || type === "education-institutions") {
     return (
-      <Link key={item.id} href={getDetailUrl()} className="block h-full" prefetch={false}>
+      <Link
+        key={item.id}
+        href={getDetailUrl()}
+        className="block h-full"
+        prefetch={false}
+      >
         <Card
           className={cn(
             "group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50 py-0",
             viewMode === "grid"
               ? "h-full flex flex-col"
-              : "flex flex-col md:flex-row md:items-center"
+              : "flex flex-col md:flex-row md:items-center",
           )}
         >
           <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
@@ -892,7 +902,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
               "flex relative w-full",
               viewMode === "grid"
                 ? "flex-col h-full py-5"
-                : "flex-col md:flex-row md:items-center md:py-6 gap-4 md:gap-6"
+                : "flex-col md:flex-row md:items-center md:py-6 gap-4 md:gap-6",
             )}
           >
             {/* Logo Area */}
@@ -901,7 +911,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
                 "flex shrink-0 relative z-20 pointer-events-none items-center",
                 viewMode === "grid"
                   ? "items-start gap-4 mb-5"
-                  : "gap-4 md:w-1/3"
+                  : "gap-4 md:w-1/3",
               )}
             >
               <div className="w-14 h-14 md:w-16 md:h-16 flex-shrink-0 border border-gray-100 rounded-xl overflow-hidden bg-white p-0.5 flex items-center justify-center shadow-sm dark:bg-slate-950 dark:border-slate-800">
@@ -934,7 +944,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
             <div
               className={cn(
                 "flex flex-wrap gap-2 relative z-20 pointer-events-none",
-                viewMode === "grid" ? "mb-4" : "flex-1"
+                viewMode === "grid" ? "mb-4" : "flex-1",
               )}
             >
               {item.internship_policies?.map((policy, idx) => (
@@ -957,7 +967,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
                 "flex justify-between items-center relative z-30",
                 viewMode === "grid"
                   ? "mt-2"
-                  : "md:w-auto md:border-l md:border-gray-100 md:pl-6 dark:md:border-slate-800"
+                  : "md:w-auto md:border-l md:border-gray-100 md:pl-6 dark:md:border-slate-800",
               )}
             >
               <div
@@ -965,7 +975,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
                   "flex flex-wrap items-center gap-x-4 gap-y-1",
                   viewMode === "list"
                     ? "md:flex-col md:items-end md:gap-y-2"
-                    : ""
+                    : "",
                 )}
               >
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-600 dark:text-gray-400">
@@ -979,7 +989,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
                 <div
                   className={cn(
                     "flex items-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400",
-                    viewMode === "list" ? "hidden md:flex" : ""
+                    viewMode === "list" ? "hidden md:flex" : "",
                   )}
                 >
                   <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-500" />
@@ -1013,7 +1023,11 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
         <CardContent
           className={cn("pl-6 md:pl-7 flex flex-col h-full relative py-4")}
         >
-          <Link href={getDetailUrl()} className="absolute inset-0 z-10" prefetch={false}/>
+          <Link
+            href={getDetailUrl()}
+            className="absolute inset-0 z-10"
+            prefetch={false}
+          />
 
           <div className="flex justify-between items-start mb-3 relative z-20 pointer-events-none">
             <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
@@ -1034,14 +1048,14 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
               "flex relative z-20 pointer-events-none gap-4",
               viewMode === "list"
                 ? "flex-col md:flex-row md:items-center"
-                : "flex-col"
+                : "flex-col",
             )}
           >
             <div className="flex gap-4 flex-1 min-w-0">
               <div
                 className={cn(
                   "flex-shrink-0",
-                  viewMode === "list" ? "h-16 w-16" : "h-14 w-14"
+                  viewMode === "list" ? "h-16 w-16" : "h-14 w-14",
                 )}
               >
                 <img
@@ -1054,7 +1068,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
                 <h2
                   className={cn(
                     "font-bold text-gray-900 truncate group-hover:text-orange-600 transition-colors dark:text-gray-100",
-                    viewMode === "list" ? "text-lg" : "text-[17px]"
+                    viewMode === "list" ? "text-lg" : "text-[17px]",
                   )}
                 >
                   {item.name}
@@ -1072,7 +1086,7 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
             <div
               className={cn(
                 "flex flex-wrap gap-2 relative z-20 pointer-events-none",
-                viewMode === "list" ? "md:max-w-[40%] md:justify-end" : "mb-4"
+                viewMode === "list" ? "md:max-w-[40%] md:justify-end" : "mb-4",
               )}
             >
               {item.skills?.slice(0, 3).map((s, i) => (
@@ -1116,23 +1130,28 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
   // RENDER BLOG
   if (type === "blogs") {
     return (
-      <Link href={getDetailUrl()} key={item.id} className="group block h-full" prefetch={false}>
+      <Link
+        href={getDetailUrl()}
+        key={item.id}
+        className="group block h-full"
+        prefetch={false}
+      >
         <Card
           className={cn(
             "flex h-full border-none bg-white dark:bg-gray-900 group-hover:shadow-xl transition-all duration-300 overflow-hidden shadow-sm pt-0 pb-0 gap-0 relative",
-            viewMode === "grid" ? "flex-col" : "flex-col md:flex-row"
+            viewMode === "grid" ? "flex-col" : "flex-col md:flex-row",
           )}
         >
           <div
             className={cn(
               "bg-gradient-to-r from-orange-600 to-amber-400 shrink-0",
-              viewMode === "grid" ? "h-1.5 w-full" : "h-1.5 md:h-auto md:w-1.5"
+              viewMode === "grid" ? "h-1.5 w-full" : "h-1.5 md:h-auto md:w-1.5",
             )}
           ></div>
           <div
             className={cn(
               "relative overflow-hidden shrink-0",
-              viewMode === "grid" ? "h-48 w-full" : "h-48 md:h-auto md:w-64"
+              viewMode === "grid" ? "h-48 w-full" : "h-48 md:h-auto md:w-64",
             )}
           >
             <img
@@ -1164,7 +1183,10 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
             <CardFooter className="p-5 pt-4 border-t border-gray-50 dark:border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Avatar className="h-8 w-8">
-                  <AvatarImage src={item.author?.avatar} />
+                  <AvatarImage
+                    src={item.author?.avatar}
+                    className="object-cover"
+                  />
                   <AvatarFallback className="bg-orange-100 text-orange-600 text-[10px] font-bold">
                     {item.author?.name?.substring(0, 2).toUpperCase()}
                   </AvatarFallback>

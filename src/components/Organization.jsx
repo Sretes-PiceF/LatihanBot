@@ -500,7 +500,8 @@ export default function CompanyDetailPage({ params }) {
               <Link
                 href={company.website}
                 target="_blank"
-                className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline" prefetch={false}
+                className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
+                prefetch={false}
               >
                 Website Resmi
               </Link>
@@ -689,7 +690,8 @@ export default function CompanyDetailPage({ params }) {
                       <Link
                         key={job.id}
                         href={`/jobs/${job.slug}/${job.id}`}
-                        rel="noopener noreferrer" prefetch={false}
+                        rel="noopener noreferrer"
+                        prefetch={false}
                       >
                         <Card className="group relative border border-gray-200 dark:border-gray-800 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden bg-white dark:bg-slate-900">
                           <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-orange-500 dark:bg-orange-600 rounded-l-lg"></div>
@@ -914,7 +916,10 @@ export default function CompanyDetailPage({ params }) {
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex items-center gap-3">
                             <Avatar className="w-10 h-10">
-                              <AvatarImage src={review.avatar} />
+                              <AvatarImage
+                                src={review.avatar}
+                                className="object-cover"
+                              />
                               <AvatarFallback>
                                 {review.name.substring(0, 2)}
                               </AvatarFallback>

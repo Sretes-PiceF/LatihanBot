@@ -14,6 +14,8 @@ import {
   Settings,
   Image as ImageIcon,
   Type,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 
 // UI & Components
@@ -302,7 +304,7 @@ export default function TasksPage() {
               className="bg-orange-500 hover:bg-orange-600 text-white font-bold h-9 px-4 text-xs shadow-sm transition-all"
               onClick={() => setIsAddCardOpen(true)}
             >
-              <Plus className="mr-2 h-4 w-4" /> Tambah Tugas
+              <Plus className="mr-2 h-4 w-4" /> Tugas
             </Button>
 
             <DropdownMenu>
@@ -406,9 +408,10 @@ export default function TasksPage() {
                           <TableHead>Anggota</TableHead>
                           <TableHead>Status</TableHead>
                           <TableHead>Deadline</TableHead>
+                          <TableHead></TableHead>
                         </TableRow>
                       </TableHeader>
-                      <TableBody>
+                      <TableBody className="bg-white">
                         {filteredTasks.length > 0 ? (
                           filteredTasks.map((task) => (
                             <TableRow
@@ -446,6 +449,37 @@ export default function TasksPage() {
                               </TableCell>
                               <TableCell className="text-xs text-slate-500">
                                 {format(new Date(task.dueDate), "dd MMM yyyy")}
+                              </TableCell>
+                              <TableCell>
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <button className="h-8 w-8 flex items-center justify-center rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors focus:outline-none">
+                                      <MoreHorizontal size={16} />
+                                    </button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent
+                                    align="end"
+                                    className="w-32"
+                                  >
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        handleEditAttachment(index)
+                                      }
+                                      className="text-xs cursor-pointer"
+                                    >
+                                      <Pencil className="mr-2 h-3 w-3" /> Edit
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        handleRemoveAttachment(index)
+                                      }
+                                      className="text-xs text-red-600 cursor-pointer focus:text-red-600"
+                                    >
+                                      <Trash2 className="mr-2 h-3 w-3" />{" "}
+                                      Archive
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
                               </TableCell>
                             </TableRow>
                           ))
