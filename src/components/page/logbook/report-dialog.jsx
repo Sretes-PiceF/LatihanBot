@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Building2,
   Trash2,
@@ -13,9 +13,9 @@ import {
   PlusCircle,
   ExternalLink,
   FolderKanban,
-  CheckCircle2, // Ikon untuk verifikasi
+  CheckCircle2,
 } from "lucide-react";
-import { format } from "date-fns";
+import { format, isSameDay, isSameMonth, isSameYear } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 
 // Shadcn UI Components
@@ -28,6 +28,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
 export default function ReportDialog({
@@ -38,14 +39,15 @@ export default function ReportDialog({
   onVerify,
   canDelete,
   locale,
-  userOrganizations,
+  userOrganizations = [], // Default empty array to prevent crash
   userRole,
   orgStatus,
   onEdit,
 }) {
   const [formData, setFormData] = useState({ tasks: [], files: [] });
-  const [viewMode, setViewMode] = useState("");
+  const [activeOrgStatus, setActiveOrgStatus] = useState(null);
 
+  // Helper: Parse Task
   const parseTasks = (tasksData) => {
     if (Array.isArray(tasksData)) {
       if (tasksData.length > 0 && typeof tasksData[0] === "object")
@@ -61,10 +63,43 @@ export default function ReportDialog({
     return [];
   };
 
+  // Helper: Format Tanggal Sesuai Permintaan
+  const getFormattedDate = (startStr, endStr) => {
+    if (!startStr) return "-";
+    const start = new Date(startStr);
+    const end = endStr ? new Date(endStr) : start;
+
+    // 1. Jika tanggal sama persis
+    if (isSameDay(start, end)) {
+      return format(start, "dd MMM yyyy", { locale: idLocale });
+    }
+
+    // 2. Jika bulan dan tahun sama (Contoh: 09 - 12 Feb 2026)
+    if (isSameMonth(start, end) && isSameYear(start, end)) {
+      return `${format(start, "dd")} - ${format(end, "dd MMM yyyy", { locale: idLocale })}`;
+    }
+
+    // 3. Jika beda bulan/tahun (Full range)
+    return `${format(start, "dd MMM yyyy", { locale: idLocale })} - ${format(end, "dd MMM yyyy", { locale: idLocale })}`;
+  };
+
   useEffect(() => {
     if (isOpen) {
-      const mode = localStorage.getItem("maganghub_view_mode") || "";
-      setViewMode(mode);
+      // Cek LocalStorage untuk status organisasi aktif
+      if (typeof window !== "undefined") {
+        const activeOrg = localStorage.getItem("maganghub_active_org");
+        if (activeOrg) {
+          try {
+            const parsed = JSON.parse(activeOrg);
+            // Pastikan lowercase agar konsisten
+            setActiveOrgStatus(String(parsed.status || "").toLowerCase());
+          } catch (e) {
+            setActiveOrgStatus(null);
+          }
+        } else {
+          setActiveOrgStatus(null);
+        }
+      }
 
       if (editData) {
         setFormData({
@@ -73,34 +108,55 @@ export default function ReportDialog({
           endDate: editData.endDate || editData.date,
           tasks: parseTasks(editData.tasks),
           files: editData.files || [],
+          // Pastikan nama project/org tersimpan di state form agar tidak hilang
+          project_name:
+            editData.nama_project ||
+            editData.project_name ||
+            editData.projectName,
+          organization_name:
+            editData.name ||
+            editData.organization_name ||
+            editData.org_name ||
+            editData.orgName,
         });
       }
     }
   }, [isOpen, editData]);
 
-  const organizationName = React.useMemo(() => {
-    if (!formData.organizationId) return "N/A";
-    const foundOrg = userOrganizations?.find(
-      (o) =>
-        String(o.id) === String(formData.organizationId) ||
-        String(o.organizationId) === String(formData.organizationId),
-    );
-    return foundOrg?.name || formData.organization_name || "Organisasi";
-  }, [formData.organizationId, userOrganizations, formData.organization_name]);
+  // Logic: Nama Organisasi (Prioritas: Data Langsung > Cari ID > Default)
+  const organizationName = useMemo(() => {
+    if (formData.organization_name) return formData.organization_name;
+    if (formData.organizationId && userOrganizations.length > 0) {
+      const found = userOrganizations.find(
+        (o) => String(o.id) === String(formData.organizationId),
+      );
+      if (found) return found.name || found.title;
+    }
+    return "N/A";
+  }, [formData.organization_name, formData.organizationId, userOrganizations]);
 
-  const projectName = React.useMemo(() => {
-    return formData.project_name || formData.project?.title || "N/A";
-  }, [formData.project_name, formData.project]);
+  // Logic: Nama Project (Prioritas: Data Langsung > Default)
+  const projectName = useMemo(() => {
+    return formData.project_name || formData.title || "N/A";
+  }, [formData.project_name, formData.title]);
 
   if (!editData) return null;
 
   const isAdmin = userRole !== "member";
-  const isIndustry = String(orgStatus).toLowerCase().includes("indust");
-  const canModify = !formData.ver1 && !formData.ver2 && userRole === "member";
+  // Cek status organisasi untuk tombol verify (fallback ke props jika localStorage gagal)
+  const effectiveOrgStatus = activeOrgStatus || String(orgStatus).toLowerCase();
+  const isIndustryContext = effectiveOrgStatus.includes("indust");
 
+  const canModify = !formData.ver1 && !formData.ver2 && userRole === "member";
   const showDelete = canModify && canDelete;
   const showEdit = canModify;
-  const showVerify = isAdmin && !formData.ver1 && isIndustry;
+  const showVerify = isAdmin && !formData.ver1 && isIndustryContext;
+
+  // Logic Tampilan Header Berdasarkan Status LocalStorage
+  const isPendidikanMode = activeOrgStatus === "pendidikan";
+  const isIndustryMode =
+    activeOrgStatus === "industry" || activeOrgStatus === "industri";
+  const isGeneralMode = !activeOrgStatus; // Jika tidak ada di localstorage
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -112,58 +168,51 @@ export default function ReportDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="p-6 max-h-[70vh] overflow-y-auto space-y-6 text-left">
+        <div className="p-5 max-h-[75vh] overflow-y-auto space-y-5 text-left">
           <div className="relative p-5 rounded-xl bg-slate-50/30 border border-slate-100 space-y-6">
-            {/* HEADER BAR: RAPAT DAN SEJAJAR */}
+            {/* HEADER BAR: TAMPILAN DINAMIS BERDASARKAN STATUS */}
             <div className="flex flex-row items-end gap-3 flex-wrap">
-              {/* ORGANISASI */}
-              {viewMode === "personal" && (
-                <div className="w-[160px] space-y-1">
+              {/* 1. ORGANISASI (Tampil jika Pendidikan atau General) */}
+              {(isPendidikanMode || isGeneralMode) && (
+                <div className="w-[200px] space-y-1">
                   <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
                     Organisasi
                   </Label>
                   <div className="h-8 flex items-center border border-slate-200 bg-slate-50/50 rounded-md px-2 text-xs font-semibold text-slate-700 truncate">
-                    <Building2 className="mr-1.5 h-3 w-3 text-orange-500 shrink-0" />
+                    <Building2 className="mr-1.5 h-3.5 w-3.5 text-orange-500 shrink-0" />
                     <span className="truncate">{organizationName}</span>
                   </div>
                 </div>
               )}
 
-              {/* PROJECT */}
-              <div className="w-[180px] space-y-1">
-                <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
-                  Project
-                </Label>
-                <div className="h-8 flex items-center border border-slate-200 bg-slate-50/50 rounded-md px-2 text-xs font-semibold text-slate-900 truncate">
-                  <FolderKanban className="mr-1.5 h-3 w-3 text-orange-500 shrink-0" />
-                  <span className="truncate">{projectName}</span>
+              {/* 2. PROJECT (Tampil jika Industry atau General) */}
+              {(isIndustryMode || isGeneralMode) && (
+                <div className="w-[200px] space-y-1">
+                  <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
+                    Project
+                  </Label>
+                  <div className="h-8 flex items-center border border-slate-200 bg-slate-50/50 rounded-md px-2 text-xs font-semibold text-slate-900 truncate">
+                    <FolderKanban className="mr-1.5 h-3.5 w-3.5 text-orange-500 shrink-0" />
+                    <span className="truncate">{projectName}</span>
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* PERIODE */}
+              {/* 3. TANGGAL / PERIODE (Selalu Tampil) */}
               <div className="w-fit space-y-1">
                 <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
-                  Periode
+                  Tgl Laporan
                 </Label>
-                <div className="h-8 flex items-center border border-slate-200 bg-white rounded-md px-2 text-xs text-slate-700 font-medium">
-                  <CalendarIcon className="mr-1.5 h-3 w-3 text-orange-500 shrink-0" />
+                <div className="h-8 flex items-center border border-slate-200 bg-white rounded-md px-3 text-xs text-slate-700 font-medium shadow-sm">
+                  <CalendarIcon className="mr-2 h-3.5 w-3.5 text-orange-500 shrink-0" />
                   <span>
-                    {formData.startDate
-                      ? format(new Date(formData.startDate), "dd MMM yy")
-                      : "-"}
-                  </span>
-                  <span className="mx-1 text-slate-300">→</span>
-                  <span>
-                    {formData.endDate
-                      ? format(new Date(formData.endDate), "dd MMM yy")
-                      : "-"}
+                    {getFormattedDate(formData.startDate, formData.endDate)}
                   </span>
                 </div>
               </div>
 
-              {/* VERIFIKASI STATUS (Centang Hijau/Abu) */}
+              {/* 4. STATUS VERIFIKASI */}
               <div className="flex items-end gap-3 ml-auto mb-0.5">
-                {/* Industri */}
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2
                     className={`h-4 w-4 ${formData.ver1 ? "text-emerald-500" : "text-slate-300"}`}
@@ -172,7 +221,6 @@ export default function ReportDialog({
                     Industri
                   </span>
                 </div>
-                {/* Pendidikan */}
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2
                     className={`h-4 w-4 ${formData.ver2 ? "text-emerald-500" : "text-slate-300"}`}

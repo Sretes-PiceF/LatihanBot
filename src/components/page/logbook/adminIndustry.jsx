@@ -364,29 +364,6 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
           >
             Tampilkan
           </Button>
-
-          {(selectedGroupId !== "all" ||
-            selectedProjectId !== "all" ||
-            searchTerm !== "") && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setSelectedGroupId(
-                  metaData.groups.length > 0
-                    ? String(metaData.groups[0].id)
-                    : "all",
-                );
-                setSelectedProjectId("all");
-                setSearchTerm("");
-                setStartDate(subDays(today, 30));
-                setEndDate(today);
-              }}
-              className="h-9 w-9 p-0 text-slate-400 hover:text-red-600"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </Button>
-          )}
         </div>
       </div>
 
