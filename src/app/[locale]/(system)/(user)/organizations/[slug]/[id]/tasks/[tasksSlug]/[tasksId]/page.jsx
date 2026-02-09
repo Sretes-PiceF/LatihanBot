@@ -97,6 +97,7 @@ export default function TasksPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isAddCardOpen, setIsAddCardOpen] = useState(false);
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
+  const [projectName, setProjectName] = useState("Loading Project...");
 
   const [userId, setUserId] = useState(null);
 
@@ -117,8 +118,12 @@ export default function TasksPage() {
 
     const fetchProjectDetails = async () => {
       try {
+        // Menggunakan Query Parameter (?id=...) untuk API project
         const response = await fetch(`/${locale}/api/project?id=${projectId}`);
-        if (!response.ok) return;
+        if (!response.ok) {
+          setProjectName("Project Not Found");
+          return;
+        }
 
         const json = await response.json();
         const projectData = json.data ? json.data : json;
@@ -126,11 +131,15 @@ export default function TasksPage() {
           ? projectData[0]
           : projectData;
 
-        if (project && project.bg_image) {
-          setProjectBg(project.bg_image);
+        if (project) {
+          setProjectName(project.nama_project || "Untitled Project"); // Ambil Nama
+          if (project.bg_image) {
+            setProjectBg(project.bg_image);
+          }
         }
       } catch (error) {
         console.error("Error fetching project details:", error);
+        setProjectName("Error Loading Project");
       }
     };
 
@@ -272,6 +281,11 @@ export default function TasksPage() {
       <div className="flex-none border-b border-slate-200 bg-white/95 backdrop-blur-sm z-20 w-full shadow-sm">
         <div className="w-full px-4 md:px-6 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-1">
+            <div>
+              <h1 className="text-lg font-bold text-slate-800">
+                {projectName} {/* VARIABEL BARU */}
+              </h1>
+            </div>
             <div className="w-[52px] shrink-0">
               <Select value={view} onValueChange={setView}>
                 <SelectTrigger className="h-9 w-[52px] border-slate-200 bg-white px-2 justify-center shadow-none focus:ring-1 focus:ring-orange-500">
