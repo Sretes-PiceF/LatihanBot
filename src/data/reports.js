@@ -4,7 +4,7 @@ export let MOCK_REPORTS = [
     projectId: 1,
     startDate: "2026-01-20",
     endDate: "2026-01-20",
-    orgId: 47,
+    orgId: 4,
     groupId: 11,
     tasks: ["Slicing Landing Page", "Integrasi API Login"],
     description:
@@ -26,7 +26,7 @@ export let MOCK_REPORTS = [
     projectId: 2,
     startDate: "2026-01-20",
     endDate: "2026-01-20",
-    orgId: 12,
+    orgId: 1,
     groupId: 3,
     tasks: ["Setup Database Postgres", "Slicing Dashboard Admin"],
     description:
@@ -48,7 +48,7 @@ export let MOCK_REPORTS = [
     projectId: 3,
     startDate: "2026-01-21",
     endDate: "2026-01-28",
-    orgId: 44,
+    orgId: 4,
     groupId: 2,
     tasks: ["Refactor Komponen Button", "Implementasi Dark Mode"],
     description:
@@ -70,7 +70,7 @@ export let MOCK_REPORTS = [
     projectId: 4,
     startDate: "2026-01-21",
     endDate: "2026-01-21",
-    orgId: 23,
+    orgId: 3,
     groupId: 6,
     tasks: ["Fixing Bug Navigasi iOS", "Update Library React Native"],
     description:
@@ -92,7 +92,7 @@ export let MOCK_REPORTS = [
     projectId: 1,
     startDate: "2026-01-22",
     endDate: "2026-01-22",
-    orgId: 47,
+    orgId: 4,
     groupId: 11,
     tasks: ["Belajar Konsep MVC", "Membuat ERD Project Akhir"],
     description:
@@ -136,7 +136,7 @@ export let MOCK_REPORTS = [
     projectId: 3,
     startDate: "2026-01-23",
     endDate: "2026-01-23",
-    orgId: 89,
+    orgId: 1,
     groupId: 4,
     tasks: ["Cleaning Dataset Penjualan", "Training Model NLP"],
     description:
@@ -158,7 +158,7 @@ export let MOCK_REPORTS = [
     projectId: 4,
     startDate: "2026-01-23",
     endDate: "2026-01-30",
-    orgId: 101,
+    orgId: 1,
     groupId: 7,
     tasks: ["Konfigurasi Docker Compose", "Setup CI/CD Pipeline"],
     description:
@@ -202,7 +202,7 @@ export let MOCK_REPORTS = [
     projectId: 2,
     startDate: "2026-01-24",
     endDate: "2026-01-24",
-    orgId: 34,
+    orgId: 3,
     groupId: 8,
     tasks: ["Review User Stories", "Update Roadmap Q3"],
     description:
@@ -224,7 +224,7 @@ export let MOCK_REPORTS = [
     projectId: 3,
     startDate: "2026-01-25",
     endDate: "2026-01-25",
-    orgId: 44,
+    orgId: 4,
     groupId: 9,
     tasks: ["Test Case Login Feature", "E2E Testing Cypress"],
     description:
@@ -246,7 +246,7 @@ export let MOCK_REPORTS = [
     projectId: 4,
     startDate: "2026-01-25",
     endDate: "2026-01-25",
-    orgId: 47,
+    orgId: 4,
     groupId: 11,
     tasks: ["Presentasi Kelompok", "Revisi UI Dashboard"],
     description:
@@ -268,7 +268,7 @@ export let MOCK_REPORTS = [
     projectId: 1,
     startDate: "2026-01-26",
     endDate: "2026-01-26",
-    orgId: 44,
+    orgId: 4,
     groupId: 2,
     tasks: ["Optimasi Web Vitals", "Lazy Loading Images"],
     description:
@@ -312,7 +312,7 @@ export let MOCK_REPORTS = [
     projectId: 3,
     startDate: "2026-01-27",
     endDate: "2026-06-03",
-    orgId: 44,
+    orgId: 4,
     groupId: 1,
     tasks: ["Meeting Koordinasi", "Persiapan Webinar"],
     description:
@@ -334,7 +334,7 @@ export let MOCK_REPORTS = [
     projectId: 4,
     startDate: "2026-01-27",
     endDate: "2026-01-27",
-    orgId: 23,
+    orgId: 2,
     groupId: 6,
     tasks: ["Slicing Profile Page", "Integrasi Firebase"],
     description:
@@ -378,7 +378,7 @@ export let MOCK_REPORTS = [
     projectId: 2,
     startDate: "2026-01-28",
     endDate: "2026-01-28",
-    orgId: 47,
+    orgId: 4,
     groupId: 11,
     tasks: ["Deploy ke Vercel", "Testing Responsif"],
     description:
@@ -400,7 +400,7 @@ export let MOCK_REPORTS = [
     projectId: 3,
     startDate: "2026-01-29",
     endDate: "2026-01-29",
-    orgId: 101,
+    orgId: 1,
     groupId: 7,
     tasks: ["Monitoring Prometheus", "Backup Database"],
     description:
@@ -422,7 +422,7 @@ export let MOCK_REPORTS = [
     projectId: 4,
     startDate: "2026-01-29",
     endDate: "2026-01-29",
-    orgId: 89,
+    orgId: 8,
     groupId: 4,
     tasks: ["Visualisasi Data Matplotlib", "Fine-tuning Model"],
     description:
