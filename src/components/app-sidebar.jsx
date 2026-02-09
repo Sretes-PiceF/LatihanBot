@@ -152,6 +152,7 @@ const ORG_MENUS = {
         items: [
           { title: "Kelola Member", url: "/all-members", icon: ShieldCheck },
           { title: "Group", url: "/groups", icon: Building2 },
+          { title: "Project", url: "/tasks", icon: FilePenLine },
           { title: "LogBook", url: "/logbook", icon: FileText },
           { title: "Billing & Invoices", url: "/billing", icon: CreditCard },
         ],
@@ -165,6 +166,7 @@ const ORG_MENUS = {
           { title: "Kelola Lowongan", url: "/jobs", icon: Briefcase },
           { title: "Seleksi Pelamar", url: "/pelamar", icon: UserCheck },
           { title: "Daftar Member", url: "/all-members", icon: Users },
+          { title: "Project", url: "/tasks", icon: FilePenLine },
           { title: "LogBook", url: "/logbook", icon: FileText },
         ],
       },
@@ -176,6 +178,7 @@ const ORG_MENUS = {
           { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
           { title: "Lowongan Saya", url: "/jobs", icon: Briefcase },
           { title: "Review Pelamar", url: "/pelamar", icon: UserCheck },
+          { title: "Project", url: "/tasks", icon: FilePenLine },
           { title: "LogBook", url: "/logbook", icon: FileText },
         ],
       },
@@ -513,6 +516,7 @@ export function AppSidebar({
             icon: MessageSquare,
           },
           { title: t("sidebar.myblogs"), url: "/my-blogs", icon: Book },
+          { title: "Project", url: "/tasks", icon: FilePenLine },
           { title: "LogBook", url: "/logbook", icon: FileText },
           {
             title: t("sidebar.profiles"),
