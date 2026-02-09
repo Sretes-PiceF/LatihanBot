@@ -1,23 +1,29 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import React, {
+  useState,
+  useMemo,
+  useEffect,
+  useCallback,
+  useRef,
+} from "react";
 import {
   RotateCcw,
   CheckCircle2,
   Filter,
   Loader2,
-  Play,
   Search,
+  FolderKanban,
 } from "lucide-react";
-// ... (import date-fns tetap sama)
 import {
   format,
   startOfDay,
   addDays,
-  differenceInDays,
+  subDays,
   isSameDay,
   isSameMonth,
   isSameYear,
+  differenceInDays,
 } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 
@@ -49,27 +55,46 @@ import ReportDialog from "./report-dialog";
 
 export default function AdminIndustry({ locale, orgId, canDelete = false }) {
   const today = startOfDay(new Date());
+  const isFirstLoad = useRef(true);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGroupId, setSelectedGroupId] = useState("all");
-  const [startDate, setStartDate] = useState(today);
+  const [selectedProjectId, setSelectedProjectId] = useState("all");
+
+  // Default tanggal 30 hari ke belakang sesuai permintaan sebelumnya
+  const [startDate, setStartDate] = useState(subDays(today, 30));
   const [endDate, setEndDate] = useState(today);
 
   const [metaData, setMetaData] = useState({
     users: [],
     groups: [],
     roles: [],
+    projects: [],
   });
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [selectedIds, setSelectedIds] = useState(new Set()); // Hanya menyimpan ID yang BELUM verifikasi tapi dipilih
+  const [selectedIds, setSelectedIds] = useState(new Set());
 
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
   const [isVerifying, setIsVerifying] = useState(false);
 
-  // ... (formatDateRange & fetchMetadata tetap sama)
+  // --- LOGIKA HANDLERS TANGGAL (DISAMAKAN DENGAN ADMINPENDIDIKAN) ---
+  const handleStartDateSelect = (date) => {
+    if (!date) return;
+    setStartDate(date);
+    // Jika tanggal selesai lebih kecil dari mulai, samakan
+    if (differenceInDays(endDate, date) < 0) setEndDate(date);
+    // Jika jarak lebih dari 30 hari, paksa tanggal selesai jadi max 30 hari dari mulai
+    if (differenceInDays(endDate, date) > 30) setEndDate(addDays(date, 30));
+  };
+
+  const handleEndDateSelect = (date) => {
+    if (!date) return;
+    setEndDate(date);
+  };
+
   const formatDateRange = (startStr, endStr) => {
     if (!startStr) return "-";
     const start = new Date(startStr);
@@ -85,25 +110,37 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
   useEffect(() => {
     const fetchMetadata = async () => {
       try {
-        const [groupsRes, usersRes, rolesRes] = await Promise.all([
+        const [groupsRes, usersRes, rolesRes, projectsRes] = await Promise.all([
           fetch(`/${locale}/api/groups`),
           fetch(`/${locale}/api/users`),
           fetch(`/${locale}/api/roles`),
+          fetch(`/${locale}/api/project?orgId=${orgId}`),
         ]);
-        let groupsData = [];
-        if (groupsRes.ok) {
-          const json = await groupsRes.json();
-          groupsData = Array.isArray(json) ? json : json.data || [];
-        }
+
+        const groupsData = groupsRes.ok
+          ? (await groupsRes.json()).data || []
+          : [];
         const usersData = usersRes.ok ? (await usersRes.json()).data || [] : [];
         const rolesData = rolesRes.ok ? await rolesRes.json() : [];
+        const projectsData = projectsRes.ok
+          ? (await projectsRes.json()).data || []
+          : [];
+
+        const filteredGroups = groupsData.filter(
+          (g) => String(g.organizationId) === String(orgId),
+        );
+
         setMetaData({
           users: usersData,
-          groups: groupsData.filter(
-            (g) => String(g.organizationId) === String(orgId),
-          ),
+          groups: filteredGroups,
           roles: rolesData,
+          projects: projectsData,
         });
+
+        if (isFirstLoad.current && filteredGroups.length > 0) {
+          setSelectedGroupId(String(filteredGroups[0].id));
+          isFirstLoad.current = false;
+        }
       } catch (err) {
         console.error("Metadata error:", err);
       }
@@ -114,7 +151,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
   const fetchReports = useCallback(async () => {
     if (!orgId) return;
     setLoading(true);
-    setSelectedIds(new Set()); // Reset pilihan setiap fetch baru
+    setSelectedIds(new Set());
     try {
       const startParam = startDate.toISOString();
       const endParam = endDate.toISOString();
@@ -132,11 +169,16 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
               metaData.groups.find(
                 (g) => String(g.id) === String(item.groupId),
               ) || {};
+            const project =
+              metaData.projects.find(
+                (p) => String(p.id) === String(item.projectId),
+              ) || {};
             const userRoleData = metaData.roles.find(
               (r) =>
                 String(r.userId) === String(item.created_by) &&
                 String(r.organizationId) === String(orgId),
             );
+
             return {
               ...item,
               id: item.id || `temp-${index}`,
@@ -146,6 +188,8 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
               user_role: userRoleData ? userRoleData.role : "Member",
               group_name: group.title || `Group #${item.groupId}`,
               group_id: item.groupId,
+              project_name: project.nama_project || project.title || "N/A",
+              project_id: item.projectId,
             };
           })
         : [];
@@ -159,23 +203,23 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
 
   useEffect(() => {
     if (orgId && metaData.users.length > 0) fetchReports();
-  }, [orgId, metaData.users.length]);
+  }, [orgId, metaData.users.length, fetchReports]);
 
   const filteredReports = useMemo(() => {
     return reports.filter((item) => {
       const matchesGroup =
         selectedGroupId === "all" ||
         String(item.group_id) === String(selectedGroupId);
+      const matchesProject =
+        selectedProjectId === "all" ||
+        String(item.project_id) === String(selectedProjectId);
       const matchesSearch = (item.user_name || "")
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
-      return matchesGroup && matchesSearch;
+      return matchesGroup && matchesProject && matchesSearch;
     });
-  }, [selectedGroupId, searchTerm, reports]);
+  }, [selectedGroupId, selectedProjectId, searchTerm, reports]);
 
-  // --- LOGIKA CHECKBOX ---
-
-  // Ambil hanya laporan yang BELUM diverifikasi untuk kontrol Select All
   const pendingReports = useMemo(
     () => filteredReports.filter((r) => !r.ver1),
     [filteredReports],
@@ -204,12 +248,9 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto py-8 px-4 space-y-6">
-      {/* FILTER BAR */}
+    <div className="w-full max-w-7xl mx-auto py-8 px-4 space-y-6 text-left">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900">LogBook Admin</h2>
-        </div>
+        <h2 className="text-xl font-bold text-slate-900">LogBook Admin</h2>
 
         <div className="flex flex-wrap items-center gap-2">
           {selectedIds.size > 0 && (
@@ -232,16 +273,34 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
             <input
               type="text"
               placeholder="Cari member..."
-              className="pl-9 h-9 w-[180px] rounded-md border border-slate-200 bg-white text-sm focus:ring-1 focus:ring-orange-500 outline-none"
+              className="pl-9 h-9 w-[160px] rounded-md border border-slate-200 bg-white text-sm outline-none focus:ring-1 focus:ring-orange-500"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
 
+          <Select
+            value={selectedProjectId}
+            onValueChange={setSelectedProjectId}
+          >
+            <SelectTrigger className="w-[160px] h-9 text-sm bg-white border-slate-200">
+              <FolderKanban className="mr-2 h-3.5 w-3.5 text-slate-500" />
+              <SelectValue placeholder="Semua Project" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Semua Project</SelectItem>
+              {metaData.projects.map((p) => (
+                <SelectItem key={p.id} value={String(p.id)}>
+                  {p.nama_project || p.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
           <Select value={selectedGroupId} onValueChange={setSelectedGroupId}>
             <SelectTrigger className="w-[160px] h-9 text-sm bg-white border-slate-200">
               <Filter className="mr-2 h-3.5 w-3.5 text-slate-500" />
-              <SelectValue placeholder="Semua Group" />
+              <SelectValue placeholder="Pilih Group" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Semua Group</SelectItem>
@@ -253,7 +312,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
             </SelectContent>
           </Select>
 
-          {/* Popover Tanggal tetap sama... */}
+          {/* DATE PICKER SYSTEM (DENGAN LOGIKA VALIDASI ADMINPENDIDIKAN) */}
           <div className="flex items-center rounded-md border border-slate-200 bg-white shadow-sm h-9 overflow-hidden">
             <Popover>
               <PopoverTrigger asChild>
@@ -268,14 +327,12 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
                 <Calendar
                   mode="single"
                   selected={startDate}
-                  onSelect={(d) => {
-                    if (d) setStartDate(d);
-                  }}
+                  onSelect={handleStartDateSelect}
                   initialFocus
                 />
               </PopoverContent>
             </Popover>
-            <div className="h-4 w-[1px] bg-slate-200"></div>
+            <div className="h-4 w-[1px] bg-slate-200" />
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -289,9 +346,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
                 <Calendar
                   mode="single"
                   selected={endDate}
-                  onSelect={(d) => {
-                    if (d) setEndDate(d);
-                  }}
+                  onSelect={handleEndDateSelect}
                   disabled={[
                     { before: startDate },
                     { after: addDays(startDate, 30) },
@@ -311,15 +366,20 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
           </Button>
 
           {(selectedGroupId !== "all" ||
-            !isSameDay(startDate, today) ||
+            selectedProjectId !== "all" ||
             searchTerm !== "") && (
             <Button
               variant="ghost"
               size="sm"
               onClick={() => {
-                setSelectedGroupId("all");
+                setSelectedGroupId(
+                  metaData.groups.length > 0
+                    ? String(metaData.groups[0].id)
+                    : "all",
+                );
+                setSelectedProjectId("all");
                 setSearchTerm("");
-                setStartDate(today);
+                setStartDate(subDays(today, 30));
                 setEndDate(today);
               }}
               className="h-9 w-9 p-0 text-slate-400 hover:text-red-600"
@@ -347,11 +407,12 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
                   className="accent-orange-600 h-4 w-4 rounded border-slate-300 cursor-pointer"
                 />
               </TableHead>
-              <TableHead className="w-[200px]">Tanggal</TableHead>
-              <TableHead className="w-[180px]">Member</TableHead>
+              <TableHead className="w-[180px]">Tanggal</TableHead>
+              <TableHead className="w-[160px]">Member</TableHead>
+              <TableHead className="w-[160px]">Project</TableHead>
               <TableHead>Group</TableHead>
-              <TableHead className="w-[120px] text-center">Industri</TableHead>
-              <TableHead className="w-[120px] text-center">
+              <TableHead className="w-[100px] text-center">Industri</TableHead>
+              <TableHead className="w-[100px] text-center">
                 Pendidikan
               </TableHead>
             </TableRow>
@@ -373,9 +434,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
                   >
                     <input
                       type="checkbox"
-                      // LOGIKA: Jika ver1 true, maka auto-check. Jika tidak, ikut state selectedIds
                       checked={item.ver1 || selectedIds.has(item.id)}
-                      // LOGIKA: Jika ver1 true, matikan checkbox (kunci)
                       disabled={item.ver1}
                       onChange={(e) => {
                         const next = new Set(selectedIds);
@@ -383,7 +442,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
                         else next.delete(item.id);
                         setSelectedIds(next);
                       }}
-                      className={`h-4 w-4 rounded border-slate-300 ${item.ver1 ? "accent-slate-400 cursor-not-allowed opacity-70" : "accent-orange-600 cursor-pointer"}`}
+                      className={`h-4 w-4 rounded border-slate-300 ${item.ver1 ? "accent-slate-400 cursor-not-allowed" : "accent-orange-600 cursor-pointer"}`}
                     />
                   </TableCell>
                   <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
@@ -391,21 +450,21 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage
-                          src={item.user_avatar}
-                          className="object-cover"
-                        />
+                      <Avatar className="h-8 w-8 text-[10px]">
+                        <AvatarImage src={item.user_avatar} />
                         <AvatarFallback>
                           {item.user_name.substring(0, 2)}
                         </AvatarFallback>
                       </Avatar>
-                      <span className="font-medium text-sm text-slate-900">
+                      <span className="font-medium text-sm text-slate-900 truncate max-w-[100px]">
                         {item.user_name}
                       </span>
                     </div>
                   </TableCell>
                   <TableCell className="text-sm text-slate-900 font-medium">
+                    {item.project_name}
+                  </TableCell>
+                  <TableCell className="text-sm text-slate-600 font-medium">
                     {item.group_name}
                   </TableCell>
                   <TableCell className="text-center">
@@ -423,7 +482,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
             ) : (
               <TableRow>
                 <TableCell
-                  colSpan={6}
+                  colSpan={7}
                   className="h-32 text-center text-slate-500"
                 >
                   {loading

@@ -52,11 +52,11 @@ export default function EditFormDialog({
     endDate: new Date(),
     projectId: "",
     description: "",
-    tasks: [], // Ini akan menyimpan list tugas yang dipilih/di-check
+    tasks: [],
     attachments: [],
   });
 
-  const [projectTasks, setProjectTasks] = useState([]); // List tugas dari API project
+  const [projectTasks, setProjectTasks] = useState([]);
   const [userOrganizations, setUserOrganizations] = useState([]);
   const [userProjects, setUserProjects] = useState([]);
   const [selectedOrgId, setSelectedOrgId] = useState("");
@@ -69,13 +69,16 @@ export default function EditFormDialog({
     return null;
   };
 
+  // Helper untuk fetch project (di-return agar bisa di-await jika perlu)
   const fetchProjectsForOrg = (orgId) => {
-    if (!orgId) return;
+    if (!orgId) return Promise.resolve();
     const userId = getSessionUserId();
-    fetch(`/${locale}/api/project?orgId=${orgId}&userId=${userId}`)
+    return fetch(`/${locale}/api/project?orgId=${orgId}&userId=${userId}`)
       .then((res) => res.json())
       .then((data) => {
-        setUserProjects(Array.isArray(data) ? data : data.data || []);
+        const projects = Array.isArray(data) ? data : data.data || [];
+        setUserProjects(projects);
+        return projects;
       })
       .catch((err) => console.error("Error fetching projects:", err));
   };
@@ -88,7 +91,7 @@ export default function EditFormDialog({
         const tasks = Array.isArray(data) ? data : data.data || [];
         setProjectTasks(tasks);
 
-        // Jika data baru, rincian tugas (entry.tasks) otomatis diisi dari daftar ini dengan status false
+        // Hanya isi otomatis jika ini data baru (Tambah Logbook)
         if (!editData) {
           const initialTasks = tasks.map((t) => ({
             text: t.name || t.text,
@@ -103,50 +106,76 @@ export default function EditFormDialog({
   useEffect(() => {
     if (isOpen) {
       const userId = getSessionUserId();
+
+      // 1. Ambil data Organisasi
       fetch(`/${locale}/api/organization?userId=${userId}`)
         .then((res) => res.json())
         .then((data) => {
           const orgs = Array.isArray(data) ? data : data.data || [];
-          setUserOrganizations(orgs);
-        });
 
-      if (editData) {
-        const initialOrgId = String(
-          editData.orgId || editData.organizationId || "",
-        );
-        const initialProjId = String(editData.projectId || "");
-        setSelectedOrgId(initialOrgId);
-        if (initialOrgId) fetchProjectsForOrg(initialOrgId);
-        if (initialProjId) fetchTasksForProject(initialProjId);
+          // FILTER AMAN: Pastikan status dikonversi ke String sebelum toLowerCase
+          const filteredOrgs = orgs.filter((org) => {
+            if (!org || !org.status) return false;
+            const statusStr = String(org.status).toLowerCase(); // Paksa jadi string
+            return statusStr === "industry" || statusStr === "industri";
+          });
 
-        setEntry({
-          startDate: new Date(editData.startDate),
-          endDate: new Date(editData.endDate),
-          projectId: initialProjId,
-          description: editData.description || "",
-          tasks: Array.isArray(editData.tasks)
-            ? editData.tasks.map((t) =>
-                typeof t === "string" ? { text: t, done: false } : t,
-              )
-            : [],
-          attachments: (editData.files || []).map((f) => ({
-            url: f,
-            name: f.split("/").pop(),
-            isExisting: true,
-          })),
-        });
-      } else {
-        const today = new Date();
-        setEntry({
-          startDate: today,
-          endDate: today,
-          projectId: "",
-          description: "",
-          tasks: [],
-          attachments: [],
-        });
-        setProjectTasks([]);
-      }
+          setUserOrganizations(filteredOrgs);
+
+          // 2. LOGIKA AUTO-SELECT (MODE EDIT)
+          if (editData) {
+            const initialOrgId = String(
+              editData.orgId || editData.organizationId || "",
+            );
+            const initialProjId = String(editData.projectId || "");
+
+            // Set state organisasi yang terpilih
+            setSelectedOrgId(initialOrgId);
+
+            // Ambil daftar project untuk organisasi tersebut agar muncul di Select
+            if (initialOrgId) {
+              fetchProjectsForOrg(initialOrgId);
+            }
+
+            // Ambil daftar task untuk project tersebut
+            if (initialProjId) {
+              fetchTasksForProject(initialProjId);
+            }
+
+            // Isi data form lainnya
+            setEntry({
+              startDate: new Date(editData.startDate),
+              endDate: new Date(editData.endDate),
+              projectId: initialProjId,
+              description: editData.description || "",
+              tasks: Array.isArray(editData.tasks)
+                ? editData.tasks.map((t) =>
+                    typeof t === "string" ? { text: t, done: false } : t,
+                  )
+                : [],
+              attachments: (editData.files || []).map((f) => ({
+                url: f,
+                name: f.split("/").pop(),
+                isExisting: true,
+              })),
+            });
+          } else {
+            // MODE TAMBAH BARU (RESET)
+            const today = new Date();
+            setSelectedOrgId("");
+            setUserProjects([]);
+            setProjectTasks([]);
+            setEntry({
+              startDate: today,
+              endDate: today,
+              projectId: "",
+              description: "",
+              tasks: [],
+              attachments: [],
+            });
+          }
+        })
+        .catch((err) => console.error("Error fetching data:", err));
     }
   }, [isOpen, editData]);
 
@@ -183,8 +212,8 @@ export default function EditFormDialog({
         </DialogHeader>
 
         <div className="p-5 max-h-[75vh] overflow-y-auto space-y-5 text-left">
-          {/* HEADER: ORGANISASI, PROJECT, TANGGAL (RAPAT & SEJAJAR) */}
           <div className="flex flex-row items-end gap-2 flex-wrap">
+            {/* SELECT ORGANISASI */}
             <div className="w-[160px] space-y-1">
               <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
                 Organisasi
@@ -194,7 +223,7 @@ export default function EditFormDialog({
                 onValueChange={(v) => {
                   setSelectedOrgId(v);
                   fetchProjectsForOrg(v);
-                  handleUpdate("projectId", "");
+                  handleUpdate("projectId", ""); // Reset project saat ganti org
                 }}
               >
                 <SelectTrigger className="h-8 bg-white border-slate-200 text-xs px-2">
@@ -210,6 +239,7 @@ export default function EditFormDialog({
               </Select>
             </div>
 
+            {/* SELECT PROJECT */}
             <div className="w-[180px] space-y-1">
               <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
                 Project
@@ -289,7 +319,6 @@ export default function EditFormDialog({
 
           <Separator className="bg-slate-100" />
 
-          {/* RINCIAN TUGAS: AUTO TAMPIL, TINGGI DINAMIS */}
           <div className="space-y-2">
             <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
               Rincian Tugas
@@ -328,7 +357,6 @@ export default function EditFormDialog({
             </div>
           </div>
 
-          {/* DESKRIPSI */}
           <div className="space-y-2">
             <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
               Deskripsi Aktivitas
@@ -341,7 +369,6 @@ export default function EditFormDialog({
             />
           </div>
 
-          {/* LAMPIRAN */}
           <div className="space-y-2">
             <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
               Lampiran
