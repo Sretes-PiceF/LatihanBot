@@ -1,78 +1,71 @@
 "use client";
 
-import "@/app/globals.css";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Home, ArrowLeft, Search, AlertCircle } from "lucide-react";
 
 export default function NotFound() {
+  const router = useRouter();
+
   return (
-    <div className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-slate-50 dark:bg-[#030303] p-6 font-sans">
-      {/* 1. BACKGROUND ATMOSPHERE - Animated Blobs */}
-      <div className="absolute inset-0 overflow-hidden">
-        {/* Glow Orange Utama */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-orange-500/20 rounded-full blur-[120px] animate-pulse" />
+    <div className="min-h-screen bg-white dark:bg-gray-950 flex items-center justify-center px-6 py-24 sm:py-32 lg:px-8 relative overflow-hidden">
+      {/* Dekorasi Background - Aksen Orange */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-64 bg-orange-500/10 blur-[120px] rounded-full -z-10" />
 
-        {/* Dekorasi Aksen */}
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-orange-600/10 rounded-full blur-[100px]" />
-        <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-orange-400/10 rounded-full blur-[100px]" />
-      </div>
+      <div className="text-center">
+        {/* Ikon Atas */}
 
-      {/* 2. GRID OVERLAY (Memberikan kesan modern & techy) */}
-      <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150 pointer-events-none"></div>
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:60px_60px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)]" />
+        {/* Angka 404 Besar */}
+        <h1 className="text-6xl sm:text-[180px] font-black leading-none tracking-tighter text-black dark:text-white"></h1>
 
-      {/* 3. CONTENT AREA */}
-      <div className="relative z-10 flex flex-col items-center">
-        {/* MASIVE 404 TEXT WITH LAYERED EFFECTS */}
-        <div className="relative group select-none">
-          {/* Layer 1: Outer Glow Shadow */}
-          <div className="absolute inset-0 blur-[100px] bg-orange-500/30 scale-75 animate-pulse" />
-
-          {/* Layer 2: Reflection / Ghost Text */}
-          <span className="absolute -inset-1 flex items-center justify-center text-[15rem] md:text-[25rem] lg:text-[32rem] font-black text-white/5 dark:text-white/[0.02] blur-sm transition-transform duration-700 group-hover:scale-110">
-            404
-          </span>
-
-          {/* Layer 3: Main Text (Gradient & Stroke) */}
-          <h1 className="relative text-[12rem] md:text-[22rem] lg:text-[28rem] font-black leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-orange-300 via-orange-500 to-orange-800 drop-shadow-[0_20px_50px_rgba(249,115,22,0.3)]">
-            404
+        {/* Teks Deskripsi */}
+        <div className="max-w-md mx-auto -mt-4">
+          <h1 className="text-4xl font-bold text-black dark:text-white mb-4">
+            4<span className="text-orange-500">0</span>4
           </h1>
-        </div>
-
-        {/* MESSAGES WITH TYPOGRAPHY FOCUS */}
-        <div className="max-w-3xl space-y-4 -mt-6 md:-mt-12 text-center">
-          <div className="inline-block px-4 py-1.5 mb-4 rounded-full border border-orange-500/20 bg-orange-500/5 backdrop-blur-md">
-            <span className="text-xs md:text-sm font-bold tracking-[0.3em] uppercase text-orange-500">
-              Error: Page Not Found
-            </span>
-          </div>
-
-          <h2 className="text-4xl md:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight italic">
-            Halaman Hilang.
+          <h2 className="text-2xl sm:text-3xl font-bold text-black dark:text-white mb-4">
+            Halaman Tidak Ditemukan
           </h2>
-
-          <p className="text-base md:text-xl text-slate-500 dark:text-slate-400 max-w-lg mx-auto leading-relaxed font-light">
-            Kami tidak dapat menemukan apa pun di sini. Mungkin halaman telah
-            dipindahkan ke dimensi lain.
+          <p className="text-gray-600 dark:text-gray-400 text-lg mb-10">
+            Maaf, halaman yang Anda cari tidak tersedia atau mungkin telah
+            berpindah ke mode akses yang berbeda.
           </p>
         </div>
-      </div>
 
-      {/* 4. DECORATIVE SIDE TEXT (Optional - Looks like UI code) */}
-      <div className="absolute bottom-10 left-10 hidden lg:block">
-        <div className="text-[10px] font-mono text-slate-400/50 uppercase tracking-widest leading-relaxed">
-          System_Status: 404
-          <br />
-          Location: Unknown_Path
-          <br />
-          Request: Failed
+        {/* Tombol Aksi */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <Button
+            asChild
+            className="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white px-8 py-6 rounded-xl text-lg font-semibold transition-all hover:scale-105 active:scale-95 shadow-lg shadow-orange-500/25"
+          >
+            <Link href="/">
+              <Home className="mr-2 h-5 w-5" />
+              Ke Beranda
+            </Link>
+          </Button>
+
+          <Button
+            variant="outline"
+            onClick={() => router.back()}
+            className="w-full sm:w-auto border-2 border-black dark:border-white px-8 py-6 rounded-xl text-lg font-semibold hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all"
+          >
+            <ArrowLeft className="mr-2 h-5 w-5" />
+            Kembali
+          </Button>
         </div>
-      </div>
 
-      <div className="absolute top-1/2 right-10 -translate-y-1/2 hidden lg:block pointer-events-none">
-        <div
-          className="vertical-text text-[10px] font-mono text-slate-400/30 uppercase tracking-[1em] rotate-180"
-          style={{ writingMode: "vertical-rl" }}
-        >
-          Void Navigation System
+        {/* Footer/Bantuan */}
+        <div className="mt-16 pt-8 border-t border-gray-100 dark:border-gray-800">
+          <p className="text-sm text-gray-500 dark:text-gray-500">
+            Butuh bantuan?{" "}
+            <Link
+              href="/kontak"
+              className="text-orange-500 hover:underline font-medium"
+            >
+              Hubungi Admin MagangHub
+            </Link>
+          </p>
         </div>
       </div>
     </div>
