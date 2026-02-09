@@ -81,7 +81,6 @@ export default function TasksPage() {
   const { locale } = useLang();
   const params = useParams();
 
-  // Pastikan ambil ID dengan benar dari params
   const projectId = params.tasksId;
   const tasksSlug = params.tasksSlug;
 
@@ -91,10 +90,8 @@ export default function TasksPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTask, setSelectedTask] = useState(null);
 
-  // State baru untuk background
   const [projectBg, setProjectBg] = useState(null);
 
-  // Dialog States
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isAddCardOpen, setIsAddCardOpen] = useState(false);
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
@@ -112,32 +109,22 @@ export default function TasksPage() {
     }
   }, []);
 
-  // --- REVISI: FETCH PROJECT DETAILS ---
+  // --- FETCH PROJECT DETAILS ---
   useEffect(() => {
     if (!projectId) return;
 
     const fetchProjectDetails = async () => {
       try {
-        // PERBAIKAN: Menggunakan Query Parameter (?id=...) agar tidak 404
-        // Jika API Anda mengharapkan ?projectId=, ganti 'id' menjadi 'projectId'
         const response = await fetch(`/${locale}/api/project?id=${projectId}`);
-
-        if (!response.ok) {
-          console.error("Gagal fetch project, status:", response.status);
-          return;
-        }
+        if (!response.ok) return;
 
         const json = await response.json();
-        // Handle jika data dibungkus { data: ... } atau langsung object
         const projectData = json.data ? json.data : json;
-
-        // Jika endpoint return array (karena search by query), ambil elemen pertama
         const project = Array.isArray(projectData)
           ? projectData[0]
           : projectData;
 
         if (project && project.bg_image) {
-          console.log("Background Image Found:", project.bg_image);
           setProjectBg(project.bg_image);
         }
       } catch (error) {
@@ -147,7 +134,6 @@ export default function TasksPage() {
 
     fetchProjectDetails();
   }, [projectId, locale]);
-  // -------------------------------------
 
   const fetchTasks = useCallback(async () => {
     if (!projectId) return;
@@ -278,12 +264,12 @@ export default function TasksPage() {
   );
 
   return (
+    // 1. CONTAINER UTAMA: h-screen dan overflow-hidden MENCEGAH body scroll
     <div className="h-screen flex flex-col bg-slate-50 text-slate-900 font-sans overflow-hidden">
-      {/* TOOLBAR */}
-      <div className="flex-none border-b border-slate-200 bg-white/95 backdrop-blur-sm z-20">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex items-center justify-between gap-4">
+      {/* 2. NAVBAR: flex-none dan z-20 agar tetap di atas */}
+      <div className="flex-none border-b border-slate-200 bg-white/95 backdrop-blur-sm z-20 w-full shadow-sm">
+        <div className="w-full px-4 md:px-6 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-1">
-            {/* View Switcher */}
             <div className="w-[52px] shrink-0">
               <Select value={view} onValueChange={setView}>
                 <SelectTrigger className="h-9 w-[52px] border-slate-200 bg-white px-2 justify-center shadow-none focus:ring-1 focus:ring-orange-500">
@@ -300,7 +286,6 @@ export default function TasksPage() {
               </Select>
             </div>
 
-            {/* Search Bar */}
             <div className="relative flex-1 max-w-[300px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <Input
@@ -320,7 +305,6 @@ export default function TasksPage() {
               <Plus className="mr-2 h-4 w-4" /> Tambah Tugas
             </Button>
 
-            {/* MENU TITIK TIGA */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -366,23 +350,28 @@ export default function TasksPage() {
       </div>
 
       {/* 
-         AREA KONTEN 
-         Background Logic:
-         Menggunakan style backgroundImage jika projectBg tersedia.
+         3. AREA KONTEN (flex-1): 
+         Area ini mengambil sisa tinggi layar.
+         Kita pasang "relative" disini agar anak elemen "absolute" bisa mengacu kesini.
+         Background dipasang disini.
       */}
       <div
-        className="flex-1 overflow-hidden transition-all duration-500 bg-cover bg-center bg-no-repeat"
+        className="flex-1 w-full relative overflow-hidden transition-all duration-500 bg-cover bg-center bg-no-repeat"
         style={{
-          // Gunakan backgroundColor default HANYA jika projectBg null
           backgroundColor: projectBg ? "transparent" : "#F1F2F4",
-          // Tambahkan tanda kutip ('') di dalam url()
           backgroundImage: projectBg ? `url('${projectBg}')` : "none",
         }}
       >
-        <div className="max-w-7xl mx-auto h-full">
+        {/* 
+           4. SCROLLABLE CONTAINER: 
+           "absolute inset-0" membuatnya memenuhi area konten.
+           "overflow-x-auto" mengizinkan scroll horizontal HANYA di dalam area ini.
+        */}
+        <div
+          className={`absolute inset-0 w-full h-full ${view === "board" ? "overflow-x-auto overflow-y-hidden" : "overflow-y-auto overflow-x-hidden"}`}
+        >
           {loading ? (
             <div className="h-full flex items-center justify-center">
-              {/* Spinner Container */}
               <div className="bg-white/80 p-4 rounded-full shadow-lg backdrop-blur-sm">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
               </div>
@@ -391,25 +380,25 @@ export default function TasksPage() {
             <div className="h-full animate-in fade-in duration-500">
               {view === "board" ? (
                 <DragDropContext onDragEnd={onDragEnd}>
-                  <div className="h-full overflow-x-auto p-4 md:p-8 pt-6 pb-12">
-                    <div className="flex gap-6 h-full items-start">
-                      {STATIC_COLUMNS.map((col) => (
-                        <KanbanColumn
-                          key={col.id}
-                          title={col.title}
-                          status={col.id}
-                          tasks={filteredTasks}
-                          color={col.color}
-                          onCardClick={openDetails}
-                          onQuickAdd={handleQuickAddTask}
-                        />
-                      ))}
-                    </div>
+                  {/* Container kolom: flex agar berjejer, min-w-full agar bisa scroll */}
+                  <div className="flex h-full items-start p-4 md:p-6 gap-6 min-w-full w-max">
+                    {STATIC_COLUMNS.map((col) => (
+                      <KanbanColumn
+                        key={col.id}
+                        title={col.title}
+                        status={col.id}
+                        tasks={filteredTasks}
+                        color={col.color}
+                        onCardClick={openDetails}
+                        onQuickAdd={handleQuickAddTask}
+                      />
+                    ))}
                   </div>
                 </DragDropContext>
               ) : (
-                <div className="h-full p-4 md:p-8 pt-4 overflow-y-auto">
-                  <div className="bg-white/95 border border-slate-200 rounded-xl shadow-sm overflow-hidden mb-20 backdrop-blur-sm">
+                // View LIST
+                <div className="p-4 md:p-6 w-full">
+                  <div className="bg-white/95 border border-slate-200 rounded-xl shadow-sm overflow-hidden mb-20 backdrop-blur-sm w-full">
                     <Table>
                       <TableHeader className="bg-slate-50 sticky top-0 z-10">
                         <TableRow>
@@ -455,7 +444,6 @@ export default function TasksPage() {
                                   {task.status.replace("_", " ")}
                                 </Badge>
                               </TableCell>
-
                               <TableCell className="text-xs text-slate-500">
                                 {format(new Date(task.dueDate), "dd MMM yyyy")}
                               </TableCell>
