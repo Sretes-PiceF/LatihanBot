@@ -718,13 +718,13 @@ export function AppSidebar({
                     ORGANISASI
                   </p>
                   <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
-                    {userOrganizations.map((org) => (
+                    {userOrganizations.filter((org) => org.role !== "member").map((org) => (
                       <button
                         key={org.organizationId}
                         onClick={() => handleSwitchMode("org", org)}
                         className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${
                           viewMode === "org" &&
-                          activeOrg?.organizationId === org.organizationId
+                          activeOrg?.organizationId === org.organizationId 
                             ? "bg-orange-50 dark:bg-orange-950/30"
                             : "hover:bg-gray-50 dark:hover:bg-neutral-900"
                         }`}
