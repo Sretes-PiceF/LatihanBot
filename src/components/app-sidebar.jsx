@@ -799,7 +799,6 @@ export function AppSidebar({
                       <Link
                         href={`/${locale}${item.url}`}
                         prefetch={false}
-                        prefetch={false}
                       >
                         {item.icon && (
                           <item.icon className="size-5 shrink-0 dark:text-white" />
