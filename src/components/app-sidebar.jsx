@@ -516,7 +516,7 @@ export function AppSidebar({
             icon: MessageSquare,
           },
           { title: t("sidebar.myblogs"), url: "/my-blogs", icon: Book },
-          { title: "Project", url: "/tasks", icon: FilePenLine },
+          { title: "Proyek", url: "/project", icon: FilePenLine },
           { title: "LogBook", url: "/logbook", icon: FileText },
           {
             title: t("sidebar.profiles"),
@@ -796,10 +796,7 @@ export function AppSidebar({
                       tooltip={item.title}
                       className={menuButtonClass}
                     >
-                      <Link
-                        href={`/${locale}${item.url}`}
-                        prefetch={false}
-                      >
+                      <Link href={`/${locale}${item.url}`} prefetch={false}>
                         {item.icon && (
                           <item.icon className="size-5 shrink-0 dark:text-white" />
                         )}

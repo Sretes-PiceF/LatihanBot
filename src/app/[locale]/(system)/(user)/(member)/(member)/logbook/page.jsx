@@ -43,11 +43,14 @@ import ReportDialog from "@/components/page/logbook/report-dialog";
 import EditFormDialog from "@/components/page/logbook/editreports";
 import { useDateFormatter } from "@/utils/formatDate";
 
+// Import Pagination
+import CustomPagination from "@/components/pagination";
+
 export default function MemberLogbookPage() {
   const { locale } = useLang();
   const today = startOfDay(new Date());
   const hasAutoApplied = useRef(false);
-  const { formatDate } = useDateFormatter();
+  const { formatDate, formatDateRange } = useDateFormatter();
 
   // --- STATE UTAMA ---
   const [userId, setUserId] = useState(null);
@@ -55,6 +58,16 @@ export default function MemberLogbookPage() {
   const [initLoading, setInitLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const [reports, setReports] = useState([]);
+
+  // --- STATE PAGINATION ---
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [limit, setLimit] = useState(10); // 1. UBAH LIMIT JADI STATE
+
+  // --- CACHE REF ---
+  const dataCache = useRef({});
+  const lastFilterKey = useRef("");
 
   // --- STATE FILTER ---
   const [endDate, setEndDate] = useState(today);
@@ -94,10 +107,43 @@ export default function MemberLogbookPage() {
     }
   };
 
-  // --- FUNGSI UTAMA (DIOPTIMALKAN) ---
+  // --- FUNGSI UTAMA (CACHE & FETCH) ---
   const handleTerapkan = useCallback(
-    async (currentOrgId = selectedOrgId, currentUserId = userId) => {
+    async (
+      currentOrgId = selectedOrgId,
+      currentUserId = userId,
+      targetPage = 1,
+      isPaginationClick = false,
+      currentLimit = limit, // 2. TERIMA PARAMETER LIMIT (Default ke state limit)
+    ) => {
       if (!currentOrgId || !currentUserId) return;
+
+      const filterKey = JSON.stringify({
+        orgId: currentOrgId,
+        userId: currentUserId,
+        start: startDate.toISOString(),
+        end: endDate.toISOString(),
+        project: selectedProjectId,
+        limit: currentLimit, // Gunakan currentLimit untuk cache key
+      });
+
+      if (filterKey !== lastFilterKey.current) {
+        if (!isPaginationClick) {
+          targetPage = 1;
+        }
+        dataCache.current = {};
+        lastFilterKey.current = filterKey;
+      }
+
+      // Cek Cache
+      if (dataCache.current[targetPage]) {
+        const cached = dataCache.current[targetPage];
+        setReports(cached.data);
+        setTotalPages(cached.totalPages);
+        setTotalItems(cached.totalItems || 0);
+        setCurrentPage(targetPage);
+        return;
+      }
 
       setLoading(true);
       try {
@@ -106,14 +152,26 @@ export default function MemberLogbookPage() {
         const projectQuery =
           selectedProjectId !== "all" ? `&projectId=${selectedProjectId}` : "";
 
+        // Gunakan currentLimit di URL fetch
         const res = await fetch(
-          `/${locale}/api/reports?orgId=${currentOrgId}&userId=${currentUserId}&startDate=${startParam}&endDate=${endParam}${projectQuery}`,
+          `/${locale}/api/reports?orgId=${currentOrgId}&userId=${currentUserId}&startDate=${startParam}&endDate=${endParam}${projectQuery}&page=${targetPage}&limit=${currentLimit}`,
         );
-        const rawReports = await res.json();
+        const rawResponse = await res.json();
 
-        const reportsData = Array.isArray(rawReports)
-          ? rawReports
-          : rawReports.data || [];
+        let reportsData = [];
+        let totalPagesData = 1;
+        let totalItemsData = 0;
+
+        if (Array.isArray(rawResponse)) {
+          reportsData = rawResponse;
+          totalPagesData = 1;
+          totalItemsData = rawResponse.length;
+        } else {
+          reportsData = rawResponse.data || [];
+          const meta = rawResponse.meta || {};
+          totalPagesData = meta.totalPage || meta.totalPages || 1;
+          totalItemsData = meta.totalItems || reportsData.length || 0;
+        }
 
         const normalized = reportsData.map((item, index) => {
           const user =
@@ -143,7 +201,17 @@ export default function MemberLogbookPage() {
           };
         });
 
+        // Simpan ke Cache
+        dataCache.current[targetPage] = {
+          data: normalized,
+          totalPages: totalPagesData,
+          totalItems: totalItemsData,
+        };
+
         setReports(normalized);
+        setTotalPages(totalPagesData);
+        setTotalItems(totalItemsData);
+        setCurrentPage(targetPage);
       } catch (err) {
         console.error("Fetch reports error:", err);
       } finally {
@@ -160,8 +228,21 @@ export default function MemberLogbookPage() {
       groups,
       projectsMetadata,
       usersMetadata,
+      limit, // Limit masuk dependency
     ],
   );
+
+  // Wrapper ganti halaman
+  const handlePageChange = (page) => {
+    handleTerapkan(selectedOrgId, userId, page, true, limit);
+  };
+
+  // 3. FUNGSI BARU: Wrapper ganti limit
+  const handleLimitChange = (newLimit) => {
+    setLimit(newLimit);
+    // Panggil fetch langsung dengan newLimit agar tidak menunggu state update
+    handleTerapkan(selectedOrgId, userId, 1, false, newLimit);
+  };
 
   // 1. Ambil User & Daftar Organisasi (Awal)
   useEffect(() => {
@@ -243,10 +324,17 @@ export default function MemberLogbookPage() {
       usersMetadata.length > 0 &&
       projectsMetadata.length > 0
     ) {
-      handleTerapkan(selectedOrgId, userId);
+      handleTerapkan(selectedOrgId, userId, 1, false, limit);
       hasAutoApplied.current = true;
     }
-  }, [selectedOrgId, userId, usersMetadata, projectsMetadata, handleTerapkan]);
+  }, [
+    selectedOrgId,
+    userId,
+    usersMetadata,
+    projectsMetadata,
+    handleTerapkan,
+    limit,
+  ]);
 
   const calculateDuration = (start, end) => {
     if (!start || !end) return "1 Hari";
@@ -272,7 +360,6 @@ export default function MemberLogbookPage() {
           </h2>
         </div>
 
-        {/* Responsive Grid for Selects and Inputs */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 items-center gap-2">
           {/* PILIH ORGANISASI */}
           <Select
@@ -363,7 +450,9 @@ export default function MemberLogbookPage() {
           {/* ACTION BUTTONS */}
           <div className="col-span-1 sm:col-span-2 lg:col-span-1 flex gap-2 w-full xl:w-auto">
             <Button
-              onClick={() => handleTerapkan()}
+              onClick={() =>
+                handleTerapkan(selectedOrgId, userId, 1, false, limit)
+              }
               size="sm"
               className="flex-1 xl:flex-none h-9 bg-orange-600 hover:bg-orange-700 text-white"
             >
@@ -386,7 +475,7 @@ export default function MemberLogbookPage() {
         </div>
       </div>
 
-      {/* TABLE CONTAINER - Swipeable on mobile */}
+      {/* TABLE CONTAINER */}
       <div className="rounded-none border border-slate-200 bg-white shadow-sm relative overflow-hidden">
         {loading && (
           <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center">
@@ -425,7 +514,9 @@ export default function MemberLogbookPage() {
                       {formatDate(item.created_at)}
                     </TableCell>
                     <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
-                      {formatDate(item.startDate, item.endDate)}
+                      {typeof formatDateRange === "function"
+                        ? formatDateRange(item.startDate, item.endDate)
+                        : calculateDuration(item.startDate, item.endDate)}
                     </TableCell>
                     <TableCell className="text-sm font-semibold text-slate-900">
                       {item.project_name}
@@ -462,12 +553,24 @@ export default function MemberLogbookPage() {
         </div>
       </div>
 
+      {/* 4. PASSING PROPS totalItems & limit & onLimitChange KE PAGINATION */}
+      <CustomPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        limit={limit}
+        onPageChange={handlePageChange}
+        onLimitChange={handleLimitChange} // INI YANG SEBELUMNYA KURANG
+        loading={loading}
+      />
+
       <ReportDialog
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         editData={selectedReport}
         onDelete={() => {
-          handleTerapkan();
+          dataCache.current = {};
+          handleTerapkan(selectedOrgId, userId, currentPage, true, limit);
           setIsDialogOpen(false);
         }}
         onEdit={(data) => {
@@ -487,7 +590,8 @@ export default function MemberLogbookPage() {
         onOpenChange={setIsEditFormOpen}
         editData={selectedReportForEdit}
         onSave={() => {
-          handleTerapkan();
+          dataCache.current = {};
+          handleTerapkan(selectedOrgId, userId, currentPage, true, limit);
           setIsEditFormOpen(false);
         }}
         userOrganizations={organizations}
