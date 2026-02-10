@@ -105,11 +105,47 @@ export const useDateFormatter = () => {
     return formatDate(dateString);
   };
 
+  // --- FUNGSI BARU YANG DITAMBAHKAN ---
+  const formatDateRange = (startDateString, endDateString) => {
+    const start = parseDate(startDateString);
+    const end = parseDate(endDateString);
+
+    if (!start) return "-";
+    // Jika tanggal akhir tidak ada atau sama persis dengan tanggal awal
+    if (!end || start.getTime() === end.getTime()) {
+      return formatDate(startDateString);
+    }
+
+    const sDay = start.getUTCDate();
+    const sMonthIndex = start.getUTCMonth();
+    const sYear = start.getUTCFullYear();
+
+    const eDay = end.getUTCDate();
+    const eMonthIndex = end.getUTCMonth();
+    const eYear = end.getUTCFullYear();
+
+    const months = getMonths();
+
+    // 1. Jika Tahun dan Bulan Sama (Contoh: 1 - 2 Jan 2025)
+    if (sYear === eYear && sMonthIndex === eMonthIndex) {
+      return `${sDay} - ${eDay} ${months[eMonthIndex]} ${eYear}`;
+    }
+
+    // 2. Jika Tahun Sama tapi Bulan Beda (Contoh: 30 Jan - 1 Feb 2025)
+    if (sYear === eYear) {
+      return `${sDay} ${months[sMonthIndex]} - ${eDay} ${months[eMonthIndex]} ${eYear}`;
+    }
+
+    // 3. Jika Tahun Beda (Contoh: 30 Des 2024 - 1 Jan 2025)
+    return `${sDay} ${months[sMonthIndex]} ${sYear} - ${eDay} ${months[eMonthIndex]} ${eYear}`;
+  };
+
   return {
     formatDate,
     formatTime,
     formatMessageTime,
     formatFullDate,
     formatRelativeTime,
+    formatDateRange, // Ekspor fungsi baru
   };
 };

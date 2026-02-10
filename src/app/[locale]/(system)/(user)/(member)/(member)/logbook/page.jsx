@@ -41,11 +41,13 @@ import { useLang } from "@/components/LanguageProvider";
 // Import Dialogs
 import ReportDialog from "@/components/page/logbook/report-dialog";
 import EditFormDialog from "@/components/page/logbook/editreports";
+import { useDateFormatter } from "@/utils/formatDate";
 
 export default function MemberLogbookPage() {
   const { locale } = useLang();
   const today = startOfDay(new Date());
   const hasAutoApplied = useRef(false);
+  const { formatDate } = useDateFormatter();
 
   // --- STATE UTAMA ---
   const [userId, setUserId] = useState(null);
@@ -176,9 +178,7 @@ export default function MemberLogbookPage() {
         const result = await res.json();
         const rawList = Array.isArray(result) ? result : result.data || [];
 
-        // --- FILTER DENGAN KONVERSI STRING YANG AMAN ---
         const industryList = rawList.filter((org) => {
-          // Paksa jadi string dulu pakai String() untuk menghindari error .toLowerCase()
           const status = String(org.status || "")
             .toLowerCase()
             .trim();
@@ -263,16 +263,18 @@ export default function MemberLogbookPage() {
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto py-8 px-4 space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="w-full lg:max-w-7xl mx-auto py-4 md:py-8 px-4 space-y-6">
+      {/* HEADER & FILTERS */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-slate-900">
             LogBook
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* PILIH ORGANISASI (SUDAH TERFILTER INDUSTRY) */}
+        {/* Responsive Grid for Selects and Inputs */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 items-center gap-2">
+          {/* PILIH ORGANISASI */}
           <Select
             value={selectedOrgId}
             onValueChange={(val) => {
@@ -281,8 +283,8 @@ export default function MemberLogbookPage() {
               hasAutoApplied.current = false;
             }}
           >
-            <SelectTrigger className="w-[180px] h-9 text-sm bg-white">
-              <Building2 className="mr-2 h-4 w-4 text-slate-500" />
+            <SelectTrigger className="w-full xl:w-[180px] h-8 text-sm bg-white">
+              <Building2 className="mr-2 h-4 w-4 text-slate-500 shrink-0" />
               <SelectValue placeholder="Pilih Industri" />
             </SelectTrigger>
             <SelectContent>
@@ -299,12 +301,12 @@ export default function MemberLogbookPage() {
             value={selectedProjectId}
             onValueChange={setSelectedProjectId}
           >
-            <SelectTrigger className="w-[180px] h-9 text-sm bg-white">
-              <Filter className="mr-2 h-3.5 w-3.5 text-slate-500" />
+            <SelectTrigger className="w-full xl:w-[180px] h-9 text-sm bg-white">
+              <Filter className="mr-2 h-3.5 w-3.5 text-slate-500 shrink-0" />
               <SelectValue placeholder="Semua Project" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Project</SelectItem>
+              <SelectItem value="all">Semua Proyek</SelectItem>
               {projectsMetadata
                 .filter(
                   (p) => String(p.idorganization) === String(selectedOrgId),
@@ -318,17 +320,17 @@ export default function MemberLogbookPage() {
           </Select>
 
           {/* DATE RANGE */}
-          <div className="flex items-center rounded-md border border-slate-200 bg-white shadow-sm h-9">
+          <div className="flex items-center w-full xl:w-auto rounded-md border border-slate-200 bg-white shadow-sm h-9 overflow-hidden">
             <Popover>
               <PopoverTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="h-9 px-3 text-sm font-normal"
+                  className="flex-1 xl:flex-none h-9 px-3 text-xs md:text-sm font-normal rounded-none"
                 >
                   {format(startDate, "dd MMM yyyy", { locale: idLocale })}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="end">
+              <PopoverContent className="w-auto p-0" align="center">
                 <Calendar
                   mode="single"
                   selected={startDate}
@@ -337,17 +339,17 @@ export default function MemberLogbookPage() {
                 />
               </PopoverContent>
             </Popover>
-            <div className="h-4 w-[1px] bg-slate-200" />
+            <div className="h-4 w-[1px] bg-slate-200 shrink-0" />
             <Popover>
               <PopoverTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="h-9 px-3 text-sm font-normal"
+                  className="flex-1 xl:flex-none h-9 px-3 text-xs md:text-sm font-normal rounded-none"
                 >
                   {format(endDate, "dd MMM yyyy", { locale: idLocale })}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="end">
+              <PopoverContent className="w-auto p-0" align="center">
                 <Calendar
                   mode="single"
                   selected={endDate}
@@ -358,97 +360,106 @@ export default function MemberLogbookPage() {
             </Popover>
           </div>
 
-          <Button
-            onClick={() => handleTerapkan()}
-            size="sm"
-            className="h-9 bg-orange-600 hover:bg-orange-700 text-white"
-          >
-            {loading ? <Loader2 className="animate-spin h-4 w-4 mr-2" /> : null}
-            Tampilkan
-          </Button>
+          {/* ACTION BUTTONS */}
+          <div className="col-span-1 sm:col-span-2 lg:col-span-1 flex gap-2 w-full xl:w-auto">
+            <Button
+              onClick={() => handleTerapkan()}
+              size="sm"
+              className="flex-1 xl:flex-none h-9 bg-orange-600 hover:bg-orange-700 text-white"
+            >
+              {loading ? (
+                <Loader2 className="animate-spin h-4 w-4 mr-2" />
+              ) : null}
+              Tampilkan
+            </Button>
 
-          <Button
-            onClick={() => {
-              setSelectedReportForEdit(null);
-              setIsEditFormOpen(true);
-            }}
-            className="bg-orange-600 hover:bg-orange-700 text-white h-9 shadow-sm"
-          >
-            <Plus className="mr-2 h-4 w-4" /> Laporan
-          </Button>
+            <Button
+              onClick={() => {
+                setSelectedReportForEdit(null);
+                setIsEditFormOpen(true);
+              }}
+              className="flex-1 xl:flex-none bg-orange-600 hover:bg-orange-700 text-white h-9 shadow-sm"
+            >
+              <Plus className="mr-2 h-4 w-4" /> Laporan
+            </Button>
+          </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm relative min-h-auto">
+      {/* TABLE CONTAINER - Swipeable on mobile */}
+      <div className="rounded-none border border-slate-200 bg-white shadow-sm relative overflow-hidden">
         {loading && (
           <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center">
             <Loader2 className="animate-spin text-orange-500" />
           </div>
         )}
-        <Table>
-          <TableHeader className="bg-slate-50/50">
-            <TableRow>
-              <TableHead className="w-[120px]">Tgl Laporan</TableHead>
-              <TableHead className="w-[100px]">Periode</TableHead>
-              <TableHead className="w-[180px]">Project</TableHead>
-              <TableHead>Uraian</TableHead>
-              <TableHead className="w-[100px] text-center">Industri</TableHead>
-              <TableHead className="w-[100px] text-center">
-                Pendidikan
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {reports.length > 0 ? (
-              reports.map((item) => (
-                <TableRow
-                  key={item.id}
-                  onClick={() => {
-                    setSelectedReport(item);
-                    setIsDialogOpen(true);
-                  }}
-                  className="cursor-pointer hover:bg-slate-50 transition-colors"
-                >
-                  <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
-                    {format(new Date(item.startDate), "dd MMM yyyy", {
-                      locale: idLocale,
-                    })}
-                  </TableCell>
-                  <TableCell className="text-sm text-slate-600">
-                    {calculateDuration(item.startDate, item.endDate)}
-                  </TableCell>
-                  <TableCell className="text-sm font-semibold text-slate-900">
-                    {item.project_name}
-                  </TableCell>
-                  <TableCell className="text-sm text-slate-600 max-w-xs truncate">
-                    {item.description_display}
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <CheckCircle2
-                      className={`mx-auto h-4 w-4 ${item.ver1 ? "text-emerald-500" : "text-slate-300"}`}
-                    />
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <CheckCircle2
-                      className={`mx-auto h-4 w-4 ${item.ver2 ? "text-emerald-500" : "text-slate-300"}`}
-                    />
+
+        <div className="overflow-x-auto">
+          <Table className="min-w-[800px] md:min-w-full rounded-none">
+            <TableHeader className="bg-slate-50/50">
+              <TableRow>
+                <TableHead className="w-[120px]">Tgl Laporan</TableHead>
+                <TableHead className="w-[100px]">Periode</TableHead>
+                <TableHead className="w-[180px]">Proyek</TableHead>
+                <TableHead>Uraian</TableHead>
+                <TableHead className="w-[100px] text-center">
+                  Industri
+                </TableHead>
+                <TableHead className="w-[100px] text-center">
+                  Pendidikan
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {reports.length > 0 ? (
+                reports.map((item) => (
+                  <TableRow
+                    key={item.id}
+                    onClick={() => {
+                      setSelectedReport(item);
+                      setIsDialogOpen(true);
+                    }}
+                    className="cursor-pointer hover:bg-slate-50 transition-colors"
+                  >
+                    <TableCell className="text-sm text-slate-600 whitespace-nowrap">
+                      {formatDate(item.created_at)}
+                    </TableCell>
+                    <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
+                      {formatDate(item.startDate, item.endDate)}
+                    </TableCell>
+                    <TableCell className="text-sm font-semibold text-slate-900">
+                      {item.project_name}
+                    </TableCell>
+                    <TableCell className="text-sm text-slate-600 max-w-xs md:max-w-none truncate md:whitespace-normal">
+                      {item.description_display}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <CheckCircle2
+                        className={`mx-auto h-4 w-4 ${item.ver1 ? "text-emerald-500" : "text-slate-300"}`}
+                      />
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <CheckCircle2
+                        className={`mx-auto h-4 w-4 ${item.ver2 ? "text-emerald-500" : "text-slate-300"}`}
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={6}
+                    className="h-48 text-center text-slate-500"
+                  >
+                    {loading
+                      ? "Memuat data..."
+                      : "Tidak ada laporan ditemukan dalam rentang ini."}
                   </TableCell>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="h-48 text-center text-slate-500"
-                >
-                  {loading
-                    ? "Memuat data..."
-                    : "Tidak ada laporan ditemukan dalam rentang ini."}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
 
       <ReportDialog
