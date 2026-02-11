@@ -328,7 +328,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
       </div>
 
       <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
-        <SelectTrigger className="w-full lg:w-[160px] data-[size=default]:h-9 h-8 lg:h-6 text-sm bg-white border-slate-200">
+        <SelectTrigger className="w-full lg:w-[160px] data-[size=default]:h-8 h-8 lg:h-6 text-sm bg-white border-slate-200">
           <FolderKanban className="mr-2 h-3.5 w-3.5 text-slate-500" />
           <SelectValue placeholder="Semua Project" />
         </SelectTrigger>
@@ -343,7 +343,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
       </Select>
 
       <Select value={selectedGroupId} onValueChange={setSelectedGroupId}>
-        <SelectTrigger className="w-full lg:w-[160px] data-[size=default]:h-9  h-8 lg:h-6 text-sm bg-white border-slate-200">
+        <SelectTrigger className="w-full lg:w-[160px] data-[size=default]:h-8  h-8 lg:h-6 text-sm bg-white border-slate-200">
           <Filter className="mr-2 h-3.5 w-3.5 text-slate-500" />
           <SelectValue placeholder="Pilih Group" />
         </SelectTrigger>
