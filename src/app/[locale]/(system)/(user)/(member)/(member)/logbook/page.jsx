@@ -355,7 +355,7 @@ export default function MemberLogbookPage() {
   }
 
   return (
-    <div className="w-full lg:max-w-7xl mx-auto py-4 md:py-8 px-4 space-y-6">
+    <div className="w-full mx-auto py-4 md:py-8 px-4 space-y-6">
       {/* HEADER & FILTERS */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
