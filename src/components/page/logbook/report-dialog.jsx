@@ -30,6 +30,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { useDateFormatter } from "@/utils/formatDate";
 
 export default function ReportDialog({
   isOpen,
@@ -46,6 +47,7 @@ export default function ReportDialog({
 }) {
   const [formData, setFormData] = useState({ tasks: [], files: [] });
   const [activeOrgStatus, setActiveOrgStatus] = useState(null);
+  const { formatDate } = useDateFormatter();
 
   // Helper: Parse Task
   const parseTasks = (tasksData) => {
@@ -61,26 +63,6 @@ export default function ReportDialog({
         .map((t) => ({ text: t.replace(/^- /, ""), done: false }));
     }
     return [];
-  };
-
-  // Helper: Format Tanggal Sesuai Permintaan
-  const getFormattedDate = (startStr, endStr) => {
-    if (!startStr) return "-";
-    const start = new Date(startStr);
-    const end = endStr ? new Date(endStr) : start;
-
-    // 1. Jika tanggal sama persis
-    if (isSameDay(start, end)) {
-      return format(start, "dd MMM yyyy", { locale: idLocale });
-    }
-
-    // 2. Jika bulan dan tahun sama (Contoh: 09 - 12 Feb 2026)
-    if (isSameMonth(start, end) && isSameYear(start, end)) {
-      return `${format(start, "dd")} - ${format(end, "dd MMM yyyy", { locale: idLocale })}`;
-    }
-
-    // 3. Jika beda bulan/tahun (Full range)
-    return `${format(start, "dd MMM yyyy", { locale: idLocale })} - ${format(end, "dd MMM yyyy", { locale: idLocale })}`;
   };
 
   useEffect(() => {
@@ -109,31 +91,18 @@ export default function ReportDialog({
           tasks: parseTasks(editData.tasks),
           files: editData.files || [],
           // Pastikan nama project/org tersimpan di state form agar tidak hilang
-          project_name:
-            editData.nama_project ||
-            editData.project_name ||
-            editData.projectName,
-          organization_name:
-            editData.name ||
-            editData.organization_name ||
-            editData.org_name ||
-            editData.orgName,
+          project_name: editData.project_name,
+          organization_name: editData.organization_name,
         });
       }
+      console.log("Loaded Report Data:", editData);
     }
   }, [isOpen, editData]);
 
   // Logic: Nama Organisasi (Prioritas: Data Langsung > Cari ID > Default)
   const organizationName = useMemo(() => {
-    if (formData.organization_name) return formData.organization_name;
-    if (formData.organizationId && userOrganizations.length > 0) {
-      const found = userOrganizations.find(
-        (o) => String(o.id) === String(formData.organizationId),
-      );
-      if (found) return found.name || found.title;
-    }
-    return "N/A";
-  }, [formData.organization_name, formData.organizationId, userOrganizations]);
+    return formData.organization_name || formData.name || "N/A";
+  }, [formData.organization_name, formData.name]);
 
   // Logic: Nama Project (Prioritas: Data Langsung > Default)
   const projectName = useMemo(() => {
@@ -160,11 +129,13 @@ export default function ReportDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[850px] p-0 overflow-hidden border-slate-200 shadow-2xl">
-        <DialogHeader className="p-4 bg-slate-50 border-b border-slate-200 text-left">
-          <DialogTitle className="text-lg font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
+      <DialogContent className="w-[95vw] sm:max-w-[850px] p-0 overflow-hidden border-slate-200 shadow-2xl flex flex-col max-h-[90vh]">
+        <DialogHeader className="p-4 bg-slate-50 border-b border-slate-200 text-left shrink-0">
+          <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
             <PlusCircle className="text-orange-600 h-5 w-5" />
-            Detail <span className="text-orange-600">Logbook</span>
+            <span className="truncate">
+              Detail <span className="text-orange-600">Logbook</span>
+            </span>
           </DialogTitle>
         </DialogHeader>
 
@@ -176,7 +147,7 @@ export default function ReportDialog({
               {(isPendidikanMode || isGeneralMode) && (
                 <div className="w-[200px] space-y-1">
                   <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
-                    Organisasi
+                    Industri
                   </Label>
                   <div className="h-8 flex items-center border border-slate-200 bg-slate-50/50 rounded-md px-2 text-xs font-semibold text-slate-700 truncate">
                     <Building2 className="mr-1.5 h-3.5 w-3.5 text-orange-500 shrink-0" />
@@ -189,7 +160,7 @@ export default function ReportDialog({
               {(isIndustryMode || isGeneralMode) && (
                 <div className="w-[200px] space-y-1">
                   <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
-                    Project
+                    Proyek
                   </Label>
                   <div className="h-8 flex items-center border border-slate-200 bg-slate-50/50 rounded-md px-2 text-xs font-semibold text-slate-900 truncate">
                     <FolderKanban className="mr-1.5 h-3.5 w-3.5 text-orange-500 shrink-0" />
@@ -201,23 +172,28 @@ export default function ReportDialog({
               {/* 3. TANGGAL / PERIODE (Selalu Tampil) */}
               <div className="w-fit space-y-1">
                 <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
-                  Tgl Laporan
+                  Periode
                 </Label>
                 <div className="h-8 flex items-center border border-slate-200 bg-white rounded-md px-3 text-xs text-slate-700 font-medium shadow-sm">
                   <CalendarIcon className="mr-2 h-3.5 w-3.5 text-orange-500 shrink-0" />
                   <span>
-                    {getFormattedDate(formData.startDate, formData.endDate)}
+                    {formatDate(formData.startDate, formData.endDate)}
                   </span>
                 </div>
               </div>
 
               {/* 4. STATUS VERIFIKASI */}
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
+                Verifikasi
+              </Label>
               <div className="flex items-end gap-3 ml-auto mb-0.5">
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2
                     className={`h-4 w-4 ${formData.ver1 ? "text-emerald-500" : "text-slate-300"}`}
                   />
-                  <span className="text-[10px] font-bold uppercase text-slate-500 tracking-tight">
+                  <span className="text-[10px] font-bold uppercase text-slate-700 tracking-tight">
                     Industri
                   </span>
                 </div>
@@ -225,7 +201,7 @@ export default function ReportDialog({
                   <CheckCircle2
                     className={`h-4 w-4 ${formData.ver2 ? "text-emerald-500" : "text-slate-300"}`}
                   />
-                  <span className="text-[10px] font-bold uppercase text-slate-500 tracking-tight">
+                  <span className="text-[10px] font-bold uppercase text-slate-700 tracking-tight">
                     Pendidikan
                   </span>
                 </div>
@@ -247,16 +223,10 @@ export default function ReportDialog({
                     {formData.tasks.map((task, tIdx) => (
                       <div
                         key={tIdx}
-                        className="flex items-center gap-2.5 p-2 bg-slate-50/30 rounded-md"
+                        className="flex items-center gap-1 p-1 bg-slate-50/30 group rounded-md"
                       >
-                        {task.done ? (
-                          <CheckSquare className="h-4 w-4 text-emerald-500 shrink-0" />
-                        ) : (
-                          <Square className="h-4 w-4 text-slate-300 shrink-0" />
-                        )}
-                        <span
-                          className={`text-[13px] ${task.done ? "text-slate-400 line-through" : "text-slate-700"}`}
-                        >
+                        <span className="text-sm font-medium"> - </span>
+                        <span className={`text-sm font-medium text-slate-700`}>
                           {task.text}
                         </span>
                       </div>
@@ -273,9 +243,9 @@ export default function ReportDialog({
             {/* AKTIVITAS */}
             <div className="space-y-1.5">
               <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
-                Aktivitas
+                Deskripsi Aktivitas
               </Label>
-              <div className="border border-slate-200 min-h-[80px] p-4 text-[13px] bg-white rounded-xl text-slate-700 shadow-sm leading-relaxed whitespace-pre-wrap">
+              <div className="border border-slate-200 min-h-[30px] max-h-[120px] px-4 py-2 text-[13px] bg-white rounded-xl text-slate-700 shadow-sm leading-relaxed whitespace-pre-wrap">
                 {formData.description || "Tidak ada deskripsi."}
               </div>
             </div>
@@ -313,12 +283,7 @@ export default function ReportDialog({
 
           <div className="flex items-center gap-2 text-[9px] text-slate-400 font-medium px-1 uppercase tracking-tighter">
             <Clock className="h-3 w-3 text-orange-400" />
-            <span>
-              DIBUAT:{" "}
-              {formData.created_at
-                ? format(new Date(formData.created_at), "dd/MM/yyyy HH:mm")
-                : "-"}
-            </span>
+            <span>Tgl Lapor : {formatDate(formData.created_at)}</span>
           </div>
         </div>
 

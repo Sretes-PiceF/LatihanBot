@@ -186,6 +186,9 @@ export default function MemberLogbookPage() {
           const project = projectsMetadata.find(
             (p) => String(p.id) === String(item.projectId),
           );
+          const organization = organizations.find(
+            (o) => String(o.id) === String(item.orgId),
+          );
 
           return {
             ...item,
@@ -196,6 +199,7 @@ export default function MemberLogbookPage() {
             project_name: project
               ? project.nama_project || project.name || project.title
               : "N/A",
+            organization_name: organization.name,
             description_display:
               item.description || item.uraian || item.content || "-",
           };
