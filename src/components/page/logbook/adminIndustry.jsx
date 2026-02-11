@@ -50,21 +50,34 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+// Import Dialogs & Pagination
 import EditFormDialog from "./editreports";
 import ReportDialog from "./report-dialog";
+import CustomPagination from "@/components/pagination";
 
 export default function AdminIndustry({ locale, orgId, canDelete = false }) {
   const today = startOfDay(new Date());
   const isFirstLoad = useRef(true);
 
+  // --- STATE FILTER ---
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGroupId, setSelectedGroupId] = useState("all");
   const [selectedProjectId, setSelectedProjectId] = useState("all");
-
-  // Default tanggal 30 hari ke belakang sesuai permintaan sebelumnya
   const [startDate, setStartDate] = useState(subDays(today, 30));
   const [endDate, setEndDate] = useState(today);
 
+  // --- STATE PAGINATION ---
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [limit, setLimit] = useState(10);
+
+  // --- CACHE & REFS ---
+  const dataCache = useRef({});
+  const lastFilterKey = useRef("");
+
+  // --- DATA STATES ---
   const [metaData, setMetaData] = useState({
     users: [],
     groups: [],
@@ -75,18 +88,17 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
   const [loading, setLoading] = useState(false);
   const [selectedIds, setSelectedIds] = useState(new Set());
 
+  // --- DIALOG STATES ---
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
   const [isVerifying, setIsVerifying] = useState(false);
 
-  // --- LOGIKA HANDLERS TANGGAL (DISAMAKAN DENGAN ADMINPENDIDIKAN) ---
+  // --- LOGIKA HANDLERS TANGGAL ---
   const handleStartDateSelect = (date) => {
     if (!date) return;
     setStartDate(date);
-    // Jika tanggal selesai lebih kecil dari mulai, samakan
     if (differenceInDays(endDate, date) < 0) setEndDate(date);
-    // Jika jarak lebih dari 30 hari, paksa tanggal selesai jadi max 30 hari dari mulai
     if (differenceInDays(endDate, date) > 30) setEndDate(addDays(date, 30));
   };
 
@@ -107,6 +119,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
     return `${format(start, "dd MMM yyyy", { locale: idLocale })} - ${format(end, "dd MMM yyyy", { locale: idLocale })}`;
   };
 
+  // 1. Fetch Metadata (Groups, Users, Projects)
   useEffect(() => {
     const fetchMetadata = async () => {
       try {
@@ -137,88 +150,170 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
           projects: projectsData,
         });
 
-        if (isFirstLoad.current && filteredGroups.length > 0) {
-          setSelectedGroupId(String(filteredGroups[0].id));
-          isFirstLoad.current = false;
+        // PINDAHKAN INI KE LUAR IF (agar selalu false setelah fetch selesai)
+        isFirstLoad.current = false;
+
+        if (filteredGroups.length > 0) {
+          setSelectedGroupId("all"); // atau default lainnya
         }
       } catch (err) {
         console.error("Metadata error:", err);
+        isFirstLoad.current = false; // Tetap set false agar tidak stuck
       }
     };
     if (orgId) fetchMetadata();
   }, [locale, orgId]);
 
-  const fetchReports = useCallback(async () => {
-    if (!orgId) return;
-    setLoading(true);
-    setSelectedIds(new Set());
-    try {
-      const startParam = startDate.toISOString();
-      const endParam = endDate.toISOString();
-      const res = await fetch(
-        `/${locale}/api/reports?orgId=${orgId}&startDate=${startParam}&endDate=${endParam}`,
-      );
-      const rawReports = await res.json();
-      const normalized = Array.isArray(rawReports)
-        ? rawReports.map((item, index) => {
-            const user =
-              metaData.users.find(
-                (u) => String(u.id) === String(item.created_by),
-              ) || {};
-            const group =
-              metaData.groups.find(
-                (g) => String(g.id) === String(item.groupId),
-              ) || {};
-            const project =
-              metaData.projects.find(
-                (p) => String(p.id) === String(item.projectId),
-              ) || {};
-            const userRoleData = metaData.roles.find(
-              (r) =>
-                String(r.userId) === String(item.created_by) &&
-                String(r.organizationId) === String(orgId),
-            );
+  // 2. Main Fetch Function with Pagination & Cache
+  const fetchReports = useCallback(
+    async (targetPage = 1, isPaginationClick = false, currentLimit = limit) => {
+      if (!orgId || metaData.users.length === 0) return;
 
-            return {
-              ...item,
-              id: item.id || `temp-${index}`,
-              user_name:
-                user.name || user.username || `User #${item.created_by}`,
-              user_avatar: user.avatar || user.image || "",
-              user_role: userRoleData ? userRoleData.role : "Member",
-              group_name: group.title || `Group #${item.groupId}`,
-              group_id: item.groupId,
-              project_name: project.nama_project || project.title || "N/A",
-              project_id: item.projectId,
-            };
-          })
-        : [];
-      setReports(normalized);
-    } catch (err) {
-      console.error("Reports fetch error:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [locale, orgId, startDate, endDate, metaData]);
+      // Create unique key for caching based on filters
+      const filterKey = JSON.stringify({
+        orgId,
+        startDate: startDate.toISOString(),
+        endDate: endDate.toISOString(),
+        projectId: selectedProjectId,
+        groupId: selectedGroupId,
+        limit: currentLimit,
+      });
 
+      // If filters change, clear cache and reset to page 1
+      if (filterKey !== lastFilterKey.current) {
+        if (!isPaginationClick) targetPage = 1;
+        dataCache.current = {};
+        lastFilterKey.current = filterKey;
+      }
+
+      // Check Cache
+      if (dataCache.current[targetPage]) {
+        const cached = dataCache.current[targetPage];
+        setReports(cached.data);
+        setTotalPages(cached.totalPages);
+        setTotalItems(cached.totalItems);
+        setCurrentPage(targetPage);
+        return;
+      }
+
+      setLoading(true);
+      setSelectedIds(new Set());
+
+      try {
+        const startParam = startDate.toISOString();
+        const endParam = endDate.toISOString();
+        const projectQuery =
+          selectedProjectId !== "all" ? `&projectId=${selectedProjectId}` : "";
+        const groupQuery =
+          selectedGroupId !== "all" ? `&groupId=${selectedGroupId}` : "";
+
+        const res = await fetch(
+          `/${locale}/api/reports?orgId=${orgId}&startDate=${startParam}&endDate=${endParam}${projectQuery}${groupQuery}&page=${targetPage}&limit=${currentLimit}`,
+        );
+
+        const rawResponse = await res.json();
+
+        let reportsData = [];
+        let totalPagesData = 1;
+        let totalItemsData = 0;
+
+        // Handle both array and object response structures
+        if (Array.isArray(rawResponse)) {
+          reportsData = rawResponse;
+          totalPagesData = 1;
+          totalItemsData = rawResponse.length;
+        } else {
+          reportsData = rawResponse.data || [];
+          const meta = rawResponse.meta || {};
+          totalPagesData = meta.totalPage || meta.totalPages || 1;
+          totalItemsData = meta.totalItems || reportsData.length || 0;
+        }
+
+        const normalized = reportsData.map((item, index) => {
+          const user =
+            metaData.users.find(
+              (u) => String(u.id) === String(item.created_by),
+            ) || {};
+          const group =
+            metaData.groups.find(
+              (g) => String(g.id) === String(item.groupId),
+            ) || {};
+          const project =
+            metaData.projects.find(
+              (p) => String(p.id) === String(item.projectId),
+            ) || {};
+          const userRoleData = metaData.roles.find(
+            (r) =>
+              String(r.userId) === String(item.created_by) &&
+              String(r.organizationId) === String(orgId),
+          );
+
+          return {
+            ...item,
+            id: item.id || `temp-${index}`,
+            user_name: user.name || user.username || `User #${item.created_by}`,
+            user_avatar: user.avatar || user.image || "",
+            user_role: userRoleData ? userRoleData.role : "Member",
+            group_name: group.title || `Group #${item.groupId}`,
+            group_id: item.groupId,
+            project_name: project.nama_project || project.title || "N/A",
+            project_id: item.projectId,
+          };
+        });
+
+        // Save to cache
+        dataCache.current[targetPage] = {
+          data: normalized,
+          totalPages: totalPagesData,
+          totalItems: totalItemsData,
+        };
+
+        setReports(normalized);
+        setTotalPages(totalPagesData);
+        setTotalItems(totalItemsData);
+        setCurrentPage(targetPage);
+      } catch (err) {
+        console.error("Reports fetch error:", err);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [
+      locale,
+      orgId,
+      startDate,
+      endDate,
+      selectedProjectId,
+      selectedGroupId,
+      metaData,
+      limit,
+    ],
+  );
+
+  // Initial Auto-Apply
   useEffect(() => {
-    if (orgId && metaData.users.length > 0) fetchReports();
-  }, [orgId, metaData.users.length, fetchReports]);
+    if (orgId && metaData.users.length > 0 && isFirstLoad.current === false) {
+      fetchReports(1, false, limit);
+    }
+  }, [orgId, metaData.users.length, limit]);
 
+  // Pagination Handlers
+  const handlePageChange = (page) => {
+    fetchReports(page, true, limit);
+  };
+
+  const handleLimitChange = (newLimit) => {
+    setLimit(newLimit);
+    fetchReports(1, false, newLimit);
+  };
+
+  // Client-side search filtering on current page data
   const filteredReports = useMemo(() => {
-    return reports.filter((item) => {
-      const matchesGroup =
-        selectedGroupId === "all" ||
-        String(item.group_id) === String(selectedGroupId);
-      const matchesProject =
-        selectedProjectId === "all" ||
-        String(item.project_id) === String(selectedProjectId);
-      const matchesSearch = (item.user_name || "")
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
-      return matchesGroup && matchesProject && matchesSearch;
-    });
-  }, [selectedGroupId, selectedProjectId, searchTerm, reports]);
+    if (!searchTerm) return reports;
+    return reports.filter((item) =>
+      (item.user_name || "").toLowerCase().includes(searchTerm.toLowerCase()),
+    );
+  }, [searchTerm, reports]);
 
   const pendingReports = useMemo(
     () => filteredReports.filter((r) => !r.ver1),
@@ -239,10 +334,13 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
 
   const handleBulkVerify = async () => {
     setIsVerifying(true);
+    // Logic verifikasi di sini (misal hit API)
     await new Promise((r) => setTimeout(r, 800));
     setReports((prev) =>
       prev.map((r) => (selectedIds.has(r.id) ? { ...r, ver1: true } : r)),
     );
+    // Bersihkan cache agar data terbaru ter-fetch nantinya
+    dataCache.current = {};
     setSelectedIds(new Set());
     setIsVerifying(false);
   };
@@ -312,7 +410,6 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
             </SelectContent>
           </Select>
 
-          {/* DATE PICKER SYSTEM (DENGAN LOGIKA VALIDASI ADMINPENDIDIKAN) */}
           <div className="flex items-center rounded-md border border-slate-200 bg-white shadow-sm h-9 overflow-hidden">
             <Popover>
               <PopoverTrigger asChild>
@@ -358,7 +455,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
           </div>
 
           <Button
-            onClick={fetchReports}
+            onClick={() => fetchReports(1, false, limit)}
             size="sm"
             className="h-9 bg-orange-600 hover:bg-orange-700 text-white"
           >
@@ -419,7 +516,11 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
                         else next.delete(item.id);
                         setSelectedIds(next);
                       }}
-                      className={`h-4 w-4 rounded border-slate-300 ${item.ver1 ? "accent-slate-400 cursor-not-allowed" : "accent-orange-600 cursor-pointer"}`}
+                      className={`h-4 w-4 rounded border-slate-300 ${
+                        item.ver1
+                          ? "accent-slate-400 cursor-not-allowed"
+                          : "accent-orange-600 cursor-pointer"
+                      }`}
                     />
                   </TableCell>
                   <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
@@ -475,6 +576,17 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
         </Table>
       </div>
 
+      {/* PAGINATION COMPONENT */}
+      <CustomPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        limit={limit}
+        onPageChange={handlePageChange}
+        onLimitChange={handleLimitChange}
+        loading={loading}
+      />
+
       <ReportDialog
         isOpen={isDetailOpen}
         onOpenChange={setIsDetailOpen}
@@ -485,7 +597,8 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
         }}
         onVerify={() => {
           setIsDetailOpen(false);
-          fetchReports();
+          dataCache.current = {}; // Reset cache
+          fetchReports(currentPage, true, limit);
         }}
       />
       <EditFormDialog
@@ -494,12 +607,14 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
         editData={selectedReport}
         onSave={() => {
           setIsEditOpen(false);
-          fetchReports();
+          dataCache.current = {}; // Reset cache
+          fetchReports(currentPage, true, limit);
         }}
         canDelete={canDelete}
         onDelete={() => {
           setIsEditOpen(false);
-          fetchReports();
+          dataCache.current = {}; // Reset cache
+          fetchReports(currentPage, true, limit);
         }}
         locale={locale}
         orgGroups={metaData.groups}
