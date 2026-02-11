@@ -415,7 +415,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
   );
 
   return (
-    <div className="w-full lg:max-w-7xl mx-auto py-8 px-4 space-y-6 text-left">
+    <div className="w-full mx-auto py-8 px-4 space-y-6 text-left">
       <div className="flex flex-row lg:flex-row lg:items-center justify-between gap-4">
         <h2 className="text-xl font-bold text-slate-900">LogBook</h2>
 
