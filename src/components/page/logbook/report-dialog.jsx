@@ -132,7 +132,6 @@ export default function ReportDialog({
       <DialogContent className="w-[95vw] sm:max-w-[850px] p-0 overflow-hidden border-slate-200 shadow-2xl flex flex-col max-h-[90vh]">
         <DialogHeader className="p-4 bg-slate-50 border-b border-slate-200 text-left shrink-0">
           <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
-            <PlusCircle className="text-orange-600 h-5 w-5" />
             <span className="truncate">
               Detail <span className="text-orange-600">Logbook</span>
             </span>
