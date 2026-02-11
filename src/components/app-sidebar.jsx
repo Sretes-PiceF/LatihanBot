@@ -183,17 +183,17 @@ const ORG_MENUS = {
         ],
       },
     ],
-    member: [
-      {
-        groupLabel: "Member Area",
-        items: [
-          { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-          { title: "Groups", url: "/groups", icon: Building2 },
-          { title: "Project", url: "/tasks", icon: FilePenLine },
-          { title: "LogBook", url: "/logbook", icon: FileText },
-        ],
-      },
-    ],
+    // member: [
+    //   {
+    //     groupLabel: "Member Area",
+    //     items: [
+    //       { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+    //       { title: "Groups", url: "/groups", icon: Building2 },
+    //       { title: "Project", url: "/tasks", icon: FilePenLine },
+    //       { title: "LogBook", url: "/logbook", icon: FileText },
+    //     ],
+    //   },
+    // ],
   },
   education: {
     owner: [
@@ -242,18 +242,18 @@ const ORG_MENUS = {
         ],
       },
     ],
-    member: [
-      {
-        groupLabel: "Area Mahasiswa",
-        items: [
-          { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-          { title: "Status Magang", url: "/my-status", icon: ClipboardCheck },
-          { title: "LogBook", url: "/logbook", icon: FileText },
-          { title: "Members", url: "/all-members", icon: Users },
-          { title: "Groups", url: "/groups", icon: Building2 },
-        ],
-      },
-    ],
+    // member: [
+    //   {
+    //     groupLabel: "Area Mahasiswa",
+    //     items: [
+    //       { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+    //       { title: "Status Magang", url: "/my-status", icon: ClipboardCheck },
+    //       { title: "LogBook", url: "/logbook", icon: FileText },
+    //       { title: "Members", url: "/all-members", icon: Users },
+    //       { title: "Groups", url: "/groups", icon: Building2 },
+    //     ],
+    //   },
+    // ],
   },
   other: {
     owner: [
@@ -718,44 +718,49 @@ export function AppSidebar({
                     ORGANISASI
                   </p>
                   <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
-                    {userOrganizations.filter((org) => org.role !== "member").map((org) => (
-                      <button
-                        key={org.organizationId}
-                        onClick={() => handleSwitchMode("org", org)}
-                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${
-                          viewMode === "org" &&
-                          activeOrg?.organizationId === org.organizationId 
-                            ? "bg-orange-50 dark:bg-orange-950/30"
-                            : "hover:bg-gray-50 dark:hover:bg-neutral-900"
-                        }`}
-                      >
-                        <div className="h-8 w-8 rounded-full overflow-hidden flex items-center justify-center bg-gray-100 dark:bg-neutral-800 shrink-0 border dark:border-neutral-700">
-                          {/* Bagian ini diubah: Hapus pengecekan ikon Building, langsung gunakan Image */}
-                          <Image
-                            src={
-                              org.logo || "/images/group-profiles/default.webp"
-                            }
-                            width={32}
-                            height={32}
-                            alt="Logo"
-                            className="aspect-square object-cover"
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0 text-left">
-                          <p className="truncate text-sm font-medium">
-                            {org.name}
-                          </p>
-                          <p className="truncate text-[10px] text-gray-400">
-                            {org.types.map((t) => sentenceCase(t)).join(", ")} •{" "}
-                            {org.roles.map((r) => sentenceCase(r)).join(", ")}
-                          </p>
-                        </div>
-                        {viewMode === "org" &&
-                          activeOrg?.organizationId === org.organizationId && (
-                            <Check size={16} className="text-orange-500" />
-                          )}
-                      </button>
-                    ))}
+                    {userOrganizations
+                      .filter((org) => org.role !== "member")
+                      .map((org) => (
+                        <button
+                          key={org.organizationId}
+                          onClick={() => handleSwitchMode("org", org)}
+                          className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 transition ${
+                            viewMode === "org" &&
+                            activeOrg?.organizationId === org.organizationId
+                              ? "bg-orange-50 dark:bg-orange-950/30"
+                              : "hover:bg-gray-50 dark:hover:bg-neutral-900"
+                          }`}
+                        >
+                          <div className="h-8 w-8 rounded-full overflow-hidden flex items-center justify-center bg-gray-100 dark:bg-neutral-800 shrink-0 border dark:border-neutral-700">
+                            {/* Bagian ini diubah: Hapus pengecekan ikon Building, langsung gunakan Image */}
+                            <Image
+                              src={
+                                org.logo ||
+                                "/images/group-profiles/default.webp"
+                              }
+                              width={32}
+                              height={32}
+                              alt="Logo"
+                              className="aspect-square object-cover"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0 text-left">
+                            <p className="truncate text-sm font-medium">
+                              {org.name}
+                            </p>
+                            <p className="truncate text-[10px] text-gray-400">
+                              {org.types.map((t) => sentenceCase(t)).join(", ")}{" "}
+                              •{" "}
+                              {org.roles.map((r) => sentenceCase(r)).join(", ")}
+                            </p>
+                          </div>
+                          {viewMode === "org" &&
+                            activeOrg?.organizationId ===
+                              org.organizationId && (
+                              <Check size={16} className="text-orange-500" />
+                            )}
+                        </button>
+                      ))}
                   </div>
                   <Button
                     variant="ghost"
