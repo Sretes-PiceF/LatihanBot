@@ -39,6 +39,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import StatusDialog from "@/components/status-dialog";
 
 export default function EditFormDialog({
   isOpen,
@@ -60,6 +61,44 @@ export default function EditFormDialog({
   const [userOrganizations, setUserOrganizations] = useState([]);
   const [userProjects, setUserProjects] = useState([]);
   const [selectedOrgId, setSelectedOrgId] = useState("");
+  // fungsi untuk alert dialog
+  const [dialogStatus, setDialogStatus] = useState({
+    isOpen: false,
+    type: "success",
+    title: "",
+    message: "",
+  });
+
+  const showSuccess = () => {
+    setDialogStatus({
+      isOpen: true,
+      type: "success",
+      title: "Berhasil!",
+      message: "Data Logbook Anda telah berhasil disimpan ke sistem.",
+    });
+  };
+
+  const showError = () => {
+    setDialogStatus({
+      isOpen: true,
+      type: "error",
+      title: "Gagal!",
+      message:
+        "Terjadi kesalahan koneksi. Silahkan coba lampirkan file kembali.",
+    });
+  };
+
+  const showConfirmDelete = () => {
+    setDialogStatus({
+      isOpen: true,
+      type: "confirm",
+      title: "Hapus Data?",
+      message:
+        "Apakah Anda yakin ingin menghapus proyek ini? Tindakan ini tidak bisa dibatalkan.",
+      showSecondaryButton: true,
+      onPrimaryAction: () => console.log("Data dihapus!"),
+    });
+  };
 
   const getSessionUserId = () => {
     if (typeof window !== "undefined") {
@@ -202,32 +241,37 @@ export default function EditFormDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[850px] p-0 overflow-hidden border-slate-200 shadow-2xl">
-        <DialogHeader className="p-4 bg-slate-50 border-b border-slate-200 text-left">
-          <DialogTitle className="text-lg font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
+      <DialogContent className="w-[95vw] sm:max-w-[850px] p-0 overflow-hidden border-slate-200 shadow-2xl flex flex-col max-h-[90vh]">
+        {/* Header */}
+        <DialogHeader className="p-4 bg-slate-50 border-b border-slate-200 text-left shrink-0">
+          <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
             <PlusCircle className="text-orange-600 h-5 w-5" />
-            {editData ? "Edit" : "Tambah"}{" "}
-            <span className="text-orange-600">Logbook</span>
+            <span className="truncate">
+              {editData ? "Edit" : "Tambah"}{" "}
+              <span className="text-orange-600">Logbook</span>
+            </span>
           </DialogTitle>
         </DialogHeader>
 
-        <div className="p-5 max-h-[75vh] overflow-y-auto space-y-5 text-left">
-          <div className="flex flex-row items-end gap-2 flex-wrap">
+        {/* Scrollable Content Container */}
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-6 text-left flex-1">
+          {/* Grid Layout untuk Input Utama */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
             {/* SELECT ORGANISASI */}
-            <div className="w-[160px] space-y-1">
-              <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
-                Organisasi
+            <div className="space-y-1.5 w-full">
+              <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">
+                Industri
               </Label>
               <Select
                 value={selectedOrgId}
                 onValueChange={(v) => {
                   setSelectedOrgId(v);
                   fetchProjectsForOrg(v);
-                  handleUpdate("projectId", ""); // Reset project saat ganti org
+                  handleUpdate("projectId", "");
                 }}
               >
-                <SelectTrigger className="h-8 bg-white border-slate-200 text-xs px-2">
-                  <SelectValue placeholder="Pilih..." />
+                <SelectTrigger className="h-9 w-full bg-white border-slate-200 text-sm px-3">
+                  <SelectValue placeholder="Pilih Industri" />
                 </SelectTrigger>
                 <SelectContent>
                   {userOrganizations.map((o) => (
@@ -240,9 +284,9 @@ export default function EditFormDialog({
             </div>
 
             {/* SELECT PROJECT */}
-            <div className="w-[180px] space-y-1">
-              <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
-                Project
+            <div className="space-y-1.5 w-full">
+              <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">
+                Proyek
               </Label>
               <Select
                 value={entry.projectId}
@@ -252,8 +296,8 @@ export default function EditFormDialog({
                 }}
                 disabled={!selectedOrgId}
               >
-                <SelectTrigger className="h-8 border-slate-200 text-xs px-2">
-                  <SelectValue placeholder="Pilih..." />
+                <SelectTrigger className="h-9 w-full border-slate-200 text-sm px-3">
+                  <SelectValue placeholder="Pilih Proyek" />
                 </SelectTrigger>
                 <SelectContent>
                   {userProjects.map((p) => (
@@ -265,23 +309,24 @@ export default function EditFormDialog({
               </Select>
             </div>
 
-            <div className="w-[140px] space-y-1">
-              <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
+            {/* DATE START */}
+            <div className="space-y-1.5 w-full">
+              <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">
                 Mulai
               </Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    className="w-full justify-start h-8 border-slate-200 px-2 text-xs"
+                    className="w-full justify-start h-9 border-slate-200 px-3 text-sm font-normal"
                   >
-                    <CalendarIcon className="mr-1 h-3 w-3 text-orange-500" />
+                    <CalendarIcon className="mr-2 h-4 w-4 text-orange-500" />
                     {format(entry.startDate, "dd MMM yyyy", {
                       locale: idLocale,
                     })}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
+                <PopoverContent className="w-auto p-0" align="start">
                   <Calendar
                     mode="single"
                     selected={entry.startDate}
@@ -291,21 +336,22 @@ export default function EditFormDialog({
               </Popover>
             </div>
 
-            <div className="w-[140px] space-y-1">
-              <Label className="text-[9px] font-bold uppercase text-slate-500 tracking-wider">
+            {/* DATE END */}
+            <div className="space-y-1.5 w-full">
+              <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">
                 Selesai
               </Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    className="w-full justify-start h-8 border-slate-200 px-2 text-xs"
+                    className="w-full justify-start h-9 border-slate-200 px-3 text-sm font-normal"
                   >
-                    <CalendarIcon className="mr-1 h-3 w-3 text-orange-500" />
+                    <CalendarIcon className="mr-2 h-4 w-4 text-orange-500" />
                     {format(entry.endDate, "dd MMM yyyy", { locale: idLocale })}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
+                <PopoverContent className="w-auto p-0" align="start">
                   <Calendar
                     mode="single"
                     selected={entry.endDate}
@@ -319,12 +365,17 @@ export default function EditFormDialog({
 
           <Separator className="bg-slate-100" />
 
+          {/* Rincian Tugas */}
           <div className="space-y-2">
             <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
               Rincian Tugas
             </Label>
             <div
-              className={`border border-slate-200 rounded-lg overflow-hidden bg-white shadow-sm transition-all ${entry.tasks.length === 0 ? "h-[60px]" : "max-h-[200px] overflow-y-auto"}`}
+              className={`border border-slate-200 rounded-lg overflow-hidden bg-white shadow-sm transition-all ${
+                entry.tasks.length === 0
+                  ? "h-[80px]"
+                  : "max-h-[200px] overflow-y-auto"
+              }`}
             >
               {entry.tasks.length > 0 ? (
                 <div className="p-2 space-y-1">
@@ -332,15 +383,15 @@ export default function EditFormDialog({
                     <div
                       key={tIdx}
                       onClick={() => handleToggleTask(tIdx)}
-                      className="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-md cursor-pointer group transition-colors"
+                      className="flex items-start gap-1 p-1 hover:bg-slate-50 rounded-md cursor-pointer group transition-colors"
                     >
                       {task.done ? (
-                        <CheckSquare className="h-4 w-4 text-emerald-500" />
+                        <CheckSquare className="h-5 w-5 shrink-0 text-emerald-500" />
                       ) : (
-                        <Square className="h-4 w-4 text-slate-300 group-hover:text-orange-400" />
+                        <Square className="h-5 w-5 shrink-0 text-slate-300 group-hover:text-orange-400" />
                       )}
                       <span
-                        className={`text-sm ${task.done ? "text-slate-400 line-through" : "text-slate-700 font-medium"}`}
+                        className={`text-sm leading-tight font-medium text-slate-700`}
                       >
                         {task.text}
                       </span>
@@ -348,7 +399,7 @@ export default function EditFormDialog({
                   ))}
                 </div>
               ) : (
-                <div className="h-full flex items-center justify-center text-[11px] text-slate-400 italic font-medium">
+                <div className="h-full flex items-center justify-center text-[12px] text-slate-400 italic font-medium p-4 text-center">
                   {entry.projectId
                     ? "Tidak ada tugas tersedia"
                     : "Pilih project terlebih dahulu"}
@@ -357,18 +408,20 @@ export default function EditFormDialog({
             </div>
           </div>
 
+          {/* Deskripsi Aktivitas */}
           <div className="space-y-2">
             <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
               Deskripsi Aktivitas
             </Label>
             <Textarea
               placeholder="Tulis detail aktivitas..."
-              className="border-slate-200 min-h-[120px] text-sm focus-visible:ring-orange-500 shadow-sm"
+              className="border-slate-200 min-h-[30px] max-h-[200px] text-sm focus-visible:ring-orange-500 shadow-sm"
               value={entry.description}
               onChange={(e) => handleUpdate("description", e.target.value)}
             />
           </div>
 
+          {/* Lampiran */}
           <div className="space-y-2">
             <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
               Lampiran
@@ -377,10 +430,10 @@ export default function EditFormDialog({
               {entry.attachments.map((att, attIdx) => (
                 <div
                   key={attIdx}
-                  className="flex items-center gap-2 pl-3 pr-2 py-1.5 bg-white border border-slate-200 rounded-lg shadow-sm"
+                  className="flex items-center gap-2 pl-3 pr-2 py-2 bg-white border border-slate-200 rounded-lg shadow-sm w-full sm:w-auto"
                 >
-                  <FileText className="h-4 w-4 text-orange-500" />
-                  <span className="text-xs font-semibold text-slate-600 truncate max-w-[120px]">
+                  <FileText className="h-4 w-4 text-orange-500 shrink-0" />
+                  <span className="text-xs font-semibold text-slate-600 truncate flex-1 sm:max-w-[150px]">
                     {att.name}
                   </span>
                   <button
@@ -390,15 +443,15 @@ export default function EditFormDialog({
                         entry.attachments.filter((_, i) => i !== attIdx),
                       )
                     }
-                    className="text-slate-300 hover:text-red-500"
+                    className="text-slate-300 hover:text-red-500 p-1"
                   >
-                    <X className="h-3 w-3" />
+                    <X className="h-4 w-4" />
                   </button>
                 </div>
               ))}
-              <label className="flex items-center gap-2 px-4 h-9 rounded-lg border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-100 cursor-pointer text-slate-500 transition-all">
+              <label className="flex items-center justify-center gap-2 px-4 h-10 rounded-lg border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-100 cursor-pointer text-slate-500 transition-all w-full sm:w-auto">
                 <Paperclip className="h-4 w-4" />
-                <span className="text-xs font-bold uppercase">Pilih File</span>
+                <span className="text-xs font-bold uppercase">Tambah File</span>
                 <input
                   type="file"
                   multiple
@@ -410,23 +463,38 @@ export default function EditFormDialog({
           </div>
         </div>
 
-        <DialogFooter className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        {/* Footer */}
+        <DialogFooter className="p-4 bg-slate-50 border-t border-slate-200 flex flex-row items-center justify-end gap-3 shrink-0">
           <Button
             variant="ghost"
             onClick={() => onOpenChange(false)}
-            className="text-slate-500 font-semibold text-xs uppercase tracking-wider"
+            className="text-slate-500 font-semibold text-xs uppercase tracking-wider flex-1 sm:flex-none"
           >
             Batal
           </Button>
           <Button
-            className="bg-orange-600 hover:bg-orange-700 text-white px-8 font-bold shadow-lg"
-            onClick={handleSave}
+            className="bg-orange-600 hover:bg-orange-700 text-white px-8 font-bold shadow-lg flex-1 sm:flex-none"
+            onClick={() => {
+              handleSave();
+              showSuccess();
+            }}
             disabled={!selectedOrgId || !entry.projectId}
           >
             Simpan
           </Button>
         </DialogFooter>
       </DialogContent>
+      <StatusDialog
+        isOpen={dialogStatus.isOpen}
+        onOpenChange={(open) =>
+          setDialogStatus((prev) => ({ ...prev, isOpen: open }))
+        }
+        type={dialogStatus.type}
+        title={dialogStatus.title}
+        message={dialogStatus.message}
+        showSecondaryButton={dialogStatus.showSecondaryButton}
+        onPrimaryAction={dialogStatus.onPrimaryAction}
+      />
     </Dialog>
   );
 }
