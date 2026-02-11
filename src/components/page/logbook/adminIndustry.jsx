@@ -321,14 +321,14 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
         <input
           type="text"
           placeholder="Cari member..."
-          className="pl-9 h-8 lg:h-6 w-full lg:w-[160px] rounded-md border border-slate-200 bg-white text-sm outline-none focus:ring-1 focus:ring-orange-500"
+          className="pl-9 h-8 w-full lg:w-[160px] rounded-md border border-slate-200 bg-white text-sm outline-none focus:ring-1 focus:ring-orange-500"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
 
       <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
-        <SelectTrigger className="w-full lg:w-[160px] data-[size=default]:h-8 h-8 lg:h-6 text-sm bg-white border-slate-200">
+        <SelectTrigger className="w-full lg:w-[160px] data-[size=default]:h-8 h-8 text-sm bg-white border-slate-200">
           <FolderKanban className="mr-2 h-3.5 w-3.5 text-slate-500" />
           <SelectValue placeholder="Semua Project" />
         </SelectTrigger>
@@ -343,7 +343,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
       </Select>
 
       <Select value={selectedGroupId} onValueChange={setSelectedGroupId}>
-        <SelectTrigger className="w-full lg:w-[160px] data-[size=default]:h-8  h-8 lg:h-6 text-sm bg-white border-slate-200">
+        <SelectTrigger className="w-full lg:w-[160px] data-[size=default]:h-8  h-8 text-sm bg-white border-slate-200">
           <Filter className="mr-2 h-3.5 w-3.5 text-slate-500" />
           <SelectValue placeholder="Pilih Group" />
         </SelectTrigger>
@@ -357,7 +357,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
         </SelectContent>
       </Select>
 
-      <div className="flex items-center rounded-md border border-slate-200 bg-white shadow-sm h-8 lg:h-6 overflow-hidden w-full lg:w-auto">
+      <div className="flex items-center rounded-md border border-slate-200 bg-white shadow-sm h-8 overflow-hidden w-full lg:w-auto">
         <Popover>
           <PopoverTrigger asChild>
             <Button
@@ -407,7 +407,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
           setIsFilterSheetOpen(false);
         }}
         size="sm"
-        className="h-8 lg:h-6 bg-orange-600 hover:bg-orange-700 text-white w-full lg:w-auto"
+        className="h-8 bg-orange-600 hover:bg-orange-700 text-white w-full lg:w-auto"
       >
         Tampilkan
       </Button>
