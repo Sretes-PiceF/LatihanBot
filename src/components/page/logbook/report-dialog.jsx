@@ -139,8 +139,8 @@ export default function ReportDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="p-5 max-h-[75vh] overflow-y-auto space-y-5 text-left">
-          <div className="relative p-5 rounded-xl bg-slate-50/30 border border-slate-100 space-y-6">
+        <div className="p-1 max-h-[75vh] overflow-y-auto space-y-1 text-left">
+          <div className="relative p-5 rounded-xl  space-y-2">
             {/* HEADER BAR: TAMPILAN DINAMIS BERDASARKAN STATUS */}
             <div className="flex flex-row items-end gap-3 flex-wrap">
               {/* 1. ORGANISASI (Tampil jika Pendidikan atau General) */}
