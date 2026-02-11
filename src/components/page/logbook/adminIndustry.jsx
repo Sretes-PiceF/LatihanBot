@@ -14,6 +14,8 @@ import {
   Loader2,
   Search,
   FolderKanban,
+  SlidersHorizontal, // Icon baru untuk filter mobile
+  Calendar as CalendarIcon, // Alias untuk menghindari konflik
 } from "lucide-react";
 import {
   format,
@@ -51,10 +53,20 @@ import {
 } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
+// Import UI Sheet untuk mobile filter
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+
 // Import Dialogs & Pagination
 import EditFormDialog from "./editreports";
 import ReportDialog from "./report-dialog";
 import CustomPagination from "@/components/pagination";
+import { useDateFormatter } from "@/utils/formatDate";
 
 export default function AdminIndustry({ locale, orgId, canDelete = false }) {
   const today = startOfDay(new Date());
@@ -66,6 +78,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
   const [selectedProjectId, setSelectedProjectId] = useState("all");
   const [startDate, setStartDate] = useState(subDays(today, 30));
   const [endDate, setEndDate] = useState(today);
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 
   // --- STATE PAGINATION ---
   const [currentPage, setCurrentPage] = useState(1);
@@ -93,6 +106,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
   const [isVerifying, setIsVerifying] = useState(false);
+  const { formatDateRange } = useDateFormatter();
 
   // --- LOGIKA HANDLERS TANGGAL ---
   const handleStartDateSelect = (date) => {
@@ -107,19 +121,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
     setEndDate(date);
   };
 
-  const formatDateRange = (startStr, endStr) => {
-    if (!startStr) return "-";
-    const start = new Date(startStr);
-    const end = endStr ? new Date(endStr) : start;
-    if (isSameDay(start, end))
-      return format(start, "dd MMM yyyy", { locale: idLocale });
-    if (isSameMonth(start, end) && isSameYear(start, end)) {
-      return `${format(start, "dd")} - ${format(end, "dd MMM yyyy", { locale: idLocale })}`;
-    }
-    return `${format(start, "dd MMM yyyy", { locale: idLocale })} - ${format(end, "dd MMM yyyy", { locale: idLocale })}`;
-  };
-
-  // 1. Fetch Metadata (Groups, Users, Projects)
+  // 1. Fetch Metadata
   useEffect(() => {
     const fetchMetadata = async () => {
       try {
@@ -150,26 +152,21 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
           projects: projectsData,
         });
 
-        // PINDAHKAN INI KE LUAR IF (agar selalu false setelah fetch selesai)
         isFirstLoad.current = false;
-
-        if (filteredGroups.length > 0) {
-          setSelectedGroupId("all"); // atau default lainnya
-        }
+        if (filteredGroups.length > 0) setSelectedGroupId("all");
       } catch (err) {
         console.error("Metadata error:", err);
-        isFirstLoad.current = false; // Tetap set false agar tidak stuck
+        isFirstLoad.current = false;
       }
     };
     if (orgId) fetchMetadata();
   }, [locale, orgId]);
 
-  // 2. Main Fetch Function with Pagination & Cache
+  // 2. Main Fetch Function
   const fetchReports = useCallback(
     async (targetPage = 1, isPaginationClick = false, currentLimit = limit) => {
       if (!orgId || metaData.users.length === 0) return;
 
-      // Create unique key for caching based on filters
       const filterKey = JSON.stringify({
         orgId,
         startDate: startDate.toISOString(),
@@ -179,14 +176,12 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
         limit: currentLimit,
       });
 
-      // If filters change, clear cache and reset to page 1
       if (filterKey !== lastFilterKey.current) {
         if (!isPaginationClick) targetPage = 1;
         dataCache.current = {};
         lastFilterKey.current = filterKey;
       }
 
-      // Check Cache
       if (dataCache.current[targetPage]) {
         const cached = dataCache.current[targetPage];
         setReports(cached.data);
@@ -212,22 +207,10 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
         );
 
         const rawResponse = await res.json();
-
-        let reportsData = [];
-        let totalPagesData = 1;
-        let totalItemsData = 0;
-
-        // Handle both array and object response structures
-        if (Array.isArray(rawResponse)) {
-          reportsData = rawResponse;
-          totalPagesData = 1;
-          totalItemsData = rawResponse.length;
-        } else {
-          reportsData = rawResponse.data || [];
-          const meta = rawResponse.meta || {};
-          totalPagesData = meta.totalPage || meta.totalPages || 1;
-          totalItemsData = meta.totalItems || reportsData.length || 0;
-        }
+        let reportsData = rawResponse.data || [];
+        const meta = rawResponse.meta || {};
+        let totalPagesData = meta.totalPage || meta.totalPages || 1;
+        let totalItemsData = meta.totalItems || reportsData.length || 0;
 
         const normalized = reportsData.map((item, index) => {
           const user =
@@ -261,13 +244,11 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
           };
         });
 
-        // Save to cache
         dataCache.current[targetPage] = {
           data: normalized,
           totalPages: totalPagesData,
           totalItems: totalItemsData,
         };
-
         setReports(normalized);
         setTotalPages(totalPagesData);
         setTotalItems(totalItemsData);
@@ -290,24 +271,18 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
     ],
   );
 
-  // Initial Auto-Apply
   useEffect(() => {
     if (orgId && metaData.users.length > 0 && isFirstLoad.current === false) {
       fetchReports(1, false, limit);
     }
   }, [orgId, metaData.users.length, limit]);
 
-  // Pagination Handlers
-  const handlePageChange = (page) => {
-    fetchReports(page, true, limit);
-  };
-
+  const handlePageChange = (page) => fetchReports(page, true, limit);
   const handleLimitChange = (newLimit) => {
     setLimit(newLimit);
     fetchReports(1, false, newLimit);
   };
 
-  // Client-side search filtering on current page data
   const filteredReports = useMemo(() => {
     if (!searchTerm) return reports;
     return reports.filter((item) =>
@@ -319,43 +294,138 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
     () => filteredReports.filter((r) => !r.ver1),
     [filteredReports],
   );
-
   const isAllSelected =
     pendingReports.length > 0 &&
     pendingReports.every((r) => selectedIds.has(r.id));
 
   const handleSelectAll = (checked) => {
-    if (checked) {
-      setSelectedIds(new Set(pendingReports.map((r) => r.id)));
-    } else {
-      setSelectedIds(new Set());
-    }
+    if (checked) setSelectedIds(new Set(pendingReports.map((r) => r.id)));
+    else setSelectedIds(new Set());
   };
 
   const handleBulkVerify = async () => {
     setIsVerifying(true);
-    // Logic verifikasi di sini (misal hit API)
     await new Promise((r) => setTimeout(r, 800));
     setReports((prev) =>
       prev.map((r) => (selectedIds.has(r.id) ? { ...r, ver1: true } : r)),
     );
-    // Bersihkan cache agar data terbaru ter-fetch nantinya
     dataCache.current = {};
     setSelectedIds(new Set());
     setIsVerifying(false);
   };
 
+  const FilterItems = () => (
+    <>
+      <div className="relative">
+        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+        <input
+          type="text"
+          placeholder="Cari member..."
+          className="pl-9 h-8 lg:h-6 w-full lg:w-[160px] rounded-md border border-slate-200 bg-white text-sm outline-none focus:ring-1 focus:ring-orange-500"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+
+      <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
+        <SelectTrigger className="w-full lg:w-[160px] data-[size=default]:h-9 h-8 lg:h-6 text-sm bg-white border-slate-200">
+          <FolderKanban className="mr-2 h-3.5 w-3.5 text-slate-500" />
+          <SelectValue placeholder="Semua Project" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Semua Project</SelectItem>
+          {metaData.projects.map((p) => (
+            <SelectItem key={p.id} value={String(p.id)}>
+              {p.nama_project || p.title}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Select value={selectedGroupId} onValueChange={setSelectedGroupId}>
+        <SelectTrigger className="w-full lg:w-[160px] data-[size=default]:h-9  h-8 lg:h-6 text-sm bg-white border-slate-200">
+          <Filter className="mr-2 h-3.5 w-3.5 text-slate-500" />
+          <SelectValue placeholder="Pilih Group" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Semua Group</SelectItem>
+          {metaData.groups.map((g) => (
+            <SelectItem key={g.id} value={String(g.id)}>
+              {g.title}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <div className="flex items-center rounded-md border border-slate-200 bg-white shadow-sm h-8 lg:h-6 overflow-hidden w-full lg:w-auto">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="ghost"
+              className="h-full px-3 text-sm font-normal flex-1 lg:flex-none"
+            >
+              {format(startDate, "dd MMM yyyy", { locale: idLocale })}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="end">
+            <Calendar
+              mode="single"
+              selected={startDate}
+              onSelect={handleStartDateSelect}
+              initialFocus
+            />
+          </PopoverContent>
+        </Popover>
+        <div className="h-4 w-[1px] bg-slate-200" />
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="ghost"
+              className="h-full px-3 text-sm font-normal flex-1 lg:flex-none"
+            >
+              {format(endDate, "dd MMM yyyy", { locale: idLocale })}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="end">
+            <Calendar
+              mode="single"
+              selected={endDate}
+              onSelect={handleEndDateSelect}
+              disabled={[
+                { before: startDate },
+                { after: addDays(startDate, 30) },
+              ]}
+              initialFocus
+            />
+          </PopoverContent>
+        </Popover>
+      </div>
+
+      <Button
+        onClick={() => {
+          fetchReports(1, false, limit);
+          setIsFilterSheetOpen(false);
+        }}
+        size="sm"
+        className="h-8 lg:h-6 bg-orange-600 hover:bg-orange-700 text-white w-full lg:w-auto"
+      >
+        Tampilkan
+      </Button>
+    </>
+  );
+
   return (
-    <div className="w-full max-w-7xl mx-auto py-8 px-4 space-y-6 text-left">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <h2 className="text-xl font-bold text-slate-900">LogBook Admin</h2>
+    <div className="w-full lg:max-w-7xl mx-auto py-8 px-4 space-y-6 text-left">
+      <div className="flex flex-row lg:flex-row lg:items-center justify-between gap-4">
+        <h2 className="text-xl font-bold text-slate-900">LogBook</h2>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* Tombol Verifikasi Massal */}
           {selectedIds.size > 0 && (
             <Button
               onClick={handleBulkVerify}
               disabled={isVerifying}
-              className="bg-orange-600 hover:bg-orange-700 text-white h-9 shadow-sm"
+              className="bg-orange-600 hover:bg-orange-700 text-white h-8 shadow-sm"
             >
               {isVerifying ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -366,217 +436,163 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
             </Button>
           )}
 
-          <div className="relative">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Cari member..."
-              className="pl-9 h-9 w-[160px] rounded-md border border-slate-200 bg-white text-sm outline-none focus:ring-1 focus:ring-orange-500"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+          {/* FILTER DESKTOP (Persis seperti kode asli Anda) */}
+          <div className="hidden lg:flex items-center gap-2">
+            <FilterItems />
           </div>
 
-          <Select
-            value={selectedProjectId}
-            onValueChange={setSelectedProjectId}
-          >
-            <SelectTrigger className="w-[160px] h-9 text-sm bg-white border-slate-200">
-              <FolderKanban className="mr-2 h-3.5 w-3.5 text-slate-500" />
-              <SelectValue placeholder="Semua Project" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Semua Project</SelectItem>
-              {metaData.projects.map((p) => (
-                <SelectItem key={p.id} value={String(p.id)}>
-                  {p.nama_project || p.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select value={selectedGroupId} onValueChange={setSelectedGroupId}>
-            <SelectTrigger className="w-[160px] h-9 text-sm bg-white border-slate-200">
-              <Filter className="mr-2 h-3.5 w-3.5 text-slate-500" />
-              <SelectValue placeholder="Pilih Group" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Semua Group</SelectItem>
-              {metaData.groups.map((g) => (
-                <SelectItem key={g.id} value={String(g.id)}>
-                  {g.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <div className="flex items-center rounded-md border border-slate-200 bg-white shadow-sm h-9 overflow-hidden">
-            <Popover>
-              <PopoverTrigger asChild>
+          {/* FILTER MOBILE (Menggunakan Sheet/Drawer) */}
+          <div className="flex lg:hidden items-center gap-2 sm:w-auto">
+            <Sheet open={isFilterSheetOpen} onOpenChange={setIsFilterSheetOpen}>
+              <SheetTrigger asChild>
                 <Button
-                  variant="ghost"
-                  className="h-9 px-3 text-sm font-normal"
+                  variant="outline"
+                  size="sm"
+                  className="h-8  flex-1 sm:flex-none"
                 >
-                  {format(startDate, "dd MMM yyyy", { locale: idLocale })}
+                  <SlidersHorizontal className="mr-2 h-4 w-4" />
+                  Filter Laporan
                 </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="end">
-                <Calendar
-                  mode="single"
-                  selected={startDate}
-                  onSelect={handleStartDateSelect}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
-            <div className="h-4 w-[1px] bg-slate-200" />
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="h-9 px-3 text-sm font-normal"
-                >
-                  {format(endDate, "dd MMM yyyy", { locale: idLocale })}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="end">
-                <Calendar
-                  mode="single"
-                  selected={endDate}
-                  onSelect={handleEndDateSelect}
-                  disabled={[
-                    { before: startDate },
-                    { after: addDays(startDate, 30) },
-                  ]}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
+              </SheetTrigger>
+              <SheetContent
+                side="right"
+                className="w-[300px] flex flex-col gap-4 pt-5 px-3"
+              >
+                <SheetHeader className="text-left">
+                  <SheetTitle className="text-orange-600 uppercase text-xs tracking-widest font-bold">
+                    Filter Laporan
+                  </SheetTitle>
+                </SheetHeader>
+                <div className="flex flex-col gap-4 mt-4">
+                  <FilterItems />
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
-
-          <Button
-            onClick={() => fetchReports(1, false, limit)}
-            size="sm"
-            className="h-9 bg-orange-600 hover:bg-orange-700 text-white"
-          >
-            Tampilkan
-          </Button>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm relative">
+      {/* TABLE SECTION (Ditambah overflow-x-auto agar responsif) */}
+      <div className="rounded-none border border-slate-200 bg-white shadow-sm relative overflow-hidden">
         {loading && (
           <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center">
             <Loader2 className="animate-spin text-orange-500" />
           </div>
         )}
-        <Table>
-          <TableHeader className="bg-slate-50/50">
-            <TableRow>
-              <TableHead className="w-[50px] text-center">
-                <input
-                  type="checkbox"
-                  checked={isAllSelected}
-                  onChange={(e) => handleSelectAll(e.target.checked)}
-                  className="accent-orange-600 h-4 w-4 rounded border-slate-300 cursor-pointer"
-                />
-              </TableHead>
-              <TableHead className="w-[180px]">Tanggal</TableHead>
-              <TableHead className="w-[160px]">Member</TableHead>
-              <TableHead className="w-[160px]">Project</TableHead>
-              <TableHead>Group</TableHead>
-              <TableHead className="w-[100px] text-center">Industri</TableHead>
-              <TableHead className="w-[100px] text-center">
-                Pendidikan
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredReports.length > 0 ? (
-              filteredReports.map((item) => (
-                <TableRow
-                  key={item.id}
-                  className="cursor-pointer hover:bg-slate-50 transition-colors"
-                  onClick={() => {
-                    setSelectedReport(item);
-                    setIsDetailOpen(true);
-                  }}
-                >
-                  <TableCell
-                    className="text-center"
-                    onClick={(e) => e.stopPropagation()}
+        <div className="overflow-x-auto">
+          <Table className="min-w-[800px] lg:min-w-full">
+            <TableHeader className="bg-slate-50/50">
+              <TableRow>
+                <TableHead className="w-[50px] text-center">
+                  <input
+                    type="checkbox"
+                    checked={isAllSelected}
+                    onChange={(e) => handleSelectAll(e.target.checked)}
+                    className="accent-orange-600 h-4 w-4 rounded border-slate-300 cursor-pointer"
+                  />
+                </TableHead>
+                <TableHead className="w-[180px]">Tgl Lapor</TableHead>
+                <TableHead className="w-[160px]">Anggota</TableHead>
+                <TableHead className="w-[180px]">Periode</TableHead>
+                <TableHead className="w-[160px]">Proyek</TableHead>
+                <TableHead>Grup</TableHead>
+                <TableHead className="w-[160px]">Uraian</TableHead>
+                <TableHead className="w-[100px] text-center">
+                  Industri
+                </TableHead>
+                <TableHead className="w-[100px] text-center">
+                  Pendidikan
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredReports.length > 0 ? (
+                filteredReports.map((item) => (
+                  <TableRow
+                    key={item.id}
+                    className="cursor-pointer hover:bg-slate-50 transition-colors"
+                    onClick={() => {
+                      setSelectedReport(item);
+                      setIsDetailOpen(true);
+                    }}
                   >
-                    <input
-                      type="checkbox"
-                      checked={item.ver1 || selectedIds.has(item.id)}
-                      disabled={item.ver1}
-                      onChange={(e) => {
-                        const next = new Set(selectedIds);
-                        if (e.target.checked) next.add(item.id);
-                        else next.delete(item.id);
-                        setSelectedIds(next);
-                      }}
-                      className={`h-4 w-4 rounded border-slate-300 ${
-                        item.ver1
-                          ? "accent-slate-400 cursor-not-allowed"
-                          : "accent-orange-600 cursor-pointer"
-                      }`}
-                    />
-                  </TableCell>
-                  <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
-                    {formatDateRange(item.startDate, item.endDate)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8 text-[10px]">
-                        <AvatarImage
-                          src={item.user_avatar}
-                          className="object-cover"
-                        />
-                        <AvatarFallback>
-                          {item.user_name.substring(0, 2)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="font-medium text-sm text-slate-900 truncate max-w-[100px]">
-                        {item.user_name}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-sm text-slate-900 font-medium">
-                    {item.project_name}
-                  </TableCell>
-                  <TableCell className="text-sm text-slate-600 font-medium">
-                    {item.group_name}
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <CheckCircle2
-                      className={`mx-auto h-4 w-4 ${item.ver1 ? "text-emerald-500" : "text-slate-300"}`}
-                    />
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <CheckCircle2
-                      className={`mx-auto h-4 w-4 ${item.ver2 ? "text-emerald-500" : "text-slate-300"}`}
-                    />
+                    <TableCell
+                      className="text-center"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={item.ver1 || selectedIds.has(item.id)}
+                        disabled={item.ver1}
+                        onChange={(e) => {
+                          const next = new Set(selectedIds);
+                          if (e.target.checked) next.add(item.id);
+                          else next.delete(item.id);
+                          setSelectedIds(next);
+                        }}
+                        className={`h-4 w-4 rounded border-slate-300 ${item.ver1 ? "accent-slate-400 cursor-not-allowed" : "accent-orange-600 cursor-pointer"}`}
+                      />
+                    </TableCell>
+                    <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
+                      {formatDateRange(item.created_at)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-8 w-8 text-[10px]">
+                          <AvatarImage
+                            src={item.user_avatar}
+                            className="object-cover"
+                          />
+                          <AvatarFallback>
+                            {item.user_name.substring(0, 2)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="font-medium text-sm text-slate-900 truncate max-w-[100px]">
+                          {item.user_name}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
+                      {formatDateRange(item.startDate, item.endDate)}
+                    </TableCell>
+                    <TableCell className="text-sm text-slate-900 font-medium">
+                      {item.project_name}
+                    </TableCell>
+                    <TableCell className="text-sm text-slate-600 font-medium">
+                      {item.group_name}
+                    </TableCell>
+                    <TableCell className="text-sm text-slate-900">
+                      {item.description}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <CheckCircle2
+                        className={`mx-auto h-4 w-4 ${item.ver1 ? "text-emerald-500" : "text-slate-300"}`}
+                      />
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <CheckCircle2
+                        className={`mx-auto h-4 w-4 ${item.ver2 ? "text-emerald-500" : "text-slate-300"}`}
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={7}
+                    className="h-32 text-center text-slate-500"
+                  >
+                    {loading
+                      ? "Memuat data..."
+                      : "Tidak ada data laporan ditemukan."}
                   </TableCell>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={7}
-                  className="h-32 text-center text-slate-500"
-                >
-                  {loading
-                    ? "Memuat data..."
-                    : "Tidak ada data laporan ditemukan."}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
 
-      {/* PAGINATION COMPONENT */}
       <CustomPagination
         currentPage={currentPage}
         totalPages={totalPages}
@@ -587,6 +603,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
         loading={loading}
       />
 
+      {/* Dialogs... */}
       <ReportDialog
         isOpen={isDetailOpen}
         onOpenChange={setIsDetailOpen}
@@ -597,7 +614,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
         }}
         onVerify={() => {
           setIsDetailOpen(false);
-          dataCache.current = {}; // Reset cache
+          dataCache.current = {};
           fetchReports(currentPage, true, limit);
         }}
       />
@@ -607,13 +624,13 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
         editData={selectedReport}
         onSave={() => {
           setIsEditOpen(false);
-          dataCache.current = {}; // Reset cache
+          dataCache.current = {};
           fetchReports(currentPage, true, limit);
         }}
         canDelete={canDelete}
         onDelete={() => {
           setIsEditOpen(false);
-          dataCache.current = {}; // Reset cache
+          dataCache.current = {};
           fetchReports(currentPage, true, limit);
         }}
         locale={locale}
