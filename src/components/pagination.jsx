@@ -31,10 +31,9 @@ export default function CustomPagination({
   return (
     <div className="flex flex-col md:flex-row items-center justify-between gap-4 py-4 w-full">
       {/* Bagian Kiri: Info Data & Limit Selector */}
-      <div className="flex flex-col sm:flex-row items-center gap-4 text-sm text-slate-600 order-2 md:order-1">
+      <div className="flex flex-row items-center gap-4 text-sm text-slate-600 order-2 md:order-1">
         <span className="whitespace-nowrap">
           Menampilkan{" "}
-          <span className="font-medium text-slate-900">{startItem}</span> -{" "}
           <span className="font-medium text-slate-900">{endItem}</span> dari{" "}
           <span className="font-medium text-slate-900">{totalItems}</span> data
         </span>
