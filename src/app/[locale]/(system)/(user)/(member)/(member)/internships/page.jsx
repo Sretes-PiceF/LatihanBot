@@ -103,7 +103,7 @@ export default function MyApplicationsPage() {
   const handleCardClick = (app) => {
     const slug = slugify(app.title || "job");
     const jobId = app.job_id || app.id;
-    router.push(`/${slug}/${jobId}`);
+    router.push(`/internships/${slug}/${jobId}`);
   };
 
   // --- STATUS BADGE CONFIG ---
