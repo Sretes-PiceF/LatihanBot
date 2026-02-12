@@ -506,8 +506,8 @@ export function AppSidebar({
         groupLabel: t("sidebar.memberslabel"),
         items: [
           {
-            title: t("sidebar.mysubmission"),
-            url: "/my-submissions",
+            title: "Magang Saya",
+            url: "/internships",
             icon: FileText,
           },
           {
