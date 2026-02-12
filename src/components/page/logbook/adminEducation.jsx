@@ -88,14 +88,14 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
   // --- DATA STATES ---
   const [metaData, setMetaData] = useState({
     users: [],
-    groups: [],
+    groups: [], // Grup milik orgId ini
     allGroups: [],
     roles: [],
-    joinedGroups: [],
+    joinedGroups: [], // Data relasi User <-> Group
     orgs: [],
   });
   const [reports, setReports] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [hasFetched, setHasFetched] = useState(false);
 
@@ -123,33 +123,35 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
       try {
         const [groupsRes, usersRes, orgsRes, rolesRes, joinedRes] =
           await Promise.all([
-            fetch(`/${locale}/api/groups`),
+            fetch(`/${locale}/api/groups?orgId=${orgId}`),
             fetch(`/${locale}/api/users`),
             fetch(`/${locale}/api/organization`),
             fetch(`/${locale}/api/roles`),
             fetch(`/${locale}/api/groups/joined`),
           ]);
 
-        const groupsData = groupsRes.ok
-          ? (await groupsRes.json()).data || []
-          : [];
-        const usersData = usersRes.ok ? (await usersRes.json()).data || [] : [];
-        const orgsData = orgsRes.ok ? await orgsRes.json() : [];
-        const rolesData = rolesRes.ok ? await rolesRes.json() : [];
-        const joinedData = joinedRes.ok ? await joinedRes.json() : [];
+        const getJsonData = async (res) => {
+          if (!res.ok) return [];
+          const json = await res.json();
+          return Array.isArray(json) ? json : json.data || [];
+        };
 
-        const filteredGroups = groupsData.filter(
-          (g) => String(g.organizationId) === String(orgId),
-        );
+        const groupsData = await getJsonData(groupsRes);
+        const usersData = await getJsonData(usersRes);
+        const orgsData = await getJsonData(orgsRes);
+        const rolesData = await getJsonData(rolesRes);
+        const joinedData = await getJsonData(joinedRes);
 
         setMetaData({
           users: usersData,
-          groups: filteredGroups,
+          groups: groupsData,
           allGroups: groupsData,
           orgs: orgsData,
           roles: rolesData,
           joinedGroups: joinedData,
         });
+
+        console.log(groupsData);
 
         isFirstLoad.current = false;
       } catch (err) {
@@ -159,7 +161,7 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
     if (orgId) fetchMetadata();
   }, [locale, orgId]);
 
-  // LOGIKA: Ambil ID user yang memiliki role di Organisasi (Sekolah) ini
+  // LOGIKA 1: Ambil semua member sekolah (Base Population)
   const schoolMemberIds = useMemo(() => {
     return metaData.roles
       .filter((r) => String(r.organizationId) === String(orgId))
@@ -168,18 +170,50 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
 
   // 2. MAIN FETCH FUNCTION
   const fetchReports = useCallback(
-    async (targetPage = 1, isPaginationClick = false, currentLimit = limit) => {
-      // Tunggu sampai schoolMemberIds tersedia
+    async (
+      targetPage = 1,
+      isPaginationClick = false,
+      currentLimit = limit,
+      forceRefresh = false,
+    ) => {
       if (!orgId || schoolMemberIds.length === 0) return;
+
+      // --- LOGIKA FILTER GROUP YANG DIPERBAIKI ---
+      // Daripada mengirim param group ke API reports, kita filter User ID nya
+      let targetUserIds = schoolMemberIds;
+
+      if (selectedGroupId !== "all") {
+        // 1. Cari user ID yang join ke group yang dipilih
+        const usersInSelectedGroup = metaData.joinedGroups
+          .filter(
+            (jg) =>
+              String(jg.groupId || jg.group_id) === String(selectedGroupId),
+          )
+          .map((jg) => String(jg.userId || jg.user_id));
+
+        // 2. Irisan: Hanya ambil user yang ada di Group TERPILIH DAN merupakan member sekolah
+        targetUserIds = schoolMemberIds.filter((id) =>
+          usersInSelectedGroup.includes(id),
+        );
+      }
+
+      // Jika setelah difilter tidak ada user (misal group kosong), jangan fetch
+      if (targetUserIds.length === 0 && selectedGroupId !== "all") {
+        setReports([]);
+        setTotalItems(0);
+        setTotalPages(0);
+        setHasFetched(true);
+        return;
+      }
 
       const filterKey = JSON.stringify({
         orgId,
         startDate: startDate.toISOString(),
         endDate: endDate.toISOString(),
         industryId: selectedIndustryId,
-        groupId: selectedGroupId,
+        targetUserCount: targetUserIds.length, // Key cache berdasarkan jumlah user target
+        selectedGroupId, // dan group yang dipilih
         limit: currentLimit,
-        members: schoolMemberIds.length,
       });
 
       if (filterKey !== lastFilterKey.current) {
@@ -188,7 +222,7 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
         lastFilterKey.current = filterKey;
       }
 
-      if (dataCache.current[targetPage]) {
+      if (dataCache.current[targetPage] && !forceRefresh) {
         const cached = dataCache.current[targetPage];
         setReports(cached.data);
         setTotalPages(cached.totalPages);
@@ -205,17 +239,14 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
         const startParam = startDate.toISOString();
         const endParam = endDate.toISOString();
 
-        // orgId di tabel reports adalah ID INDUSTRI, jadi kita gunakan filter industryId
+        // Filter API
         const industryQuery =
           selectedIndustryId !== "all" ? `&orgId=${selectedIndustryId}` : "";
-        const groupQuery =
-          selectedGroupId !== "all" ? `&groupId=${selectedGroupId}` : "";
-
-        // Kirim daftar ID Member sekolah ke API agar backend memfilter laporannya
-        const userFilterQuery = `&userIds=${schoolMemberIds.join(",")}`;
+        // Kita TIDAK mengirim &groupId=... ke API report, karena kita sudah memfilter userIds nya di atas
+        const userFilterQuery = `&userIds=${targetUserIds.join(",")}`;
 
         const res = await fetch(
-          `/${locale}/api/reports?startDate=${startParam}&endDate=${endParam}${industryQuery}${groupQuery}${userFilterQuery}&page=${targetPage}&limit=${currentLimit}`,
+          `/${locale}/api/reports?startDate=${startParam}&endDate=${endParam}${industryQuery}${userFilterQuery}&page=${targetPage}&limit=${currentLimit}`,
         );
 
         const rawResponse = await res.json();
@@ -229,30 +260,73 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
               (u) => String(u.id) === String(item.created_by),
             ) || {};
 
-          // Cari nama Industri dari metaData.orgs berdasarkan item.orgId di report
           const industryDetail =
             (metaData.orgs || []).find(
               (o) => String(o.id) === String(item.orgId),
             ) || {};
 
-          // Cari group user melalui joinedGroups
-          const userGroupLink = metaData.joinedGroups.find(
-            (jg) => String(jg.userId || jg.user_id) === String(item.created_by),
+          // --- DEBUGGING BLOCK (Cek Console Browser) ---
+          // Kita cek 1 sample saja agar console tidak penuh (index 0)
+          if (index === 0) {
+            console.log("=== DEBUG REPORT MAPPING ===");
+            console.log("Report Creator ID:", item.created_by);
+            console.log(
+              "Total Joined Groups Data:",
+              metaData.joinedGroups.length,
+            );
+            console.log("Total School Groups Data:", metaData.groups.length);
+
+            // Cek struktur data joinedGroups yang pertama (untuk memastikan nama key)
+            if (metaData.joinedGroups.length > 0) {
+              console.log(
+                "Sample Joined Group Data:",
+                metaData.joinedGroups[0],
+              );
+            }
+          }
+
+          // --- LOGIKA TAMPILAN MULTI-GROUP YANG DIPERBAIKI ---
+
+          // 1. Filter Joined Groups
+          // Pastikan properti key sesuai (userId / user_id) dan konversi ke String
+          const userJoinedData = metaData.joinedGroups.filter((jg) => {
+            const jgUserId = String(jg.userId || jg.user_id || "");
+            const reportCreatorId = String(item.created_by || "");
+            return jgUserId === reportCreatorId;
+          });
+
+          // 2. Ambil ID Grupnya
+          const userJoinedGroupIds = userJoinedData.map((jg) =>
+            String(jg.groupId || jg.group_id || ""),
           );
 
-          const groupDetail = metaData.allGroups.find(
-            (g) =>
-              String(g.id) ===
-              String(userGroupLink?.groupId || userGroupLink?.group_id),
+          if (index === 0) {
+            console.log("User Joined Group IDs:", userJoinedGroupIds);
+          }
+
+          // 3. Filter agar HANYA grup milik sekolah ini (orgId) yang tampil
+          const validGroupsForThisOrg = metaData.groups.filter(
+            (schoolGroup) => {
+              const schoolGroupId = String(schoolGroup.id);
+              return userJoinedGroupIds.includes(schoolGroupId);
+            },
           );
+
+          if (index === 0) {
+            console.log("Valid Groups (Result):", validGroupsForThisOrg);
+            console.log("============================");
+          }
+
+          // 4. Ambil Judul
+          const groupTitles = validGroupsForThisOrg.map((g) => g.title);
 
           return {
             ...item,
             id: item.id || `temp-${index}`,
             user_name: user.name || user.username || `User #${item.created_by}`,
             user_avatar: user.avatar || user.image || "",
-            group_name: groupDetail?.title || "N/A",
-            group_id: groupDetail?.id || null,
+            group_name: groupTitles.length > 0 ? groupTitles.join(", ") : "N/A",
+            group_list: groupTitles,
             org_name: industryDetail.name || `Industri #${item.orgId}`,
             org_id: item.orgId,
           };
@@ -281,14 +355,13 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
       endDate,
       selectedIndustryId,
       selectedGroupId,
-      schoolMemberIds, // Sekarang dipantau
-      metaData,
+      schoolMemberIds,
+      metaData, // Penting! metaData harus ada di dependency
       limit,
     ],
   );
 
   useEffect(() => {
-    // Jalankan fetch hanya jika data member sekolah (dari roles) sudah ada
     if (orgId && schoolMemberIds.length > 0 && isFirstLoad.current === false) {
       fetchReports(1, false, limit);
     }
@@ -300,7 +373,6 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
     fetchReports(1, false, newLimit);
   };
 
-  // --- FILTER LOCAL (Hanya Search) ---
   const filteredReports = useMemo(() => {
     if (!searchTerm) return reports;
     return reports.filter((item) =>
@@ -315,7 +387,6 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
     );
   }, [metaData.orgs]);
 
-  // Bulk Verify Logic (Pendidikan = ver2)
   const pendingReports = useMemo(
     () => filteredReports.filter((r) => !r.ver2),
     [filteredReports],
@@ -346,7 +417,7 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
         <input
           type="text"
-          placeholder="Cari member..."
+          placeholder="Cari anggota..."
           className="pl-9 h-8 lg:h-8 w-full lg:w-[160px] rounded-md border border-slate-200 bg-white text-sm outline-none focus:ring-1 focus:ring-orange-500"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -374,7 +445,7 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
           <SelectValue placeholder="Semua Group" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">Semua Group</SelectItem>
+          <SelectItem value="all">Semua Grup</SelectItem>
           {metaData.groups.map((g) => (
             <SelectItem key={g.id} value={String(g.id)}>
               {g.title}
@@ -429,21 +500,29 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
 
       <Button
         onClick={() => {
-          fetchReports(1, false, limit);
+          fetchReports(1, false, limit, true);
           setIsFilterSheetOpen(false);
         }}
         size="sm"
+        disabled={loading}
         className="h-8 bg-orange-600 hover:bg-orange-700 text-white w-full lg:w-auto"
       >
-        Terapkan
+        {loading ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Memuat...
+          </>
+        ) : (
+          "Tampilkan"
+        )}
       </Button>
     </>
   );
 
   return (
-    <div className="w-full max-w-7xl mx-auto py-8 px-4 space-y-6 text-left">
+    <div className="w-full mx-auto py-8 px-4 space-y-6 text-left">
       <div className="flex flex-row items-center justify-between gap-4">
-        <h2 className="text-xl font-bold text-slate-900">LogBook Pendidikan</h2>
+        <h2 className="text-xl font-bold text-slate-900">LogBook</h2>
 
         <div className="flex items-center gap-2">
           {selectedIds.size > 0 && (
@@ -461,12 +540,10 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
             </Button>
           )}
 
-          {/* Desktop Filters */}
           <div className="hidden lg:flex items-center gap-2">
             <FilterItems />
           </div>
 
-          {/* Mobile Filter Sheet */}
           <div className="lg:hidden">
             <Sheet open={isFilterSheetOpen} onOpenChange={setIsFilterSheetOpen}>
               <SheetTrigger asChild>
@@ -493,7 +570,7 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm relative">
+      <div className="rounded-none border border-slate-200 bg-white overflow-hidden shadow-sm relative">
         {loading && (
           <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center">
             <Loader2 className="animate-spin text-orange-500" />
@@ -501,10 +578,21 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
         )}
 
         <div className="overflow-x-auto">
-          <Table className="min-w-[800px] lg:min-w-full">
+          <Table className="w-full min-w-[800px] table-fixed">
+            <colgroup>
+              <col style={{ width: "30px" }} />
+              <col style={{ width: "100px" }} />
+              <col style={{ width: "170px" }} />
+              <col style={{ width: "125px" }} />
+              <col style={{ width: "140px" }} />
+              <col style={{ width: "120px" }} />
+              <col style={{ width: "auto" }} />
+              <col style={{ width: "100px" }} />
+              <col style={{ width: "100px" }} />
+            </colgroup>
             <TableHeader className="bg-slate-50/50">
               <TableRow>
-                <TableHead className="w-[50px] text-center">
+                <TableHead className="text-center">
                   <input
                     type="checkbox"
                     checked={isAllSelected}
@@ -512,27 +600,23 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
                     className="accent-orange-600 h-4 w-4 rounded border-slate-300 cursor-pointer"
                   />
                 </TableHead>
-                <TableHead className="w-[180px]">Periode</TableHead>
-                <TableHead className="w-[180px]">Member</TableHead>
-                <TableHead className="w-[180px]">Industri</TableHead>
-                <TableHead>Group</TableHead>
-                <TableHead className="w-[100px] text-center">
-                  Industri
-                </TableHead>
-                <TableHead className="w-[100px] text-center">
-                  Pendidikan
-                </TableHead>
+                <TableHead>Tgl Lapor</TableHead>
+                <TableHead>Anggota</TableHead>
+                <TableHead>Periode</TableHead>
+                <TableHead>Industri</TableHead>
+                <TableHead>Grup</TableHead>
+                <TableHead>Uraian</TableHead>
+                <TableHead className="text-center">Industri</TableHead>
+                <TableHead className="text-center">Pendidikan</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {!hasFetched ? (
                 <TableRow>
                   <TableCell
-                    colSpan={7}
+                    colSpan={8}
                     className="h-32 text-center text-slate-500"
-                  >
-                    Klik <strong>Terapkan</strong> untuk memuat data laporan.
-                  </TableCell>
+                  ></TableCell>
                 </TableRow>
               ) : filteredReports.length > 0 ? (
                 filteredReports.map((item) => (
@@ -566,7 +650,7 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
                       />
                     </TableCell>
                     <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
-                      {formatDateRange(item.startDate, item.endDate)}
+                      {formatDateRange(item.created_at)}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">
@@ -584,6 +668,9 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
                         </span>
                       </div>
                     </TableCell>
+                    <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
+                      {formatDateRange(item.startDate, item.endDate)}
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1.5 text-sm text-slate-600">
                         <Building2 className="h-3.5 w-3.5 text-slate-400" />
@@ -593,7 +680,20 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
                       </div>
                     </TableCell>
                     <TableCell className="text-sm text-slate-600 font-medium">
-                      {item.group_name}
+                      <div className="flex flex-wrap gap-1">
+                        {item.group_list && item.group_list.length > 0 ? (
+                          item.group_list.map((group, idx) => (
+                            <span key={idx} className="">
+                              {group}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-slate-400">N/A</span>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm text-slate-900 truncate overflow-hidden whitespace-nowrap">
+                      {item.description}
                     </TableCell>
                     <TableCell className="text-center">
                       <CheckCircle2
@@ -610,10 +710,10 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
               ) : (
                 <TableRow>
                   <TableCell
-                    colSpan={7}
+                    colSpan={8}
                     className="h-32 text-center text-slate-500"
                   >
-                    Tidak ada data laporan ditemukan.
+                    {loading}
                   </TableCell>
                 </TableRow>
               )}

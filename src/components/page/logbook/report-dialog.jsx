@@ -102,7 +102,7 @@ export default function ReportDialog({
   // Logic: Nama Organisasi (Prioritas: Data Langsung > Cari ID > Default)
   const organizationName = useMemo(() => {
     return formData.organization_name || formData.name || "N/A";
-  }, [formData.organization_name, formData.name]);
+  }, [formData.organization_name,formData.org_name, formData.name]);
 
   // Logic: Nama Project (Prioritas: Data Langsung > Default)
   const projectName = useMemo(() => {
