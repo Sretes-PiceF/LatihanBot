@@ -320,7 +320,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
         <input
           type="text"
-          placeholder="Cari member..."
+          placeholder="Cari anggota..."
           className="pl-9 h-8 w-full lg:w-[160px] rounded-md border border-slate-200 bg-white text-sm outline-none focus:ring-1 focus:ring-orange-500"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -330,10 +330,10 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
       <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
         <SelectTrigger className="w-full lg:w-[160px] data-[size=default]:h-8 h-8 text-sm bg-white border-slate-200">
           <FolderKanban className="mr-2 h-3.5 w-3.5 text-slate-500" />
-          <SelectValue placeholder="Semua Project" />
+          <SelectValue placeholder="Semua Proyek" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">Semua Project</SelectItem>
+          <SelectItem value="all">Semua Proyek</SelectItem>
           {metaData.projects.map((p) => (
             <SelectItem key={p.id} value={String(p.id)}>
               {p.nama_project || p.title}
@@ -348,7 +348,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
           <SelectValue placeholder="Pilih Group" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">Semua Group</SelectItem>
+          <SelectItem value="all">Semua Grup</SelectItem>
           {metaData.groups.map((g) => (
             <SelectItem key={g.id} value={String(g.id)}>
               {g.title}
@@ -602,8 +602,6 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
         onLimitChange={handleLimitChange}
         loading={loading}
       />
-
-      {/* Dialogs... */}
       <ReportDialog
         isOpen={isDetailOpen}
         onOpenChange={setIsDetailOpen}
