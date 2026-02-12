@@ -98,7 +98,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
     projects: [],
   });
   const [reports, setReports] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState(new Set());
 
   // --- DIALOG STATES ---
@@ -164,7 +164,12 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
 
   // 2. Main Fetch Function
   const fetchReports = useCallback(
-    async (targetPage = 1, isPaginationClick = false, currentLimit = limit) => {
+    async (
+      targetPage = 1,
+      isPaginationClick = false,
+      currentLimit = limit,
+      forceRefresh = false,
+    ) => {
       if (!orgId || metaData.users.length === 0) return;
 
       const filterKey = JSON.stringify({
@@ -182,7 +187,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
         lastFilterKey.current = filterKey;
       }
 
-      if (dataCache.current[targetPage]) {
+      if (dataCache.current[targetPage] && !forceRefresh) {
         const cached = dataCache.current[targetPage];
         setReports(cached.data);
         setTotalPages(cached.totalPages);
@@ -403,13 +408,21 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
 
       <Button
         onClick={() => {
-          fetchReports(1, false, limit);
+          fetchReports(1, false, limit, true);
           setIsFilterSheetOpen(false);
         }}
         size="sm"
         className="h-8 bg-orange-600 hover:bg-orange-700 text-white w-full lg:w-auto"
+        disabled={loading}
       >
-        Tampilkan
+        {loading ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Memuat...
+          </>
+        ) : (
+          "Tampilkan"
+        )}
       </Button>
     </>
   );
@@ -480,10 +493,21 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
           </div>
         )}
         <div className="overflow-x-auto">
-          <Table className="min-w-[800px] lg:min-w-full">
+          <Table className="w-full min-w-[800px] table-fixed">
+            <colgroup>
+              <col style={{ width: "30px" }} />
+              <col style={{ width: "100px" }} />
+              <col style={{ width: "170px" }} />
+              <col style={{ width: "125px" }} />
+              <col style={{ width: "140px" }} />
+              <col style={{ width: "120px" }} />
+              <col style={{ width: "auto" }} />
+              <col style={{ width: "100px" }} />
+              <col style={{ width: "100px" }} />
+            </colgroup>
             <TableHeader className="bg-slate-50/50">
               <TableRow>
-                <TableHead className="w-[50px] text-center">
+                <TableHead className=" items-center text-center">
                   <input
                     type="checkbox"
                     checked={isAllSelected}
@@ -491,18 +515,14 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
                     className="accent-orange-600 h-4 w-4 rounded border-slate-300 cursor-pointer"
                   />
                 </TableHead>
-                <TableHead className="w-[180px]">Tgl Lapor</TableHead>
-                <TableHead className="w-[160px]">Anggota</TableHead>
-                <TableHead className="w-[180px]">Periode</TableHead>
-                <TableHead className="w-[160px]">Proyek</TableHead>
+                <TableHead>Tgl Lapor</TableHead>
+                <TableHead>Anggota</TableHead>
+                <TableHead>Periode</TableHead>
+                <TableHead>Proyek</TableHead>
                 <TableHead>Grup</TableHead>
-                <TableHead className="w-[160px]">Uraian</TableHead>
-                <TableHead className="w-[100px] text-center">
-                  Industri
-                </TableHead>
-                <TableHead className="w-[100px] text-center">
-                  Pendidikan
-                </TableHead>
+                <TableHead>Uraian</TableHead>
+                <TableHead className="text-center">Industri</TableHead>
+                <TableHead className="text-center">Pendidikan</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -561,7 +581,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
                     <TableCell className="text-sm text-slate-600 font-medium">
                       {item.group_name}
                     </TableCell>
-                    <TableCell className="text-sm text-slate-900">
+                    <TableCell className="text-sm text-slate-900 truncate overflow-hidden whitespace-nowrap">
                       {item.description}
                     </TableCell>
                     <TableCell className="text-center">
@@ -579,7 +599,7 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
               ) : (
                 <TableRow>
                   <TableCell
-                    colSpan={7}
+                    colSpan={9}
                     className="h-32 text-center text-slate-500"
                   >
                     {loading
