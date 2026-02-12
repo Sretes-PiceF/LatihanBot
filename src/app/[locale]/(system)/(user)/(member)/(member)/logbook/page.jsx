@@ -56,7 +56,7 @@ export default function MemberLogbookPage() {
   const [userId, setUserId] = useState(null);
   const [organizations, setOrganizations] = useState([]);
   const [initLoading, setInitLoading] = useState(true);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [reports, setReports] = useState([]);
 
   // --- STATE PAGINATION ---
@@ -114,6 +114,7 @@ export default function MemberLogbookPage() {
       currentUserId = userId,
       targetPage = 1,
       isPaginationClick = false,
+      forceRefresh = false,
       currentLimit = limit, // 2. TERIMA PARAMETER LIMIT (Default ke state limit)
     ) => {
       if (!currentOrgId || !currentUserId) return;
@@ -136,7 +137,7 @@ export default function MemberLogbookPage() {
       }
 
       // Cek Cache
-      if (dataCache.current[targetPage]) {
+      if (dataCache.current[targetPage] && !forceRefresh) {
         const cached = dataCache.current[targetPage];
         setReports(cached.data);
         setTotalPages(cached.totalPages);
@@ -455,15 +456,20 @@ export default function MemberLogbookPage() {
           <div className="col-span-1 sm:col-span-2 lg:col-span-1 flex gap-2 w-full xl:w-auto">
             <Button
               onClick={() =>
-                handleTerapkan(selectedOrgId, userId, 1, false, limit)
+                handleTerapkan(selectedOrgId, userId, 1, false, true, limit)
               }
               size="sm"
+              disabled={loading}
               className="flex-1 xl:flex-none h-9 bg-orange-600 hover:bg-orange-700 text-white"
             >
               {loading ? (
-                <Loader2 className="animate-spin h-4 w-4 mr-2" />
-              ) : null}
-              Tampilkan
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Memuat...
+                </>
+              ) : (
+                "Tampilkan"
+              )}
             </Button>
 
             <Button
