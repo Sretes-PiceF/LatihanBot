@@ -26,10 +26,12 @@ export default function MyApplicationsPage() {
   // --- TAB CONFIGURATION ---
   const tabs = [
     { id: "all", label: "Semua" },
+    { id: "pending", label: "Pengajuan" },
+    { id: "in_review", label: "Direview" },
+    { id: "in_progress", label: "Seleksi" },
     { id: "active", label: "Aktif" },
-    { id: "completed", label: "Selesai" },
-    { id: "pending", label: "Menunggu" },
     { id: "rejected", label: "Ditolak" },
+    { id: "completed", label: "Selesai" },
   ];
 
   // 1. Ambil User ID dari LocalStorage saat komponen pertama kali dimuat
@@ -129,21 +131,21 @@ export default function MyApplicationsPage() {
     const s = status?.toLowerCase();
 
     switch (s) {
+      case "completed":
+        return {
+          style: cn(
+            baseStyle,
+            "bg-emerald-300 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-400",
+          ),
+          label: "Selesai",
+        };
       case "active":
         return {
           style: cn(
             baseStyle,
             "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400",
           ),
-          label: "AKTIF",
-        };
-      case "completed":
-        return {
-          style: cn(
-            baseStyle,
-            "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400",
-          ),
-          label: "SELESAI",
+          label: "Aktif",
         };
       case "rejected":
         return {
@@ -151,15 +153,32 @@ export default function MyApplicationsPage() {
             baseStyle,
             "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-400",
           ),
-          label: "DITOLAK",
+          label: t("my-submission.rejected"),
+        };
+      case "in_progress":
+        return {
+          style: cn(
+            baseStyle,
+            "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400",
+          ),
+          label: t("my-submission.inprocess"),
+        };
+      case "in_review":
+        return {
+          style: cn(
+            baseStyle,
+            "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400",
+          ),
+          label: t("my-submission.inreview"),
         };
       default:
         return {
+          // Style default "MENUNGGU" seperti di gambar (abu-abu kebiruan)
           style: cn(
             baseStyle,
             "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
           ),
-          label: "MENUNGGU",
+          label: t("my-submission.pending"),
         };
     }
   };
