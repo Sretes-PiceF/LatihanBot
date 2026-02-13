@@ -760,29 +760,49 @@ export default function InternshipDetailPage({ params }) {
       </div>
 
       {/* --- RENDER PDF TEMPLATE (OFF-SCREEN) --- */}
-      {/* Jangan pakai display: none. Kita lempar ke koordinat jauh agar tidak terlihat user tapi tetap ter-render */}
       <div
         style={{
           position: "absolute",
           left: "-9999px",
           top: 0,
-          width: "800px", // Lebar fix agar layout stabil
+          width: "800px",
           zIndex: -50,
-          backgroundColor: "#ffffff",
+          backgroundColor: "#f8fafc", // Background abu-abu sangat muda agar kertas putih terlihat kontras
         }}
       >
         <div
           ref={pdfRef}
-          className="bg-white font-sans text-slate-900 p-0 overflow-hidden"
+          className="bg-white font-sans text-slate-900 p-0 overflow-hidden relative"
+          style={{ minHeight: "1130px" }} // Menyamakan dengan rasio A4
         >
-          <div className="border border-gray-200 shadow-none rounded-none bg-white">
-            <div className="h-4 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0"></div>
+          {/* Dekorasi Background Flyer */}
+          <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500 rounded-bl-full opacity-10 -z-0"></div>
+          <div className="absolute top-0 left-0 w-full h-3 bg-orange-600"></div>
 
-            <div className="p-0">
-              {/* Header Section */}
-              <div className="px-8 border-b border-gray-100 pb-6">
-                <div className="flex gap-5 items-start mt-8">
-                  <div className="w-24 h-24 flex-shrink-0 rounded-xl border border-gray-100 bg-white shadow-sm p-2 flex items-center justify-center">
+          <div className="relative z-10">
+            {/* Header Section: Hero Style */}
+            <div className="pt-12 px-10 pb-8 bg-slate-900 text-white">
+              <div className="flex justify-between items-start">
+                <div className="flex-grow">
+                  <span className="inline-block px-3 py-1 rounded bg-orange-500 text-white text-xs font-bold uppercase tracking-widest mb-4">
+                    {job.category} • {job.location_type || "Onsite"}
+                  </span>
+                  <h2 className="text-xl font-medium text-orange-400 mb-1 uppercase tracking-tight">
+                    We Are Hiring
+                  </h2>
+                  <h1 className="text-5xl font-extrabold leading-tight mb-4">
+                    {job.title}
+                  </h1>
+                  <div className="flex items-center gap-3">
+                    <div className="h-1 w-12 bg-orange-500"></div>
+                    <span className="text-2xl font-semibold text-slate-200 uppercase tracking-wide">
+                      {job.company_name}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-end">
+                  <div className="w-28 h-28 bg-white p-3 rounded-xl shadow-xl mb-4 border-2 border-orange-500">
                     <img
                       id="pdf-logo-img"
                       src={getLogoUrl(job)}
@@ -790,121 +810,110 @@ export default function InternshipDetailPage({ params }) {
                       className="w-full h-full object-contain"
                     />
                   </div>
-
-                  <div className="flex-grow w-full">
-                    <div className="mb-2">
-                      <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold text-orange-600 border-orange-200 bg-orange-50">
-                        {job.category}
-                      </span>
-                    </div>
-
-                    <h1 className="text-3xl font-bold text-gray-900 mb-2 leading-tight">
-                      {job.title}
-                    </h1>
-
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4">
-                      <span className="font-semibold text-orange-600 text-lg">
-                        {job.company_name}
-                      </span>
-                      <span className="text-gray-300">|</span>
-                      <span className="text-sm text-gray-500 flex items-center gap-1">
-                        {t("internship_detail.header.posted_on")}{" "}
-                        {getTimeAgo(job.posted_at)}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* QR Code in Header for PDF */}
-                  {currentUrl && (
-                    <div className="flex flex-col items-center justify-center p-2 bg-white border border-gray-200 rounded-lg">
-                      <QRCode
-                        value={currentUrl}
-                        size={80}
-                        viewBox={`0 0 256 256`}
-                      />
-                      <span className="text-[10px] text-gray-400 mt-1 uppercase tracking-widest">
-                        Scan Me
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Summary Grid */}
-                <div className="grid grid-cols-3 gap-4 mt-8 py-4 border-t border-dashed border-gray-200">
-                  <div className="space-y-1">
-                    <p className="text-xs text-gray-500 uppercase font-bold tracking-wide">
-                      {t("internship_detail.summary.stipend")}
-                    </p>
-                    <p className="text-base font-semibold text-orange-600">
-                      {job.stipend ||
-                        t("internship_detail.summary.not_disclosed")}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs text-gray-500 uppercase font-bold tracking-wide">
-                      {t("internship_detail.summary.location_type")}
-                    </p>
-                    <p className="text-base font-semibold text-gray-800">
-                      {job.location_type || "Onsite"}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-xs text-gray-500 uppercase font-bold tracking-wide">
-                      {t("internship_detail.summary.office_location")}
-                    </p>
-                    <span className="text-base font-semibold text-gray-800">
-                      {job.work_location}
-                    </span>
-                  </div>
                 </div>
               </div>
+            </div>
 
-              {/* Content Body */}
-              <div className="p-8 space-y-8">
+            {/* Info Bar (Horizontal Pill) */}
+            <div className="px-10 -mt-6">
+              <div className="grid grid-cols-3 bg-white shadow-xl rounded-2xl border border-gray-100 divide-x divide-gray-100 overflow-hidden">
+                <div className="p-4 text-center">
+                  <p className="text-[10px] text-gray-400 uppercase font-bold tracking-widest mb-1">
+                    {t("internship_detail.summary.stipend")}
+                  </p>
+                  <p className="text-sm font-bold text-slate-800">
+                    {job.stipend || "Not Disclosed"}
+                  </p>
+                </div>
+                <div className="p-4 text-center">
+                  <p className="text-[10px] text-gray-400 uppercase font-bold tracking-widest mb-1">
+                    {t("internship_detail.summary.office_location")}
+                  </p>
+                  <p className="text-sm font-bold text-slate-800">
+                    {job.work_location}
+                  </p>
+                </div>
+                <div className="p-4 text-center bg-orange-50">
+                  <p className="text-[10px] text-orange-400 uppercase font-bold tracking-widest mb-1">
+                    Posted On
+                  </p>
+                  <p className="text-sm font-bold text-orange-700">
+                    {getTimeAgo(job.posted_at)}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Main Content Body */}
+            <div className="p-10 grid grid-cols-12 gap-10">
+              {/* Left Column (Main Info) */}
+              <div className="col-span-7 space-y-8">
                 <section>
-                  <h3 className="text-xl font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
-                    {t("internship_detail.sections.description")}
-                  </h3>
-                  <p className="text-gray-600 leading-relaxed text-base whitespace-pre-line text-justify">
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="w-2 h-6 bg-orange-500 rounded-full"></div>
+                    <h3 className="text-lg font-bold uppercase tracking-tight text-slate-800">
+                      Job Description
+                    </h3>
+                  </div>
+                  <p className="text-gray-600 leading-relaxed text-sm text-justify whitespace-pre-line">
                     {job.description}
                   </p>
                 </section>
 
                 {job.responsibilities?.length > 0 && (
                   <section>
-                    <h3 className="text-xl font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
-                      {t("internship_detail.sections.responsibilities")}
-                    </h3>
-                    <ul className="list-disc list-outside ml-5 space-y-2 text-gray-600 text-base">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="w-2 h-6 bg-orange-500 rounded-full"></div>
+                      <h3 className="text-lg font-bold uppercase tracking-tight text-slate-800">
+                        Responsibilities
+                      </h3>
+                    </div>
+                    <ul className="space-y-2">
                       {job.responsibilities.map((item, idx) => (
-                        <li key={idx}>{item}</li>
+                        <li
+                          key={idx}
+                          className="flex items-start gap-2 text-sm text-gray-600"
+                        >
+                          <span className="text-orange-500 mt-1">•</span>
+                          <span>{item}</span>
+                        </li>
                       ))}
                     </ul>
                   </section>
                 )}
+              </div>
 
+              {/* Right Column (Requirements & QR) */}
+              <div className="col-span-5 space-y-8">
                 {job.requirements?.length > 0 && (
-                  <section>
-                    <h3 className="text-xl font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
-                      {t("internship_detail.sections.qualifications")}
+                  <section className="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 mb-4 flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
+                      Requirements
                     </h3>
-                    <ul className="list-disc list-outside ml-5 space-y-2 text-gray-600 text-base">
+                    <ul className="space-y-3">
                       {job.requirements.map((item, idx) => (
-                        <li key={idx}>{item}</li>
+                        <li
+                          key={idx}
+                          className="text-xs text-gray-600 leading-snug flex items-start gap-2"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5 text-green-500 flex-shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </li>
                       ))}
                     </ul>
                   </section>
                 )}
 
                 <section>
-                  <h3 className="text-xl font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
-                    {t("internship_detail.sections.skills_required")}
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 mb-3">
+                    Skills Needed
                   </h3>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5">
                     {job.skills_required?.map((skill, idx) => (
                       <span
                         key={idx}
-                        className="bg-gray-100 text-gray-700 border border-gray-200 px-3 py-1 rounded-full text-sm font-medium uppercase"
+                        className="bg-white text-slate-700 border border-slate-200 px-2 py-1 rounded text-[10px] font-bold uppercase"
                       >
                         {skill}
                       </span>
@@ -912,31 +921,35 @@ export default function InternshipDetailPage({ params }) {
                   </div>
                 </section>
 
-                {job.benefits?.length > 0 && (
-                  <section>
-                    <h3 className="text-xl font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
-                      {t("internship_detail.sections.benefits")}
-                    </h3>
-                    <div className="grid grid-cols-2 gap-3">
-                      {job.benefits.map((item, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-start gap-2 text-gray-700 text-base bg-orange-50/50 p-2.5 rounded-lg border border-orange-100/50"
-                        >
-                          <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </div>
-                      ))}
+                {/* QR Code Section - Dibuat menonjol sebagai Call to Action */}
+                <div className="bg-orange-600 rounded-2xl p-6 text-center text-white shadow-lg">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] mb-4">
+                    Apply Now
+                  </p>
+                  {currentUrl && (
+                    <div className="inline-block p-3 bg-white rounded-xl mb-4">
+                      <QRCode
+                        value={currentUrl}
+                        size={100}
+                        viewBox={`0 0 256 256`}
+                      />
                     </div>
-                  </section>
-                )}
-              </div>
-
-              {/* Footer Section in PDF */}
-              <div className="bg-gray-50 border-t border-gray-100 p-8">
-                <div className="mt-6 text-center text-xs text-gray-400 border-t border-gray-200 pt-4">
-                  Generated by TalentNet • {currentUrl}
+                  )}
+                  <p className="text-[10px] opacity-90 leading-tight">
+                    Scan this QR code to view the detail and submit your
+                    application
+                  </p>
                 </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="absolute bottom-0 left-0 w-full p-8 flex justify-between items-center border-t border-gray-100">
+              <div className="text-slate-400 text-[10px] font-medium italic">
+                Generated by TalentNet • {new Date().toLocaleDateString()}
+              </div>
+              <div className="text-orange-500 font-bold text-xs tracking-tighter uppercase">
+                talentnet.id
               </div>
             </div>
           </div>
