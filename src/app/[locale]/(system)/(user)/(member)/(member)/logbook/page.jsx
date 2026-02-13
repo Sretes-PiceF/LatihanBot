@@ -1,7 +1,15 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { CheckCircle2, Plus, Filter, Loader2, Building2 } from "lucide-react";
+// Tambahkan Download icon di sini
+import {
+  CheckCircle2,
+  Plus,
+  Filter,
+  Loader2,
+  Building2,
+  Download,
+} from "lucide-react";
 import {
   format,
   startOfDay,
@@ -12,6 +20,9 @@ import {
   isBefore,
 } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
+
+// Import XLSX untuk fitur export
+import * as XLSX from "xlsx";
 
 // Shadcn UI Components
 import { Button } from "@/components/ui/button";
@@ -107,6 +118,83 @@ export default function MemberLogbookPage() {
     }
   };
 
+  // --- FUNGSI EXPORT EXCEL (FITUR BARU) ---
+  const handleExportExcel = () => {
+    if (reports.length === 0) {
+      alert("Tidak ada data untuk diekspor");
+      return;
+    }
+
+    const dataToExport = reports.map((item) => {
+      // Cari nama verifikator dari metadata jika ada id-nya
+      const verifier1 = usersMetadata.find(
+        (u) => String(u.id) === String(item.ver1_by),
+      );
+      const verifier2 = usersMetadata.find(
+        (u) => String(u.id) === String(item.ver2_by),
+      );
+
+      return {
+        "Tanggal Laporan": formatDate(item.created_at),
+        Organisasi: item.organization_name,
+        Proyek: item.project_name,
+        Grup: item.group_name,
+        "Periode Mulai": item.startDate,
+        "Periode Selesai": item.endDate,
+        Tugas: Array.isArray(item.tasks)
+          ? item.tasks.join(", ")
+          : item.tasks || "-",
+        "Uraian / Deskripsi": item.description_display,
+        "Lampiran (Files)": Array.isArray(item.files)
+          ? item.files.join("\n")
+          : item.files || "-",
+        "Status Industri (Ver1)": item.ver1
+          ? "Terverifikasi"
+          : "Belum Verifikasi",
+        "Waktu Verif Industri": item.ver1_at ? formatDate(item.ver1_at) : "-",
+        "Diverifikasi Industri Oleh": verifier1
+          ? verifier1.name || verifier1.username
+          : "-",
+        "Status Pendidikan (Ver2)": item.ver2
+          ? "Terverifikasi"
+          : "Belum Verifikasi",
+        "Waktu Verif Pendidikan": item.ver2_at ? formatDate(item.ver2_at) : "-",
+        "Diverifikasi Pendidikan Oleh": verifier2
+          ? verifier2.name || verifier2.username
+          : "-",
+      };
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+
+    // Atur Lebar Kolom agar muat data banyak
+    const wscols = [
+      { wch: 10 },
+      { wch: 20 },
+      { wch: 25 },
+      { wch: 25 },
+      { wch: 20 },
+      { wch: 15 },
+      { wch: 15 },
+      { wch: 40 },
+      { wch: 50 },
+      { wch: 40 },
+      { wch: 20 },
+      { wch: 20 },
+      { wch: 25 },
+      { wch: 20 },
+      { wch: 20 },
+      { wch: 25 },
+    ];
+    worksheet["!cols"] = wscols;
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Logbook Lengkap");
+
+    const fileName = `Logbook_Full_${format(new Date(), "yyyy-MM-dd_HHmm")}.xlsx`;
+    XLSX.writeFile(workbook, fileName);
+  };
+
   // --- FUNGSI UTAMA (CACHE & FETCH) ---
   const handleTerapkan = useCallback(
     async (
@@ -200,7 +288,7 @@ export default function MemberLogbookPage() {
             project_name: project
               ? project.nama_project || project.name || project.title
               : "N/A",
-            organization_name: organization.name,
+            organization_name: organization?.name || "N/A",
             description_display:
               item.description || item.uraian || item.content || "-",
           };
@@ -239,14 +327,14 @@ export default function MemberLogbookPage() {
 
   // Wrapper ganti halaman
   const handlePageChange = (page) => {
-    handleTerapkan(selectedOrgId, userId, page, true, limit);
+    handleTerapkan(selectedOrgId, userId, page, true, false, limit);
   };
 
   // 3. FUNGSI BARU: Wrapper ganti limit
   const handleLimitChange = (newLimit) => {
     setLimit(newLimit);
     // Panggil fetch langsung dengan newLimit agar tidak menunggu state update
-    handleTerapkan(selectedOrgId, userId, 1, false, newLimit);
+    handleTerapkan(selectedOrgId, userId, 1, false, false, newLimit);
   };
 
   // 1. Ambil User & Daftar Organisasi (Awal)
@@ -329,7 +417,7 @@ export default function MemberLogbookPage() {
       usersMetadata.length > 0 &&
       projectsMetadata.length > 0
     ) {
-      handleTerapkan(selectedOrgId, userId, 1, false, limit);
+      handleTerapkan(selectedOrgId, userId, 1, false, false, limit);
       hasAutoApplied.current = true;
     }
   }, [
@@ -365,7 +453,7 @@ export default function MemberLogbookPage() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* PILIH ORGANISASI */}
           <Select
             value={selectedOrgId}
@@ -375,7 +463,7 @@ export default function MemberLogbookPage() {
               hasAutoApplied.current = false;
             }}
           >
-            <SelectTrigger className="w-full xl:w-[180px] h-8 text-sm bg-white">
+            <SelectTrigger className="w-[180px] h-9 text-sm bg-white shrink-0">
               <Building2 className="mr-2 h-4 w-4 text-slate-500 shrink-0" />
               <SelectValue placeholder="Pilih Industri" />
             </SelectTrigger>
@@ -393,7 +481,7 @@ export default function MemberLogbookPage() {
             value={selectedProjectId}
             onValueChange={setSelectedProjectId}
           >
-            <SelectTrigger className="w-full xl:w-[180px] h-9 text-sm bg-white">
+            <SelectTrigger className="w-[180px] h-9 text-sm bg-white shrink-0">
               <Filter className="mr-2 h-3.5 w-3.5 text-slate-500 shrink-0" />
               <SelectValue placeholder="Semua Project" />
             </SelectTrigger>
@@ -412,12 +500,12 @@ export default function MemberLogbookPage() {
           </Select>
 
           {/* DATE RANGE */}
-          <div className="flex items-center w-full xl:w-auto rounded-md border border-slate-200 bg-white shadow-sm h-9 overflow-hidden">
+          <div className="flex items-center rounded-md border border-slate-200 bg-white shadow-sm h-9 overflow-hidden shrink-0">
             <Popover>
               <PopoverTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="flex-1 xl:flex-none h-9 px-3 text-xs md:text-sm font-normal rounded-none"
+                  className="h-9 px-3 text-xs md:text-sm font-normal rounded-none"
                 >
                   {format(startDate, "dd MMM yyyy", { locale: idLocale })}
                 </Button>
@@ -436,7 +524,7 @@ export default function MemberLogbookPage() {
               <PopoverTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="flex-1 xl:flex-none h-9 px-3 text-xs md:text-sm font-normal rounded-none"
+                  className="h-9 px-3 text-xs md:text-sm font-normal rounded-none"
                 >
                   {format(endDate, "dd MMM yyyy", { locale: idLocale })}
                 </Button>
@@ -453,23 +541,29 @@ export default function MemberLogbookPage() {
           </div>
 
           {/* ACTION BUTTONS */}
-          <div className="col-span-1 sm:col-span-2 lg:col-span-1 flex gap-2 w-full xl:w-auto">
+          <div className="flex items-center gap-2 shrink-0">
             <Button
               onClick={() =>
                 handleTerapkan(selectedOrgId, userId, 1, false, true, limit)
               }
               size="sm"
               disabled={loading}
-              className="flex-1 xl:flex-none h-9 bg-orange-600 hover:bg-orange-700 text-white"
+              className="h-9 bg-orange-600 hover:bg-orange-700 text-white px-4"
             >
               {loading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Memuat...
-                </>
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 "Tampilkan"
               )}
+            </Button>
+
+            <Button
+              onClick={handleExportExcel}
+              variant="outline"
+              disabled={loading || reports.length === 0}
+              className="h-9 border-orange-600 text-orange-600 hover:bg-orange-50 px-3"
+            >
+              <Download className="mr-2 h-4 w-4" /> Export
             </Button>
 
             <Button
@@ -477,7 +571,7 @@ export default function MemberLogbookPage() {
                 setSelectedReportForEdit(null);
                 setIsEditFormOpen(true);
               }}
-              className="flex-1 xl:flex-none bg-orange-600 hover:bg-orange-700 text-white h-9 shadow-sm"
+              className="bg-orange-600 hover:bg-orange-700 text-white h-9 px-3 shadow-sm"
             >
               <Plus className="mr-2 h-4 w-4" /> Laporan
             </Button>
@@ -580,7 +674,14 @@ export default function MemberLogbookPage() {
         editData={selectedReport}
         onDelete={() => {
           dataCache.current = {};
-          handleTerapkan(selectedOrgId, userId, currentPage, true, limit);
+          handleTerapkan(
+            selectedOrgId,
+            userId,
+            currentPage,
+            true,
+            false,
+            limit,
+          );
           setIsDialogOpen(false);
         }}
         onEdit={(data) => {
@@ -601,7 +702,14 @@ export default function MemberLogbookPage() {
         editData={selectedReportForEdit}
         onSave={() => {
           dataCache.current = {};
-          handleTerapkan(selectedOrgId, userId, currentPage, true, limit);
+          handleTerapkan(
+            selectedOrgId,
+            userId,
+            currentPage,
+            true,
+            false,
+            limit,
+          );
           setIsEditFormOpen(false);
         }}
         userOrganizations={organizations}
