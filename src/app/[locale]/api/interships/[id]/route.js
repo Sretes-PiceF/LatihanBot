@@ -1,81 +1,115 @@
 import { NextResponse } from "next/server";
-import { internships } from "@/data/interships"; // Pastikan path ini benar
+import { internships } from "@/data/interships";
+import { organizations } from "@/data/organizations";
 
-// =======================
-// 🔵 GET BY ID
-// =======================
-export async function GET(request, { params }) {
-  // Ambil ID dari URL params
-  const { id } = params;
-  const internshipId = parseInt(id);
+// --- GET: Ambil Detail 1 Lowongan berdasarkan ID ---
+export async function GET(req, { params }) {
+  try {
+    // PERBAIKAN 1: Await params (Wajib di Next.js versi baru/15+)
+    const resolvedParams = await params;
+    const { id } = resolvedParams;
 
-  const internship = internships.find((i) => i.id === internshipId);
+    // PERBAIKAN 2: Pakai parseInt biar String URL cocok sama Number Database
+    const job = internships.find((item) => item.id === parseInt(id));
 
-  if (!internship) {
+    if (!job) {
+      return NextResponse.json(
+        { message: "Lowongan tidak ditemukan" },
+        { status: 404 },
+      );
+    }
+
+    // 2. Gabungkan (JOIN)
+    const org = organizations.find(
+      (o) => o.id === parseInt(job.organization_id),
+    );
+
+    const detailedJob = {
+      ...job,
+      company_name: org ? org.name : "Unknown Company",
+      company_logo: org ? org.logo : null,
+      company_type: org ? org.type : null,
+    };
+
+    return NextResponse.json(detailedJob, { status: 200 });
+  } catch (error) {
+    console.error("API GET Detail Error:", error);
     return NextResponse.json(
-      { message: "Internship tidak ditemukan!" },
-      { status: 404 }
+      { error: "Internal Server Error" },
+      { status: 500 },
     );
   }
-
-  return NextResponse.json(internship, { status: 200 });
 }
 
-// =======================
-// 🟠 PATCH (UPDATE)
-// =======================
-export async function PATCH(request, { params }) {
-  const { id } = params;
-  const internshipId = parseInt(id);
+// --- DELETE ---
+export async function DELETE(req, { params }) {
+  try {
+    const resolvedParams = await params; // Tambahkan await
+    const { id } = resolvedParams;
 
-  // Cari index data
-  const internship = internships.find((i) => i.id === internshipId);
+    const index = internships.findIndex((item) => item.id === parseInt(id));
 
-  if (!internship) {
+    if (index === -1) {
+      return NextResponse.json(
+        { message: "Lowongan tidak ditemukan untuk dihapus" },
+        { status: 404 },
+      );
+    }
+
+    internships.splice(index, 1);
+
     return NextResponse.json(
-      { message: "Internship tidak ditemukan!" },
-      { status: 404 }
+      { message: "Lowongan berhasil dihapus" },
+      { status: 200 },
+    );
+  } catch (error) {
+    return NextResponse.json(
+      { error: "Gagal menghapus data" },
+      { status: 500 },
     );
   }
-
-  // Di App Router, kita harus parse body secara manual
-  const body = await request.json();
-  const { title, type, stipend, status, description, location, requirements } =
-    body;
-
-  // Update field
-  if (title !== undefined) internship.title = title;
-  if (type !== undefined) internship.type = type;
-  if (stipend !== undefined) internship.stipend = stipend;
-  if (status !== undefined) internship.status = status;
-  if (description !== undefined) internship.description = description;
-  if (location !== undefined) internship.location = location;
-  if (requirements !== undefined) internship.requirements = requirements;
-
-  return NextResponse.json({
-    message: "Internship berhasil diperbarui",
-    data: internship,
-  });
 }
 
-// =======================
-// 🔴 DELETE
-// =======================
-export async function DELETE(request, { params }) {
-  const { id } = params;
-  const internshipId = parseInt(id);
+// --- PUT ---
+export async function PUT(req, { params }) {
+  try {
+    const resolvedParams = await params; // Tambahkan await
+    const { id } = resolvedParams;
+    const body = await req.json();
 
-  const index = internships.findIndex((i) => i.id === internshipId);
+    const index = internships.findIndex((item) => item.id === parseInt(id));
 
-  if (index === -1) {
+    if (index === -1) {
+      return NextResponse.json(
+        { message: "Lowongan tidak ditemukan" },
+        { status: 404 },
+      );
+    }
+
+    if (body.organization_id) {
+      const orgExists = organizations.find(
+        (o) => o.id === parseInt(body.organization_id),
+      );
+      if (!orgExists) {
+        return NextResponse.json(
+          { message: "Organization ID tidak valid" },
+          { status: 400 },
+        );
+      }
+    }
+
+    internships[index] = {
+      ...internships[index],
+      ...body,
+      id: parseInt(id),
+    };
+
     return NextResponse.json(
-      { message: "Internship tidak ditemukan!" },
-      { status: 404 }
+      { message: "Lowongan berhasil diupdate", data: internships[index] },
+      { status: 200 },
     );
+  } catch (error) {
+    console.error("API PUT Error:", error);
+    return NextResponse.json({ error: "Gagal update data" }, { status: 500 });
   }
-
-  // Hapus data dari array
-  internships.splice(index, 1);
-
-  return NextResponse.json({ message: "Internship berhasil dihapus" });
 }

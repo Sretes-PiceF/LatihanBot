@@ -175,7 +175,7 @@ export default function InternshipDetailPage({ params }) {
     const getJobDetail = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`/${locale}/api/interships`);
+        const res = await fetch(`/${locale}/api/interships/${id}`);
         if (!res.ok) throw new Error("Gagal mengambil data dari API");
 
         const data = await res.json();
