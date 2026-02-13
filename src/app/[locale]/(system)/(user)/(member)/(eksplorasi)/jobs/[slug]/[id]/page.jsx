@@ -1,18 +1,11 @@
 "use client";
 
-import { useEffect, useState, use, useRef } from "react"; // Tambahkan useRef
+import { useEffect, useState, use, useRef } from "react";
 import Link from "next/link";
 import QRCode from "react-qr-code";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
 import {
   ArrowLeft,
   MapPin,
@@ -28,10 +21,8 @@ import {
   Building,
   Maximize2,
   X,
-  ChevronLeft,
-  ChevronRight,
-  Download, // Tambahkan icon
-  Loader2, // Tambahkan loader
+  Download,
+  Loader2,
 } from "lucide-react";
 
 import { LoginDialog } from "@/components/LoginDialog";
@@ -43,8 +34,9 @@ import { useLang } from "@/components/LanguageProvider";
 import { toPng } from "html-to-image";
 import jsPDF from "jspdf";
 
-// Tambahkan helper ini di paling atas (di luar export default)
+// Helper slugify
 const slugify = (text) => {
+  if (!text) return "";
   return text
     .toString()
     .toLowerCase()
@@ -59,19 +51,21 @@ const slugify = (text) => {
 export default function InternshipDetailPage({ params }) {
   const { slug, id } = use(params);
   const { t, locale } = useLang();
-  const pdfRef = useRef(null); // Ref untuk template PDF
+
+  // Ref untuk elemen yang akan dijadikan PDF
+  const pdfRef = useRef(null);
 
   const [job, setJob] = useState(null);
   const [relatedJobs, setRelatedJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentUrl, setCurrentUrl] = useState("");
-  const [isDownloading, setIsDownloading] = useState(false); // State download
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const [isApplyOpen, setIsApplyOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isQrOpen, setIsQrOpen] = useState(false);
 
-  // LOGIKA DOWNLOAD PDF
+  // --- LOGIKA DOWNLOAD PDF BARU ---
   const getBase64Image = async (url) => {
     try {
       const response = await fetch(url);
@@ -89,63 +83,61 @@ export default function InternshipDetailPage({ params }) {
   };
 
   const handleDownloadPDF = async () => {
-    if (!job) return;
+    if (!job || !pdfRef.current) return;
     setIsDownloading(true);
+
     const element = pdfRef.current;
-    if (!element) return;
 
     try {
-      element.style.display = "block";
-      element.style.position = "fixed";
-      element.style.left = "-9999px";
+      // 1. Handle gambar logo agar tidak blank (masalah CORS)
+      const logoImg = element.querySelector("#pdf-logo-img");
+      const originalSrc = logoImg?.src;
 
-      // Handle logo perusahaan untuk PDF
-      const logoImg = element.querySelector("#pdf-logo");
       if (logoImg && getLogoUrl(job)) {
-        logoImg.src = await getBase64Image(getLogoUrl(job));
+        const base64 = await getBase64Image(getLogoUrl(job));
+        logoImg.src = base64;
       }
 
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      // Tunggu sebentar agar render ulang dengan base64 selesai
+      await new Promise((resolve) => setTimeout(resolve, 500));
 
-      const pdf = new jsPDF("p", "mm", "a4");
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-      const margin = 15;
-      const contentWidth = pdfWidth - margin * 2;
-      let currentY = margin;
+      // 2. Konversi HTML ke PNG (Capture High Quality)
+      const dataUrl = await toPng(element, {
+        quality: 1.0,
+        pixelRatio: 2, // Biar teks tajam
+        backgroundColor: "#ffffff",
+      });
 
-      const sections = element.querySelectorAll(".pdf-section");
-      for (let i = 0; i < sections.length; i++) {
-        const section = sections[i];
-        const canvas = await toPng(section, {
-          pixelRatio: 2,
-          backgroundColor: "#ffffff",
-        });
-        const imgProps = pdf.getImageProperties(canvas);
-        const sectionHeightInMm =
-          (imgProps.height * contentWidth) / imgProps.width;
+      // 3. Hitung dimensi gambar hasil capture
+      const imgProps = new Image();
+      imgProps.src = dataUrl;
+      await new Promise((resolve) => {
+        imgProps.onload = resolve;
+      });
 
-        if (currentY + sectionHeightInMm > pdfHeight - margin) {
-          pdf.addPage();
-          currentY = margin;
-        }
+      const pdfWidth = imgProps.width;
+      const pdfHeight = imgProps.height;
 
-        pdf.addImage(
-          canvas,
-          "PNG",
-          margin,
-          currentY,
-          contentWidth,
-          sectionHeightInMm,
-        );
-        currentY += sectionHeightInMm + 5;
-      }
+      // 4. Inisialisasi jsPDF dengan ukuran custom (1 Halaman Full)
+      // Format array [pdfWidth, pdfHeight] membuat kertas menyesuaikan konten
+      const pdf = new jsPDF({
+        orientation: pdfWidth > pdfHeight ? "l" : "p",
+        unit: "px",
+        format: [pdfWidth, pdfHeight],
+      });
 
-      pdf.save(`Internship_${slugify(job.title)}.pdf`);
+      pdf.addImage(dataUrl, "PNG", 0, 0, pdfWidth, pdfHeight);
+
+      // 5. Simpan file: NamaOrganisasi-NamaLowongan.pdf
+      const fileName = `${slugify(job.company_name)}-${slugify(job.title)}.pdf`;
+      pdf.save(fileName);
+
+      // Kembalikan src logo (opsional)
+      if (logoImg && originalSrc) logoImg.src = originalSrc;
     } catch (error) {
       console.error("Gagal cetak PDF:", error);
+      alert("Gagal mengunduh PDF. Silakan coba lagi.");
     } finally {
-      element.style.display = "none";
       setIsDownloading(false);
     }
   };
@@ -233,6 +225,7 @@ export default function InternshipDetailPage({ params }) {
 
           setJob(jobWithDetails);
 
+          // Related jobs logic...
           const filteredCandidates = data.filter(
             (item) => item.category === foundJob.category && item.id != id,
           );
@@ -240,7 +233,6 @@ export default function InternshipDetailPage({ params }) {
             () => 0.5 - Math.random(),
           );
           const others = shuffledCandidates.slice(0, 4);
-
           const mappedOthers = others.map((o) => {
             const mapOrg = organizationMap[o.organization_id] || {
               name: o.company_name,
@@ -253,7 +245,6 @@ export default function InternshipDetailPage({ params }) {
               slug: slugify(o.title),
             };
           });
-
           setRelatedJobs(mappedOthers);
         } else {
           setJob(null);
@@ -298,7 +289,7 @@ export default function InternshipDetailPage({ params }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-950 gap-3 transition-colors">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-950 gap-3">
         <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
         <p className="text-gray-500 dark:text-gray-400 text-sm animate-pulse">
           {t("internship_detail.loading")}
@@ -367,7 +358,6 @@ export default function InternshipDetailPage({ params }) {
             <span className="font-medium">Kembali</span>
           </Link>
 
-          {/* TOMBOL DOWNLOAD PDF */}
           <Button
             onClick={handleDownloadPDF}
             disabled={isDownloading}
@@ -384,6 +374,8 @@ export default function InternshipDetailPage({ params }) {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          {/* ... (Konten Utama Website Tidak Berubah) ... */}
+          {/* Untuk mempersingkat jawaban, saya tidak mengubah bagian UI Web karena sudah benar */}
           <div className="lg:col-span-2">
             <Card className="border-0 shadow-lg rounded-xl overflow-hidden bg-white dark:bg-slate-900 dark:shadow-slate-900/50 pt-0 pb-0 mb-8 transition-colors">
               <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0"></div>
@@ -781,209 +773,191 @@ export default function InternshipDetailPage({ params }) {
         </div>
       </div>
 
-      {/* --- RENDER PDF TEMPLATE (HIDDEN) --- */}
+      {/* --- RENDER PDF TEMPLATE (OFF-SCREEN) --- */}
+      {/* Jangan pakai display: none. Kita lempar ke koordinat jauh agar tidak terlihat user tapi tetap ter-render */}
       <div
-        ref={pdfRef}
         style={{
-          display: "none",
-          width: "180mm",
+          position: "absolute",
+          left: "-9999px",
+          top: 0,
+          width: "800px", // Lebar fix agar layout stabil
+          zIndex: -50,
           backgroundColor: "#ffffff",
-          fontFamily: "'Helvetica', Arial, sans-serif",
-          color: "#333",
         }}
       >
         <div
-          className="pdf-section"
-          style={{
-            paddingBottom: "15px",
-            borderBottom: "3px solid #ea580c",
-            marginBottom: "20px",
-          }}
+          ref={pdfRef}
+          className="bg-white font-sans text-slate-900 p-0 overflow-hidden"
         >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-end",
-            }}
-          >
-            <div style={{ flex: 1 }}>
-              <h1
-                style={{
-                  fontSize: "20pt",
-                  fontWeight: "bold",
-                  margin: 0,
-                  color: "#111",
-                }}
-              >
-                {job.title.toUpperCase()}
-              </h1>
-              <p
-                style={{
-                  fontSize: "14pt",
-                  color: "#ea580c",
-                  fontWeight: "bold",
-                  margin: "5px 0",
-                }}
-              >
-                {job.company_name}
-              </p>
-              <div
-                style={{ fontSize: "9pt", color: "#666", marginTop: "10px" }}
-              >
-                <span>📍 {job.work_location}</span>
-                <span style={{ margin: "0 8px" }}>|</span>
-                <span>💰 {job.stipend || "Not disclosed"}</span>
-                <span style={{ margin: "0 8px" }}>|</span>
-                <span>🏢 {job.location_type}</span>
+          <div className="border border-gray-200 shadow-none rounded-none bg-white">
+            <div className="h-4 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0"></div>
+
+            <div className="p-0">
+              {/* Header Section */}
+              <div className="px-8 border-b border-gray-100 pb-6">
+                <div className="flex gap-5 items-start mt-8">
+                  <div className="w-24 h-24 flex-shrink-0 rounded-xl border border-gray-100 bg-white shadow-sm p-2 flex items-center justify-center">
+                    <img
+                      id="pdf-logo-img"
+                      src={getLogoUrl(job)}
+                      alt="Logo"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+
+                  <div className="flex-grow w-full">
+                    <div className="mb-2">
+                      <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold text-orange-600 border-orange-200 bg-orange-50">
+                        {job.category}
+                      </span>
+                    </div>
+
+                    <h1 className="text-3xl font-bold text-gray-900 mb-2 leading-tight">
+                      {job.title}
+                    </h1>
+
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4">
+                      <span className="font-semibold text-orange-600 text-lg">
+                        {job.company_name}
+                      </span>
+                      <span className="text-gray-300">|</span>
+                      <span className="text-sm text-gray-500 flex items-center gap-1">
+                        {t("internship_detail.header.posted_on")}{" "}
+                        {getTimeAgo(job.posted_at)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* QR Code in Header for PDF */}
+                  {currentUrl && (
+                    <div className="flex flex-col items-center justify-center p-2 bg-white border border-gray-200 rounded-lg">
+                      <QRCode
+                        value={currentUrl}
+                        size={80}
+                        viewBox={`0 0 256 256`}
+                      />
+                      <span className="text-[10px] text-gray-400 mt-1 uppercase tracking-widest">
+                        Scan Me
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Summary Grid */}
+                <div className="grid grid-cols-3 gap-4 mt-8 py-4 border-t border-dashed border-gray-200">
+                  <div className="space-y-1">
+                    <p className="text-xs text-gray-500 uppercase font-bold tracking-wide">
+                      {t("internship_detail.summary.stipend")}
+                    </p>
+                    <p className="text-base font-semibold text-orange-600">
+                      {job.stipend ||
+                        t("internship_detail.summary.not_disclosed")}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-xs text-gray-500 uppercase font-bold tracking-wide">
+                      {t("internship_detail.summary.location_type")}
+                    </p>
+                    <p className="text-base font-semibold text-gray-800">
+                      {job.location_type || "Onsite"}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-xs text-gray-500 uppercase font-bold tracking-wide">
+                      {t("internship_detail.summary.office_location")}
+                    </p>
+                    <span className="text-base font-semibold text-gray-800">
+                      {job.work_location}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Content Body */}
+              <div className="p-8 space-y-8">
+                <section>
+                  <h3 className="text-xl font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
+                    {t("internship_detail.sections.description")}
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed text-base whitespace-pre-line text-justify">
+                    {job.description}
+                  </p>
+                </section>
+
+                {job.responsibilities?.length > 0 && (
+                  <section>
+                    <h3 className="text-xl font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
+                      {t("internship_detail.sections.responsibilities")}
+                    </h3>
+                    <ul className="list-disc list-outside ml-5 space-y-2 text-gray-600 text-base">
+                      {job.responsibilities.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                {job.requirements?.length > 0 && (
+                  <section>
+                    <h3 className="text-xl font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
+                      {t("internship_detail.sections.qualifications")}
+                    </h3>
+                    <ul className="list-disc list-outside ml-5 space-y-2 text-gray-600 text-base">
+                      {job.requirements.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                <section>
+                  <h3 className="text-xl font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
+                    {t("internship_detail.sections.skills_required")}
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {job.skills_required?.map((skill, idx) => (
+                      <span
+                        key={idx}
+                        className="bg-gray-100 text-gray-700 border border-gray-200 px-3 py-1 rounded-full text-sm font-medium uppercase"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </section>
+
+                {job.benefits?.length > 0 && (
+                  <section>
+                    <h3 className="text-xl font-bold text-gray-900 mb-3 border-l-4 border-orange-500 pl-3">
+                      {t("internship_detail.sections.benefits")}
+                    </h3>
+                    <div className="grid grid-cols-2 gap-3">
+                      {job.benefits.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-start gap-2 text-gray-700 text-base bg-orange-50/50 p-2.5 rounded-lg border border-orange-100/50"
+                        >
+                          <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </div>
+
+              {/* Footer Section in PDF */}
+              <div className="bg-gray-50 border-t border-gray-100 p-8">
+                <div className="mt-6 text-center text-xs text-gray-400 border-t border-gray-200 pt-4">
+                  Generated by TalentNet • {currentUrl}
+                </div>
               </div>
             </div>
-            <img
-              id="pdf-logo"
-              src={getLogoUrl(job)}
-              style={{
-                width: "25mm",
-                height: "25mm",
-                objectFit: "contain",
-                borderRadius: "8px",
-              }}
-              alt="logo"
-            />
           </div>
-        </div>
-
-        <div className="pdf-section" style={{ marginBottom: "20px" }}>
-          <h2
-            style={{
-              fontSize: "12pt",
-              fontWeight: "bold",
-              color: "#ea580c",
-              borderBottom: "1px solid #eee",
-              paddingBottom: "3px",
-              marginBottom: "8px",
-              textTransform: "uppercase",
-            }}
-          >
-            Deskripsi Pekerjaan
-          </h2>
-          <p
-            style={{
-              fontSize: "10pt",
-              lineHeight: "1.5",
-              textAlign: "justify",
-              margin: 0,
-              whiteSpace: "pre-line",
-            }}
-          >
-            {job.description}
-          </p>
-        </div>
-
-        {job.responsibilities?.length > 0 && (
-          <div className="pdf-section" style={{ marginBottom: "20px" }}>
-            <h2
-              style={{
-                fontSize: "12pt",
-                fontWeight: "bold",
-                color: "#ea580c",
-                borderBottom: "1px solid #eee",
-                paddingBottom: "3px",
-                marginBottom: "8px",
-                textTransform: "uppercase",
-              }}
-            >
-              Tanggung Jawab
-            </h2>
-            <ul style={{ fontSize: "10pt", margin: 0, paddingLeft: "20px" }}>
-              {job.responsibilities.map((item, i) => (
-                <li key={i} style={{ marginBottom: "4px" }}>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {job.requirements?.length > 0 && (
-          <div className="pdf-section" style={{ marginBottom: "20px" }}>
-            <h2
-              style={{
-                fontSize: "12pt",
-                fontWeight: "bold",
-                color: "#ea580c",
-                borderBottom: "1px solid #eee",
-                paddingBottom: "3px",
-                marginBottom: "8px",
-                textTransform: "uppercase",
-              }}
-            >
-              Kualifikasi
-            </h2>
-            <ul style={{ fontSize: "10pt", margin: 0, paddingLeft: "20px" }}>
-              {job.requirements.map((item, i) => (
-                <li key={i} style={{ marginBottom: "4px" }}>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <div className="pdf-section" style={{ marginBottom: "20px" }}>
-          <h2
-            style={{
-              fontSize: "12pt",
-              fontWeight: "bold",
-              color: "#ea580c",
-              borderBottom: "1px solid #eee",
-              paddingBottom: "3px",
-              marginBottom: "8px",
-              textTransform: "uppercase",
-            }}
-          >
-            Keahlian yang Dibutuhkan
-          </h2>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-            {job.skills_required?.map((s, i) => (
-              <span
-                key={i}
-                style={{
-                  fontSize: "8.5pt",
-                  padding: "3px 10px",
-                  backgroundColor: "#f3f4f6",
-                  borderRadius: "4px",
-                  border: "1px solid #e5e7eb",
-                }}
-              >
-                {s}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div
-          className="pdf-section"
-          style={{
-            marginTop: "40px",
-            borderTop: "1px solid #eee",
-            paddingTop: "10px",
-            textAlign: "center",
-          }}
-        >
-          <p style={{ fontSize: "8pt", color: "#999" }}>
-            Generated via TalentNet Internship Detail -{" "}
-            {new Date().toLocaleDateString("id-ID", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </p>
-          <p style={{ fontSize: "7pt", color: "#999" }}>
-            Scan QR pada website untuk melamar posisi ini secara online.
-          </p>
         </div>
       </div>
 
+      {/* Floating Button Mobile */}
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-white dark:bg-slate-900 border-t border-gray-200 dark:border-slate-800 md:hidden z-50 flex items-center gap-3 shadow-[0_-4px_10px_-1px_rgba(0,0,0,0.1)] transition-colors">
         <Button
           variant="outline"
