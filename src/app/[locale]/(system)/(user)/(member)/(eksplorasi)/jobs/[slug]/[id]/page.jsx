@@ -175,40 +175,19 @@ export default function InternshipDetailPage({ params }) {
     const getJobDetail = async () => {
       try {
         setLoading(true);
+
+        // 1. Fetch Detail Lowongan (Single Object)
+        // Hapus locale jika folder api tidak di dalam [locale]
         const res = await fetch(`/${locale}/api/interships/${id}`);
+
         if (!res.ok) throw new Error("Gagal mengambil data dari API");
 
-        const data = await res.json();
-        const foundJob = data.find((item) => item.id == id);
+        // DATA INI ADALAH OBJECT, BUKAN ARRAY
+        const foundJob = await res.json();
 
-        if (foundJob) {
-          const organizationMap = {
-            1: {
-              name: "Glints",
-              logo: "/images/glints.webp",
-              type: "Technology",
-            },
-            2: {
-              name: "Tokopedia",
-              logo: "/images/tokopedia.webp",
-              type: "E-Commerce",
-            },
-          };
-
-          let orgData = {
-            name:
-              foundJob.company_name || t("internship_detail.company.general"),
-            logo: foundJob.company_logo || "",
-            type: "General",
-          };
-
-          if (
-            !foundJob.company_name &&
-            organizationMap[foundJob.organization_id]
-          ) {
-            orgData = organizationMap[foundJob.organization_id];
-          }
-
+        if (foundJob && foundJob.id) {
+          // Tidak perlu mapping manual Organization lagi karena API sudah JOIN
+          // Langsung set default value jika ada yang null
           const jobWithDetails = {
             ...foundJob,
             description: foundJob.description || "Deskripsi tidak tersedia.",
@@ -217,40 +196,47 @@ export default function InternshipDetailPage({ params }) {
             requirements: foundJob.requirements || [],
             category: foundJob.category || "General",
             location_type: foundJob.location_type || "Onsite",
-            company_name: orgData.name,
-            company_logo: orgData.logo,
-            organization_id: foundJob.organization_id,
-            company_type: foundJob.company_type || orgData.type,
+            // Data company sudah ada dari API response kamu
+            company_name:
+              foundJob.company_name || t("internship_detail.company.general"),
+            company_logo: foundJob.company_logo || "/images/company.webp",
+            company_type: foundJob.company_type || "General",
           };
 
           setJob(jobWithDetails);
 
-          // Related jobs logic...
-          const filteredCandidates = data.filter(
-            (item) => item.category === foundJob.category && item.id != id,
-          );
-          const shuffledCandidates = filteredCandidates.sort(
-            () => 0.5 - Math.random(),
-          );
-          const others = shuffledCandidates.slice(0, 4);
-          const mappedOthers = others.map((o) => {
-            const mapOrg = organizationMap[o.organization_id] || {
-              name: o.company_name,
-              logo: o.company_logo,
-            };
-            return {
-              ...o,
-              company_name: mapOrg.name,
-              company_logo: mapOrg.logo,
-              slug: slugify(o.title),
-            };
-          });
-          setRelatedJobs(mappedOthers);
+          // 2. Fetch Related Jobs (Perlu fetch ulang semua data karena endpoint [id] cuma return 1)
+          try {
+            const resAll = await fetch(`/${locale}/api/interships`); // Fetch semua data
+            if (resAll.ok) {
+              const allData = await resAll.json(); // Ini baru ARRAY
+
+              const filteredCandidates = allData.filter(
+                (item) => item.category === foundJob.category && item.id != id,
+              );
+
+              const shuffledCandidates = filteredCandidates.sort(
+                () => 0.5 - Math.random(),
+              );
+
+              const others = shuffledCandidates.slice(0, 4).map((o) => ({
+                ...o,
+                slug: slugify(o.title),
+                // Pastikan ada fallback logo untuk card related
+                company_logo: o.company_logo || "/images/company.webp",
+              }));
+
+              setRelatedJobs(others);
+            }
+          } catch (errRelated) {
+            console.warn("Gagal load related jobs:", errRelated);
+          }
         } else {
           setJob(null);
         }
       } catch (err) {
         console.error("Error fetching detail:", err);
+        setJob(null);
       } finally {
         setLoading(false);
       }
