@@ -135,7 +135,7 @@ export default function MyApplicationsPage() {
         return {
           style: cn(
             baseStyle,
-            "bg-emerald-300 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-400",
+            "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-400",
           ),
           label: "Selesai",
         };
