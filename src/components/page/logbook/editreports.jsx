@@ -41,6 +41,43 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import StatusDialog from "@/components/status-dialog";
 
+// Komponen Skeleton yang meniru layout form
+const FormSkeleton = () => (
+  <div className="space-y-6 animate-pulse">
+    {/* Row 1: Selects & Dates */}
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+      {[1, 2, 3, 4].map((i) => (
+        <div key={i} className="space-y-1.5 w-full">
+          <div className="h-3 w-16 bg-slate-200 rounded shadow-sm" />
+          <div className="h-9 w-full bg-slate-100 rounded-md border border-slate-200" />
+        </div>
+      ))}
+    </div>
+
+    <div className="h-px bg-slate-100 w-full" />
+
+    {/* Row 2: Rincian Tugas */}
+    <div className="space-y-2">
+      <div className="h-3 w-24 bg-slate-200 rounded shadow-sm" />
+      <div className="h-[120px] w-full bg-slate-50 rounded-lg border border-slate-100" />
+    </div>
+
+    {/* Row 3: Deskripsi */}
+    <div className="space-y-2">
+      <div className="h-3 w-32 bg-slate-200 rounded shadow-sm" />
+      <div className="h-[80px] w-full bg-slate-50 rounded-lg border border-slate-100" />
+    </div>
+
+    {/* Row 4: Lampiran */}
+    <div className="space-y-2">
+      <div className="h-3 w-20 bg-slate-200 rounded shadow-sm" />
+      <div className="flex gap-2">
+        <div className="h-10 w-32 bg-slate-100 rounded-lg border-2 border-dashed border-slate-200" />
+      </div>
+    </div>
+  </div>
+);
+
 export default function EditFormDialog({
   isOpen,
   onOpenChange,
@@ -61,8 +98,6 @@ export default function EditFormDialog({
   const [userOrganizations, setUserOrganizations] = useState([]);
   const [userProjects, setUserProjects] = useState([]);
   const [selectedOrgId, setSelectedOrgId] = useState("");
-
-  // State krusial: Untuk memastikan UI tidak render sebelum data sinkron
   const [isInitializing, setIsInitializing] = useState(true);
 
   const [dialogStatus, setDialogStatus] = useState({
@@ -80,7 +115,6 @@ export default function EditFormDialog({
     return null;
   };
 
-  // Fetcher functions
   const fetchOrgs = async (userId) => {
     const res = await fetch(`/${locale}/api/organization?userId=${userId}`);
     const data = await res.json();
@@ -108,13 +142,12 @@ export default function EditFormDialog({
   useEffect(() => {
     const init = async () => {
       if (!isOpen) {
-        setIsInitializing(true); // Reset saat dialog tutup
+        setIsInitializing(true);
         return;
       }
 
       const userId = getSessionUserId();
       try {
-        // 1. Ambil Organisasi
         const orgs = await fetchOrgs(userId);
         setUserOrganizations(orgs);
 
@@ -125,19 +158,16 @@ export default function EditFormDialog({
           );
           const projIdStr = String(editData.projectId || "");
 
-          // 2. Ambil List Project untuk Org tersebut
           if (orgIdStr) {
             const projs = await fetchProjects(orgIdStr, userId);
             setUserProjects(projs);
           }
 
-          // 3. Ambil List Task untuk Project tersebut
           if (projIdStr) {
             const tasks = await fetchTasks(projIdStr);
             setProjectTasks(tasks);
           }
 
-          // 4. Set State (PASTIKAN SEMUA ID ADALAH STRING)
           setSelectedOrgId(orgIdStr);
           setEntry({
             startDate: editData.startDate
@@ -158,29 +188,46 @@ export default function EditFormDialog({
             })),
           });
         } else {
-          // MODE TAMBAH BARU
-          setSelectedOrgId("");
-          setUserProjects([]);
-          setProjectTasks([]);
-          setEntry({
-            startDate: new Date(),
-            endDate: new Date(),
-            projectId: "",
-            description: "",
-            tasks: [],
-            attachments: [],
-          });
+          // MODE TAMBAH BARU (Otomatis pilih data pertama)
+          if (orgs.length > 0) {
+            const firstOrgId = String(orgs[0].id);
+            setSelectedOrgId(firstOrgId);
+
+            const projs = await fetchProjects(firstOrgId, userId);
+            setUserProjects(projs);
+
+            let firstProjId = "";
+            let initialTasks = [];
+
+            if (projs.length > 0) {
+              firstProjId = String(projs[0].id);
+              initialTasks = await fetchTasks(firstProjId);
+              setProjectTasks(initialTasks);
+            }
+
+            setEntry({
+              startDate: new Date(),
+              endDate: new Date(),
+              projectId: firstProjId,
+              description: "",
+              tasks: initialTasks.map((t) => ({
+                text: t.name || t.title || t.task_name,
+                done: false,
+              })),
+              attachments: [],
+            });
+          }
         }
       } catch (err) {
         console.error("Gagal load data logbook:", err);
       } finally {
-        // SEMUA DATA SUDAH SIAP DI STATE, BARU BOLEH RENDER SELECT
-        setIsInitializing(false);
+        // Simulasi delay sedikit agar skeleton terlihat halus (opsional)
+        setTimeout(() => setIsInitializing(false), 300);
       }
     };
 
     init();
-  }, [isOpen, editData]);
+  }, [isOpen, editData, locale]);
 
   const handleUpdate = (field, value) =>
     setEntry((prev) => ({ ...prev, [field]: value }));
@@ -223,16 +270,11 @@ export default function EditFormDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-6 text-left flex-1">
+        <div className="p-4 sm:p-6 overflow-y-auto text-left flex-1">
           {isInitializing ? (
-            <div className="flex flex-col items-center justify-center py-20 space-y-4">
-              <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
-              <p className="text-sm font-medium text-slate-500">
-                Menyiapkan data...
-              </p>
-            </div>
+            <FormSkeleton />
           ) : (
-            <>
+            <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
                 {/* SELECT ORGANISASI */}
                 <div className="space-y-1.5 w-full">
@@ -259,7 +301,7 @@ export default function EditFormDialog({
                     Proyek
                   </Label>
                   <Select
-                    key={`select-proj-${selectedOrgId}-${userProjects.length}`} // Force remount jika list berubah
+                    key={`select-proj-${selectedOrgId}`}
                     value={entry.projectId}
                     onValueChange={handleProjectChange}
                     disabled={!selectedOrgId}
@@ -443,7 +485,7 @@ export default function EditFormDialog({
                   </label>
                 </div>
               </div>
-            </>
+            </div>
           )}
         </div>
 
