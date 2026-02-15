@@ -950,7 +950,7 @@ export const organizations = [
   {
     id: 40,
     user_id: 8, // Admin UGM
-    name: "Universitas Gadjah Mana",
+    name: "Universitas Gadjah Maya",
     type: "Universitas Negeri",
     status: "Pendidikan",
     logo: "/images/company.webp",
@@ -1000,7 +1000,7 @@ export const organizations = [
   {
     id: 42,
     user_id: 10, // Admin SMK Telkom
-    name: "SMK Telkom Mana",
+    name: "SMK Telkom 20 Malang",
     type: "Sekolah Menengah Kejuruan",
     status: ["Pendidikan", "industry"],
     logo: "/images/company.webp",
