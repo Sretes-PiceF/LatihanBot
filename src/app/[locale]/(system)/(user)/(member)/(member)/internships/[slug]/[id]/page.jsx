@@ -119,10 +119,7 @@ export default function InternshipDetailPage() {
       <div className="relative bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-gray-800">
         <div className="h-48 md:h-64 w-full overflow-hidden relative bg-gray-200 dark:bg-gray-800">
           <img
-            src={
-              data.organization.banner ||
-              "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2301&auto=format&fit=crop"
-            }
+            src={"/images/org-banner/i3.webp"}
             alt="Banner"
             className="w-full h-full object-cover opacity-90"
           />
