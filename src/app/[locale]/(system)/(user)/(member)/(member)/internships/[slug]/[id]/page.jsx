@@ -129,7 +129,7 @@ export default function InternshipDetailPage() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 md:px-6 relative">
+        <div className="max-w-full mx-auto px-4 md:px-6 relative">
           <div className="flex flex-col md:flex-row items-start gap-6 -mt-16 md:-mt-20 mb-6">
             <div className="relative z-10 p-1 bg-white dark:bg-slate-900 rounded-xl shadow-lg transition-colors duration-300">
               <div className="w-32 h-32 md:w-40 md:h-40 rounded-lg overflow-hidden bg-white dark:bg-slate-950 border border-gray-100 dark:border-gray-800 flex items-center justify-center transition-colors duration-300">
@@ -186,9 +186,6 @@ export default function InternshipDetailPage() {
                       className={cn("w-5 h-5", isFavorited && "fill-red-500")}
                     />
                   </Button>
-                  <Button className="bg-gradient-to-r from-orange-500 to-amber-400 hover:from-orange-600 hover:to-amber-500 text-white font-semibold shadow-sm border-0">
-                    {status === "active" ? "Buka Dashboard" : "Lamar Sekarang"}
-                  </Button>
                 </div>
               </div>
             </div>
@@ -214,7 +211,7 @@ export default function InternshipDetailPage() {
       </div>
 
       {/* --- MAIN CONTENT --- */}
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
+      <div className="max-w-full mx-auto px-4 md:px-6 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* LEFT COLUMN */}
           <div className="lg:col-span-2 space-y-8">
@@ -232,21 +229,13 @@ export default function InternshipDetailPage() {
                 >
                   Tentang Perusahaan
                 </TabsTrigger>
-                {status === "active" && (
-                  <TabsTrigger
-                    value="logbook"
-                    className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 rounded-md px-6 py-2"
-                  >
-                    Logbook
-                  </TabsTrigger>
-                )}
               </TabsList>
 
               <TabsContent
                 value="main"
                 className="animate-in fade-in-50 duration-300"
               >
-                <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
+                <Card className="">
                   <CardContent className="pt-6">
                     {status === "active" || status === "completed" ? (
                       <EvaluationView data={data} />
@@ -263,7 +252,7 @@ export default function InternshipDetailPage() {
                 value="company"
                 className="animate-in fade-in-50 duration-300"
               >
-                <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
+                <Card className="">
                   <CardContent className="pt-6">
                     <CompanyDetailView organization={data.organization} />
                   </CardContent>
