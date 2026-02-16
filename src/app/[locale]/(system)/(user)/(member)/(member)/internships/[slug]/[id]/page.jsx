@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   ChevronLeft,
@@ -11,16 +11,39 @@ import {
   Share2,
   ExternalLink,
   Building2,
+  CheckCircle2,
+  Star,
+  Bookmark,
+  MessageCircle,
+  Globe,
+  Trophy,
+  Laptop,
+  Shirt,
+  Award,
+  ChevronRight,
+  X,
+  Users,
+  Target,
+  UserCheck,
+  ClipboardList,
 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { useLang } from "@/components/LanguageProvider";
 import { cn } from "@/lib/utils";
 
-// Import Sub-komponen
+// Import Sub-komponen Anda
 import JobDetailView from "@/components/page/internships/JobDetailView";
 import SelectionProcessView from "@/components/page/internships/SelectionProcessView";
 import EvaluationView from "@/components/page/internships/EvaluationView";
@@ -32,8 +55,10 @@ export default function InternshipDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { locale } = useLang();
+
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isFavorited, setIsFavorited] = useState(false);
 
   const targetId = parseInt(params.id);
 
@@ -59,7 +84,7 @@ export default function InternshipDetailPage() {
         const org = orgs.find((o) => o.id === detail?.organization_id);
 
         setData({
-          role: myRole || { status: "pending" },
+          role: myRole || { status: "guest" },
           internship: detail,
           organization: org,
         });
@@ -75,224 +100,299 @@ export default function InternshipDetailPage() {
   if (loading) return <LoadingSkeleton />;
   if (!data?.internship)
     return (
-      <div className="p-20 text-center font-medium">Data tidak ditemukan</div>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-950 p-4">
+        <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
+          Lowongan Tidak Ditemukan
+        </h2>
+        <Button onClick={() => router.back()} className="mt-4">
+          Kembali
+        </Button>
+      </div>
     );
 
   const status = data.role.status?.toLowerCase();
+  const isEducationOnly = data.organization.status === "pendidikan";
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 pb-20">
-      {/* 1. Header Navigation */}
-      <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => router.back()}
-            className="gap-2 hover:bg-slate-100"
-          >
-            <ChevronLeft className="w-4 h-4" /> Kembali
-          </Button>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              className="rounded-full w-8 h-8"
-            >
-              <Share2 className="w-4 h-4" />
-            </Button>
-            <Badge
-              variant="secondary"
-              className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider"
-            >
-              {data.role.role || "GUEST"}
-            </Badge>
+    <div className="min-h-screen bg-gray-50/50 dark:bg-slate-950 pb-20 font-sans transition-colors duration-300">
+      {/* --- HERO SECTION (Identik dengan Company Page) --- */}
+      <div className="relative bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-gray-800">
+        <div className="h-48 md:h-64 w-full overflow-hidden relative bg-gray-200 dark:bg-gray-800">
+          <img
+            src={
+              data.organization.banner ||
+              "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2301&auto=format&fit=crop"
+            }
+            alt="Banner"
+            className="w-full h-full object-cover opacity-90"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 md:px-6 relative">
+          <div className="flex flex-col md:flex-row items-start gap-6 -mt-16 md:-mt-20 mb-6">
+            <div className="relative z-10 p-1 bg-white dark:bg-slate-900 rounded-xl shadow-lg transition-colors duration-300">
+              <div className="w-32 h-32 md:w-40 md:h-40 rounded-lg overflow-hidden bg-white dark:bg-slate-950 border border-gray-100 dark:border-gray-800 flex items-center justify-center transition-colors duration-300">
+                <img
+                  src={data.organization.logo}
+                  alt={data.organization.name}
+                  className="w-full h-full object-contain p-2"
+                />
+              </div>
+            </div>
+
+            <div className="flex-1 pt-2 md:pt-24 min-w-0">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-50">
+                      {data.internship.title}
+                    </h1>
+                    <CheckCircle2
+                      className="text-blue-500 fill-blue-500 text-white dark:text-slate-900 w-6 h-6"
+                      strokeWidth={2}
+                    />
+                  </div>
+                  <div className="flex items-center gap-4 text-gray-500 dark:text-gray-400 text-sm md:text-base">
+                    <span className="flex items-center gap-1 font-semibold text-orange-600 dark:text-orange-400">
+                      <Building2 className="w-4 h-4" /> {data.organization.name}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Star className="w-4 h-4 fill-orange-500 text-orange-500" />{" "}
+                      4.8 (12 Ulasan)
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300"
+                  >
+                    <Share2 className="w-5 h-5" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setIsFavorited(!isFavorited)}
+                    className={cn(
+                      "border-gray-300 dark:border-gray-700",
+                      isFavorited &&
+                        "text-red-500 bg-red-50 dark:bg-red-900/20",
+                    )}
+                  >
+                    <Bookmark
+                      className={cn("w-5 h-5", isFavorited && "fill-red-500")}
+                    />
+                  </Button>
+                  <Button className="bg-gradient-to-r from-orange-500 to-amber-400 hover:from-orange-600 hover:to-amber-500 text-white font-semibold shadow-sm border-0">
+                    {status === "active" ? "Buka Dashboard" : "Lamar Sekarang"}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex overflow-x-auto pb-4 md:pb-6 gap-6 md:gap-12 text-sm border-t border-gray-100 dark:border-gray-800 pt-4 scrollbar-hide">
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
+              <MapPin className="w-4 h-4 text-orange-500" />
+              <span>{data.internship.location || "Lokasi tidak spesifik"}</span>
+            </div>
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
+              <Globe className="w-4 h-4 text-blue-500" />
+              <span className="hover:text-blue-600 cursor-pointer">
+                Website Perusahaan
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
+              <Briefcase className="w-4 h-4 text-emerald-500" />
+              <span>{data.internship.type || "Full-time Internship"}</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 pt-6">
-        {/* 2. Hero Section (Banner Style) */}
-        <div className="relative bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 overflow-hidden shadow-sm mb-6">
-          {/* Banner Image */}
-          <div className="h-48 md:h-64 bg-gradient-to-r from-slate-800 to-slate-600 relative">
-            <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" />
-          </div>
-
-          <div className="px-8 pb-8">
-            <div className="relative flex flex-col md:flex-row gap-6 items-start md:items-end -mt-12 md:-mt-16">
-              <Avatar className="h-24 w-24 md:h-32 md:w-32 rounded-3xl border-4 border-white dark:border-slate-900 shadow-xl bg-white">
-                <AvatarImage
-                  src={data.organization.logo}
-                  className="object-contain p-2"
-                />
-                <AvatarFallback className="text-2xl font-bold">
-                  {data.organization.name?.charAt(0)}
-                </AvatarFallback>
-              </Avatar>
-
-              <div className="flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-3">
-                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-                    {data.internship.title}
-                  </h1>
-                  <Badge
-                    className={cn(
-                      "px-3 py-1 rounded-full text-xs font-semibold",
-                      status === "active"
-                        ? "bg-emerald-500 hover:bg-emerald-600 text-white"
-                        : "bg-blue-500 hover:bg-blue-600 text-white",
-                    )}
-                  >
-                    {status}
-                  </Badge>
-                </div>
-                <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-slate-500 dark:text-slate-400 font-medium">
-                  <span className="flex items-center gap-1.5 text-[#F04E30] font-bold">
-                    <Building2 className="w-4 h-4" /> {data.organization.name}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4" />{" "}
-                    {data.internship.location || "Remote / On-site"}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <Briefcase className="w-4 h-4" />{" "}
-                    {data.internship.type || "Internship"}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex gap-2 w-full md:w-auto pt-4 md:pt-0">
-                <Button className="flex-1 md:flex-none bg-[#F04E30] hover:bg-[#d4432a] text-white px-8 rounded-xl font-bold">
-                  {status === "active" ? "Buka Dashboard" : "Lamar Sekarang"}
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 3. Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* LEFT: Tabs & Content (8 Columns) */}
-          <div className="lg:col-span-8 space-y-6">
+      {/* --- MAIN CONTENT --- */}
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* LEFT COLUMN */}
+          <div className="lg:col-span-2 space-y-8">
             <Tabs defaultValue="main" className="w-full">
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 p-1 mb-6">
-                <TabsList className="bg-transparent w-full justify-start h-12 gap-2">
-                  <TabsTrigger value="main" className="tab-trigger-new">
-                    {status === "active" || status === "completed"
-                      ? "Progress Kerja"
-                      : "Ringkasan"}
+              <TabsList className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-800 p-1 w-full md:w-auto h-auto rounded-lg mb-6 flex flex-wrap">
+                <TabsTrigger
+                  value="main"
+                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 rounded-md px-6 py-2"
+                >
+                  {status === "active" ? "Progress Kerja" : "Detail Lowongan"}
+                </TabsTrigger>
+                <TabsTrigger
+                  value="company"
+                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 rounded-md px-6 py-2"
+                >
+                  Tentang Perusahaan
+                </TabsTrigger>
+                {status === "active" && (
+                  <TabsTrigger
+                    value="logbook"
+                    className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 rounded-md px-6 py-2"
+                  >
+                    Logbook
                   </TabsTrigger>
-                  <TabsTrigger value="company" className="tab-trigger-new">
-                    Tentang Perusahaan
-                  </TabsTrigger>
-                </TabsList>
-              </div>
+                )}
+              </TabsList>
 
-              <div className="min-h-[400px]">
-                <TabsContent value="main" className="mt-0">
-                  {status === "active" || status === "completed" ? (
-                    <EvaluationView data={data} />
-                  ) : status === "in_progress" ? (
-                    <SelectionProcessView role={data.role} />
-                  ) : (
-                    <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 p-8">
+              <TabsContent
+                value="main"
+                className="animate-in fade-in-50 duration-300"
+              >
+                <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
+                  <CardContent className="pt-6">
+                    {status === "active" || status === "completed" ? (
+                      <EvaluationView data={data} />
+                    ) : status === "in_progress" ? (
+                      <SelectionProcessView role={data.role} />
+                    ) : (
                       <JobDetailView internship={data.internship} />
-                    </div>
-                  )}
-                </TabsContent>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
 
-                <TabsContent value="logbook" className="mt-0">
-                  <LogbookView />
-                </TabsContent>
-
-                <TabsContent value="company" className="mt-0">
-                  <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 p-8">
+              <TabsContent
+                value="company"
+                className="animate-in fade-in-50 duration-300"
+              >
+                <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
+                  <CardContent className="pt-6">
                     <CompanyDetailView organization={data.organization} />
-                  </div>
-                </TabsContent>
-              </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent
+                value="logbook"
+                className="animate-in fade-in-50 duration-300"
+              >
+                <LogbookView />
+              </TabsContent>
             </Tabs>
           </div>
 
-          {/* RIGHT: Sidebar Info (4 Columns) */}
-          <div className="lg:col-span-4 space-y-6">
-            {/* Quick Info Card */}
-            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 p-6 shadow-sm">
-              <h3 className="font-bold text-lg mb-4">Informasi Magang</h3>
-              <div className="space-y-4">
-                <div className="flex items-start gap-4">
-                  <div className="p-2 bg-orange-50 dark:bg-orange-950/30 rounded-lg">
-                    <Calendar className="w-5 h-5 text-[#F04E30]" />
+          {/* RIGHT COLUMN (Sidebar Identik) */}
+          <div className="lg:col-span-1 space-y-6">
+            {/* Stat Card */}
+            <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
+              <CardHeader className="border-b border-gray-100 dark:border-gray-800">
+                <CardTitle className="text-sm font-bold flex items-center gap-2 text-gray-900 dark:text-gray-100">
+                  <Trophy className="w-4 h-4 text-orange-500" /> Informasi
+                  Program
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-4 grid grid-cols-3 gap-3">
+                <div className="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                  <div className="text-xl font-bold text-blue-600 dark:text-blue-400">
+                    24
+                  </div>
+                  <div className="text-[10px] text-blue-700 dark:text-blue-300 uppercase font-medium">
+                    Hari lagi
+                  </div>
+                </div>
+                <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                  <div className="text-xl font-bold text-green-600 dark:text-green-400">
+                    15
+                  </div>
+                  <div className="text-[10px] text-green-700 dark:text-green-300 uppercase font-medium">
+                    Kuota
+                  </div>
+                </div>
+                <div className="text-center p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
+                  <div className="text-xl font-bold text-gray-800 dark:text-gray-200">
+                    6
+                  </div>
+                  <div className="text-[10px] text-gray-600 dark:text-gray-400 uppercase font-medium">
+                    Bulan
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Policy Card */}
+            <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
+              <CardHeader className="pb-3 border-b border-gray-100 dark:border-gray-800">
+                <CardTitle className="text-sm font-bold text-gray-800 dark:text-gray-100">
+                  Ketentuan Kerja
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-4 space-y-4">
+                <div className="flex items-start gap-3">
+                  <div className="bg-blue-50 dark:bg-blue-900/20 p-2 rounded-lg text-blue-600 dark:text-blue-400">
+                    <Laptop className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-xs text-slate-500 font-medium">
-                      Durasi Program
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Sistem Kerja
                     </p>
-                    <p className="text-sm font-bold">3 - 6 Bulan</p>
+                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                      Onsite / WFO
+                    </p>
                   </div>
                 </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="p-2 bg-blue-50 dark:bg-blue-950/30 rounded-lg">
-                    <Clock className="w-5 h-5 text-blue-600" />
+                <div className="flex items-start gap-3">
+                  <div className="bg-purple-50 dark:bg-purple-900/20 p-2 rounded-lg text-purple-600 dark:text-purple-400">
+                    <Clock className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-xs text-slate-500 font-medium">
-                      Batas Pendaftaran
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Batas Melamar
                     </p>
-                    <p className="text-sm font-bold">24 Oktober 2024</p>
+                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                      24 Oktober 2024
+                    </p>
                   </div>
                 </div>
-
-                <Separator />
-
-                <div className="pt-2">
-                  <p className="text-xs text-slate-500 font-medium mb-3">
-                    Keahlian yang dibutuhkan:
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {["React JS", "Node JS", "UI/UX", "Tailwind"].map(
-                      (skill) => (
-                        <Badge
-                          key={skill}
-                          variant="outline"
-                          className="bg-slate-50 dark:bg-slate-800 border-slate-200 text-slate-700 dark:text-slate-300"
-                        >
-                          {skill}
-                        </Badge>
-                      ),
-                    )}
+                <div className="flex items-start gap-3">
+                  <div className="bg-pink-50 dark:bg-pink-900/20 p-2 rounded-lg text-pink-600 dark:text-pink-400">
+                    <Shirt className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Dress Code
+                    </p>
+                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                      Casual / Bebas Rapi
+                    </p>
                   </div>
                 </div>
-              </div>
-            </div>
+                <div className="flex items-start gap-3">
+                  <div className="bg-amber-50 dark:bg-amber-900/20 p-2 rounded-lg text-amber-600 dark:text-amber-400">
+                    <Award className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      Sertifikat
+                    </p>
+                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                      Sertifikat Industri
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
-            {/* Support Card */}
-            <div className="bg-gradient-to-br from-[#F04E30] to-[#f07030] rounded-3xl p-6 text-white">
+            {/* Help Card (Tambahan dari Desain Baru) */}
+            <div className="bg-gradient-to-br from-orange-600 to-amber-500 rounded-2xl p-6 text-white shadow-lg">
               <h3 className="font-bold text-lg mb-2">Butuh Bantuan?</h3>
               <p className="text-white/80 text-sm mb-4">
                 Hubungi tim helpdesk kami jika mengalami kendala pendaftaran.
               </p>
-              <Button className="w-full bg-white text-[#F04E30] hover:bg-slate-100 font-bold rounded-xl">
-                Buka Pusat Bantuan
+              <Button className="w-full bg-white text-orange-600 hover:bg-gray-100 font-bold border-0">
+                Pusat Bantuan
               </Button>
             </div>
           </div>
         </div>
       </div>
-
-      <style jsx global>{`
-        .tab-trigger-new {
-          @apply flex-1 rounded-xl px-4 py-2 text-sm font-bold text-slate-500 transition-all duration-200;
-        }
-        .tab-trigger-new[data-state="active"] {
-          @apply bg-white dark:bg-slate-800 text-[#F04E30] shadow-sm;
-        }
-        .tab-trigger-new:hover:not([data-state="active"]) {
-          @apply text-slate-700 bg-slate-50 dark:bg-slate-800/50;
-        }
-      `}</style>
     </div>
   );
 }

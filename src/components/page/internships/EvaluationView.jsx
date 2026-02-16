@@ -18,7 +18,7 @@ import { Separator } from "@/components/ui/separator";
 
 // --- SUB-KOMPONEN PENILAIAN ---
 const EvaluationItem = ({ label, score, max = 5 }) => (
-  <div className="space-y-2 group">
+  <div className="space-y-2 gap-2 group pr-1 pb-1">
     <div className="flex justify-between text-sm">
       <span className="text-slate-500 font-medium group-hover:text-slate-900 transition-colors">
         {label}
@@ -166,8 +166,8 @@ export default function EvaluationView() {
 
       {/* Kolom Kanan: Skor Akhir & Rekomendasi */}
       <div className="lg:col-span-4 space-y-6">
-        <Card className="bg-white text-black rounded-[2.5rem] overflow-hidden shadow-2xl border-0 sticky top-24">
-          <CardContent className="p-10 text-center space-y-6">
+        <Card className="bg-white text-black overflow-hidden roujnded-2xl border-slate-100 shadow-sm">
+          <CardContent className="p-2 text-center space-y-6">
             <div className="inline-block px-4 py-1.5 bg-white/10 rounded-full backdrop-blur-md">
               <p className="text-[10px] text-orange-400 uppercase font-black tracking-[0.2em]">
                 Final Result
@@ -176,9 +176,9 @@ export default function EvaluationView() {
 
             <div className="relative inline-block">
               <div className="text-8xl font-black text-[#F04E30]">A</div>
-              <div className="absolute -top-2 -right-4 bg-emerald-500 w-8 h-8 rounded-full border-4 border-slate-900 flex items-center justify-center">
+              {/* <div className="absolute -top-2 -right-4 bg-emerald-500 w-8 h-8 rounded-full border-4 border-slate-900 flex items-center justify-center">
                 <Star className="w-3 h-3 fill-black text-black" />
-              </div>
+              </div> */}
             </div>
 
             <div className="space-y-1">
