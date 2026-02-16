@@ -533,7 +533,11 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#F3F2EF]">
         <h2 className="text-xl font-bold">User tidak ditemukan</h2>
-        <Link href="/members" className="text-orange-600 hover:underline mt-2" prefetch={false}>
+        <Link
+          href="/members"
+          className="text-orange-600 hover:underline mt-2"
+          prefetch={false}
+        >
           Kembali ke daftar
         </Link>
       </div>
@@ -1442,7 +1446,11 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                         }`}
                       >
                         {project.link && (
-                          <Link href={project.link} target="_blank" prefetch={false}>
+                          <Link
+                            href={project.link}
+                            target="_blank"
+                            prefetch={false}
+                          >
                             <div className="flex justify-between items-start">
                               <h4 className="font-bold text-gray-900 dark:text-white text-base leading-snug group-hover:text-orange-600 transition-colors">
                                 {project.title}
@@ -1485,7 +1493,8 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                     </div>
                     <Link
                       href={`/${locale}/members/${slug}/${id}/blogs`}
-                      className="text-xs font-bold text-orange-600 hover:underline" prefetch={false}
+                      className="text-xs font-bold text-orange-600 hover:underline"
+                      prefetch={false}
                     >
                       Lihat semua
                     </Link>
@@ -1495,7 +1504,8 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                       <Link
                         key={blog.id}
                         href={`/blog/${blog.slug || blog.id}`}
-                        className="group block" prefetch={false}
+                        className="group block"
+                        prefetch={false}
                       >
                         <div className="flex gap-4 items-start">
                           <div className="w-16 h-16 md:w-20 md:h-20 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
@@ -1540,7 +1550,8 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                       <Link
                         key={person.id}
                         href={`/members/${slugify(person.name)}/${person.id}`}
-                        className="group flex gap-3 items-start p-3 -mx-2 rounded-lg transition-all hover:bg-orange-50 dark:hover:bg-orange-950/30" prefetch={false}
+                        className="group flex gap-3 items-start p-3 -mx-2 rounded-lg transition-all hover:bg-orange-50 dark:hover:bg-orange-950/30"
+                        prefetch={false}
                       >
                         <Avatar className="w-12 h-12 border border-gray-100">
                           <AvatarImage
@@ -1590,7 +1601,8 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                   <Link
                     key={person.id}
                     href={`/members/${slugify(person.name)}/${person.id}`}
-                    className="group flex gap-3 items-start p-3 -mx-2 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-950/30" prefetch={false}
+                    className="group flex gap-3 items-start p-3 -mx-2 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-950/30"
+                    prefetch={false}
                   >
                     <Avatar className="w-12 h-12 border border-gray-100">
                       <AvatarImage
@@ -1614,7 +1626,8 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
               </div>
               <Link
                 href="/members"
-                className="block text-center mt-4 pt-4 border-t text-xs font-bold text-gray-500 hover:text-orange-600" prefetch={false}
+                className="block text-center mt-4 pt-4 border-t text-xs font-bold text-gray-500 hover:text-orange-600"
+                prefetch={false}
               >
                 Semua Kandidat
               </Link>
@@ -1625,11 +1638,11 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
       </div>
 
       {/* --- RENDER PDF (HIDDEN) --- */}
-      <ResumePDFTemplate 
-        ref={resumeRef} 
-        data={data} 
-        userRoles={userRoles} 
-        formatDate={formatDate} 
+      <ResumePDFTemplate
+        ref={resumeRef}
+        data={data}
+        userRoles={userRoles}
+        formatDate={formatDate}
       />
 
       <DynamicFormDialog />
