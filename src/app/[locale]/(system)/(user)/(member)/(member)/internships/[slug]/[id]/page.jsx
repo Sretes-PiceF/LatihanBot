@@ -50,11 +50,13 @@ import EvaluationView from "@/components/page/internships/EvaluationView";
 import CompanyDetailView from "@/components/page/internships/CompanyDetailView";
 import LogbookView from "@/components/page/internships/LogbookView";
 import LoadingSkeleton from "@/components/page/internships/LoadingSkeleton";
+import { useDateFormatter } from "@/utils/formatDate";
 
 export default function InternshipDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { locale } = useLang();
+  const { formatDate } = useDateFormatter();
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -72,7 +74,7 @@ export default function InternshipDetailPage() {
         const [resRoles, resInterns, resOrgs] = await Promise.all([
           fetch(`/${locale}/api/roles?userId=${session.id}`),
           fetch(`/${locale}/api/interships`),
-          fetch(`/${locale}/api/organization`),
+          fetch(`/${locale}/api/organization/`),
         ]);
 
         const roles = await resRoles.json();
@@ -267,39 +269,86 @@ export default function InternshipDetailPage() {
 
           {/* RIGHT COLUMN (Sidebar Identik) */}
           <div className="lg:col-span-1 space-y-6">
-            {/* Stat Card */}
+            {/* Internship Status Card (Informasi Spesifik User) */}
             <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
               <CardHeader className="border-b border-gray-100 dark:border-gray-800">
                 <CardTitle className="text-sm font-bold flex items-center gap-2 text-gray-900 dark:text-gray-100">
-                  <Trophy className="w-4 h-4 text-orange-500" /> Informasi
-                  Program
+                  <Calendar className="w-4 h-4 text-orange-500" /> Informasi
+                  Magang Saya
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pt-4 grid grid-cols-3 gap-3">
-                <div className="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                  <div className="text-xl font-bold text-blue-600 dark:text-blue-400">
-                    24
+              <CardContent className="pt-4 space-y-3">
+                <div className="grid grid-cols-3 gap-3">
+                  {/* Tanggal Mulai */}
+                  <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                    <p className="text-[10px] text-blue-700 dark:text-blue-300 uppercase font-bold mb-1">
+                      Mulai
+                    </p>
+                    <div className="text-xs md:text-sm font-bold text-gray-800 dark:text-gray-200">
+                      {formatDate(data.role.active_at)}
+                    </div>
                   </div>
-                  <div className="text-[10px] text-blue-700 dark:text-blue-300 uppercase font-medium">
-                    Hari lagi
+
+                  {/* Tanggal Selesai */}
+                  <div className="p-3 bg-orange-50 dark:bg-orange-950/20 rounded-lg">
+                    <p className="text-[10px] text-orange-700 dark:text-orange-300 uppercase font-bold mb-1">
+                      Selesai
+                    </p>
+                    <div className="text-xs md:text-sm font-bold text-gray-800 dark:text-gray-200">
+                      {formatDate(data.role.ended_at)}
+                    </div>
+                  </div>
+
+                  {/* Durasi Magang */}
+                  <div className="p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg">
+                    <p className="text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-bold mb-1">
+                      Durasi
+                    </p>
+                    <div className="text-xs md:text-sm font-bold text-gray-800 dark:text-gray-200">
+                      {/* Contoh logika durasi statis atau dinamis */}
+                      {data.role.active_at && data.role.ended_at
+                        ? `${Math.ceil((new Date(data.role.ended_at) - new Date(data.role.active_at)) / (1000 * 60 * 60 * 24 * 30.44))} Bulan`
+                        : "6 Bulan"}
+                    </div>
                   </div>
                 </div>
-                <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                  <div className="text-xl font-bold text-green-600 dark:text-green-400">
-                    15
-                  </div>
-                  <div className="text-[10px] text-green-700 dark:text-green-300 uppercase font-medium">
-                    Kuota
+
+                {/* Status & Peran */}
+                <div className="p-3 bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800 rounded-lg">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-bold">
+                      Status Keaktifan
+                    </span>
+                    <Badge
+                      className={cn(
+                        "text-[10px] px-2 py-0 h-5",
+                        status === "active" ? "bg-green-500" : "bg-amber-500",
+                      )}
+                    >
+                      {status === "active" ? "Aktif" : "Selesai"}
+                    </Badge>
                   </div>
                 </div>
-                <div className="text-center p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
-                  <div className="text-xl font-bold text-gray-800 dark:text-gray-200">
-                    6
+
+                {/* Progress Bar (Jika sudah aktif) */}
+                {status === "active" && (
+                  <div className="pt-2">
+                    <div className="flex justify-between items-center mb-1.5">
+                      <span className="text-[10px] font-bold text-gray-500 uppercase">
+                        Progress Magang
+                      </span>
+                      <span className="text-[10px] font-bold text-orange-600">
+                        65%
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                      <div
+                        className="bg-orange-500 h-1.5 rounded-full"
+                        style={{ width: "65%" }}
+                      ></div>
+                    </div>
                   </div>
-                  <div className="text-[10px] text-gray-600 dark:text-gray-400 uppercase font-medium">
-                    Bulan
-                  </div>
-                </div>
+                )}
               </CardContent>
             </Card>
 
