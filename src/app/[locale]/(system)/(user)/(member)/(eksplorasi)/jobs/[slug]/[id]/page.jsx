@@ -198,6 +198,10 @@ export default function InternshipDetailPage({ params }) {
             category: foundJob.category || "General",
             location_type: foundJob.location_type || "Onsite",
             // Data company sudah ada dari API response kamu
+            organization_slug:
+              foundJob.organization_slug ||
+              slugify(foundJob.company_name || "company"),
+            organization_id: foundJob.organization_id,
             company_name:
               foundJob.company_name || t("internship_detail.company.general"),
             company_logo: foundJob.company_logo || "/images/company.webp",
