@@ -7,7 +7,8 @@ import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { FcGoogle } from "react-icons/fc";
-import { Loader2, ArrowRight } from "lucide-react";
+// Tambahkan import Eye dan EyeOff dari lucide-react
+import { Loader2, ArrowRight, Eye, EyeOff } from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -15,6 +16,8 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // Tambahkan state untuk show password
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -30,7 +33,7 @@ export default function RegisterPage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name, email, password }),
-        }
+        },
       );
 
       const data = await res.json();
@@ -127,13 +130,26 @@ export default function RegisterPage() {
               <label className="text-sm font-bold text-gray-700 dark:text-slate-300 ml-1">
                 Password
               </label>
-              <Input
-                type="password"
-                placeholder="Buat password"
-                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] transition-all"
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+              <div className="relative">
+                <Input
+                  type={showPassword ? "text" : "password"} // Tipe berubah sesuai state
+                  placeholder="Buat password"
+                  className="h-12 pr-10 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 dark:text-white dark:placeholder:text-slate-500 rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] transition-all" // Tambahan pr-10 untuk ruang ikon
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute inset-y-0 right-4 pr-5 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors focus:outline-none"
+                >
+                  {showPassword ? (
+                    <Eye className="h-5 w-5" />
+                  ) : (
+                    <EyeOff className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {error && (
