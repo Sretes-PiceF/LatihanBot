@@ -3,7 +3,7 @@
 export const organizations = [
   {
     id: 1,
-    user_id: 1, // Pemilik (HR Glints)
+    user_id: 2, // Pemilik (HR Glints)
     role: "OWNER",
     name: "Glints",
     type: "Perusahaan Teknologi",
@@ -1048,8 +1048,8 @@ export const organizations = [
   },
   {
     id: 44,
-    user_id: 7,
-    name: "SMK Negeri 100 Jakarta",
+    user_id: 3,
+    name: "SMKN 100 Jakarta",
     type: "Sekolah Menengah Kejuruan",
     status: "Pendidikan",
     logo: "/images/company.webp",
