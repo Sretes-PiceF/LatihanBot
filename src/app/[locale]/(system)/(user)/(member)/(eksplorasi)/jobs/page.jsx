@@ -197,7 +197,7 @@ const FilterContent = ({
                         handleFilterChange(
                           "districts",
                           district,
-                          e.target.checked
+                          e.target.checked,
                         )
                       }
                       className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 cursor-pointer dark:border-slate-600 dark:bg-slate-950 dark:checked:bg-orange-600"
@@ -283,7 +283,7 @@ const FilterContent = ({
                           handleFilterChange(
                             section.id,
                             value,
-                            e.target.checked
+                            e.target.checked,
                           );
                         }
                       }}
@@ -418,7 +418,7 @@ export default function InternshipsPage() {
   useEffect(() => {
     if (locationValue) {
       const selectedCityData = indonesiaLocations.find(
-        (loc) => loc.city.toLowerCase() === locationValue.toLowerCase()
+        (loc) => loc.city.toLowerCase() === locationValue.toLowerCase(),
       );
       if (selectedCityData) {
         setActiveDistricts(selectedCityData.districts.sort());
@@ -442,15 +442,15 @@ export default function InternshipsPage() {
           job.title.toLowerCase().includes(lowerTerm) ||
           job.company_name.toLowerCase().includes(lowerTerm) ||
           job.skills_required?.some((skill) =>
-            skill.toLowerCase().includes(lowerTerm)
-          )
+            skill.toLowerCase().includes(lowerTerm),
+          ),
       );
     }
 
     if (locationValue) {
       const lowerCity = locationValue.toLowerCase();
       result = result.filter((job) =>
-        job.work_location?.toLowerCase().includes(lowerCity)
+        job.work_location?.toLowerCase().includes(lowerCity),
       );
     }
 
@@ -461,14 +461,14 @@ export default function InternshipsPage() {
     if (activeFilters.districts.length > 0) {
       result = result.filter((job) =>
         activeFilters.districts.some((dist) =>
-          job.work_location?.toLowerCase().includes(dist.toLowerCase())
-        )
+          job.work_location?.toLowerCase().includes(dist.toLowerCase()),
+        ),
       );
     }
 
     if (activeFilters.workPolicy.length > 0) {
       result = result.filter((job) =>
-        activeFilters.workPolicy.includes(job.location_type)
+        activeFilters.workPolicy.includes(job.location_type),
       );
     }
 
@@ -550,7 +550,7 @@ export default function InternshipsPage() {
       ? t("internships.card.time.hours_ago").replace("{count}", diffHours)
       : t("internships.card.time.days_ago").replace(
           "{count}",
-          Math.ceil(diffHours / 24)
+          Math.ceil(diffHours / 24),
         );
   };
 
@@ -606,7 +606,7 @@ export default function InternshipsPage() {
                           ? locationOptions.find(
                               (loc) =>
                                 loc.value.toLowerCase() ===
-                                locationValue.toLowerCase()
+                                locationValue.toLowerCase(),
                             )?.label
                           : t("internships.search.location_placeholder")}
                       </span>
@@ -649,7 +649,7 @@ export default function InternshipsPage() {
                                 locationValue.toLowerCase() ===
                                   loc.value.toLowerCase()
                                   ? "opacity-100"
-                                  : "opacity-0"
+                                  : "opacity-0",
                               )}
                             />
                             <div className="flex flex-col text-left">
@@ -690,7 +690,7 @@ export default function InternshipsPage() {
                 "h-8 w-10 p-0 transition-all",
                 viewMode === "grid"
                   ? "bg-white shadow-sm text-orange-600 dark:bg-slate-800 dark:text-orange-400"
-                  : "text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
+                  : "text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300",
               )}
             >
               <LayoutGrid className="w-4 h-4" />
@@ -703,7 +703,7 @@ export default function InternshipsPage() {
                 "h-8 w-10 p-0 transition-all",
                 viewMode === "list"
                   ? "bg-white shadow-sm text-orange-600 dark:bg-slate-800 dark:text-orange-400"
-                  : "text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
+                  : "text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300",
               )}
             >
               <List className="w-4 h-4" />
@@ -714,7 +714,7 @@ export default function InternshipsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
           {/* SIDEBAR */}
           <aside className="hidden lg:block lg:col-span-1 sticky top-24 self-start h-fit z-10">
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm px-4 dark:bg-slate-900 dark:border-slate-800">
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm px-4 dark:bg-zinc-900 dark:border-slate-800">
               <FilterContent
                 openSections={openSections}
                 toggleSection={toggleSection}
@@ -795,17 +795,17 @@ export default function InternshipsPage() {
                 "grid gap-4",
                 viewMode === "grid"
                   ? "grid-cols-1 md:grid-cols-2"
-                  : "grid-cols-1"
+                  : "grid-cols-1",
               )}
             >
               {filteredInternships.map((job) => (
                 <Card
                   key={job.id}
                   className={cn(
-                    "group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50",
+                    "group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer dark:bg-zinc-900 dark:border-slate-800 dark:hover:shadow-slate-900/50",
                     viewMode === "grid"
                       ? "h-full flex flex-col"
-                      : "flex flex-col md:flex-row md:items-center"
+                      : "flex flex-col md:flex-row md:items-center",
                   )}
                 >
                   <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
@@ -815,7 +815,7 @@ export default function InternshipsPage() {
                       "pl-6 md:pl-7 flex relative w-full",
                       viewMode === "grid"
                         ? "flex-col h-full"
-                        : "flex-row gap-6 md:gap-8"
+                        : "flex-row gap-6 md:gap-8",
                     )}
                   >
                     <Link
@@ -870,7 +870,7 @@ export default function InternshipsPage() {
                               <span
                                 className={cn(
                                   "px-2 py-1 rounded-sm flex items-center gap-1 text-[10px] font-medium",
-                                  getLocationTypeBadge(job.location_type)
+                                  getLocationTypeBadge(job.location_type),
                                 )}
                               >
                                 {job.location_type === "Remote" ||
@@ -952,7 +952,7 @@ export default function InternshipsPage() {
                                               ((job.total_hired || 0) /
                                                 (job.quota || 1)) *
                                                 100,
-                                              100
+                                              100,
                                             )}%`,
                                           }}
                                         />
@@ -960,10 +960,10 @@ export default function InternshipsPage() {
                                       <p className="text-[10px] text-right text-gray-400 mt-1">
                                         {job.quota - job.total_hired > 0
                                           ? t(
-                                              "internships.card.stats.remaining"
+                                              "internships.card.stats.remaining",
                                             ).replace(
                                               "{count}",
-                                              job.quota - job.total_hired
+                                              job.quota - job.total_hired,
                                             )
                                           : t("internships.card.stats.full")}
                                       </p>
@@ -1051,7 +1051,7 @@ export default function InternshipsPage() {
                               <span
                                 className={cn(
                                   "px-2 py-1 rounded-sm flex items-center gap-1",
-                                  getLocationTypeBadge(job.location_type)
+                                  getLocationTypeBadge(job.location_type),
                                 )}
                               >
                                 {job.location_type === "Remote" ||
@@ -1166,7 +1166,7 @@ export default function InternshipsPage() {
                                               ((job.total_hired || 0) /
                                                 (job.quota || 1)) *
                                                 100,
-                                              100
+                                              100,
                                             )}%`,
                                           }}
                                         ></div>
@@ -1174,10 +1174,10 @@ export default function InternshipsPage() {
                                       <p className="text-[10px] text-right text-gray-400 mt-1">
                                         {job.quota - job.total_hired > 0
                                           ? t(
-                                              "internships.card.stats.remaining"
+                                              "internships.card.stats.remaining",
                                             ).replace(
                                               "{count}",
-                                              job.quota - job.total_hired
+                                              job.quota - job.total_hired,
                                             )
                                           : t("internships.card.stats.full")}
                                       </p>
