@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/components/LanguageProvider";
 import { FcGoogle } from "react-icons/fc";
-import { Loader2, LogIn } from "lucide-react";
+// Tambahkan import Eye dan EyeOff dari lucide-react
+import { Loader2, LogIn, Eye, EyeOff } from "lucide-react";
 
 function LoginForm() {
   const router = useRouter();
@@ -18,6 +19,8 @@ function LoginForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // Tambahkan state untuk show password
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -150,14 +153,29 @@ function LoginForm() {
                   Lupa password?
                 </Link>
               </div>
-              <Input
-                type="password"
-                placeholder="Password"
-                className="h-12 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 dark:text-white rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] transition-all"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+
+              {/* Wrapper relative untuk input password dan tombol mata */}
+              <div className="relative">
+                <Input
+                  type={showPassword ? "text" : "password"} // Ubah tipe dinamis
+                  placeholder="Password"
+                  className="h-12 pr-10 bg-gray-50/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 dark:text-white rounded-xl focus:ring-[#F04E30] focus:border-[#F04E30] transition-all" // Tambahkan pr-10 agar teks tidak tertutup ikon
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors focus:outline-none"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-5 w-5" />
+                  ) : (
+                    <Eye className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {error && (

@@ -572,16 +572,16 @@ export default function InternshipsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white font-sans pb-10 dark:bg-zinc-950 transition-colors duration-300">
+    <div className="min-h-screen bg-white font-sans pb-10 dark:bg-zinc-900 transition-colors duration-300">
       {/* --- SEARCH BAR SECTION --- */}
-      <div className="bg-white sticky top-0 z-40 border-b border-gray-100 shadow-sm md:shadow-none md:static dark:bg-slate-900 dark:border-slate-800 transition-colors">
+      <div className="bg-white sticky top-0 z-40 border-b border-gray-100 shadow-sm md:shadow-none md:static dark:bg-zinc-900 dark:border-slate-800 transition-colors">
         <div className="max-w-7xl mx-auto p-4 md:py-6">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-grow group">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-orange-500 transition-colors" />
               <Input
                 placeholder={t("internships.search.placeholder")}
-                className="pl-10 h-11 bg-gray-50 border-gray-200 focus-visible:ring-orange-500 hover:bg-white transition-all w-full dark:bg-slate-900 dark:border-slate-700 dark:text-gray-100 dark:placeholder:text-gray-500 dark:hover:bg-slate-800"
+                className="pl-10 h-11 bg-gray-50 border-gray-200 focus-visible:ring-orange-500 hover:bg-white transition-all w-full dark:bg-zinc-900 dark:border-slate-700 dark:text-gray-100 dark:placeholder:text-gray-500 dark:hover:bg-slate-800"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -593,7 +593,7 @@ export default function InternshipsPage() {
                     variant="outline"
                     role="combobox"
                     aria-expanded={openLocation}
-                    className="w-full justify-between h-11 bg-gray-50 border-gray-200 hover:bg-white text-gray-600 font-normal px-3 dark:bg-slate-900 dark:border-slate-700 dark:text-gray-200 dark:hover:bg-slate-800"
+                    className="w-full justify-between h-11 bg-gray-50 border-gray-200 hover:bg-white text-gray-600 font-normal px-3 dark:bg-zinc-900 dark:border-slate-700 dark:text-gray-200 dark:hover:bg-slate-800"
                   >
                     <div className="flex items-center gap-2 overflow-hidden">
                       <MapPin
