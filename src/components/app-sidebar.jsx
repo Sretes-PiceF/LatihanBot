@@ -517,11 +517,6 @@ export function AppSidebar({
             url: "/internships",
             icon: FileText,
           },
-          {
-            title: t("sidebar.message"),
-            url: "/messages",
-            icon: MessageSquare,
-          },
           { title: t("sidebar.myblogs"), url: "/my-blogs", icon: Book },
           { title: "Proyek", url: "/project", icon: FilePenLine },
           { title: "LogBook", url: "/logbook", icon: FileText },
