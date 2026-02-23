@@ -572,7 +572,7 @@ export default function InternshipsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white font-sans pb-10 dark:bg-slate-950 transition-colors duration-300">
+    <div className="min-h-screen bg-white font-sans pb-10 dark:bg-zinc-950 transition-colors duration-300">
       {/* --- SEARCH BAR SECTION --- */}
       <div className="bg-white sticky top-0 z-40 border-b border-gray-100 shadow-sm md:shadow-none md:static dark:bg-slate-900 dark:border-slate-800 transition-colors">
         <div className="max-w-7xl mx-auto p-4 md:py-6">
