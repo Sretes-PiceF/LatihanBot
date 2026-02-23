@@ -3,6 +3,12 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 // Tambahkan Download icon di sini
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   CheckCircle2,
   Plus,
   Filter,
@@ -96,6 +102,7 @@ export default function MemberLogbookPage() {
   const [selectedReport, setSelectedReport] = useState(null);
   const [isEditFormOpen, setIsEditFormOpen] = useState(false);
   const [selectedReportForEdit, setSelectedReportForEdit] = useState(null);
+  const [isMetadataLoaded, setIsMetadataLoaded] = useState(false);
 
   // --- LOGIKA VALIDASI TANGGAL ---
   const handleStartDateChange = (newStart) => {
@@ -378,6 +385,9 @@ export default function MemberLogbookPage() {
   // 2. FETCH METADATA
   useEffect(() => {
     const fetchMetadata = async () => {
+      // Reset dulu biar loading ulang kalau org ganti
+      setIsMetadataLoaded(false);
+
       if (!selectedOrgId || !userId) return;
       try {
         const [resGroups, resUsers, resProjects] = await Promise.all([
@@ -403,19 +413,21 @@ export default function MemberLogbookPage() {
         setProjectsMetadata(projectsJson.data || []);
       } catch (err) {
         console.error("Metadata fetch error:", err);
+      } finally {
+        setIsMetadataLoaded(true); // TANDAI SELESAI
       }
     };
     fetchMetadata();
   }, [locale, selectedOrgId, userId]);
 
   // 3. AUTO-APPLY
+  // 3. AUTO-APPLY
   useEffect(() => {
     if (
       selectedOrgId &&
       userId &&
       !hasAutoApplied.current &&
-      usersMetadata.length > 0 &&
-      projectsMetadata.length > 0
+      isMetadataLoaded // Cukup cek apakah sudah selesai loading metadata
     ) {
       handleTerapkan(selectedOrgId, userId, 1, false, false, limit);
       hasAutoApplied.current = true;
@@ -423,8 +435,7 @@ export default function MemberLogbookPage() {
   }, [
     selectedOrgId,
     userId,
-    usersMetadata,
-    projectsMetadata,
+    isMetadataLoaded, // Dependensi ke flag ini
     handleTerapkan,
     limit,
   ]);
@@ -605,41 +616,151 @@ export default function MemberLogbookPage() {
             </TableHeader>
             <TableBody>
               {reports.length > 0 ? (
-                reports.map((item) => (
-                  <TableRow
-                    key={item.id}
-                    onClick={() => {
-                      setSelectedReport(item);
-                      setIsDialogOpen(true);
-                    }}
-                    className="cursor-pointer hover:bg-slate-50 transition-colors"
-                  >
-                    <TableCell className="text-sm text-slate-600 whitespace-nowrap">
-                      {formatDate(item.created_at)}
-                    </TableCell>
-                    <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
-                      {typeof formatDateRange === "function"
-                        ? formatDateRange(item.startDate, item.endDate)
-                        : calculateDuration(item.startDate, item.endDate)}
-                    </TableCell>
-                    <TableCell className="text-sm font-semibold text-slate-900">
-                      {item.project_name}
-                    </TableCell>
-                    <TableCell className="text-sm text-slate-600 max-w-xs md:max-w-none truncate md:whitespace-normal">
-                      {item.description_display}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <CheckCircle2
-                        className={`mx-auto h-4 w-4 ${item.ver1 ? "text-emerald-500" : "text-slate-300"}`}
-                      />
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <CheckCircle2
-                        className={`mx-auto h-4 w-4 ${item.ver2 ? "text-emerald-500" : "text-slate-300"}`}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))
+                reports.map((item) => {
+                  // Fungsi pembantu untuk mengambil info verifikator
+                  const getVerifierInfo = (verifierId, verifiedAt) => {
+                    if (!verifiedAt) return null;
+                    const user = usersMetadata.find(
+                      (u) => String(u.id) === String(verifierId),
+                    );
+                    return {
+                      name: user
+                        ? user.name || user.username
+                        : `User #${verifierId}`,
+                      date: formatDate(verifiedAt),
+                    };
+                  };
+
+                  const infoIndustri = getVerifierInfo(
+                    item.ver1_by,
+                    item.ver1_at,
+                  );
+                  const infoPendidikan = getVerifierInfo(
+                    item.ver2_by,
+                    item.ver2_at,
+                  );
+
+                  return (
+                    <TableRow
+                      key={item.id}
+                      className="cursor-pointer hover:bg-slate-50 transition-colors"
+                    >
+                      {/* Kolom-kolom sebelumnya tetap sama */}
+                      <TableCell
+                        className="text-sm text-slate-600 whitespace-nowrap"
+                        onClick={() => {
+                          setSelectedReport(item);
+                          setIsDialogOpen(true);
+                        }}
+                      >
+                        {formatDate(item.created_at)}
+                      </TableCell>
+                      <TableCell
+                        className="text-sm text-slate-600 font-medium whitespace-nowrap"
+                        onClick={() => {
+                          setSelectedReport(item);
+                          setIsDialogOpen(true);
+                        }}
+                      >
+                        {typeof formatDateRange === "function"
+                          ? formatDateRange(item.startDate, item.endDate)
+                          : calculateDuration(item.startDate, item.endDate)}
+                      </TableCell>
+                      <TableCell
+                        className="text-sm font-semibold text-slate-900"
+                        onClick={() => {
+                          setSelectedReport(item);
+                          setIsDialogOpen(true);
+                        }}
+                      >
+                        {item.project_name}
+                      </TableCell>
+                      <TableCell
+                        className="text-sm text-slate-600 max-w-xs md:max-w-none truncate md:whitespace-normal"
+                        onClick={() => {
+                          setSelectedReport(item);
+                          setIsDialogOpen(true);
+                        }}
+                      >
+                        {item.description_display}
+                      </TableCell>
+
+                      {/* KOLOM VERIFIKASI INDUSTRI DENGAN HOVER */}
+                      <TableCell className="text-center">
+                        <TooltipProvider>
+                          <Tooltip delayDuration={200}>
+                            <TooltipTrigger asChild>
+                              <div className="flex justify-center cursor-help">
+                                <CheckCircle2
+                                  className={`h-5 w-5 ${item.ver1 ? "text-emerald-500" : "text-slate-200"}`}
+                                />
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent
+                              side="top"
+                              className="bg-white p-3 shadow-lg border border-slate-200"
+                            >
+                              {item.ver1 ? (
+                                <div className="space-y-1">
+                                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                    Verifikasi Industri
+                                  </p>
+                                  <p className="text-sm font-semibold text-slate-900">
+                                    {infoIndustri?.name}
+                                  </p>
+                                  <p className="text-[11px] text-slate-500">
+                                    {infoIndustri?.date}
+                                  </p>
+                                </div>
+                              ) : (
+                                <p className="text-sm text-slate-500">
+                                  Belum diverifikasi Industri
+                                </p>
+                              )}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableCell>
+
+                      {/* KOLOM VERIFIKASI PENDIDIKAN DENGAN HOVER */}
+                      <TableCell className="text-center">
+                        <TooltipProvider>
+                          <Tooltip delayDuration={200}>
+                            <TooltipTrigger asChild>
+                              <div className="flex justify-center cursor-help">
+                                <CheckCircle2
+                                  className={`h-5 w-5 ${item.ver2 ? "text-emerald-500" : "text-slate-200"}`}
+                                />
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent
+                              side="top"
+                              className="bg-white p-3 shadow-lg border border-slate-200"
+                            >
+                              {item.ver2 ? (
+                                <div className="space-y-1">
+                                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                    Verifikasi Pendidikan
+                                  </p>
+                                  <p className="text-sm font-semibold text-slate-900">
+                                    {infoPendidikan?.name}
+                                  </p>
+                                  <p className="text-[11px] text-slate-500">
+                                    {infoPendidikan?.date}
+                                  </p>
+                                </div>
+                              ) : (
+                                <p className="text-sm text-slate-500">
+                                  Belum diverifikasi Pendidikan
+                                </p>
+                              )}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
               ) : (
                 <TableRow>
                   <TableCell

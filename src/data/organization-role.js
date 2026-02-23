@@ -41,9 +41,9 @@ export const organizationRoles = [
   },
   {
     id: 4,
-    userId: 2,
+    userId: 1,
     organizationId: 1,
-    role: "owner",
+    role: "member",
     joined_at: "2025-10-01T14:20:00",
 
     // Data Tambahan (Durasi: 6 Bulan - Lintas Tahun)
