@@ -16,6 +16,7 @@ import {
   Type,
   Pencil,
   Trash2,
+  Link as LinkIcon,
 } from "lucide-react";
 
 // UI & Components
@@ -46,6 +47,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useLang } from "@/components/LanguageProvider";
+
+// Import komponen Dialog shadcn
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 // Import File komponen yang dipisah
 import { KanbanColumn } from "@/components/page/tasks/kanbancolumn";
@@ -99,6 +108,11 @@ export default function TasksPage() {
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
   const [projectName, setProjectName] = useState("Loading Project...");
 
+  // State baru untuk Share Dialog
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [shareInput, setShareInput] = useState("");
+  const [shareRole, setShareRole] = useState("viewer");
+
   const [userId, setUserId] = useState(null);
 
   useEffect(() => {
@@ -118,7 +132,6 @@ export default function TasksPage() {
 
     const fetchProjectDetails = async () => {
       try {
-        // Menggunakan Query Parameter (?id=...) untuk API project
         const response = await fetch(`/${locale}/api/project?id=${projectId}`);
         if (!response.ok) {
           setProjectName("Project Not Found");
@@ -132,7 +145,7 @@ export default function TasksPage() {
           : projectData;
 
         if (project) {
-          setProjectName(project.nama_project || "Untitled Project"); // Ambil Nama
+          setProjectName(project.nama_project || "Untitled Project");
           if (project.bg_image) {
             setProjectBg(project.bg_image);
           }
@@ -259,6 +272,15 @@ export default function TasksPage() {
     setIsDialogOpen(true);
   };
 
+  // Fungsi placeholder untuk dropdown actions di List
+  const handleEditAttachment = (index) => {
+    console.log("Edit index", index);
+  };
+
+  const handleRemoveAttachment = (index) => {
+    console.log("Remove index", index);
+  };
+
   const filteredTasks = useMemo(
     () =>
       tasks.filter(
@@ -275,15 +297,13 @@ export default function TasksPage() {
   );
 
   return (
-    // 1. CONTAINER UTAMA: h-screen dan overflow-hidden MENCEGAH body scroll
     <div className="h-screen flex flex-col bg-slate-50 text-slate-900 font-sans overflow-hidden">
-      {/* 2. NAVBAR: flex-none dan z-20 agar tetap di atas */}
       <div className="flex-none border-b border-slate-200 bg-white/95 backdrop-blur-sm z-20 w-full shadow-sm">
         <div className="w-full px-4 md:px-6 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-1">
             <div>
               <h1 className="text-lg font-bold text-slate-800">
-                {projectName} {/* VARIABEL BARU */}
+                {projectName}
               </h1>
             </div>
             <div className="w-[52px] shrink-0">
@@ -314,13 +334,13 @@ export default function TasksPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Ubah onClick menjadi memanggil setIsShareOpen */}
             <Button
               className="bg-orange-500 hover:bg-orange-600 text-white font-bold h-9 px-4 text-xs shadow-sm transition-all"
-              onClick={() => setIsAddCardOpen(true)}
+              onClick={() => setIsShareOpen(true)}
             >
-              <Plus className="mr-2 h-4 w-4" /> Tugas
+              <Plus className="mr-2 h-4 w-4" /> Share
             </Button>
-
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -365,12 +385,6 @@ export default function TasksPage() {
         </div>
       </div>
 
-      {/* 
-         3. AREA KONTEN (flex-1): 
-         Area ini mengambil sisa tinggi layar.
-         Kita pasang "relative" disini agar anak elemen "absolute" bisa mengacu kesini.
-         Background dipasang disini.
-      */}
       <div
         className="flex-1 w-full relative overflow-hidden transition-all duration-500 bg-cover bg-center bg-no-repeat"
         style={{
@@ -378,11 +392,6 @@ export default function TasksPage() {
           backgroundImage: projectBg ? `url('${projectBg}')` : "none",
         }}
       >
-        {/* 
-           4. SCROLLABLE CONTAINER: 
-           "absolute inset-0" membuatnya memenuhi area konten.
-           "overflow-x-auto" mengizinkan scroll horizontal HANYA di dalam area ini.
-        */}
         <div
           className={`absolute inset-0 w-full h-full ${view === "board" ? "overflow-x-auto overflow-y-hidden" : "overflow-y-auto overflow-x-hidden"}`}
         >
@@ -396,7 +405,6 @@ export default function TasksPage() {
             <div className="h-full animate-in fade-in duration-500">
               {view === "board" ? (
                 <DragDropContext onDragEnd={onDragEnd}>
-                  {/* Container kolom: flex agar berjejer, min-w-full agar bisa scroll */}
                   <div className="flex h-full items-start p-4 md:p-6 gap-6 min-w-full w-max">
                     {STATIC_COLUMNS.map((col) => (
                       <KanbanColumn
@@ -412,9 +420,8 @@ export default function TasksPage() {
                   </div>
                 </DragDropContext>
               ) : (
-                // View LIST
                 <div className="p-4 md:p-6 w-full">
-                  <div className="bg-white/95 border border-slate-200 rounded-xl shadow-sm overflow-hidden mb-20 backdrop-blur-sm w-full">
+                  <div className="bg-white/95 border border-slate-200 rounded-none shadow-sm overflow-hidden mb-20 backdrop-blur-sm w-full">
                     <Table>
                       <TableHeader className="bg-slate-50 sticky top-0 z-10">
                         <TableRow>
@@ -422,12 +429,19 @@ export default function TasksPage() {
                           <TableHead>Anggota</TableHead>
                           <TableHead>Status</TableHead>
                           <TableHead>Deadline</TableHead>
-                          <TableHead></TableHead>
+                          <TableHead>
+                            <Button
+                              className="bg-orange-500 hover:bg-orange-600 text-white font-bold  h-9 text-xs shadow-sm transition-all"
+                              onClick={() => setIsAddCardOpen(true)}
+                            >
+                              <Plus className="h-4 w-4" />
+                            </Button>
+                          </TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody className="bg-white">
                         {filteredTasks.length > 0 ? (
-                          filteredTasks.map((task) => (
+                          filteredTasks.map((task, index) => (
                             <TableRow
                               key={task.id}
                               className="cursor-pointer hover:bg-slate-50 transition-colors"
@@ -476,17 +490,19 @@ export default function TasksPage() {
                                     className="w-32"
                                   >
                                     <DropdownMenuItem
-                                      onClick={() =>
-                                        handleEditAttachment(index)
-                                      }
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleEditAttachment(index);
+                                      }}
                                       className="text-xs cursor-pointer"
                                     >
                                       <Pencil className="mr-2 h-3 w-3" /> Edit
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
-                                      onClick={() =>
-                                        handleRemoveAttachment(index)
-                                      }
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleRemoveAttachment(index);
+                                      }}
                                       className="text-xs text-red-600 cursor-pointer focus:text-red-600"
                                     >
                                       <Trash2 className="mr-2 h-3 w-3" />{" "}
@@ -541,6 +557,124 @@ export default function TasksPage() {
         tasks={tasks}
         onRestore={handleRestoreTask}
       />
+
+      {/* --- SHARE DIALOG --- */}
+      <Dialog open={isShareOpen} onOpenChange={setIsShareOpen}>
+        <DialogContent className="sm:max-w-md bg-white">
+          <DialogHeader>
+            <DialogTitle className="text-slate-800">Share Project</DialogTitle>
+          </DialogHeader>
+
+          {/* Input & Form Share */}
+          <div className="flex items-center gap-2 mt-2">
+            <Input
+              placeholder="Masukkan email atau nama..."
+              value={shareInput}
+              onChange={(e) => setShareInput(e.target.value)}
+              className="flex-1 h-9 focus-visible:ring-1 focus-visible:ring-orange-500 shadow-none text-sm"
+            />
+            <Select value={shareRole} onValueChange={setShareRole}>
+              <SelectTrigger className="w-[100px] h-9 focus:ring-1 focus:ring-orange-500 shadow-none text-sm">
+                <span className="capitalize">{shareRole}</span>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="viewer">Viewer</SelectItem>
+                <SelectItem value="editor">Editor</SelectItem>
+                <SelectItem value="admin">Admin</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button className="h-9 bg-orange-500 hover:bg-orange-600 text-white font-medium px-4 shadow-sm text-sm">
+              Share
+            </Button>
+          </div>
+
+          {/* Share with link */}
+          <div className="mt-4 pt-4 border-t border-slate-100">
+            <div className="flex justify-between items-center mb-1">
+              <h4 className="text-sm font-semibold text-slate-800">
+                Share with link
+              </h4>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 border-slate-200 text-slate-600 hover:bg-slate-50 shadow-none"
+              >
+                <LinkIcon className="h-4 w-4 mr-2" />
+                Copy Link
+              </Button>
+            </div>
+            <p className="text-xs text-slate-500">
+              Anyone with the link can view
+            </p>
+          </div>
+
+          {/* Members List */}
+          <div className="mt-4 pt-4 border-t border-slate-100">
+            <h4 className="text-sm font-semibold text-slate-800 mb-3">
+              Members
+            </h4>
+            <div className="space-y-4 max-h-[200px] overflow-y-auto pr-2">
+              {/* Dummy Member 1 (Owner) */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <Avatar className="h-8 w-8">
+                    <AvatarFallback className="bg-orange-100 text-orange-600 text-xs font-bold">
+                      ME
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="text-sm font-medium text-slate-800 leading-none mb-1">
+                      My Name
+                    </p>
+                    <p className="text-xs text-slate-500 leading-none">
+                      me@example.com
+                    </p>
+                  </div>
+                </div>
+                <span className="text-xs font-medium text-slate-500 mr-2">
+                  Owner
+                </span>
+              </div>
+
+              {/* Dummy Member 2 (Editor) */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <Avatar className="h-8 w-8">
+                    <AvatarFallback className="bg-blue-100 text-blue-600 text-xs font-bold">
+                      JD
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="text-sm font-medium text-slate-800 leading-none mb-1">
+                      John Doe
+                    </p>
+                    <p className="text-xs text-slate-500 leading-none">
+                      john.doe@example.com
+                    </p>
+                  </div>
+                </div>
+                <Select defaultValue="editor">
+                  <SelectTrigger className="w-[85px] h-7 text-xs border-transparent hover:border-slate-200 shadow-none focus:ring-0 px-1 hover:bg-slate-50 bg-transparent">
+                    <span className="capitalize">Editor</span>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="viewer">Viewer</SelectItem>
+                    <SelectItem value="editor">Editor</SelectItem>
+                    <SelectItem value="admin">Admin</SelectItem>
+                    <DropdownMenuSeparator />
+                    <SelectItem
+                      value="remove"
+                      className="text-red-600 focus:text-red-600"
+                    >
+                      Remove
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
