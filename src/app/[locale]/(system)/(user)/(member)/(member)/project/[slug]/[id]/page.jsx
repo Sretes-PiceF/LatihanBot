@@ -27,6 +27,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
+  SelectValue, // Ditambahkan SelectValue
 } from "@/components/ui/select";
 import {
   DropdownMenu,
@@ -108,10 +109,14 @@ export default function TasksPage() {
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
   const [projectName, setProjectName] = useState("Loading Project...");
 
-  // State baru untuk Share Dialog
+  // State untuk Share Dialog
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [shareInput, setShareInput] = useState("");
-  const [shareRole, setShareRole] = useState("viewer");
+  const [shareRole, setShareRole] = useState("member");
+
+  // State untuk List Member Project
+  const [projectMembers, setProjectMembers] = useState([]);
+  const [isMembersLoading, setIsMembersLoading] = useState(false);
 
   const [userId, setUserId] = useState(null);
 
@@ -159,6 +164,98 @@ export default function TasksPage() {
     fetchProjectDetails();
   }, [projectId, locale]);
 
+  // --- FETCH PROJECT MEMBERS ---
+  const fetchProjectMembers = useCallback(async () => {
+    if (!projectId) return;
+    setIsMembersLoading(true);
+
+    try {
+      // PERHATIKAN PATH URL:
+      // Jika folder 'api' ada di root 'app/api', HAPUS '${locale}'.
+      // Gunakan '/api/project/...' kecuali folder api kamu memang di dalam folder [locale]
+      const res = await fetch(`/${locale}/api/project/${projectId}`);
+      // Atau jika pakai locale: fetch(`/${locale}/api/project/${projectId}`);
+
+      // 1. JIKA 404 (Project tidak ditemukan di server)
+      if (res.status === 404) {
+        console.warn("Project not found (404)");
+        setProjectMembers([]);
+        setIsMembersLoading(false);
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error(`Gagal memuat API: Status ${res.status}`);
+      }
+
+      const json = await res.json();
+
+      // --- PERBAIKAN LOGIKA DISINI ---
+
+      // Data yang didapat sekarang adalah OBJECT Project
+      const projectData = json.data || {};
+
+      // Kita ambil array members dari dalam object tersebut
+      const membersRaw = projectData.members || [];
+
+      if (membersRaw.length > 0) {
+        // --- LOGIKA BAWAH INI SAMA, TAPI SEKARANG SUDAH BENAR SUMBER DATANYA ---
+        const userIds = [
+          ...new Set(membersRaw.map((m) => m.userId).filter(Boolean)),
+        ];
+
+        // Fetch detail informasi per userId
+        // Pastikan path api/users juga benar
+        const userPromises = userIds.map((id) =>
+          fetch(`/${locale}/api/users/${id}`) // Cek path ini juga (pakai locale atau tidak)
+            .then(async (r) => {
+              if (!r.ok) return null;
+              const u = await r.json();
+              return u.data || u;
+            })
+            .catch(() => null),
+        );
+
+        const usersData = await Promise.all(userPromises);
+        const userMap = {};
+        usersData.forEach((user) => {
+          if (user && user.id) {
+            userMap[user.id] = user;
+          }
+        });
+
+        const enrichedMembers = membersRaw.map((m) => ({
+          ...m,
+          user: userMap[m.userId] || {
+            name: "Unknown User",
+            email: "",
+            avatar: null,
+          },
+        }));
+
+        setProjectMembers(enrichedMembers);
+
+        // BONUS: Jika kamu butuh data detail projectnya untuk UI header dsb:
+        // setProjectDetail(projectData);
+      } else {
+        setProjectMembers([]);
+      }
+    } catch (error) {
+      console.error("Error fetching project members:", error);
+      setProjectMembers([]);
+    } finally {
+      setIsMembersLoading(false);
+    }
+  }, [projectId]); // Hapus locale dari dependency jika URL tidak pakai locale
+
+  // Fetch Member setiap kali dialog share dibuka agar selalu up-to-date
+  useEffect(() => {
+    if (isShareOpen) {
+      fetchProjectMembers();
+    }
+  }, [isShareOpen, fetchProjectMembers]);
+
+  // --- FETCH TASKS ---
   const fetchTasks = useCallback(async () => {
     if (!projectId) return;
     setLoading(true);
@@ -272,7 +369,6 @@ export default function TasksPage() {
     setIsDialogOpen(true);
   };
 
-  // Fungsi placeholder untuk dropdown actions di List
   const handleEditAttachment = (index) => {
     console.log("Edit index", index);
   };
@@ -334,7 +430,6 @@ export default function TasksPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Ubah onClick menjadi memanggil setIsShareOpen */}
             <Button
               className="bg-orange-500 hover:bg-orange-600 text-white font-bold h-9 px-4 text-xs shadow-sm transition-all"
               onClick={() => setIsShareOpen(true)}
@@ -575,11 +670,10 @@ export default function TasksPage() {
             />
             <Select value={shareRole} onValueChange={setShareRole}>
               <SelectTrigger className="w-[100px] h-9 focus:ring-1 focus:ring-orange-500 shadow-none text-sm">
-                <span className="capitalize">{shareRole}</span>
+                <SelectValue placeholder="Role" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="viewer">Viewer</SelectItem>
-                <SelectItem value="editor">Editor</SelectItem>
+                <SelectItem value="member">Member</SelectItem>
                 <SelectItem value="admin">Admin</SelectItem>
               </SelectContent>
             </Select>
@@ -614,63 +708,70 @@ export default function TasksPage() {
               Members
             </h4>
             <div className="space-y-4 max-h-[200px] overflow-y-auto pr-2">
-              {/* Dummy Member 1 (Owner) */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-orange-100 text-orange-600 text-xs font-bold">
-                      ME
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="text-sm font-medium text-slate-800 leading-none mb-1">
-                      My Name
-                    </p>
-                    <p className="text-xs text-slate-500 leading-none">
-                      me@example.com
-                    </p>
-                  </div>
-                </div>
-                <span className="text-xs font-medium text-slate-500 mr-2">
-                  Owner
-                </span>
-              </div>
+              {isMembersLoading ? (
+                <p className="text-sm text-center py-4 text-slate-500">
+                  Memuat anggota...
+                </p>
+              ) : projectMembers.length > 0 ? (
+                projectMembers.map((member) => (
+                  <div
+                    key={member.id}
+                    className="flex items-center justify-between"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src={member.user?.avatar} />
+                        <AvatarFallback className="bg-orange-100 text-orange-600 text-xs font-bold">
+                          {member.user?.name?.substring(0, 2).toUpperCase() ||
+                            "??"}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="text-sm font-medium text-slate-800 leading-none mb-1">
+                          {member.user?.name || "Unknown User"}{" "}
+                          {member.userId === userId && "(Me)"}
+                        </p>
+                        <p className="text-xs text-slate-500 leading-none">
+                          {member.user?.email || "No email"}
+                        </p>
+                      </div>
+                    </div>
 
-              {/* Dummy Member 2 (Editor) */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-blue-100 text-blue-600 text-xs font-bold">
-                      JD
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="text-sm font-medium text-slate-800 leading-none mb-1">
-                      John Doe
-                    </p>
-                    <p className="text-xs text-slate-500 leading-none">
-                      john.doe@example.com
-                    </p>
+                    {/* Tampilkan statis bila owner, agar owner tidak ter-remove */}
+                    {member.role?.toLowerCase() === "owner" ? (
+                      <span className="text-xs font-medium text-slate-500 mr-2 capitalize">
+                        {member.role}
+                      </span>
+                    ) : (
+                      <Select
+                        defaultValue={member.role?.toLowerCase() || "member"}
+                      >
+                        <SelectTrigger className="w-[90px] h-7 text-xs border-transparent hover:border-slate-200 shadow-none focus:ring-0 px-1 hover:bg-slate-50 bg-transparent">
+                          <SelectValue
+                            placeholder="Role"
+                            className="capitalize"
+                          />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="member">Member</SelectItem>
+                          <SelectItem value="admin">Admin</SelectItem>
+                          <DropdownMenuSeparator />
+                          <SelectItem
+                            value="remove"
+                            className="text-red-600 focus:text-red-600"
+                          >
+                            Remove
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
                   </div>
-                </div>
-                <Select defaultValue="editor">
-                  <SelectTrigger className="w-[85px] h-7 text-xs border-transparent hover:border-slate-200 shadow-none focus:ring-0 px-1 hover:bg-slate-50 bg-transparent">
-                    <span className="capitalize">Editor</span>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="viewer">Viewer</SelectItem>
-                    <SelectItem value="editor">Editor</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
-                    <DropdownMenuSeparator />
-                    <SelectItem
-                      value="remove"
-                      className="text-red-600 focus:text-red-600"
-                    >
-                      Remove
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+                ))
+              ) : (
+                <p className="text-sm text-center py-4 text-slate-500">
+                  Belum ada anggota di project ini.
+                </p>
+              )}
             </div>
           </div>
         </DialogContent>
