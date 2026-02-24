@@ -61,6 +61,12 @@ import EditFormDialog from "./editreports";
 import ReportDialog from "./report-dialog";
 import CustomPagination from "@/components/pagination";
 import { useDateFormatter } from "@/utils/formatDate";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export default function AdminEducation({ locale, orgId, canDelete = false }) {
   const today = startOfDay(new Date());
@@ -614,106 +620,230 @@ export default function AdminEducation({ locale, orgId, canDelete = false }) {
               {!hasFetched ? (
                 <TableRow>
                   <TableCell
-                    colSpan={8}
+                    colSpan={9}
                     className="h-32 text-center text-slate-500"
-                  ></TableCell>
+                  >
+                    {/* Menggunakan colSpan 9 sesuai jumlah TableHead */}
+                  </TableCell>
                 </TableRow>
               ) : filteredReports.length > 0 ? (
-                filteredReports.map((item) => (
-                  <TableRow
-                    key={item.id}
-                    className="cursor-pointer hover:bg-slate-50 transition-colors"
-                    onClick={() => {
-                      setSelectedReport(item);
-                      setIsDetailOpen(true);
-                    }}
-                  >
-                    <TableCell
-                      className="text-center"
-                      onClick={(e) => e.stopPropagation()}
+                filteredReports.map((item) => {
+                  // --- LOGIKA PENCARIAN INFORMASI VERIFIKATOR ---
+                  const getVerifierInfo = (verifierId, verifiedAt) => {
+                    if (!verifiedAt || !verifierId) return null;
+                    // Cari user di metadata berdasarkan ID
+                    const user = metaData.users.find(
+                      (u) => String(u.id) === String(verifierId),
+                    );
+                    return {
+                      name: user
+                        ? user.name || user.username
+                        : `User #${verifierId}`,
+                      // Format tanggal: 24 Feb 2026, 14:30
+                      date: format(new Date(verifiedAt), "dd MMM yyyy, HH:mm"),
+                    };
+                  };
+
+                  const infoIndustri = getVerifierInfo(
+                    item.ver1_by,
+                    item.ver1_at,
+                  );
+                  const infoPendidikan = getVerifierInfo(
+                    item.ver2_by,
+                    item.ver2_at,
+                  );
+
+                  return (
+                    <TableRow
+                      key={item.id}
+                      className="cursor-pointer hover:bg-slate-50 transition-colors"
+                      onClick={() => {
+                        setSelectedReport(item);
+                        setIsDetailOpen(true);
+                      }}
                     >
-                      <input
-                        type="checkbox"
-                        checked={item.ver2 || selectedIds.has(item.id)}
-                        disabled={item.ver2}
-                        onChange={(e) => {
-                          const next = new Set(selectedIds);
-                          if (e.target.checked) next.add(item.id);
-                          else next.delete(item.id);
-                          setSelectedIds(next);
-                        }}
-                        className={`h-4 w-4 rounded border-slate-300 ${
-                          item.ver2
-                            ? "accent-slate-400 cursor-not-allowed"
-                            : "accent-orange-600 cursor-pointer"
-                        }`}
-                      />
-                    </TableCell>
-                    <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
-                      {formatDateRange(item.created_at)}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <Avatar className="h-8 w-8 text-[10px]">
-                          <AvatarImage
-                            src={item.user_avatar}
-                            className="object-cover"
-                          />
-                          <AvatarFallback>
-                            {item.user_name.substring(0, 2)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="font-medium text-sm text-slate-900 truncate max-w-[100px]">
-                          {item.user_name}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
-                      {formatDateRange(item.startDate, item.endDate)}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1.5 text-sm text-slate-600">
-                        <Building2 className="h-3.5 w-3.5 text-slate-400" />
-                        <span className="truncate max-w-[120px]">
-                          {item.org_name}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-sm text-slate-600 font-medium">
-                      <div className="flex flex-wrap gap-1">
-                        {item.group_list && item.group_list.length > 0 ? (
-                          item.group_list.map((group, idx) => (
-                            <span key={idx} className="">
-                              {group}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="text-slate-400">N/A</span>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-sm text-slate-900 truncate overflow-hidden whitespace-nowrap">
-                      {item.description}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <CheckCircle2
-                        className={`mx-auto h-4 w-4 ${item.ver1 ? "text-emerald-500" : "text-slate-300"}`}
-                      />
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <CheckCircle2
-                        className={`mx-auto h-4 w-4 ${item.ver2 ? "text-emerald-500" : "text-slate-300"}`}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))
+                      {/* 1. Checkbox Select */}
+                      <TableCell
+                        className="text-center"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={item.ver2 || selectedIds.has(item.id)}
+                          disabled={item.ver2}
+                          onChange={(e) => {
+                            const next = new Set(selectedIds);
+                            if (e.target.checked) next.add(item.id);
+                            else next.delete(item.id);
+                            setSelectedIds(next);
+                          }}
+                          className={`h-4 w-4 rounded border-slate-300 ${
+                            item.ver2
+                              ? "accent-slate-400 cursor-not-allowed"
+                              : "accent-orange-600 cursor-pointer"
+                          }`}
+                        />
+                      </TableCell>
+
+                      {/* 2. Tanggal Lapor */}
+                      <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
+                        {format(new Date(item.created_at), "dd MMM yyyy")}
+                      </TableCell>
+
+                      {/* 3. Anggota (Avatar & Nama) */}
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-8 w-8 text-[10px]">
+                            <AvatarImage
+                              src={item.user_avatar}
+                              className="object-cover"
+                            />
+                            <AvatarFallback className="bg-orange-100 text-orange-600 font-bold">
+                              {item.user_name?.substring(0, 2).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="font-medium text-sm text-slate-900 truncate max-w-[100px]">
+                            {item.user_name}
+                          </span>
+                        </div>
+                      </TableCell>
+
+                      {/* 4. Periode Logbook */}
+                      <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
+                        {formatDateRange(item.startDate, item.endDate)}
+                      </TableCell>
+
+                      {/* 5. Nama Industri */}
+                      <TableCell>
+                        <div className="flex items-center gap-1.5 text-sm text-slate-600">
+                          <Building2 className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                          <span className="truncate max-w-[120px]">
+                            {item.org_name}
+                          </span>
+                        </div>
+                      </TableCell>
+
+                      {/* 6. Daftar Grup */}
+                      <TableCell className="text-sm text-slate-600 font-medium">
+                        <div className="flex flex-wrap gap-1">
+                          {item.group_list && item.group_list.length > 0 ? (
+                            item.group_list.map((group, idx) => (
+                              <span
+                                key={idx}
+                                className="bg-slate-100 px-1.5 py-0.5 rounded text-[11px]"
+                              >
+                                {group}
+                              </span>
+                            ))
+                          ) : (
+                            <span className="text-slate-400">N/A</span>
+                          )}
+                        </div>
+                      </TableCell>
+
+                      {/* 7. Uraian Singkat */}
+                      <TableCell className="text-sm text-slate-900 truncate overflow-hidden whitespace-nowrap max-w-[200px]">
+                        {item.description}
+                      </TableCell>
+
+                      {/* 8. Kolom Verifikasi Industri (Hover Tooltip) */}
+                      <TableCell className="text-center">
+                        <TooltipProvider>
+                          <Tooltip delayDuration={200}>
+                            <TooltipTrigger asChild>
+                              <div className="flex justify-center cursor-help">
+                                <CheckCircle2
+                                  className={`h-5 w-5 ${
+                                    item.ver1
+                                      ? "text-emerald-500"
+                                      : "text-slate-200"
+                                  }`}
+                                />
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent
+                              side="top"
+                              className="bg-white p-3 shadow-lg border border-slate-200 z-[100]"
+                            >
+                              {item.ver1 ? (
+                                <div className="space-y-1">
+                                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                    Verifikasi Industri
+                                  </p>
+                                  <p className="text-sm font-semibold text-slate-900">
+                                    {infoIndustri?.name}
+                                  </p>
+                                  <p className="text-[11px] text-slate-500">
+                                    {infoIndustri?.date}
+                                  </p>
+                                </div>
+                              ) : (
+                                <p className="text-sm text-slate-500">
+                                  Belum diverifikasi Industri
+                                </p>
+                              )}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableCell>
+
+                      {/* 9. Kolom Verifikasi Pendidikan (Hover Tooltip) */}
+                      <TableCell className="text-center">
+                        <TooltipProvider>
+                          <Tooltip delayDuration={200}>
+                            <TooltipTrigger asChild>
+                              <div className="flex justify-center cursor-help">
+                                <CheckCircle2
+                                  className={`h-5 w-5 ${
+                                    item.ver2
+                                      ? "text-emerald-500"
+                                      : "text-slate-200"
+                                  }`}
+                                />
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent
+                              side="top"
+                              className="bg-white p-3 shadow-lg border border-slate-200 z-[100]"
+                            >
+                              {item.ver2 ? (
+                                <div className="space-y-1">
+                                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                    Verifikasi Pendidikan
+                                  </p>
+                                  <p className="text-sm font-semibold text-slate-900">
+                                    {infoPendidikan?.name}
+                                  </p>
+                                  <p className="text-[11px] text-slate-500">
+                                    {infoPendidikan?.date}
+                                  </p>
+                                </div>
+                              ) : (
+                                <p className="text-sm text-slate-500">
+                                  Belum diverifikasi Pendidikan
+                                </p>
+                              )}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
               ) : (
                 <TableRow>
                   <TableCell
-                    colSpan={8}
-                    className="h-32 text-center text-slate-500"
+                    colSpan={9}
+                    className="h-48 text-center text-slate-500"
                   >
-                    {loading}
+                    {loading ? (
+                      <div className="flex items-center justify-center gap-2">
+                        <Loader2 className="h-4 w-4 animate-spin" /> Memuat
+                        data...
+                      </div>
+                    ) : (
+                      "Tidak ada laporan ditemukan dalam rentang ini."
+                    )}
                   </TableCell>
                 </TableRow>
               )}
