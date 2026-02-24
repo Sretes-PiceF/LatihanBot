@@ -67,6 +67,12 @@ import EditFormDialog from "./editreports";
 import ReportDialog from "./report-dialog";
 import CustomPagination from "@/components/pagination";
 import { useDateFormatter } from "@/utils/formatDate";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export default function AdminIndustry({ locale, orgId, canDelete = false }) {
   const today = startOfDay(new Date());
@@ -527,75 +533,179 @@ export default function AdminIndustry({ locale, orgId, canDelete = false }) {
             </TableHeader>
             <TableBody>
               {filteredReports.length > 0 ? (
-                filteredReports.map((item) => (
-                  <TableRow
-                    key={item.id}
-                    className="cursor-pointer hover:bg-slate-50 transition-colors"
-                    onClick={() => {
-                      setSelectedReport(item);
-                      setIsDetailOpen(true);
-                    }}
-                  >
-                    <TableCell
-                      className="text-center"
-                      onClick={(e) => e.stopPropagation()}
+                filteredReports.map((item) => {
+                  // --- LOGIKA PENCARIAN INFORMASI VERIFIKATOR ---
+                  const getVerifierInfo = (verifierId, verifiedAt) => {
+                    if (!verifiedAt || !verifierId) return null;
+                    // Mencari data user berdasarkan ID yang ada di ver_by
+                    // Pastikan variabel metaData.users tersedia di scope komponen Anda
+                    const user = metaData.users.find(
+                      (u) => String(u.id) === String(verifierId),
+                    );
+                    return {
+                      name: user
+                        ? user.name || user.username
+                        : `User #${verifierId}`,
+                      // Format: 24 Feb 2026, 10:00
+                      date: format(new Date(verifiedAt), "dd MMM yyyy, HH:mm"),
+                    };
+                  };
+
+                  const infoIndustri = getVerifierInfo(
+                    item.ver1_by,
+                    item.ver1_at,
+                  );
+                  const infoPendidikan = getVerifierInfo(
+                    item.ver2_by,
+                    item.ver2_at,
+                  );
+
+                  return (
+                    <TableRow
+                      key={item.id}
+                      className="cursor-pointer hover:bg-slate-50 transition-colors"
+                      onClick={() => {
+                        setSelectedReport(item);
+                        setIsDetailOpen(true);
+                      }}
                     >
-                      <input
-                        type="checkbox"
-                        checked={item.ver1 || selectedIds.has(item.id)}
-                        disabled={item.ver1}
-                        onChange={(e) => {
-                          const next = new Set(selectedIds);
-                          if (e.target.checked) next.add(item.id);
-                          else next.delete(item.id);
-                          setSelectedIds(next);
-                        }}
-                        className={`h-4 w-4 rounded border-slate-300 ${item.ver1 ? "accent-slate-400 cursor-not-allowed" : "accent-orange-600 cursor-pointer"}`}
-                      />
-                    </TableCell>
-                    <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
-                      {formatDateRange(item.created_at)}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <Avatar className="h-8 w-8 text-[10px]">
-                          <AvatarImage
-                            src={item.user_avatar}
-                            className="object-cover"
-                          />
-                          <AvatarFallback>
-                            {item.user_name.substring(0, 2)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="font-medium text-sm text-slate-900 truncate max-w-[100px]">
-                          {item.user_name}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
-                      {formatDateRange(item.startDate, item.endDate)}
-                    </TableCell>
-                    <TableCell className="text-sm text-slate-900 font-medium">
-                      {item.project_name}
-                    </TableCell>
-                    <TableCell className="text-sm text-slate-600 font-medium">
-                      {item.group_name}
-                    </TableCell>
-                    <TableCell className="text-sm text-slate-900 truncate overflow-hidden whitespace-nowrap">
-                      {item.description}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <CheckCircle2
-                        className={`mx-auto h-4 w-4 ${item.ver1 ? "text-emerald-500" : "text-slate-300"}`}
-                      />
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <CheckCircle2
-                        className={`mx-auto h-4 w-4 ${item.ver2 ? "text-emerald-500" : "text-slate-300"}`}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))
+                      <TableCell
+                        className="text-center"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={item.ver1 || selectedIds.has(item.id)}
+                          disabled={item.ver1}
+                          onChange={(e) => {
+                            const next = new Set(selectedIds);
+                            if (e.target.checked) next.add(item.id);
+                            else next.delete(item.id);
+                            setSelectedIds(next);
+                          }}
+                          className={`h-4 w-4 rounded border-slate-300 ${
+                            item.ver1
+                              ? "accent-slate-400 cursor-not-allowed"
+                              : "accent-orange-600 cursor-pointer"
+                          }`}
+                        />
+                      </TableCell>
+                      <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
+                        {formatDateRange(item.created_at)}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-8 w-8 text-[10px]">
+                            <AvatarImage
+                              src={item.user_avatar}
+                              className="object-cover"
+                            />
+                            <AvatarFallback>
+                              {item.user_name.substring(0, 2)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="font-medium text-sm text-slate-900 truncate max-w-[100px]">
+                            {item.user_name}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-sm text-slate-600 font-medium whitespace-nowrap">
+                        {formatDateRange(item.startDate, item.endDate)}
+                      </TableCell>
+                      <TableCell className="text-sm text-slate-900 font-medium">
+                        {item.project_name}
+                      </TableCell>
+                      <TableCell className="text-sm text-slate-600 font-medium">
+                        {item.group_name}
+                      </TableCell>
+                      <TableCell className="text-sm text-slate-900 truncate overflow-hidden whitespace-nowrap">
+                        {item.description}
+                      </TableCell>
+
+                      {/* KOLOM VERIFIKASI INDUSTRI DENGAN TOOLTIP */}
+                      <TableCell className="text-center">
+                        <TooltipProvider>
+                          <Tooltip delayDuration={200}>
+                            <TooltipTrigger asChild>
+                              <div className="flex justify-center cursor-help">
+                                <CheckCircle2
+                                  className={`h-5 w-5 ${
+                                    item.ver1
+                                      ? "text-emerald-500"
+                                      : "text-slate-300"
+                                  }`}
+                                />
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent
+                              side="top"
+                              className="bg-white p-3 shadow-lg border border-slate-200"
+                            >
+                              {item.ver1 ? (
+                                <div className="space-y-1 text-left">
+                                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                    Verifikasi Industri
+                                  </p>
+                                  <p className="text-sm font-semibold text-slate-900">
+                                    {infoIndustri?.name}
+                                  </p>
+                                  <p className="text-[11px] text-slate-500">
+                                    {infoIndustri?.date}
+                                  </p>
+                                </div>
+                              ) : (
+                                <p className="text-xs text-slate-500">
+                                  Belum diverifikasi Industri
+                                </p>
+                              )}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableCell>
+
+                      {/* KOLOM VERIFIKASI PENDIDIKAN DENGAN TOOLTIP */}
+                      <TableCell className="text-center">
+                        <TooltipProvider>
+                          <Tooltip delayDuration={200}>
+                            <TooltipTrigger asChild>
+                              <div className="flex justify-center cursor-help">
+                                <CheckCircle2
+                                  className={`h-5 w-5 ${
+                                    item.ver2
+                                      ? "text-emerald-500"
+                                      : "text-slate-300"
+                                  }`}
+                                />
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent
+                              side="top"
+                              className="bg-white p-3 shadow-lg border border-slate-200"
+                            >
+                              {item.ver2 ? (
+                                <div className="space-y-1 text-left">
+                                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                    Verifikasi Pendidikan
+                                  </p>
+                                  <p className="text-sm font-semibold text-slate-900">
+                                    {infoPendidikan?.name}
+                                  </p>
+                                  <p className="text-[11px] text-slate-500">
+                                    {infoPendidikan?.date}
+                                  </p>
+                                </div>
+                              ) : (
+                                <p className="text-xs text-slate-500">
+                                  Belum diverifikasi Pendidikan
+                                </p>
+                              )}
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
               ) : (
                 <TableRow>
                   <TableCell
