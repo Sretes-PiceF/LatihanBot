@@ -103,51 +103,52 @@ export default function ClientGate({ children }) {
   };
 
   const isPageAllowed = (pathname, locale) => {
-  const segments = pathname
-    .replace(`/${locale}`, "")
-    .split("/")
-    .filter(Boolean);
-  const firstSegment = segments[0];
+    const segments = pathname
+      .replace(`/${locale}`, "")
+      .split("/")
+      .filter(Boolean);
+    const firstSegment = segments[0];
 
-  // 1. Ambil Mode dari LocalStorage
-  const currentViewMode = localStorage.getItem("maganghub_view_mode") || "personal";
+    // 1. Ambil Mode dari LocalStorage
+    const currentViewMode =
+      localStorage.getItem("maganghub_view_mode") || "personal";
 
-  // 2. Cek Aturan Berdasarkan Mode
-  if (currentViewMode === "personal") {
-    if (MODE_RESTRICTIONS.personal.forbidden.includes(firstSegment)) {
-      return false;
+    // 2. Cek Aturan Berdasarkan Mode
+    if (currentViewMode === "personal") {
+      if (MODE_RESTRICTIONS.personal.forbidden.includes(firstSegment)) {
+        return false;
+      }
+    } else if (currentViewMode === "org") {
+      if (MODE_RESTRICTIONS.org.forbidden.includes(firstSegment)) {
+        return false;
+      }
     }
-  } else if (currentViewMode === "org") {
-    if (MODE_RESTRICTIONS.org.forbidden.includes(firstSegment)) {
-      return false;
+
+    // --- Logika yang sudah ada sebelumnya ---
+    if (!PAGE_RULES[firstSegment]) return true;
+
+    const rule = PAGE_RULES[firstSegment];
+    const sessionUserRaw = localStorage.getItem("session_user");
+    const orgRaw = localStorage.getItem("maganghub_active_org");
+
+    if (rule.requireLogin && !sessionUserRaw) return false;
+
+    const user = sessionUserRaw ? JSON.parse(sessionUserRaw) : null;
+    const org = orgRaw ? JSON.parse(orgRaw) : null;
+
+    if (rule.requireRole) {
+      const userRoles = user?.role || [];
+      const hasRole = rule.requireRole.some((r) => userRoles.includes(r));
+      if (!hasRole) return false;
     }
-  }
 
-  // --- Logika yang sudah ada sebelumnya ---
-  if (!PAGE_RULES[firstSegment]) return true;
+    if (rule.requireOrg) {
+      if (!org) return false;
+      if (rule.orgStatus && !rule.orgStatus.includes(org.status)) return false;
+    }
 
-  const rule = PAGE_RULES[firstSegment];
-  const sessionUserRaw = localStorage.getItem("session_user");
-  const orgRaw = localStorage.getItem("maganghub_active_org");
-
-  if (rule.requireLogin && !sessionUserRaw) return false;
-
-  const user = sessionUserRaw ? JSON.parse(sessionUserRaw) : null;
-  const org = orgRaw ? JSON.parse(orgRaw) : null;
-
-  if (rule.requireRole) {
-    const userRoles = user?.role || [];
-    const hasRole = rule.requireRole.some((r) => userRoles.includes(r));
-    if (!hasRole) return false;
-  }
-
-  if (rule.requireOrg) {
-    if (!org) return false;
-    if (rule.orgStatus && !rule.orgStatus.includes(org.status)) return false;
-  }
-
-  return true;
-};
+    return true;
+  };
 
   const isAuthPage = authPaths.some(
     (path) => pathname === path || pathname === `/${locale}${path}`,
@@ -273,9 +274,6 @@ export default function ClientGate({ children }) {
             <LanguageSelector />
             <Button variant="ghost" size="icon" onClick={toggleTheme}>
               {isDarkMode ? <Moon /> : <Sun />}
-            </Button>
-            <Button variant="ghost" size="icon">
-              <MessageSquare />
             </Button>
             <Button variant="ghost" size="icon">
               <Bell />
