@@ -461,12 +461,12 @@ export default function TasksPage() {
     currentUserRole === "admin" || currentUserRole === "owner";
 
   return (
-    <div className="h-screen flex flex-col bg-slate-50 text-slate-900 font-sans overflow-hidden">
-      <div className="flex-none border-b border-slate-200 bg-white/95 backdrop-blur-sm z-20 w-full shadow-sm">
+    <div className="h-screen flex flex-col bg-slate-50 text-slate-900 font-sans overflow-hidden dark:bg-zinc-900 dark:text-white">
+      <div className="flex-none border-b border-slate-200 bg-white/95 backdrop-blur-sm z-20 w-full shadow-sm dark:border-slate-800">
         <div className="w-full px-4 md:px-6 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-1">
             <div>
-              <h1 className="text-lg font-bold text-slate-800">
+              <h1 className="text-lg font-bold text-slate-800 dark:text-slate-200">
                 {projectName}
               </h1>
             </div>

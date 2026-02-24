@@ -25,7 +25,7 @@ export function ProjectCard({ data }) {
       href={`/${locale}/project/${projectSlug}/${data.id}`}
       className="block h-full"
     >
-      <div className="group relative w-full h-full overflow-hidden rounded-md bg-slate-100 dark:bg-[#1d2125] shadow-sm hover:shadow-md hover:brightness-105 transition-all duration-200 active:scale-95 border border-transparent hover:border-orange-500/30 flex flex-col">
+      <div className="group relative w-full h-full overflow-hidden rounded-md bg-slate-100 dark:bg-zinc-900 shadow-sm hover:shadow-md hover:brightness-105 transition-all duration-200 active:scale-95 border border-transparent hover:border-orange-500/30 flex flex-col">
         <div className="relative h-24 sm:h-28 w-full overflow-hidden shrink-0">
           {data.bg_image ? (
             <img
@@ -39,8 +39,8 @@ export function ProjectCard({ data }) {
           <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors"></div>
         </div>
 
-        <div className="bg-white dark:bg-[#17191c] p-3 flex flex-col flex-1 justify-center">
-          <h3 className="text-sm font-bold text-gray-800 dark:text-[#b6c2cf] truncate group-hover:text-orange-600 transition-colors">
+        <div className="bg-white dark:bg-zinc-800 p-3 flex flex-col flex-1 justify-center">
+          <h3 className="text-sm font-bold text-gray-800 dark:text-white truncate group-hover:text-orange-600 transition-colors">
             {data.nama_project}
           </h3>
 
