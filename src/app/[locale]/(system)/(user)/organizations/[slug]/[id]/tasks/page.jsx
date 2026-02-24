@@ -40,7 +40,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-[#1d2125] text-[#9fadbc] p-4 md:p-8 font-sans">
-      <div className="max-w-6xl mx-auto">
+      <div className="w-full mx-auto">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-sm font-bold uppercase tracking-wider text-[#9fadbc]">
             Your Projects
@@ -78,10 +78,7 @@ function ProjectCard({ data }) {
   const projectSlug = slugify(data.nama_project || "project");
 
   return (
-    <Link
-      // URL diarahkan ke /[locale]/task/[tasksSlug]/[tasksId]
-      href={`tasks/${projectSlug}/${data.id}`}
-    >
+    <Link href={`tasks/${projectSlug}/${data.id}`}>
       <div className="group relative w-full overflow-hidden rounded-md bg-slate-100 dark:bg-[#1d2125] shadow-md hover:brightness-110 cursor-pointer transition-all active:scale-95 border border-transparent hover:border-chamber-500/30">
         <div className="relative h-20 w-full overflow-hidden">
           {data.bg_image ? (

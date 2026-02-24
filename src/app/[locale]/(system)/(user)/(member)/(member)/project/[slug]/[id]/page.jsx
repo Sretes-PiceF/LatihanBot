@@ -23,6 +23,12 @@ import {
   Loader2,
   MoreVertical, // Icon loading
 } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 // UI & Components
 import { Button } from "@/components/ui/button";
@@ -947,7 +953,11 @@ export default function TasksPage() {
               onChange={(e) => setShareInput(e.target.value)}
               className="flex-1 h-9 focus-visible:ring-1 focus-visible:ring-orange-500 shadow-none text-sm"
             />
-            <Select value={shareRole} onValueChange={setShareRole}>
+            <Select
+              value={shareRole}
+              onValueChange={setShareRole}
+              disabled={!canEditProject}
+            >
               <SelectTrigger className="w-[100px] h-9 focus:ring-1 focus:ring-orange-500 shadow-none text-sm">
                 <SelectValue placeholder="Role" />
               </SelectTrigger>
@@ -1016,33 +1026,79 @@ export default function TasksPage() {
                       </div>
                     </div>
 
-                    {/* Tampilkan statis bila owner, agar owner tidak ter-remove */}
+                    {/* Tampilkan statis bila owner */}
                     {member.role?.toLowerCase() === "owner" ? (
                       <span className="text-xs font-medium text-slate-500 mr-2 capitalize">
                         {member.role}
                       </span>
                     ) : (
-                      <Select
-                        defaultValue={member.role?.toLowerCase() || "member"}
-                      >
-                        <SelectTrigger className="w-[90px] h-7 text-xs border-transparent hover:border-slate-200 shadow-none focus:ring-0 px-1 hover:bg-slate-50 bg-transparent">
-                          <SelectValue
-                            placeholder="Role"
-                            className="capitalize"
-                          />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="member">Member</SelectItem>
-                          <SelectItem value="admin">Admin</SelectItem>
-                          <DropdownMenuSeparator />
-                          <SelectItem
-                            value="remove"
-                            className="text-red-600 focus:text-red-600"
-                          >
-                            Remove
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
+                      /* Bungkus dengan Tooltip untuk member non-admin */
+                      <TooltipProvider>
+                        <Tooltip delayDuration={200}>
+                          <TooltipTrigger asChild>
+                            <div>
+                              <Select
+                                defaultValue={
+                                  member.role?.toLowerCase() || "member"
+                                }
+                                disabled={!canEditProject} // Terkunci jika user bukan Admin/Owner
+                              >
+                                <SelectTrigger
+                                  className={`w-[90px] h-7 text-xs border-transparent shadow-none focus:ring-0 px-1 bg-transparent
+                  ${!canEditProject ? "cursor-not-allowed text-slate-400" : "hover:bg-slate-50 hover:border-slate-200"}`}
+                                >
+                                  <SelectValue
+                                    placeholder="Role"
+                                    className="capitalize"
+                                  />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="member">Member</SelectItem>
+                                  <SelectItem value="admin">Admin</SelectItem>
+                                  <DropdownMenuSeparator />
+                                  <SelectItem
+                                    value="remove"
+                                    className="text-red-600"
+                                  >
+                                    Remove
+                                  </SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </TooltipTrigger>
+
+                          {/* Hanya tampilkan tooltip jika Select dalam kondisi disabled */}
+                          {!canEditProject && (
+                            <TooltipContent
+                              side="left"
+                              className="bg-white p-3 shadow-md border border-slate-100 w-48"
+                            >
+                              <div className="space-y-2">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase">
+                                  Akses Role
+                                </p>
+                                <div className="space-y-1 text-[11px]">
+                                  <p>
+                                    <span className="font-bold text-orange-600">
+                                      Admin:
+                                    </span>{" "}
+                                    Pengelola proyek.
+                                  </p>
+                                  <p>
+                                    <span className="font-bold text-slate-700">
+                                      Member:
+                                    </span>{" "}
+                                    Kontributor proyek.
+                                  </p>
+                                </div>
+                                <p className="text-[10px] text-red-400 italic mt-1 border-t pt-1">
+                                  Anda tidak memiliki izin untuk mengubah role.
+                                </p>
+                              </div>
+                            </TooltipContent>
+                          )}
+                        </Tooltip>
+                      </TooltipProvider>
                     )}
                   </div>
                 ))
