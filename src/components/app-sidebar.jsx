@@ -46,6 +46,7 @@ import {
   Book,
   FilePenLine,
   ClipboardCheckIcon,
+  MessageSquareIcon,
 } from "lucide-react";
 
 import {
@@ -187,17 +188,6 @@ const ORG_MENUS = {
         ],
       },
     ],
-    // member: [
-    //   {
-    //     groupLabel: "Member Area",
-    //     items: [
-    //       { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-    //       { title: "Groups", url: "/groups", icon: Building2 },
-    //       { title: "Project", url: "/tasks", icon: FilePenLine },
-    //       { title: "LogBook", url: "/logbook", icon: FileText },
-    //     ],
-    //   },
-    // ],
   },
   education: {
     owner: [
@@ -249,18 +239,6 @@ const ORG_MENUS = {
         ],
       },
     ],
-    // member: [
-    //   {
-    //     groupLabel: "Area Mahasiswa",
-    //     items: [
-    //       { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-    //       { title: "Status Magang", url: "/my-status", icon: ClipboardCheck },
-    //       { title: "LogBook", url: "/logbook", icon: FileText },
-    //       { title: "Members", url: "/all-members", icon: Users },
-    //       { title: "Groups", url: "/groups", icon: Building2 },
-    //     ],
-    //   },
-    // ],
   },
   other: {
     owner: [
@@ -520,11 +498,13 @@ export function AppSidebar({
           { title: t("sidebar.myblogs"), url: "/my-blogs", icon: Book },
           { title: "Proyek", url: "/project", icon: FilePenLine },
           { title: "LogBook", url: "/logbook", icon: FileText },
+          { title: "Pesan", url: "/messages", icon: MessageSquareIcon },
           {
             title: t("sidebar.profiles"),
             url: profileDynamicUrl,
             icon: UserCog,
           },
+
           {
             title: t("sidebar.settingaccount"),
             url: "/profiles/settings",
