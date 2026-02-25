@@ -450,7 +450,7 @@ export function AppSidebar({
           },
           {
             title: "Surat Masuk",
-            url: `/incoming-mails`,
+            url: `${orgPrefix}/incoming-mails`,
             icon: InboxIcon,
           },
           {
