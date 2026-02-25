@@ -65,7 +65,10 @@ export default function SentMailApp() {
       {/* ================= SIDEBAR ================= */}
       <aside className="w-64 flex-col hidden md:flex pt-4">
         <div className="px-4 mb-4">
-          <Button className="h-14 rounded-2xl gap-3 shadow-sm bg-[#c2e7ff] text-slate-900 hover:bg-[#b5e0fc] hover:shadow-md transition-all px-6">
+          <Button
+            onClick={() => router.push(`/create`)}
+            className="h-14 rounded-2xl gap-3 shadow-sm bg-[#c2e7ff] text-slate-900 hover:bg-[#b5e0fc] transition-all px-6"
+          >
             <Plus className="h-6 w-6" />
             <span className="font-semibold text-base">Tulis</span>
           </Button>
