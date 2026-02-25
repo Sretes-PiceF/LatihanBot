@@ -1,25 +1,121 @@
-// lib/data.js
+// lib/data.js (atau tempat kamu menyimpan data mails)
+
 export const mails = [
+  // ==========================================
+  // EMAIL MASUK (INBOX) - Target 'to: 1'
+  // ==========================================
   {
     id: "1",
-    from: 3, // orgId (number)
-    to: 1,
+    from: 3, // Sistem Keamanan
+    to: 1, // Glints
     subject: "Peringatan keamanan baru",
     description:
-      "<h1>Peringatan Keamanan</h1><p>Ada upaya login baru di perangkat Windows...</p>",
+      "<h1>Peringatan Keamanan</h1><p>Ada upaya login baru di perangkat Windows dari IP 192.168.1.14. Jika ini bukan Anda, segera ubah kata sandi akun organisasi Anda untuk mencegah akses yang tidak sah.</p>",
     file: null,
     date: "10:45 AM",
     read: false,
   },
   {
     id: "2",
-    from: 2, // orgId (number)
+    from: 2, // Tech Corp / Mitra
     to: 1,
     subject: "Laporan Bulanan",
     description:
-      "<p>Halo, berikut adalah laporan bulanan organisasi Anda.</p><ul><li>User aktif: 50</li><li>Project: 12</li></ul>",
+      "<p>Halo Tim Glints,</p><p>Berikut adalah laporan bulanan organisasi Anda untuk periode bulan ini.</p><ul><li>User aktif: 50</li><li>Project: 12</li><li>Kendala: Tidak ada</li></ul><p>Detail lebih lanjut terlampir pada dokumen PDF.</p>",
     file: "report.pdf",
     date: "Feb 24",
+    read: true,
+  },
+  {
+    id: "3",
+    from: 2,
+    to: 1,
+    subject: "Undangan Diskusi Kolaborasi Partnership 2026",
+    description:
+      "<p>Selamat Pagi,</p><p>Kami dari Tech Corp ingin mengundang perwakilan tim Anda untuk mendiskusikan peluang kerja sama strategis di kuartal kedua tahun 2026.</p><p>Apakah ada waktu luang di hari Jumat minggu ini?</p><br/><p>Salam hangat,<br/>Tim Partnership Tech Corp</p>",
+    file: "draft_partnership.pdf",
+    date: "Feb 23",
+    read: false,
+  },
+  {
+    id: "4",
+    from: 3,
+    to: 1,
+    subject: "Update Sistem v2.4 Selesai",
+    description:
+      "<h3 style='color: #2563eb;'>Pembaruan Sistem Berhasil</h3><p>Sistem telah berhasil diperbarui ke versi 2.4. Waktu *downtime* hanya berlangsung selama 15 menit. Semua layanan sekarang beroperasi dengan normal.</p><p>Fitur baru yang ditambahkan:</p><ul><li>Dashboard Analytics</li><li>Export to CSV</li></ul>",
+    file: null,
+    date: "Feb 21",
+    read: true,
+  },
+  {
+    id: "5",
+    from: 4, // Anggap ada orgId 4 (Misal: Universitas/Kampus Mitra)
+    to: 1,
+    subject: "Pengajuan Program Magang Mahasiswa",
+    description:
+      "<p>Yth. HRD Glints,</p><p>Bersama email ini, kami dari Universitas Teknologi Nusantara bermaksud mengajukan proposal program magang untuk 15 mahasiswa kami dari program studi Teknik Informatika.</p><p>Kurikulum dan profil mahasiswa telah kami lampirkan.</p>",
+    file: "proposal_magang_UTN.docx",
+    date: "Feb 20",
+    read: false,
+  },
+  {
+    id: "6",
+    from: 2,
+    to: 1,
+    subject: "Invoice Layanan Server Cloud - Februari",
+    description:
+      "<p>Halo,</p><p>Terlampir tagihan / invoice untuk layanan server cloud periode bulan Februari 2026.</p><p>Mohon dapat melakukan pembayaran sebelum tanggal jatuh tempo (5 Maret 2026).</p><p>Terima kasih atas kerja sama Anda.</p>",
+    file: "INV-2026-02-099.pdf",
+    date: "Feb 18",
+    read: true,
+  },
+  {
+    id: "7",
+    from: 3,
+    to: 1,
+    subject: "Tindakan Diperlukan: Verifikasi 2FA",
+    description:
+      "<p>Sistem kami mendeteksi bahwa akun admin Anda belum mengaktifkan <strong>Two-Factor Authentication (2FA)</strong>.</p><p>Berdasarkan kebijakan keamanan terbaru, semua pemegang akses HR/Admin diwajibkan mengaktifkan 2FA paling lambat akhir bulan ini.</p><a href='#' style='color: blue;'>Klik di sini untuk mengatur 2FA</a>",
+    file: null,
+    date: "Feb 15",
+    read: true,
+  },
+
+  // ==========================================
+  // EMAIL KELUAR (SENT) - Dari 'from: 1'
+  // ==========================================
+  {
+    id: "8",
+    from: 1, // Glints (Sebagai Pengirim)
+    to: 2, // Tech Corp (Sebagai Penerima)
+    subject: "Re: Undangan Diskusi Kolaborasi Partnership 2026",
+    description:
+      "<p>Halo Tim Partnership Tech Corp,</p><p>Terima kasih atas undangannya. Kami sangat antusias dengan tawaran kerja sama ini.</p><p>Kami tersedia di hari Jumat pukul 14:00 WIB. Apakah kita bisa menggunakan platform Zoom untuk meeting tersebut?</p><p>Salam,<br/>Tim Glints</p>",
+    file: null,
+    date: "09:15 AM",
+    read: true,
+  },
+  {
+    id: "9",
+    from: 1,
+    to: 3,
+    subject: "Permintaan Penambahan Kuota Storage",
+    description:
+      "<p>Halo Tim Keamanan & Sistem,</p><p>Karena jumlah kandidat dan berkas lamaran yang masuk semakin banyak, kami memohon untuk penambahan kapasitas *storage* sistem HR dari 50GB menjadi 200GB.</p><p>Mohon arahannya untuk prosedur upgrade kapasitas ini.</p>",
+    file: null,
+    date: "Feb 24",
+    read: true,
+  },
+  {
+    id: "10",
+    from: 1,
+    to: 4,
+    subject: "Penerimaan Proposal Program Magang",
+    description:
+      "<p>Yth. Pihak Universitas Teknologi Nusantara,</p><p>Kami telah menerima dan meninjau proposal magang yang diajukan. Kami dengan senang hati menyetujui program magang untuk 15 mahasiswa tersebut.</p><p>Terlampir adalah dokumen MoU yang perlu ditandatangani oleh perwakilan kampus.</p><p>Terima kasih.</p>",
+    file: "MoU_Glints_UTN.pdf",
+    date: "Feb 22",
     read: true,
   },
 ];
