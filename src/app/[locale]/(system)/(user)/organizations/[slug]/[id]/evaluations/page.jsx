@@ -66,10 +66,15 @@ export default function EvaluationPage() {
       const evalData = await evalRes.json();
 
       setOrganization(orgData);
-      setUsers(userData);
-      setEvaluations(evalData);
+
+      // Pastikan users yang masuk ke state selalu ARRAY
+      // Jika API Anda membungkus array di dalam properti 'data', gunakan userData.data
+      setUsers(Array.isArray(userData) ? userData : userData.data || []);
+
+      setEvaluations(Array.isArray(evalData) ? evalData : evalData.data || []);
     } catch (error) {
       console.error("Fetch Error:", error);
+      setUsers([]); // Fallback ke array kosong jika error
     } finally {
       setLoading(false);
     }
@@ -79,8 +84,12 @@ export default function EvaluationPage() {
     if (orgId) fetchData();
   }, [orgId, fetchData]);
 
-  // HELPER: Mengubah ID menjadi Nama
   const getUserName = (userId) => {
+    // Jika users belum ada atau bukan array, kembalikan ID saja dulu
+    if (!users || !Array.isArray(users)) {
+      return `User #${userId}`;
+    }
+
     const user = users.find((u) => u.id === userId);
     return user ? user.name : `User #${userId}`;
   };
