@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation"; // TAMBAHKAN INI
+import React, { useEffect, useState, useMemo } from "react";
+import { useParams, useRouter } from "next/navigation";
 import {
   Inbox,
   Star,
@@ -12,17 +12,16 @@ import {
   Plus,
   Search,
   Square,
-  RotateCw,
-  MoreVertical,
-  Paperclip,
+  CheckSquare,
   Archive,
   ArrowLeft,
   Printer,
-  ExternalLink,
   CornerUpLeft,
   CornerUpRight,
   FileText,
   Download,
+  Package,
+  Paperclip, // Icon untuk Lihat Archive
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -36,23 +35,23 @@ export default function MailApp() {
   const [selectedId, setSelectedId] = useState(null);
   const [detailData, setDetailData] = useState(null);
 
-  const { locale } = useLang();
+  // State baru
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedIds, setSelectedIds] = useState([]);
 
-  // AMBIL ID DARI URL (/organizations/[slug]/[id]/mail)
+  const { locale } = useLang();
   const params = useParams();
+  const router = useRouter();
   const currentOrgId = params.id;
 
-  // 1. Ambil daftar email KHUSUS UNTUK orgId yang ada di URL
   useEffect(() => {
     if (currentOrgId) {
-      // Kirim orgId sebagai parameter pencarian (query) ke API
       fetch(`/${locale}/api/mails?orgId=${currentOrgId}`)
         .then((res) => res.json())
         .then((data) => setMails(data));
     }
   }, [locale, currentOrgId]);
 
-  // 2. Ambil detail email saat salah satu email di-klik
   useEffect(() => {
     if (selectedId) {
       setDetailData(null);
@@ -62,103 +61,143 @@ export default function MailApp() {
     }
   }, [selectedId, locale]);
 
+  // Handle seleksi email
+  const toggleSelect = (id, e) => {
+    e.stopPropagation(); // Mencegah email terbuka saat klik checkbox
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectedIds.length === filteredMails.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(filteredMails.map((m) => m.id));
+    }
+  };
+
+  // Filter pencarian
+  const filteredMails = useMemo(() => {
+    return mails.filter(
+      (mail) =>
+        mail.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        mail.senderName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        mail.snippet.toLowerCase().includes(searchQuery.toLowerCase()),
+    );
+  }, [mails, searchQuery]);
+
   return (
     <div className="flex h-screen bg-[#f6f8fc]">
-      {/* ================= SIDEBAR ================= */}
-      <aside className="w-64 flex-col hidden md:flex pt-4">
-        <div className="px-4 mb-4">
-          <Button className="h-14 rounded-2xl gap-3 shadow-sm bg-[#c2e7ff] text-slate-900 hover:bg-[#b5e0fc] hover:shadow-md transition-all px-6">
-            <Plus className="h-6 w-6" />
-            <span className="font-semibold text-base">Tulis</span>
-          </Button>
-        </div>
-        <nav className="flex-1 pr-4 space-y-0.5">
-          <button className="w-full flex items-center px-6 py-2 rounded-r-full text-sm transition-colors bg-[#d3e3fd] text-[#041e49] font-bold">
-            <Inbox size={18} className="mr-4" /> Kotak Masuk
-          </button>
-          <button className="w-full flex items-center px-6 py-2 rounded-r-full text-sm transition-colors text-slate-700 hover:bg-slate-200">
-            <Star size={18} className="mr-4" /> Berbintang
-          </button>
-          <button className="w-full flex items-center px-6 py-2 rounded-r-full text-sm transition-colors text-slate-700 hover:bg-slate-200">
-            <Clock size={18} className="mr-4" /> Ditunda
-          </button>
-          <button className="w-full flex items-center px-6 py-2 rounded-r-full text-sm transition-colors text-slate-700 hover:bg-slate-200">
-            <Send size={18} className="mr-4" /> Terkirim
-          </button>
-        </nav>
-      </aside>
-
-      {/* ================= KONTEN UTAMA ================= */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#f6f8fc]">
-        {/* HEADER */}
-        <header className="h-16 flex items-center justify-between px-4 gap-4 bg-[#f6f8fc]">
+        {/* HEADER / SEARCH BAR */}
+        <div className="px-4 py-2 flex items-center gap-4">
           <div className="flex-1 max-w-2xl relative">
             <Search
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
-              size={20}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              size={18}
             />
             <Input
-              placeholder="Telusuri dalam email"
-              className="pl-12 h-12 bg-[#eaf1fb] border-none rounded-full focus-visible:bg-white focus-visible:ring-0 focus-visible:shadow-md text-base"
+              placeholder="Cari email..."
+              className="pl-10 bg-slate-100 border-none focus-visible:bg-white focus-visible:ring-1 focus-visible:ring-slate-200"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-          <Avatar className="h-9 w-9 cursor-pointer">
-            <AvatarFallback className="bg-blue-600 text-white">
-              ME
-            </AvatarFallback>
-          </Avatar>
-        </header>
+          <Button
+            variant="outline"
+            className="gap-2 text-slate-600"
+            onClick={() => router.push(`incoming-mails/archives`)}
+          >
+            <Package size={18} />
+            <span className="hidden md:inline">Lihat Arsip</span>
+          </Button>
+        </div>
 
-        {/* CONTAINER DINAMIS */}
         <div className="flex-1 overflow-hidden bg-white md:rounded-tl-2xl shadow-sm border border-slate-200 flex flex-col">
           {!selectedId ? (
             <>
-              <div className="h-12 border-b flex items-center px-4 text-slate-600 bg-white shrink-0">
+              {/* TOOLBAR DAFTAR EMAIL */}
+              <div className="h-12 border-b flex items-center px-4 text-slate-600 bg-white shrink-0 justify-between">
                 <div className="flex items-center gap-4">
                   <Button
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 text-slate-400"
+                    onClick={handleSelectAll}
                   >
-                    <Square size={18} />
+                    {selectedIds.length > 0 ? (
+                      <CheckSquare size={18} className="text-blue-600" />
+                    ) : (
+                      <Square size={18} />
+                    )}
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-slate-400"
-                  >
-                    <RotateCw size={18} />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-slate-400"
-                  >
-                    <MoreVertical size={18} />
-                  </Button>
+
+                  {/* TOMBOL AKSI SAAT CENTANG AKTIF */}
+                  {selectedIds.length > 0 && (
+                    <div className="flex items-center gap-1 animate-in fade-in slide-in-from-left-2">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-slate-600"
+                        title="Arsipkan"
+                      >
+                        <Archive size={18} />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-slate-600"
+                        title="Hapus"
+                      >
+                        <Trash2 size={18} />
+                      </Button>
+                      <span className="text-xs text-slate-500 ml-2">
+                        {selectedIds.length} terpilih
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
+
               <ScrollArea className="flex-1">
                 <div className="flex flex-col pb-10">
-                  {/* JIKA DATA KOSONG TAMPILKAN PESAN INI */}
-                  {mails.length === 0 ? (
-                    <div className="flex justify-center items-center h-48 text-slate-500">
-                      Tidak ada email masuk.
+                  {filteredMails.length === 0 ? (
+                    <div className="flex flex-col justify-center items-center h-48 text-slate-500 gap-2">
+                      <Inbox size={40} className="opacity-20" />
+                      <p>Tidak ada email ditemukan.</p>
                     </div>
                   ) : (
-                    mails.map((mail) => (
+                    filteredMails.map((mail) => (
                       <div
                         key={mail.id}
                         onClick={() => setSelectedId(mail.id)}
-                        className={`flex items-center px-4 py-2 border-b cursor-pointer hover:shadow-[inset_1px_0_0_#dadce0,inset_-1px_0_0_#dadce0,0_1px_2px_0_rgba(60,64,67,.3)] z-0 hover:z-10 group bg-white text-sm transition-all ${
+                        className={`flex items-center px-4 py-2 border-b cursor-pointer hover:shadow-md z-0 hover:z-10 group bg-white text-sm transition-all ${
+                          selectedIds.includes(mail.id) ? "bg-blue-50/50" : ""
+                        } ${
                           !mail.read
-                            ? "font-bold text-slate-900 bg-slate-50/50"
+                            ? "font-bold text-slate-900"
                             : "text-slate-600"
                         }`}
                       >
                         <div className="flex items-center gap-3 w-16 text-slate-400">
-                          <Square size={18} className="hover:text-slate-600" />
-                          <Star size={18} className="hover:text-yellow-400" />
+                          <div onClick={(e) => toggleSelect(mail.id, e)}>
+                            {selectedIds.includes(mail.id) ? (
+                              <CheckSquare
+                                size={18}
+                                className="text-blue-600"
+                              />
+                            ) : (
+                              <Square
+                                size={18}
+                                className="group-hover:text-slate-600"
+                              />
+                            )}
+                          </div>
+                          <Star
+                            size={18}
+                            className="hover:text-yellow-400 hidden md:block"
+                          />
                         </div>
                         <div className="w-40 md:w-48 truncate pr-2">
                           {mail.senderName}
@@ -190,7 +229,7 @@ export default function MailApp() {
               </ScrollArea>
             </>
           ) : (
-            /* HALAMAN DETAIL */
+            /* HALAMAN DETAIL (TIDAK BERUBAH BANYAK) */
             <>
               <div className="h-12 border-b flex items-center justify-between px-4 text-slate-600 bg-white shrink-0">
                 <div className="flex items-center gap-2">
@@ -254,9 +293,6 @@ export default function MailApp() {
                           size={16}
                           className="text-slate-300 cursor-pointer hover:text-yellow-400"
                         />
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <MoreVertical size={18} />
-                        </Button>
                       </div>
                     </div>
 
@@ -283,13 +319,10 @@ export default function MailApp() {
                             </p>
                             <p className="text-xs text-slate-400">Dokumen</p>
                           </div>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="opacity-0 group-hover:opacity-100 transition-opacity h-8 w-8 text-slate-500"
-                          >
-                            <Download size={16} />
-                          </Button>
+                          <Download
+                            size={16}
+                            className="text-slate-400 group-hover:text-slate-600"
+                          />
                         </div>
                       </div>
                     )}

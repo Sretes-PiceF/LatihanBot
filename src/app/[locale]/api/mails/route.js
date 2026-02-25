@@ -8,6 +8,7 @@ export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const orgId = searchParams.get("orgId"); // Untuk Kotak Masuk (to)
   const senderId = searchParams.get("senderId"); // Untuk Terkirim (from)
+  const isArchived = searchParams.get("isArchived") === "true";
 
   let filteredMails = mails;
 
@@ -18,6 +19,8 @@ export async function GET(request) {
   // Jika URL memanggil ?senderId=... (Surat Keluar)
   else if (senderId) {
     filteredMails = mails.filter((mail) => mail.from === parseInt(senderId));
+  } else if (isArchived) {
+    filteredMails = mails.filter((mail) => mail.to === perseInt(orgId));
   }
 
   // Gabungkan data agar muncul nama pengirim & penerima
@@ -34,6 +37,7 @@ export async function GET(request) {
       snippet: stripHtml(mail.description).substring(0, 100),
       date: mail.date,
       read: mail.read,
+      isArchived: mail.isArchived,
       hasAttachment: mail.file !== null,
     };
   });
