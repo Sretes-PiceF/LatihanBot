@@ -455,7 +455,7 @@ export function AppSidebar({
           },
           {
             title: "Surat Keluar",
-            url: `${orgPrefix}/pesan`,
+            url: `${orgPrefix}/outgoing-mails`,
             icon: MessageSquare,
           },
           {
