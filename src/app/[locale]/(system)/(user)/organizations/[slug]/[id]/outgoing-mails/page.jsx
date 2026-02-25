@@ -1,14 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation"; // 1. TAMBAHKAN useRouter DI SINI
 import {
   Inbox,
   Star,
   Clock,
   Send,
-  File,
-  Trash2,
   Plus,
   Search,
   Square,
@@ -18,11 +16,11 @@ import {
   Archive,
   ArrowLeft,
   Printer,
-  ExternalLink,
   CornerUpLeft,
   CornerUpRight,
   FileText,
   Download,
+  Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -38,19 +36,21 @@ export default function SentMailApp() {
 
   const { locale } = useLang();
   const params = useParams();
-  const currentOrgId = params.id;
+  const router = useRouter(); // 2. INISIALISASI ROUTER DI SINI
 
-  // 1. Ambil daftar email KHUSUS YANG DIKIRIM (from) oleh orgId ini
+  const currentOrgId = params.id;
+  const slug = params.slug; // Ambil slug dari URL untuk navigasi
+
+  // 1. Ambil daftar email Terkirim
   useEffect(() => {
     if (currentOrgId) {
-      // Gunakan senderId sesuai update API terbaru
       fetch(`/${locale}/api/mails?senderId=${currentOrgId}`)
         .then((res) => res.json())
         .then((data) => setMails(data));
     }
   }, [locale, currentOrgId]);
 
-  // 2. Ambil detail email saat diklik (Logika sama persis dengan inbox)
+  // 2. Ambil detail email
   useEffect(() => {
     if (selectedId) {
       setDetailData(null);
@@ -65,27 +65,27 @@ export default function SentMailApp() {
       {/* ================= SIDEBAR ================= */}
       <aside className="w-64 flex-col hidden md:flex pt-4">
         <div className="px-4 mb-4">
+          {/* 3. PERBAIKAN TOMBOL TULIS */}
           <Button
-            onClick={() => router.push(`/create`)}
-            className="h-14 rounded-2xl gap-3 shadow-sm bg-[#c2e7ff] text-slate-900 hover:bg-[#b5e0fc] transition-all px-6"
+            onClick={() => router.push(`outgoing-mails/create`)}
+            className="h-14 rounded-2xl gap-3 shadow-sm bg-[#c2e7ff] text-slate-900 hover:bg-[#b5e0fc] hover:shadow-md transition-all px-6 w-full justify-start"
           >
             <Plus className="h-6 w-6" />
             <span className="font-semibold text-base">Tulis</span>
           </Button>
         </div>
         <nav className="flex-1 pr-4 space-y-0.5">
-          {/* KOTAK MASUK (Tidak Aktif) */}
-          <button className="w-full flex items-center px-6 py-2 rounded-r-full text-sm transition-colors text-slate-700 hover:bg-slate-200">
+          <button
+            onClick={() =>
+              router.push(
+                `/${locale}/organizations/${slug}/${currentOrgId}/mail`,
+              )
+            }
+            className="w-full flex items-center px-6 py-2 rounded-r-full text-sm text-slate-700 hover:bg-slate-200"
+          >
             <Inbox size={18} className="mr-4" /> Kotak Masuk
           </button>
-          <button className="w-full flex items-center px-6 py-2 rounded-r-full text-sm transition-colors text-slate-700 hover:bg-slate-200">
-            <Star size={18} className="mr-4" /> Berbintang
-          </button>
-          <button className="w-full flex items-center px-6 py-2 rounded-r-full text-sm transition-colors text-slate-700 hover:bg-slate-200">
-            <Clock size={18} className="mr-4" /> Ditunda
-          </button>
-          {/* TERKIRIM (Menjadi Aktif) */}
-          <button className="w-full flex items-center px-6 py-2 rounded-r-full text-sm transition-colors bg-[#d3e3fd] text-[#041e49] font-bold">
+          <button className="w-full flex items-center px-6 py-2 rounded-r-full text-sm bg-[#d3e3fd] text-[#041e49] font-bold">
             <Send size={18} className="mr-4" /> Terkirim
           </button>
         </nav>
@@ -159,12 +159,9 @@ export default function SentMailApp() {
                           <Square size={18} className="hover:text-slate-600" />
                           <Star size={18} className="hover:text-yellow-400" />
                         </div>
-
-                        {/* Menampilkan Pihak Penerima (Ke: Nama) */}
                         <div className="w-40 md:w-48 truncate pr-2 font-medium">
                           Ke: {mail.receiverName}
                         </div>
-
                         <div className="flex-1 flex items-center truncate">
                           <span className="truncate max-w-[50%]">
                             {mail.subject}
@@ -176,14 +173,12 @@ export default function SentMailApp() {
                             {mail.snippet}
                           </span>
                         </div>
-
                         {mail.hasAttachment && (
                           <Paperclip
                             size={16}
                             className="text-slate-400 mx-2"
                           />
                         )}
-
                         <div className="w-16 md:w-24 text-right text-xs text-slate-500 font-semibold group-hover:hidden">
                           {mail.date}
                         </div>
