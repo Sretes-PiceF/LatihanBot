@@ -449,8 +449,8 @@ export function AppSidebar({
             icon: InboxIcon,
           },
           {
-            title: "Kotak Masuk Surat",
-            url: `${orgPrefix}/surat`,
+            title: "Surat Masuk",
+            url: `/incoming-mails`,
             icon: InboxIcon,
           },
           {
