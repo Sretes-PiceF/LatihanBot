@@ -152,79 +152,6 @@ export default function InboxPage() {
 
   return (
     <div className="flex w-full bg-white dark:bg-black border border-gray-200 dark:border-gray-800 overflow-hidden h-[calc(100vh-3.5rem)] md:h-[calc(100vh-4rem)] rounded-none shadow-sm transition-colors duration-300">
-      {/* ================= KOLOM 1: NAVIGASI ================= */}
-      <div className="hidden lg:flex flex-col w-[240px] border-r border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 h-full shrink-0">
-        <div className="h-16 flex items-center px-5 border-b border-gray-200 dark:border-gray-800 shrink-0">
-          <div className="flex items-center gap-3 font-bold text-gray-800 dark:text-white">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F04E30] to-[#d64225] flex items-center justify-center text-white shadow-lg shadow-orange-500/20">
-              <Inbox className="w-4 h-4" />
-            </div>
-            <span className="tracking-tight text-lg">Kotak Pesan</span>
-          </div>
-        </div>
-        <ScrollArea className="flex-1 py-4">
-          <div className="px-3 space-y-1">
-            <NavButton
-              active={activeTab === "inbox"}
-              onClick={() => setActiveTab("inbox")}
-              icon={<Inbox className="w-4 h-4" />}
-              label="Pesan"
-              count={totalUnread || null}
-            />
-            <NavButton
-              active={activeTab === "drafts"}
-              onClick={() => setActiveTab("drafts")}
-              icon={<FileIcon className="w-4 h-4" />}
-              label="Drafts"
-              count={2}
-            />
-            <NavButton
-              active={activeTab === "sent"}
-              onClick={() => setActiveTab("sent")}
-              icon={<SendIcon className="w-4 h-4" />}
-              label="Sent"
-            />
-            <NavButton
-              active={activeTab === "junk"}
-              onClick={() => setActiveTab("junk")}
-              icon={<AlertOctagon className="w-4 h-4" />}
-              label="Junk"
-              count={5}
-            />
-            <NavButton
-              active={activeTab === "trash"}
-              onClick={() => setActiveTab("trash")}
-              icon={<Trash2 className="w-4 h-4" />}
-              label="Trash"
-            />
-            <NavButton
-              active={activeTab === "archive"}
-              onClick={() => setActiveTab("archive")}
-              icon={<Archive className="w-4 h-4" />}
-              label="Archive"
-            />
-
-            <div className="pt-6 pb-2 px-3 text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
-              Labels
-            </div>
-            <NavButton
-              icon={<Users className="w-4 h-4 text-blue-500" />}
-              label="Social"
-              count={12}
-            />
-            <NavButton
-              icon={<Bell className="w-4 h-4 text-emerald-500" />}
-              label="Updates"
-              count={4}
-            />
-            <NavButton
-              icon={<Tag className="w-4 h-4 text-purple-500" />}
-              label="Promotions"
-            />
-          </div>
-        </ScrollArea>
-      </div>
-
       {/* ================= KOLOM 2: DAFTAR PESAN ================= */}
       <div
         className={`flex flex-col w-full lg:w-[380px] xl:w-[420px] border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 h-full shrink-0 ${isMobileChatOpen ? "hidden md:flex" : "flex"}`}
@@ -406,7 +333,7 @@ export default function InboxPage() {
             <ScrollArea className="flex-1 h-0 w-full bg-[#F9FAFB] dark:bg-[#09090b] pt-20">
               {" "}
               {/* pt-20 untuk kompensasi header fixed */}
-              <div className="px-4 md:px-8 max-w-4xl mx-auto w-full pb-6 space-y-2">
+              <div className="px-4 md:px-8  w-full pb-6 space-y-2">
                 {/* Timestamp Info */}
                 <div className="flex items-center justify-center my-6">
                   <span className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest bg-gray-100 dark:bg-gray-900 px-3 py-1 rounded-full border border-gray-200 dark:border-gray-800">
@@ -452,7 +379,7 @@ export default function InboxPage() {
 
             {/* --- INPUT AREA (Fixed Bottom) --- */}
             <div className="shrink-0 p-4 md:p-6 bg-white dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800 z-20">
-              <div className="max-w-4xl mx-auto w-full">
+              <div className="w-full">
                 <div
                   className={`
                         border rounded-2xl shadow-sm overflow-hidden transition-all duration-200 bg-white dark:bg-gray-900 
