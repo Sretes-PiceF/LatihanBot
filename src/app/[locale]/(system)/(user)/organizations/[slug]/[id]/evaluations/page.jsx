@@ -51,6 +51,7 @@ import {
 import { useLang } from "@/components/LanguageProvider";
 import { useDateFormatter } from "@/utils/formatDate";
 import EvaluationDetailDialog from "@/components/Dialog/detail-penilaian";
+import EvaluationAddDialog from "@/components/Dialog/tambah-penilaian";
 
 export default function EvaluationPage() {
   const params = useParams();
@@ -80,6 +81,7 @@ export default function EvaluationPage() {
 
   const [selectedItem, setSelectedItem] = useState(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [isAddOpen, setIsAddOpen] = useState(false);
 
   // --- VALIDASI TANGGAL ---
   const handleStartDateChange = (newStart) => {
@@ -199,6 +201,31 @@ export default function EvaluationPage() {
       workbook,
       `Export_Penilaian_${format(new Date(), "yyyyMMdd")}.xlsx`,
     );
+  };
+
+  const handleSaveEvaluation = async (newRating) => {
+    try {
+      const response = await fetch(`/${locale}/api/evaluations`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...newRating,
+          orgId: orgId,
+          created_by: 3, // ID user penilai (sesuaikan session)
+        }),
+      });
+
+      if (response.ok) {
+        // Refresh data tabel setelah simpan berhasil
+        handleTerapkan(true);
+        alert("Penilaian berhasil disimpan!");
+      } else {
+        throw new Error("Gagal menyimpan data");
+      }
+    } catch (error) {
+      alert("Terjadi kesalahan saat menyimpan.");
+      console.error(error);
+    }
   };
 
   // --- IMPORT EXCEL (JSX Version) ---
@@ -357,7 +384,10 @@ export default function EvaluationPage() {
               <span className="hidden md:inline text-xs">Export</span>
             </Button>
 
-            <Button className="bg-orange-500 hover:bg-orange-600 text-white h-9 px-3 shadow-sm">
+            <Button
+              onClick={() => setIsAddOpen(true)}
+              className="bg-orange-500 hover:bg-orange-600 ..."
+            >
               <Plus className="mr-2 h-4 w-4" /> Penilaian
             </Button>
           </div>
@@ -459,6 +489,12 @@ export default function EvaluationPage() {
         onOpenChange={setIsDetailOpen}
         data={selectedItem}
         getUser={getUser} // Menggunakan fungsi getUser yang sudah Anda buat
+      />
+      <EvaluationAddDialog
+        isOpen={isAddOpen}
+        onOpenChange={setIsAddOpen}
+        users={users} // Data user yang di-fetch di useEffect
+        onSave={handleSaveEvaluation}
       />
     </div>
   );
