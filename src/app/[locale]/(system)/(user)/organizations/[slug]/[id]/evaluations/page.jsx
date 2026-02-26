@@ -11,18 +11,11 @@ import {
   UserCheck,
   Calendar as CalendarIcon,
   Download,
-  RefreshCw,
+  Upload,
 } from "lucide-react";
-import {
-  format,
-  startOfDay,
-  subDays,
-  isAfter,
-  isBefore,
-  differenceInDays,
-  addDays,
-} from "date-fns";
+import { format, startOfDay, subDays, isAfter, isBefore } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
+import * as XLSX from "xlsx";
 
 // Shadcn UI
 import {
@@ -56,6 +49,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useLang } from "@/components/LanguageProvider";
+import { useDateFormatter } from "@/utils/formatDate";
 
 export default function EvaluationPage() {
   const params = useParams();
@@ -67,20 +61,23 @@ export default function EvaluationPage() {
   const hasAutoApplied = useRef(false);
   const dataCache = useRef({});
   const lastFilterKey = useRef("");
+  const fileInputRef = useRef(null); // Ref tanpa tipe TS
 
   // --- STATE UTAMA ---
   const [evaluations, setEvaluations] = useState([]);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isMetadataLoaded, setIsMetadataLoaded] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
 
-  // --- STATE FILTER (Mengikuti gaya Logbook) ---
+  // --- STATE FILTER ---
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [startDate, setStartDate] = useState(subDays(today, 30));
   const [endDate, setEndDate] = useState(today);
+  const { formatDate } = useDateFormatter();
 
-  // --- VALIDASI TANGGAL (Persis Logbook) ---
+  // --- VALIDASI TANGGAL ---
   const handleStartDateChange = (newStart) => {
     if (!newStart) return;
     setStartDate(newStart);
@@ -93,7 +90,7 @@ export default function EvaluationPage() {
     if (isBefore(newEnd, startDate)) setStartDate(newEnd);
   };
 
-  // --- FETCH DATA (Logic Caching seperti Logbook) ---
+  // --- FETCH DATA ---
   const handleTerapkan = useCallback(
     async (forceRefresh = false) => {
       if (!orgId) return;
@@ -106,13 +103,11 @@ export default function EvaluationPage() {
         end: endDate.toISOString(),
       });
 
-      // Jika filter berubah, kosongkan cache
       if (filterKey !== lastFilterKey.current) {
         dataCache.current = {};
         lastFilterKey.current = filterKey;
       }
 
-      // Cek Cache
       if (dataCache.current["data"] && !forceRefresh) {
         setEvaluations(dataCache.current["data"]);
         return;
@@ -145,8 +140,6 @@ export default function EvaluationPage() {
 
         setUsers(usersList);
         setEvaluations(evalsList);
-
-        // Simpan ke Cache
         dataCache.current["data"] = evalsList;
       } catch (error) {
         console.error("Fetch Error:", error);
@@ -157,16 +150,10 @@ export default function EvaluationPage() {
     [orgId, locale, searchQuery, categoryFilter, startDate, endDate],
   );
 
-  // --- INITIAL LOAD ---
   useEffect(() => {
-    // Simulasi loading metadata user dulu
-    const loadMetadata = async () => {
-      setIsMetadataLoaded(true);
-    };
-    loadMetadata();
+    setIsMetadataLoaded(true);
   }, []);
 
-  // --- AUTO APPLY (Persis Logbook) ---
   useEffect(() => {
     if (orgId && isMetadataLoaded && !hasAutoApplied.current) {
       handleTerapkan();
@@ -182,9 +169,79 @@ export default function EvaluationPage() {
     );
   };
 
+  // --- EXPORT EXCEL (JSX Version) ---
+  const handleExportExcel = () => {
+    if (evaluations.length === 0) return alert("Tidak ada data untuk diekspor");
+
+    const dataToExport = evaluations.map((item) => {
+      const member = getUser(item.user_id);
+      const evaluator = getUser(item.created_by);
+      return {
+        ID: item.id,
+        Tanggal: format(new Date(item.created_at), "yyyy-MM-dd"),
+        "Nama Anggota": member.name,
+        Kategori: item.category,
+        Penilai: evaluator.name,
+        Deskripsi: item.description || "-",
+        Nilai: item.value_number,
+        Grade: item.value_alphabet,
+      };
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Data Penilaian");
+    XLSX.writeFile(
+      workbook,
+      `Export_Penilaian_${format(new Date(), "yyyyMMdd")}.xlsx`,
+    );
+  };
+
+  // --- IMPORT EXCEL (JSX Version) ---
+  const handleImportExcel = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setIsImporting(true);
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const bstr = event.target.result;
+        const workbook = XLSX.read(bstr, { type: "binary" });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = workbook.Sheets[sheetName];
+        const fileData = XLSX.utils.sheet_to_json(sheet);
+
+        for (const row of fileData) {
+          await fetch(`/${locale}/api/evaluations`, {
+            method: "POST",
+            body: JSON.stringify({
+              orgId: orgId,
+              user_id: row["User ID"] || row["user_id"],
+              category: row["Kategori"] || "Kinerja",
+              description: row["Deskripsi"] || "",
+              value_number: row["Nilai"] || 0,
+              created_by: 1,
+            }),
+          });
+        }
+
+        alert("Import Selesai!");
+        handleTerapkan(true);
+      } catch (error) {
+        console.error("Import error:", error);
+        alert("Gagal impor. Cek format excel.");
+      } finally {
+        setIsImporting(false);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      }
+    };
+    reader.readAsBinaryString(file);
+  };
+
   return (
     <div className="w-full mx-auto py-4 md:py-8 px-4 space-y-6">
-      {/* HEADER & FILTERS (Gaya Logbook) */}
+      {/* HEADER & FILTERS */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-slate-900">
@@ -193,7 +250,6 @@ export default function EvaluationPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* SEARCH */}
           <div className="relative w-full md:w-48">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input
@@ -205,7 +261,6 @@ export default function EvaluationPage() {
             />
           </div>
 
-          {/* KATEGORI */}
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
             <SelectTrigger className="w-[150px] h-9 text-sm bg-white shrink-0">
               <Filter className="mr-2 h-3.5 w-3.5 text-slate-500" />
@@ -219,7 +274,6 @@ export default function EvaluationPage() {
             </SelectContent>
           </Select>
 
-          {/* DATE RANGE (Gaya Logbook Popover) */}
           <div className="flex items-center rounded-md border border-slate-200 bg-white shadow-sm h-9 overflow-hidden shrink-0">
             <Popover>
               <PopoverTrigger asChild>
@@ -260,12 +314,11 @@ export default function EvaluationPage() {
             </Popover>
           </div>
 
-          {/* ACTIONS */}
           <div className="flex items-center gap-2 shrink-0">
             <Button
               onClick={() => handleTerapkan(true)}
               disabled={loading}
-              className="h-9 bg-orange-600 hover:bg-orange-700 text-white px-4"
+              className="h-9 bg-orange-500 hover:bg-orange-600 text-white px-4"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -274,23 +327,42 @@ export default function EvaluationPage() {
               )}
             </Button>
 
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleImportExcel}
+              accept=".xlsx, .xls"
+              className="hidden"
+            />
             <Button
               variant="outline"
-              className="h-9 border-slate-200 px-3 hover:bg-slate-50"
+              onClick={() => fileInputRef.current.click()}
+              disabled={isImporting}
+              className="h-9 border-slate-200 px-3 hover:bg-slate-50 text-slate-600"
             >
-              <Download className="h-4 w-4" />
+              <Upload className="h-4 w-4 md:mr-2" />
+              <span className="hidden md:inline text-xs">Import</span>
             </Button>
 
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white h-9 px-3 shadow-sm">
+            <Button
+              variant="outline"
+              onClick={handleExportExcel}
+              className="h-9 border-slate-200 px-3 hover:bg-slate-50 text-slate-600"
+            >
+              <Download className="h-4 w-4 md:mr-2" />
+              <span className="hidden md:inline text-xs">Export</span>
+            </Button>
+
+            <Button className="bg-orange-500 hover:bg-orange-600 text-white h-9 px-3 shadow-sm">
               <Plus className="mr-2 h-4 w-4" /> Penilaian
             </Button>
           </div>
         </div>
       </div>
 
-      {/* TABLE CONTAINER (Gaya Logbook) */}
+      {/* TABLE CONTAINER */}
       <div className="rounded-none border border-slate-200 bg-white shadow-sm relative overflow-hidden">
-        {loading && (
+        {(loading || isImporting) && (
           <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center">
             <Loader2 className="animate-spin text-orange-500" />
           </div>
@@ -320,23 +392,10 @@ export default function EvaluationPage() {
                       className="hover:bg-slate-50 transition-colors"
                     >
                       <TableCell className="text-sm text-slate-600">
-                        {format(new Date(item.created_at), "dd MMM yyyy", {
-                          locale: idLocale,
-                        })}
+                        {formatDate(item.created_at)}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <div className="h-8 w-8 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden">
-                            {member.avatar ? (
-                              <img
-                                src={member.avatar}
-                                alt=""
-                                className="h-full w-full object-cover"
-                              />
-                            ) : (
-                              <User className="h-4 w-4 text-slate-400" />
-                            )}
-                          </div>
                           <span className="font-medium text-sm text-slate-900">
                             {member.name}
                           </span>
@@ -351,40 +410,21 @@ export default function EvaluationPage() {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <TooltipProvider>
-                          <Tooltip delayDuration={200}>
-                            <TooltipTrigger asChild>
-                              <div className="flex items-center gap-2 cursor-help group">
-                                <UserCheck className="h-4 w-4 text-emerald-600" />
-                                <span className="text-sm text-slate-600 group-hover:text-slate-900 transition-colors">
-                                  {evaluator.name}
-                                </span>
-                              </div>
-                            </TooltipTrigger>
-                            <TooltipContent
-                              side="top"
-                              className="bg-white p-2 shadow-lg border"
-                            >
-                              <p className="text-xs text-slate-500">
-                                Dibuat pada:
-                              </p>
-                              <p className="text-xs font-bold">
-                                {format(
-                                  new Date(item.created_at),
-                                  "HH:mm, dd/MM/yyyy",
-                                )}
-                              </p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
+                        <div className="flex items-center gap-2 cursor-help group">
+                          <span className="text-sm text-slate-600">
+                            {evaluator.name}
+                          </span>
+                        </div>
                       </TableCell>
-                      <TableCell>{item.description}</TableCell>
+                      <TableCell className="text-sm text-slate-600">
+                        {item.description}
+                      </TableCell>
                       <TableCell className="text-center">
-                        <div className="inline-flex flex-col items-center justify-center bg-blue-50 border border-blue-100 rounded px-3 py-1">
-                          <span className="text-sm font-bold text-blue-700">
+                        <div className="inline-flex flex-col items-center justify-center bg-orange-50 border border-orange-100 rounded px-3 py-1">
+                          <span className="text-sm font-bold text-orange-700">
                             {item.value_number}
                           </span>
-                          <span className="text-[10px] font-black text-blue-800 uppercase">
+                          <span className="text-[10px] font-black text-orange-800 uppercase">
                             {item.value_alphabet}
                           </span>
                         </div>
@@ -398,9 +438,7 @@ export default function EvaluationPage() {
                     colSpan={6}
                     className="h-48 text-center text-slate-500"
                   >
-                    {loading
-                      ? "Memuat data..."
-                      : "Data penilaian tidak ditemukan."}
+                    Data tidak ditemukan.
                   </TableCell>
                 </TableRow>
               )}
