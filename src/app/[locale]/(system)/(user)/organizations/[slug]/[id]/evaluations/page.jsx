@@ -50,6 +50,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useLang } from "@/components/LanguageProvider";
 import { useDateFormatter } from "@/utils/formatDate";
+import EvaluationDetailDialog from "@/components/Dialog/detail-penilaian";
 
 export default function EvaluationPage() {
   const params = useParams();
@@ -76,6 +77,9 @@ export default function EvaluationPage() {
   const [startDate, setStartDate] = useState(subDays(today, 30));
   const [endDate, setEndDate] = useState(today);
   const { formatDate } = useDateFormatter();
+
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
 
   // --- VALIDASI TANGGAL ---
   const handleStartDateChange = (newStart) => {
@@ -390,6 +394,10 @@ export default function EvaluationPage() {
                     <TableRow
                       key={item.id}
                       className="hover:bg-slate-50 transition-colors"
+                      onClick={() => {
+                        setSelectedItem(item);
+                        setIsDetailOpen(true);
+                      }}
                     >
                       <TableCell className="text-sm text-slate-600">
                         {formatDate(item.created_at)}
@@ -446,6 +454,12 @@ export default function EvaluationPage() {
           </Table>
         </div>
       </div>
+      <EvaluationDetailDialog
+        isOpen={isDetailOpen}
+        onOpenChange={setIsDetailOpen}
+        data={selectedItem}
+        getUser={getUser} // Menggunakan fungsi getUser yang sudah Anda buat
+      />
     </div>
   );
 }
