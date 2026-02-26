@@ -1,29 +1,30 @@
 import { NextResponse } from "next/server";
 import { evaluations } from "@/data/evaluations";
 
-// --- HANDLER GET (Ambil Data & Filter) ---
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
 
   const orgId = searchParams.get("orgId");
   const category = searchParams.get("category");
   const search = searchParams.get("search");
+  const startDate = searchParams.get("startDate");
+  const endDate = searchParams.get("endDate");
 
   let filteredData = [...evaluations];
 
-  // Filter berdasarkan Organization ID (Wajib)
+  // 1. Filter Organization (Mandatory)
   if (orgId) {
     filteredData = filteredData.filter(
       (item) => item.orgId === parseInt(orgId),
     );
   }
 
-  // Filter berdasarkan Kategori
+  // 2. Filter Kategori
   if (category && category !== "all") {
     filteredData = filteredData.filter((item) => item.category === category);
   }
 
-  // Filter berdasarkan Search (Deskripsi atau Note)
+  // 3. Filter Search (Nama/Deskripsi)
   if (search) {
     const query = search.toLowerCase();
     filteredData = filteredData.filter(
@@ -33,8 +34,26 @@ export async function GET(request) {
     );
   }
 
+  // 4. Filter Range Tanggal
+  if (startDate) {
+    const start = new Date(startDate);
+    filteredData = filteredData.filter(
+      (item) => new Date(item.created_at) >= start,
+    );
+  }
+  if (endDate) {
+    const end = new Date(endDate);
+    // Set ke akhir hari (23:59:59) agar inklusif
+    end.setHours(23, 59, 59, 999);
+    filteredData = filteredData.filter(
+      (item) => new Date(item.created_at) <= end,
+    );
+  }
+
   return NextResponse.json(filteredData);
 }
+
+// Handler POST tetap sama seperti sebelumnya...
 
 // --- HANDLER POST (Tambah Data) ---
 export async function POST(request) {

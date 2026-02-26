@@ -1,17 +1,30 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useParams } from "next/navigation";
 import {
   Plus,
   Search,
   Filter,
-  MoreHorizontal,
   Loader2,
   User,
   UserCheck,
+  Calendar as CalendarIcon,
+  Download,
+  RefreshCw,
 } from "lucide-react";
+import {
+  format,
+  startOfDay,
+  subDays,
+  isAfter,
+  isBefore,
+  differenceInDays,
+  addDays,
+} from "date-fns";
+import { id as idLocale } from "date-fns/locale";
 
+// Shadcn UI
 import {
   Table,
   TableBody,
@@ -27,131 +40,175 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useLang } from "@/components/LanguageProvider";
 
 export default function EvaluationPage() {
   const params = useParams();
   const orgId = params.id;
   const { locale } = useLang();
+  const today = startOfDay(new Date());
 
+  // --- REFS ---
+  const hasAutoApplied = useRef(false);
+  const dataCache = useRef({});
+  const lastFilterKey = useRef("");
+
+  // --- STATE UTAMA ---
   const [evaluations, setEvaluations] = useState([]);
-  const [organization, setOrganization] = useState(null);
-  const [users, setUsers] = useState([]); // Berisi list user: [{id: 1, name: 'Budi'}, {id: 2, name: 'Siti'}]
+  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isMetadataLoaded, setIsMetadataLoaded] = useState(false);
+
+  // --- STATE FILTER (Mengikuti gaya Logbook) ---
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [startDate, setStartDate] = useState(subDays(today, 30));
+  const [endDate, setEndDate] = useState(today);
 
-  const fetchData = useCallback(async () => {
-    try {
-      setLoading(true);
-      const [orgRes, userRes, evalRes] = await Promise.all([
-        fetch(`/${locale}/api/organization?id=${orgId}`),
-        fetch(`/${locale}/api/users`),
-        fetch(`/${locale}/api/evaluations?orgId=${orgId}`),
-      ]);
-
-      const orgData = await orgRes.json();
-      const userData = await userRes.json();
-      const evalData = await evalRes.json();
-
-      setOrganization(orgData);
-
-      // Pastikan users yang masuk ke state selalu ARRAY
-      // Jika API Anda membungkus array di dalam properti 'data', gunakan userData.data
-      setUsers(Array.isArray(userData) ? userData : userData.data || []);
-
-      setEvaluations(Array.isArray(evalData) ? evalData : evalData.data || []);
-    } catch (error) {
-      console.error("Fetch Error:", error);
-      setUsers([]); // Fallback ke array kosong jika error
-    } finally {
-      setLoading(false);
-    }
-  }, [orgId]);
-
-  useEffect(() => {
-    if (orgId) fetchData();
-  }, [orgId, fetchData]);
-
-  const getUserName = (userId) => {
-    // Jika users belum ada atau bukan array, kembalikan ID saja dulu
-    if (!users || !Array.isArray(users)) {
-      return `User #${userId}`;
-    }
-
-    const user = users.find((u) => u.id === userId);
-    return user ? user.name : `User #${userId}`;
+  // --- VALIDASI TANGGAL (Persis Logbook) ---
+  const handleStartDateChange = (newStart) => {
+    if (!newStart) return;
+    setStartDate(newStart);
+    if (isAfter(newStart, endDate)) setEndDate(newStart);
   };
 
-  const filteredData = evaluations.filter((item) => {
-    if (item.orgId !== parseInt(orgId)) return false;
+  const handleEndDateChange = (newEnd) => {
+    if (!newEnd) return;
+    setEndDate(newEnd);
+    if (isBefore(newEnd, startDate)) setStartDate(newEnd);
+  };
 
-    const matchesSearch =
-      item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      getUserName(item.user_id)
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase()) ||
-      getUserName(item.created_by)
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase());
+  // --- FETCH DATA (Logic Caching seperti Logbook) ---
+  const handleTerapkan = useCallback(
+    async (forceRefresh = false) => {
+      if (!orgId) return;
 
-    const matchesCategory =
-      categoryFilter === "all" || item.category === categoryFilter;
+      const filterKey = JSON.stringify({
+        orgId,
+        search: searchQuery,
+        category: categoryFilter,
+        start: startDate.toISOString(),
+        end: endDate.toISOString(),
+      });
 
-    return matchesSearch && matchesCategory;
-  });
+      // Jika filter berubah, kosongkan cache
+      if (filterKey !== lastFilterKey.current) {
+        dataCache.current = {};
+        lastFilterKey.current = filterKey;
+      }
 
-  if (loading)
+      // Cek Cache
+      if (dataCache.current["data"] && !forceRefresh) {
+        setEvaluations(dataCache.current["data"]);
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const query = new URLSearchParams({
+          orgId: orgId.toString(),
+          search: searchQuery,
+          category: categoryFilter === "all" ? "" : categoryFilter,
+          startDate: startDate.toISOString(),
+          endDate: endDate.toISOString(),
+        }).toString();
+
+        const [userRes, evalRes] = await Promise.all([
+          fetch(`/${locale}/api/users`),
+          fetch(`/${locale}/api/evaluations?${query}`),
+        ]);
+
+        const userData = await userRes.json();
+        const evalData = await evalRes.json();
+
+        const usersList = Array.isArray(userData)
+          ? userData
+          : userData.data || [];
+        const evalsList = Array.isArray(evalData)
+          ? evalData
+          : evalData.data || [];
+
+        setUsers(usersList);
+        setEvaluations(evalsList);
+
+        // Simpan ke Cache
+        dataCache.current["data"] = evalsList;
+      } catch (error) {
+        console.error("Fetch Error:", error);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [orgId, locale, searchQuery, categoryFilter, startDate, endDate],
+  );
+
+  // --- INITIAL LOAD ---
+  useEffect(() => {
+    // Simulasi loading metadata user dulu
+    const loadMetadata = async () => {
+      setIsMetadataLoaded(true);
+    };
+    loadMetadata();
+  }, []);
+
+  // --- AUTO APPLY (Persis Logbook) ---
+  useEffect(() => {
+    if (orgId && isMetadataLoaded && !hasAutoApplied.current) {
+      handleTerapkan();
+      hasAutoApplied.current = true;
+    }
+  }, [orgId, isMetadataLoaded, handleTerapkan]);
+
+  const getUser = (userId) => {
     return (
-      <div className="p-8">
-        <Skeleton className="h-20 w-full mb-4" />
-        <Skeleton className="h-64 w-full" />
-      </div>
+      users.find((u) => String(u.id) === String(userId)) || {
+        name: `User #${userId}`,
+      }
     );
+  };
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
+    <div className="w-full mx-auto py-4 md:py-8 px-4 space-y-6 max-w-7xl">
+      {/* HEADER & FILTERS (Gaya Logbook) */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            Daftar Penilaian
-          </h1>
-          <p className="text-muted-foreground">
-            {organization?.name} (ID: {orgId})
-          </p>
+          <h2 className="text-xl font-bold tracking-tight text-slate-900">
+            Penilaian Anggota
+          </h2>
         </div>
-        <Button size="lg" className="shadow-lg">
-          <Plus className="mr-2 h-5 w-5" /> Tambah Penilaian
-        </Button>
-      </div>
 
-      {/* Filter & Search */}
-      <Card className="bg-slate-50/50 border-dashed">
-        <CardContent className="pt-6 flex flex-col md:flex-row gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+        <div className="flex flex-wrap items-center gap-2">
+          {/* SEARCH */}
+          <div className="relative w-full md:w-48">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input
-              placeholder="Cari nama anggota, penilai, atau deskripsi..."
-              className="pl-10 bg-white"
+              placeholder="Cari..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleTerapkan(true)}
+              className="pl-9 h-9 text-sm bg-white"
             />
           </div>
+
+          {/* KATEGORI */}
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-full md:w-[200px] bg-white">
-              <Filter className="mr-2 h-4 w-4 text-muted-foreground" />
+            <SelectTrigger className="w-[150px] h-9 text-sm bg-white shrink-0">
+              <Filter className="mr-2 h-3.5 w-3.5 text-slate-500" />
               <SelectValue placeholder="Kategori" />
             </SelectTrigger>
             <SelectContent>
@@ -161,94 +218,196 @@ export default function EvaluationPage() {
               <SelectItem value="Sikap">Sikap</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" onClick={fetchData}>
-            <Loader2 className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          </Button>
-        </CardContent>
-      </Card>
 
-      {/* Table */}
-      <Card>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader className="bg-slate-50">
+          {/* DATE RANGE (Gaya Logbook Popover) */}
+          <div className="flex items-center rounded-md border border-slate-200 bg-white shadow-sm h-9 overflow-hidden shrink-0">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="h-9 px-3 text-xs md:text-sm font-normal rounded-none"
+                >
+                  {format(startDate, "dd MMM yyyy", { locale: idLocale })}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="center">
+                <Calendar
+                  mode="single"
+                  selected={startDate}
+                  onSelect={handleStartDateChange}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+            <div className="h-4 w-[1px] bg-slate-200 shrink-0" />
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="h-9 px-3 text-xs md:text-sm font-normal rounded-none"
+                >
+                  {format(endDate, "dd MMM yyyy", { locale: idLocale })}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="center">
+                <Calendar
+                  mode="single"
+                  selected={endDate}
+                  onSelect={handleEndDateChange}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+
+          {/* ACTIONS */}
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              onClick={() => handleTerapkan(true)}
+              disabled={loading}
+              className="h-9 bg-orange-600 hover:bg-orange-700 text-white px-4"
+            >
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                "Tampilkan"
+              )}
+            </Button>
+
+            <Button
+              variant="outline"
+              className="h-9 border-slate-200 px-3 hover:bg-slate-50"
+            >
+              <Download className="h-4 w-4" />
+            </Button>
+
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white h-9 px-3 shadow-sm">
+              <Plus className="mr-2 h-4 w-4" /> Penilaian
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* TABLE CONTAINER (Gaya Logbook) */}
+      <div className="rounded-none border border-slate-200 bg-white shadow-sm relative overflow-hidden">
+        {loading && (
+          <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center">
+            <Loader2 className="animate-spin text-orange-500" />
+          </div>
+        )}
+
+        <div className="overflow-x-auto">
+          <Table className="min-w-[800px] md:min-w-full">
+            <TableHeader className="bg-slate-50/50">
               <TableRow>
-                <TableHead className="pl-6 w-[100px]">ID</TableHead>
-                <TableHead>Anggota (Target)</TableHead>
-                <TableHead>Penilai (Oleh)</TableHead>
+                <TableHead>Tgl Penilaian</TableHead>
+                <TableHead>Anggota</TableHead>
                 <TableHead>Kategori</TableHead>
+                <TableHead>Penilai</TableHead>
+                <TableHead>Deskripsi</TableHead>
                 <TableHead className="text-center">Nilai</TableHead>
-                <TableHead className="text-right pr-6">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredData.length > 0 ? (
-                filteredData.map((item) => (
-                  <TableRow key={item.id} className="group">
-                    <TableCell className="pl-6 font-mono text-xs text-muted-foreground">
-                      #{item.id}
-                    </TableCell>
+              {evaluations.length > 0 ? (
+                evaluations.map((item) => {
+                  const member = getUser(item.user_id);
+                  const evaluator = getUser(item.created_by);
 
-                    {/* Mengambil nama dari user_id */}
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <User className="h-4 w-4 text-blue-500" />
-                        <span className="font-semibold">
-                          {getUserName(item.user_id)}
-                        </span>
-                      </div>
-                    </TableCell>
-
-                    {/* Mengambil nama dari created_by */}
-                    <TableCell>
-                      <div className="flex items-center gap-2 text-muted-foreground italic">
-                        <UserCheck className="h-4 w-4 text-green-600" />
-                        <span className="text-sm">
-                          {getUserName(item.created_by)}
-                        </span>
-                      </div>
-                    </TableCell>
-
-                    <TableCell>
-                      <Badge variant="secondary" className="font-normal">
-                        {item.category}
-                      </Badge>
-                    </TableCell>
-
-                    <TableCell className="text-center">
-                      <div className="flex flex-col items-center">
-                        <span className="font-bold">{item.value_number}</span>
-                        <span className="text-[10px] font-black text-blue-600 uppercase">
-                          {item.value_alphabet}
-                        </span>
-                      </div>
-                    </TableCell>
-
-                    <TableCell className="text-right pr-6">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))
+                  return (
+                    <TableRow
+                      key={item.id}
+                      className="hover:bg-slate-50 transition-colors"
+                    >
+                      <TableCell className="text-sm text-slate-600">
+                        {format(new Date(item.created_at), "dd MMM yyyy", {
+                          locale: idLocale,
+                        })}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <div className="h-8 w-8 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden">
+                            {member.avatar ? (
+                              <img
+                                src={member.avatar}
+                                alt=""
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <User className="h-4 w-4 text-slate-400" />
+                            )}
+                          </div>
+                          <span className="font-medium text-sm text-slate-900">
+                            {member.name}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant="outline"
+                          className="font-normal text-[11px] uppercase bg-slate-50"
+                        >
+                          {item.category}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <TooltipProvider>
+                          <Tooltip delayDuration={200}>
+                            <TooltipTrigger asChild>
+                              <div className="flex items-center gap-2 cursor-help group">
+                                <UserCheck className="h-4 w-4 text-emerald-600" />
+                                <span className="text-sm text-slate-600 group-hover:text-slate-900 transition-colors">
+                                  {evaluator.name}
+                                </span>
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent
+                              side="top"
+                              className="bg-white p-2 shadow-lg border"
+                            >
+                              <p className="text-xs text-slate-500">
+                                Dibuat pada:
+                              </p>
+                              <p className="text-xs font-bold">
+                                {format(
+                                  new Date(item.created_at),
+                                  "HH:mm, dd/MM/yyyy",
+                                )}
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableCell>
+                      <TableCell>{item.description}</TableCell>
+                      <TableCell className="text-center">
+                        <div className="inline-flex flex-col items-center justify-center bg-blue-50 border border-blue-100 rounded px-3 py-1">
+                          <span className="text-sm font-bold text-blue-700">
+                            {item.value_number}
+                          </span>
+                          <span className="text-[10px] font-black text-blue-800 uppercase">
+                            {item.value_alphabet}
+                          </span>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
               ) : (
                 <TableRow>
                   <TableCell
                     colSpan={6}
-                    className="h-32 text-center text-muted-foreground"
+                    className="h-48 text-center text-slate-500"
                   >
-                    Tidak ada data ditemukan.
+                    {loading
+                      ? "Memuat data..."
+                      : "Data penilaian tidak ditemukan."}
                   </TableCell>
                 </TableRow>
               )}
             </TableBody>
           </Table>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
