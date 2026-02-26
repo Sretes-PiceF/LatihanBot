@@ -183,12 +183,12 @@ export default function EvaluationPage() {
   };
 
   return (
-    <div className="w-full mx-auto py-4 md:py-8 px-4 space-y-6 max-w-7xl">
+    <div className="w-full mx-auto py-4 md:py-8 px-4 space-y-6">
       {/* HEADER & FILTERS (Gaya Logbook) */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-slate-900">
-            Penilaian Anggota
+            Penilaian
           </h2>
         </div>
 
