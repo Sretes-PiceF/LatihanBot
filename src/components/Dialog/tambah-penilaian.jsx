@@ -175,7 +175,7 @@ export default function EvaluationAddDialog({
               <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-wider text-center block">
                 Grade
               </Label>
-              <div className="h-10 flex items-center justify-center bg-slate-50 border border-slate-200 rounded-md text-xl font-black text-blue-600">
+              <div className="h-10 flex items-center justify-center bg-slate-50 border border-slate-200 rounded-md text-xl font-black text-orange-600">
                 {formData.value_alphabet}
               </div>
             </div>
