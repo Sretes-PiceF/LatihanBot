@@ -83,6 +83,14 @@ export default function EvaluationPage() {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
 
+  const getSessionUserId = () => {
+    if (typeof window !== "undefined") {
+      const session = localStorage.getItem("session_user");
+      return session ? JSON.parse(session).id : null;
+    }
+    return null;
+  };
+
   // --- VALIDASI TANGGAL ---
   const handleStartDateChange = (newStart) => {
     if (!newStart) return;
@@ -173,6 +181,29 @@ export default function EvaluationPage() {
         name: `User #${userId}`,
       }
     );
+  };
+
+  const handleUpdateEvaluation = async (updatedData) => {
+    try {
+      const response = await fetch(
+        `/${locale}/api/evaluations/${updatedData.id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedData),
+        },
+      );
+
+      if (response.ok) {
+        alert("Penilaian berhasil diperbarui!");
+        handleTerapkan(true); // Paksa refresh data & hapus cache
+      } else {
+        throw new Error("Gagal memperbarui data");
+      }
+    } catch (error) {
+      alert("Terjadi kesalahan saat memperbarui.");
+      console.error(error);
+    }
   };
 
   // --- EXPORT EXCEL (JSX Version) ---
@@ -488,7 +519,9 @@ export default function EvaluationPage() {
         isOpen={isDetailOpen}
         onOpenChange={setIsDetailOpen}
         data={selectedItem}
-        getUser={getUser} // Menggunakan fungsi getUser yang sudah Anda buat
+        users={users} // <--- PASTIKAN BARIS INI ADA
+        onSave={handleUpdateEvaluation} // Fungsi simpan untuk edit
+        getUser={getUser}
       />
       <EvaluationAddDialog
         isOpen={isAddOpen}

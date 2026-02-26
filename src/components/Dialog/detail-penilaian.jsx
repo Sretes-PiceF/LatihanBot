@@ -1,184 +1,279 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
+import {
+  PlusCircle,
+  User,
+  Star,
+  Award,
+  FileText,
+  MessageSquare,
+  Loader2,
+  Info,
+  UserCheck,
+} from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import {
-  User,
-  Calendar,
-  Award,
-  MessageSquare,
-  ClipboardList,
-  UserCheck,
-  Hash,
-} from "lucide-react";
-import { format } from "date-fns";
-import { id as idLocale } from "date-fns/locale";
-import { Badge } from "@/components/ui/badge";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
 export default function EvaluationDetailDialog({
   isOpen,
   onOpenChange,
   data,
+  users = [],
+  onSave,
   getUser,
 }) {
-  if (!data) return null;
+  const [loading, setLoading] = useState(false);
+  const [canEdit, setCanEdit] = useState(false);
+  const [formData, setFormData] = useState({
+    user_id: "",
+    category: "",
+    value_number: "",
+    value_alphabet: "",
+    description: "",
+    note: "",
+  });
 
-  const member = getUser(data.user_id);
-  const evaluator = getUser(data.created_by);
+  // 1. Cek Session & Inisialisasi Data
+  useEffect(() => {
+    if (data && isOpen) {
+      // Ambil session user dari localStorage
+      const sessionData = localStorage.getItem("session_user");
+      if (sessionData) {
+        const session = JSON.parse(sessionData);
+        // Jika ID pembuat penilaian sama dengan ID session, maka boleh edit
+        setCanEdit(String(data.created_by) === String(session.id));
+      }
+
+      setFormData({
+        user_id: String(data.user_id),
+        category: data.category,
+        value_number: data.value_number,
+        value_alphabet: data.value_alphabet,
+        description: data.description || "",
+        note: data.note || "",
+      });
+    }
+  }, [data, isOpen]);
+
+  // 2. Auto hitung Grade
+  const calculateGrade = (score) => {
+    const num = parseFloat(score);
+    if (isNaN(num)) return "-";
+    if (num >= 85) return "A";
+    if (num >= 75) return "B";
+    if (num >= 65) return "C";
+    if (num >= 50) return "D";
+    return "E";
+  };
+
+  useEffect(() => {
+    if (canEdit) {
+      setFormData((prev) => ({
+        ...prev,
+        value_alphabet: calculateGrade(prev.value_number),
+      }));
+    }
+  }, [formData.value_number, canEdit]);
+
+  const handleUpdate = async () => {
+    setLoading(true);
+    try {
+      await onSave({ ...data, ...formData });
+      onOpenChange(false);
+    } catch (error) {
+      console.error("Gagal update penilaian:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!data) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl p-0 overflow-hidden border-none shadow-2xl">
-        {/* Header dengan Aksen Warna */}
-        <div className="bg-slate-900 p-6 text-white">
-          <DialogHeader>
-            <div className="flex justify-between items-start">
-              <div>
-                <DialogTitle className="text-xl font-bold flex items-center gap-2">
-                  <ClipboardList className="h-5 w-5 text-orange-400" />
-                  Detail Penilaian
-                </DialogTitle>
-                <p className="text-slate-400 text-xs mt-1 flex items-center gap-1">
-                  <Hash className="h-3 w-3" /> ID Transaksi: {data.id}
-                </p>
-              </div>
-              <div className="text-right">
-                <div className="bg-orange-500 text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-                  {data.category}
-                </div>
+      <DialogContent className="w-[95vw] sm:max-w-[650px] p-0 overflow-hidden border-slate-200 shadow-2xl flex flex-col max-h-[90vh]">
+        {/* HEADER - Identik dengan Add Dialog */}
+        <DialogHeader className="p-4 bg-slate-50 border-b border-slate-200 text-left shrink-0">
+          <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
+            {canEdit ? (
+              <PlusCircle className="text-orange-600 h-5 w-5" />
+            ) : (
+              <Info className="text-blue-600 h-5 w-5" />
+            )}
+            <span>
+              {canEdit ? "Edit" : "Detail"}{" "}
+              <span className="text-orange-600">Penilaian</span>
+            </span>
+          </DialogTitle>
+        </DialogHeader>
+
+        {/* CONTENT - Identik dengan Add Dialog */}
+        <div className="p-4 sm:p-6 overflow-y-auto text-left flex-1 space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* SELECT ANGGOTA */}
+            <div className="space-y-1.5 w-full">
+              <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-wider flex items-center gap-1">
+                <User className="h-3 w-3" /> Anggota
+              </Label>
+              <Select
+                disabled={!canEdit} // Kunci jika bukan penilai asli
+                value={formData.user_id}
+                onValueChange={(val) =>
+                  setFormData({ ...formData, user_id: val })
+                }
+              >
+                <SelectTrigger className="h-9 w-full bg-white border-slate-200 text-sm px-3">
+                  <SelectValue placeholder="Pilih Anggota" />
+                </SelectTrigger>
+                <SelectContent>
+                  {users.map((u) => (
+                    <SelectItem key={u.id} value={String(u.id)}>
+                      {u.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* SELECT KATEGORI */}
+            <div className="space-y-1.5 w-full">
+              <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-wider flex items-center gap-1">
+                <Star className="h-3 w-3" /> Kategori
+              </Label>
+              <Select
+                disabled={!canEdit}
+                value={formData.category}
+                onValueChange={(val) =>
+                  setFormData({ ...formData, category: val })
+                }
+              >
+                <SelectTrigger className="h-9 w-full border-slate-200 text-sm px-3">
+                  <SelectValue placeholder="Pilih Kategori" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Kinerja">Kinerja</SelectItem>
+                  <SelectItem value="Kedisiplinan">Kedisiplinan</SelectItem>
+                  <SelectItem value="Sikap">Sikap</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <Separator className="bg-slate-100" />
+
+          {/* INPUT NILAI */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+            <div className="sm:col-span-2 space-y-1.5">
+              <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-wider flex items-center gap-1">
+                <Award className="h-3 w-3" /> Nilai Angka (0-100)
+              </Label>
+              <Input
+                readOnly={!canEdit}
+                type="number"
+                className={`h-10 border-slate-200 text-sm focus-visible:ring-orange-500 font-semibold ${!canEdit && "bg-slate-50 cursor-not-allowed"}`}
+                value={formData.value_number}
+                onChange={(e) =>
+                  setFormData({ ...formData, value_number: e.target.value })
+                }
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-wider text-center block">
+                Grade
+              </Label>
+              <div className="h-10 flex items-center justify-center bg-slate-50 border border-slate-200 rounded-md text-xl font-black text-blue-600">
+                {formData.value_alphabet}
               </div>
             </div>
-          </DialogHeader>
+          </div>
+
+          {/* DESKRIPSI */}
+          <div className="space-y-2">
+            <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest flex items-center gap-1">
+              <FileText className="h-3 w-3" /> Deskripsi Evaluasi
+            </Label>
+            <Textarea
+              readOnly={!canEdit}
+              placeholder="Detail evaluasi..."
+              className={`border-slate-200 min-h-[80px] text-sm focus-visible:ring-orange-500 shadow-sm ${!canEdit && "bg-slate-50 cursor-not-allowed"}`}
+              value={formData.description}
+              onChange={(e) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
+            />
+          </div>
+
+          {/* CATATAN */}
+          <div className="space-y-2">
+            <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest flex items-center gap-1">
+              <MessageSquare className="h-3 w-3" /> Catatan Rekomendasi
+            </Label>
+            <Input
+              readOnly={!canEdit}
+              placeholder="Saran..."
+              className={`border-slate-200 h-9 text-sm focus-visible:ring-orange-500 shadow-sm ${!canEdit && "bg-slate-50 cursor-not-allowed"}`}
+              value={formData.note}
+              onChange={(e) =>
+                setFormData({ ...formData, note: e.target.value })
+              }
+            />
+          </div>
         </div>
 
-        <div className="p-6 space-y-8 bg-white">
-          {/* Baris 1: Informasi Dasar */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                <User className="h-3 w-3" /> Anggota yang Dinilai
-              </label>
-              <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-lg border border-slate-100">
-                <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
-                  {member.name?.charAt(0)}
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">
-                    {member.name}
-                  </p>
-                  <p className="text-xs text-slate-500">ID: {data.user_id}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                <Calendar className="h-3 w-3" /> Waktu Penilaian
-              </label>
-              <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-lg border border-slate-100">
-                <div className="h-10 w-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
-                  <Calendar className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">
-                    {format(new Date(data.created_at), "dd MMMM yyyy", {
-                      locale: idLocale,
-                    })}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    Pukul {format(new Date(data.created_at), "HH:mm")} WIB
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Baris 2: Skor (Visual Card) */}
-          <div className="bg-slate-50 rounded-xl p-6 border border-dashed border-slate-300 relative overflow-hidden">
-            <div className="absolute right-[-10px] bottom-[-10px] text-slate-200 rotate-12">
-              <Award size={120} />
-            </div>
-
-            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-              <div className="space-y-1">
-                <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <Award className="h-4 w-4 text-orange-500" /> Hasil Evaluasi
-                </h4>
-                <p className="text-xs text-slate-500">
-                  Nilai akhir berdasarkan parameter kinerja
-                </p>
-              </div>
-
-              <div className="flex items-center gap-6 bg-white p-4 rounded-lg shadow-sm border border-slate-100">
-                <div className="text-center px-4">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">
-                    Skor
-                  </p>
-                  <p className="text-3xl font-black text-slate-900">
-                    {data.value_number}
-                  </p>
-                </div>
-                <Separator orientation="vertical" className="h-10" />
-                <div className="text-center px-4">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">
-                    Grade
-                  </p>
-                  <p className="text-4xl font-black text-blue-600">
-                    {data.value_alphabet}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Baris 3: Deskripsi & Catatan */}
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                <ClipboardList className="h-3 w-3" /> Deskripsi Evaluasi
-              </label>
-              <p className="text-sm text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-lg border border-slate-100">
-                {data.description || "Tidak ada deskripsi."}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                <MessageSquare className="h-3 w-3" /> Catatan Penilai
-              </label>
-              <div className="bg-orange-50 p-4 rounded-lg border border-orange-100">
-                <p className="text-sm text-orange-900 italic">
-                  "{data.note || "Tidak ada catatan tambahan."}"
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Footer Detail: Penilai */}
-          <div className="pt-4 flex items-center justify-between border-t border-slate-100">
-            <div className="flex items-center gap-2 text-slate-500">
-              <UserCheck className="h-4 w-4 text-emerald-500" />
-              <span className="text-xs">
-                Diverifikasi oleh:{" "}
-                <span className="font-bold text-slate-900">
-                  {evaluator.name}
-                </span>
+        {/* FOOTER - Identik dengan Add Dialog & Logbook */}
+        <DialogFooter className="p-4 bg-slate-50 border-t border-slate-200 flex flex-row items-center justify-between shrink-0">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-tight">
+              Penilai:{" "}
+              <span className="text-slate-900">
+                {getUser(data.created_by).name}
               </span>
-            </div>
-            <Badge
-              variant="outline"
-              className="text-[10px] text-slate-400 font-normal border-slate-200"
-            >
-              Data Sistem - Bersifat Rahasia
-            </Badge>
+            </span>
           </div>
-        </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              onClick={() => onOpenChange(false)}
+              className="text-slate-500 font-semibold text-xs uppercase tracking-wider"
+            >
+              {canEdit ? "Batal" : "Tutup"}
+            </Button>
+
+            {canEdit && (
+              <Button
+                className="bg-orange-600 hover:bg-orange-700 text-white px-8 font-bold shadow-lg"
+                onClick={handleUpdate}
+                disabled={loading}
+              >
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  "Simpan Perubahan"
+                )}
+              </Button>
+            )}
+          </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
