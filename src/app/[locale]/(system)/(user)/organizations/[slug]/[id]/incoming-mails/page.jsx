@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import {
   Inbox,
@@ -16,6 +16,7 @@ import {
   Mail,
   ArchiveRestore,
   ArrowLeft,
+  FileDown, // Icon tambahan untuk Download
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,9 @@ export default function MailApp() {
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname();
+
+  // Ref untuk menargetkan kertas A4 saat download PDF
+  const certificateRef = useRef(null);
 
   // 1. Fetch Daftar Email
   useEffect(() => {
@@ -58,13 +62,13 @@ export default function MailApp() {
     }
   }, [selectedId, locale]);
 
-  // 3. Auto-Read 5 Detik
+  // 3. LOGIKA AUTO-READ 5 DETIK
   useEffect(() => {
     let timer;
     if (selectedId && detailData && detailData.read === false) {
       timer = setTimeout(() => {
         handleMarkAsRead(selectedId);
-      }, 5000);
+      }, 5000); // 5 detik
     }
     return () => clearTimeout(timer);
   }, [selectedId, detailData]);
@@ -76,11 +80,33 @@ export default function MailApp() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ read: true }),
       });
+
       setMails((prev) =>
         prev.map((m) => (m.id === id ? { ...m, read: true } : m)),
       );
+
+      setDetailData((prev) =>
+        prev && prev.id === id ? { ...prev, read: true } : prev,
+      );
     } catch (err) {
-      console.error(err);
+      console.error("Gagal mengubah status baca:", err);
+    }
+  };
+
+  // Fitur Download ke PDF
+  const handleDownloadPDF = async () => {
+    if (typeof window !== "undefined" && detailData) {
+      // Import dinamis agar tidak error di server-side (Next.js)
+      const html2pdf = (await import("html2pdf.js")).default;
+      const element = certificateRef.current;
+      const options = {
+        margin: 0,
+        filename: `Surat_${detailData.id}_${detailData.subject}.pdf`,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      };
+      html2pdf().set(options).from(element).save();
     }
   };
 
@@ -118,7 +144,6 @@ export default function MailApp() {
 
   return (
     <div className="flex h-screen w-full bg-[#f6f8fc] overflow-hidden">
-      {/* CSS INJECTOR UNTUK UKURAN A4 DAN RENDER HTML */}
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -129,7 +154,6 @@ export default function MailApp() {
         .content-render th, .content-render td { border: 1px solid black; padding: 8px; font-size: 11pt; }
         .content-render th { background-color: #f2f2f2; }
 
-        /* Gaya Kertas A4 */
         .a4-paper {
           width: 210mm;
           min-height: 297mm;
@@ -145,7 +169,6 @@ export default function MailApp() {
           flex-direction: column;
         }
 
-        /* Mode Cetak */
         @media print {
           @page { size: A4; margin: 0; }
           body * { visibility: hidden; }
@@ -163,7 +186,7 @@ export default function MailApp() {
       />
 
       {/* --- SISI KIRI: DAFTAR EMAIL --- */}
-      <div className="w-[350px] lg:w-[420px] flex flex-col border-r border-slate-200 bg-white shrink-0 print:hidden">
+      <div className="w-[350px] lg:w-[420px] flex flex-col border-r border-slate-200 bg-white shrink-0 print:hidden h-full">
         <div className="p-4 border-b flex flex-col gap-4 shrink-0">
           <h1 className="text-xl font-bold text-slate-800 px-1">Kotak Masuk</h1>
           <div className="flex p-1 bg-slate-100 rounded-lg gap-1">
@@ -226,12 +249,15 @@ export default function MailApp() {
             <div
               key={mail.id}
               onClick={() => setSelectedId(mail.id)}
-              className={`relative flex flex-col px-5 py-4 border-b cursor-pointer transition-all ${
+              className={`relative flex flex-col px-8 py-4 border-b cursor-pointer transition-all ${
                 selectedId === mail.id
                   ? "bg-blue-50 shadow-[inset_4px_0_0_#2563eb]"
                   : "hover:bg-slate-50"
               }`}
             >
+              {!mail.read && (
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 w-2 h-2 bg-blue-600 rounded-full" />
+              )}
               <div className="flex justify-between items-start mb-1">
                 <span
                   className={`text-sm truncate ${!mail.read ? "font-bold text-slate-900" : "text-slate-600"}`}
@@ -250,7 +276,11 @@ export default function MailApp() {
                     <Square size={14} className="text-slate-200" />
                   )}
                 </div>
-                <h4 className="text-xs truncate flex-1">{mail.subject}</h4>
+                <h4
+                  className={`text-xs truncate flex-1 ${!mail.read ? "font-semibold text-slate-800" : "text-slate-500"}`}
+                >
+                  {mail.subject}
+                </h4>
               </div>
             </div>
           ))}
@@ -260,7 +290,7 @@ export default function MailApp() {
       {/* --- SISI KANAN: WORKSPACE A4 --- */}
       <div className="flex-1 flex flex-col bg-[#cbd5e1] overflow-hidden relative">
         {!selectedId ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-slate-400 print:hidden">
+          <div className="flex-1 flex flex-col items-center justify-center text-slate-400 print:hidden h-full font-sans">
             <Mail size={48} className="mb-4 opacity-10" />
             <p className="text-sm font-medium">Pilih pesan untuk dibaca</p>
           </div>
@@ -289,31 +319,34 @@ export default function MailApp() {
                 </Button>
               </div>
               <div className="flex items-center gap-2">
+                {/* <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleDownloadPDF}
+                  className="gap-2 font-bold h-9"
+                >
+                  <FileDown size={16} /> Unduh PDF
+                </Button> */}
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => window.print()}
                   className="gap-2 font-bold h-9"
                 >
-                  <Printer size={16} /> Cetak Ke A4
-                </Button>
-                <Button variant="ghost" size="icon">
-                  <MoreVertical size={18} />
+                  <Printer size={16} /> Cetak
                 </Button>
               </div>
             </div>
 
-            {/* AREA UTAMA DENGAN SCROLL PADDING BOTTOM AGAR TIDAK TERPOTONG */}
             <ScrollArea className="flex-1 w-full h-screen">
               {!detailData ? (
                 <div className="p-10 text-center animate-pulse">
                   Memuat Surat...
                 </div>
               ) : (
-                /* Padding pb-24 di sini adalah kunci agar footer/tanda tangan tidak kepotong */
                 <div className="pt-10 pb-24 px-4 print:p-0 flex justify-center">
-                  {/* --- KERTAS A4 --- */}
-                  <div className="a4-paper">
+                  {/* --- KOMPONEN KERTAS A4 (Target PDF Ref) --- */}
+                  <div className="a4-paper shadow-2xl" ref={certificateRef}>
                     {/* KOP SURAT */}
                     <div className="flex items-center mb-1 relative">
                       <div className="absolute left-0">
@@ -385,7 +418,7 @@ export default function MailApp() {
                       }}
                     />
 
-                    {/* TANDA TANGAN (PUSH KE BAWAH JIKA ADA RUANG) */}
+                    {/* TANDA TANGAN */}
                     <div className="mt-16 self-end text-left w-[70mm] text-[12pt]">
                       <p>Hormat Kami</p>
                       <p className="text-[11pt] mb-0">
