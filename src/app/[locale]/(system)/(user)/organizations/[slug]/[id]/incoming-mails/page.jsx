@@ -24,6 +24,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useLang } from "@/components/LanguageProvider";
+import { useDateFormatter } from "@/utils/formatDate";
 
 export default function MailApp() {
   const [mails, setMails] = useState([]);
@@ -37,6 +38,7 @@ export default function MailApp() {
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname();
+  const { formatDate } = useDateFormatter();
 
   // Ref untuk menargetkan kertas A4 saat download PDF
   const certificateRef = useRef(null);
@@ -188,7 +190,7 @@ export default function MailApp() {
       {/* --- SISI KIRI: DAFTAR EMAIL --- */}
       <div className="w-[350px] lg:w-[420px] flex flex-col border-r border-slate-200 bg-white shrink-0 print:hidden h-full">
         <div className="p-4 border-b flex flex-col gap-4 shrink-0">
-          <h1 className="text-xl font-bold text-slate-800 px-1">Kotak Masuk</h1>
+          <h1 className="text-xl font-bold text-slate-800 px-1">Surat Masuk</h1>
           <div className="flex p-1 bg-slate-100 rounded-lg gap-1">
             <Button
               variant={activeTab === "all" ? "white" : "ghost"}
@@ -226,24 +228,6 @@ export default function MailApp() {
           </div>
         </div>
 
-        <div className="h-10 px-4 border-b flex items-center justify-between bg-white shrink-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-            onClick={handleSelectAll}
-          >
-            {selectedIds.length > 0 ? (
-              <CheckSquare size={16} className="text-blue-600" />
-            ) : (
-              <Square size={16} />
-            )}
-          </Button>
-          <span className="text-[10px] text-slate-400 font-bold uppercase">
-            {filteredMails.length} Pesan
-          </span>
-        </div>
-
         <ScrollArea className="flex-1 font-sans">
           {filteredMails.map((mail) => (
             <div
@@ -265,17 +249,10 @@ export default function MailApp() {
                   {mail.senderName}
                 </span>
                 <span className="text-[10px] text-slate-400 font-medium">
-                  {mail.date}
+                  {formatDate(mail.date)}
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <div onClick={(e) => toggleSelect(mail.id, e)}>
-                  {selectedIds.includes(mail.id) ? (
-                    <CheckSquare size={14} className="text-blue-600" />
-                  ) : (
-                    <Square size={14} className="text-slate-200" />
-                  )}
-                </div>
                 <h4
                   className={`text-xs truncate flex-1 ${!mail.read ? "font-semibold text-slate-800" : "text-slate-500"}`}
                 >
