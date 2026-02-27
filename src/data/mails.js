@@ -6,7 +6,7 @@ export const mails = [
   // ==========================================
   {
     id: "1",
-    from: 3, // Sistem Keamanan
+    from: 44, // Sistem Keamanan
     to: 1, // Glints
     subject: "Peringatan keamanan baru",
     description:
@@ -18,19 +18,51 @@ export const mails = [
   },
   {
     id: "2",
-    from: 2, // Tech Corp / Mitra
+    from: 44,
     to: 1,
-    subject: "Laporan Bulanan",
-    description:
-      "<p>Halo Tim Glints,</p><p>Berikut adalah laporan bulanan organisasi Anda untuk periode bulan ini.</p><ul><li>User aktif: 50</li><li>Project: 12</li><li>Kendala: Tidak ada</li></ul><p>Detail lebih lanjut terlampir pada dokumen PDF.</p>",
-    file: "<h1>Peringatan Keamanan</h1><p>Ada upaya login baru di perangkat Windows dari IP 192.168.1.14. Jika ini bukan Anda, segera ubah kata sandi akun organisasi Anda untuk mencegah akses yang tidak sah.</p>",
-    date: "Feb 24",
+    subject: "Penarikan Siswa Praktik Kerja Lapangan (PKL)",
+    description: "Surat resmi penarikan siswa PKL periode 2025/2026.",
+    file: `
+    <p>Dengan hormat,</p>
+    <p>Sehubungan dengan telah berakhirnya masa Praktik Kerja Lapangan (PKL) bagi siswa kami di instansi Bapak/Ibu, maka bersama ini kami bermaksud untuk menarik kembali siswa-siswi kami yang telah melaksanakan praktik selama 3 (tiga) bulan di <b>PT. Glints</b>.</p>
+    <p>Adapun data siswa yang dimaksud adalah sebagai berikut:</p>
+    
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Nama Siswa</th>
+          <th>NIS</th>
+          <th>Kelas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="text-align: center;">1</td>
+          <td>Budi Santoso</td>
+          <td>12345678</td>
+          <td>XII RPL 1</td>
+        </tr>
+        <tr>
+          <td style="text-align: center;">2</td>
+          <td>Siti Aminah</td>
+          <td>87654321</td>
+          <td>XII RPL 2</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>Kami mengucapkan terima kasih yang sebesar-besarnya atas bimbingan, ilmu, dan kesempatan yang telah diberikan kepada siswa-siswi kami selama berada di lingkungan kerja Bapak/Ibu. Kami berharap kerja sama antara instansi pendidikan dan dunia industri ini dapat terus terjalin dengan baik di masa mendatang.</p>
+    <p>Demikian surat ini kami sampaikan, atas perhatian dan kerja samanya kami ucapkan terima kasih.</p>
+  `,
+    date: "24 Februari 2026",
+    location: "DKI Jakarta",
     isArchived: false,
     read: true,
   },
   {
     id: "3",
-    from: 2,
+    from: 44,
     to: 1,
     subject: "Undangan Diskusi Kolaborasi Partnership 2026",
     description:

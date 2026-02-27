@@ -37,6 +37,7 @@ export default function MailApp() {
   const router = useRouter();
   const pathname = usePathname();
 
+  // 1. Fetch Daftar Email
   useEffect(() => {
     if (params.id) {
       const isArchived = activeTab === "archived";
@@ -47,6 +48,7 @@ export default function MailApp() {
     setSelectedId(null);
   }, [locale, params.id, activeTab]);
 
+  // 2. Fetch Detail Email
   useEffect(() => {
     if (selectedId) {
       setDetailData(null);
@@ -56,6 +58,7 @@ export default function MailApp() {
     }
   }, [selectedId, locale]);
 
+  // 3. Auto-Read 5 Detik
   useEffect(() => {
     let timer;
     if (selectedId && detailData && detailData.read === false) {
@@ -115,20 +118,50 @@ export default function MailApp() {
 
   return (
     <div className="flex h-screen bg-[#f6f8fc] overflow-hidden">
-      {/* CSS INJECTOR UNTUK MERENDER HTML AGAR SESUAI TAG */}
+      {/* CSS INJECTOR UNTUK UKURAN A4 DAN RENDER HTML */}
       <style
         dangerouslySetInnerHTML={{
           __html: `
-        .content-render h1 { font-size: 24px !important; font-weight: 800 !important; margin-bottom: 15px !important; text-align: center; text-decoration: underline; }
-        .content-render p { font-size: 16px !important; margin-bottom: 10px !important; line-height: 1.6; text-align: justify; }
+        /* Gaya Render HTML */
+        .content-render h1 { font-size: 20pt !important; font-weight: 800 !important; margin-bottom: 15px !important; text-align: center; text-decoration: underline; text-transform: uppercase; }
+        .content-render p { font-size: 12pt !important; margin-bottom: 10px !important; line-height: 1.5; text-align: justify; }
         .content-render b, .content-render strong { font-weight: bold !important; }
-        .content-render ul { list-style-type: disc !important; margin-left: 20px !important; margin-bottom: 10px !important; }
+        .content-render ul { list-style-type: disc !important; margin-left: 25px !important; margin-bottom: 10px !important; }
+        
+        /* Gaya Kertas A4 */
+        .a4-paper {
+          width: 210mm;
+          min-height: 297mm;
+          padding: 20mm 25mm; /* Margin standar surat */
+          margin: 30px auto;
+          background: white;
+          box-shadow: 0 0 20px rgba(0,0,0,0.15);
+          box-sizing: border-box;
+          position: relative;
+          color: black;
+        }
+
+        /* Optimalisasi Cetak */
+        @media print {
+          @page { size: A4; margin: 0; }
+          body * { visibility: hidden; }
+          .a4-paper, .a4-paper * { visibility: visible; }
+          .a4-paper { 
+            position: absolute; 
+            left: 0; 
+            top: 0; 
+            margin: 0; 
+            box-shadow: none; 
+            width: 210mm;
+            height: 297mm;
+          }
+        }
       `,
         }}
       />
 
       {/* --- SISI KIRI: DAFTAR EMAIL --- */}
-      <div className="w-[350px] lg:w-[450px] flex flex-col border-r border-slate-200 bg-white shrink-0">
+      <div className="w-[350px] lg:w-[450px] flex flex-col border-r border-slate-200 bg-white shrink-0 print:hidden">
         <div className="p-4 border-b flex flex-col gap-4 shrink-0">
           <h1 className="text-xl font-bold text-slate-800 px-1">Kotak Masuk</h1>
           <div className="flex p-1 bg-slate-100 rounded-lg gap-1">
@@ -220,16 +253,17 @@ export default function MailApp() {
         </ScrollArea>
       </div>
 
-      {/* --- SISI KANAN: DETAIL (KERTAS SURAT RESMI) --- */}
-      <div className="flex-1 flex flex-col bg-[#f8fafc]">
+      {/* --- SISI KANAN: WORKSPACE A4 --- */}
+      <div className="flex-1 flex flex-col bg-[#cbd5e1] overflow-hidden">
         {!selectedId ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-slate-300">
+          <div className="flex-1 flex flex-col items-center justify-center text-slate-400 print:hidden">
             <Mail size={48} className="mb-4 opacity-10" />
             <p className="text-sm font-medium">Pilih pesan untuk dibaca</p>
           </div>
         ) : (
           <>
-            <div className="h-14 border-b flex items-center px-6 justify-between shrink-0 bg-white shadow-sm z-10">
+            {/* Action Bar (Hidden saat print) */}
+            <div className="h-14 border-b flex items-center px-6 justify-between shrink-0 bg-white shadow-sm z-10 print:hidden">
               <div className="flex items-center gap-3">
                 <Button
                   variant="ghost"
@@ -251,8 +285,9 @@ export default function MailApp() {
                   variant="outline"
                   size="sm"
                   onClick={() => window.print()}
+                  className="gap-2 font-bold"
                 >
-                  <Printer size={16} className="mr-2" /> Cetak
+                  <Printer size={16} /> Cetak Ke PDF
                 </Button>
                 <Button variant="ghost" size="icon">
                   <MoreVertical size={18} />
@@ -262,58 +297,63 @@ export default function MailApp() {
 
             <ScrollArea className="flex-1">
               {!detailData ? (
-                <div className="p-10 text-center animate-pulse">Memuat...</div>
+                <div className="p-10 text-center animate-pulse print:hidden">
+                  Memuat...
+                </div>
               ) : (
-                <div className="p-6 md:p-12">
-                  <div className="max-w-[800px] mx-auto bg-white shadow-2xl border border-slate-300 min-h-[1000px] p-10 md:p-16 flex flex-col">
-                    {/* --- KOP SURAT RESMI --- */}
+                <div className="py-10 print:p-0 flex justify-center">
+                  {/* --- KOMPONEN KERTAS A4 --- */}
+                  <div className="a4-paper shadow-2xl">
+                    {/* KOP SURAT PEMERINTAH */}
                     <div className="flex items-center mb-1 relative">
-                      {/* Logo Instansi */}
+                      {/* Logo Instansi (Posisi absolut agar teks tetap center) */}
                       <div className="absolute left-0">
                         <img
                           src={detailData.senderLogo}
                           alt="logo"
-                          className="h-24 w-24 object-contain"
+                          className="h-28 w-28 object-contain"
                         />
                       </div>
 
                       {/* Teks Kop Surat */}
                       <div className="w-full text-center flex flex-col justify-center px-24">
-                        <h2 className="text-xl font-bold uppercase leading-tight">
+                        <h2 className="text-[14pt] font-bold uppercase leading-tight">
                           Pemerintah Provinsi{" "}
                           {detailData.location || "DKI Jakarta"}
                         </h2>
-                        <h2 className="text-2xl font-extrabold uppercase leading-tight">
+                        <h2 className="text-[16pt] font-bold uppercase leading-tight text-blue-900">
                           Dinas Pendidikan
                         </h2>
-                        <h1 className="text-2xl font-black uppercase leading-tight tracking-wide">
+                        <h1 className="text-[18pt] font-black uppercase leading-tight tracking-wide">
                           {detailData.senderName}
                         </h1>
-                        <p className="text-[12px] font-medium mt-1 leading-tight">
+                        <p className="text-[10pt] font-medium mt-1 leading-tight">
                           {detailData.senderAddress ||
                             "Jl. Raya Pendidikan No. 123, Indonesia"}
                         </p>
-                        <p className="text-[11px] italic">
-                          Email: {detailData.senderEmail} | Website: www.
+                        <p className="text-[9pt] italic">
+                          Laman: www.
                           {detailData.senderName
                             .toLowerCase()
                             .replace(/\s/g, "")}
-                          .go.id
+                          .go.id | Email: {detailData.senderEmail}
                         </p>
                       </div>
                     </div>
 
-                    {/* Garis Kop Surat (Double Line Style) */}
-                    <div className="border-b-[3px] border-black w-full mt-2"></div>
+                    {/* Garis Kop Surat Ganda (Khas Surat Dinas) */}
+                    <div className="border-b-[3px] border-black w-full mt-3"></div>
                     <div className="border-b-[1px] border-black w-full mt-[2px] mb-8"></div>
 
                     {/* Nomor Surat & Tanggal */}
-                    <div className="flex justify-between text-sm mb-10">
+                    <div className="flex justify-between text-[11pt] mb-10 font-serif">
                       <div className="flex flex-col">
-                        <p>Nomor : {detailData.id}/DISDIK/2026</p>
+                        <p>Nomor : 421.3/{detailData.id}/DISDIK/2026</p>
                         <p>Sifat : Penting</p>
                         <p>Lampiran : -</p>
-                        <p>Hal : {detailData.subject}</p>
+                        <p>
+                          Hal : <strong>{detailData.subject}</strong>
+                        </p>
                       </div>
                       <div className="text-right">
                         <p>
@@ -322,23 +362,30 @@ export default function MailApp() {
                       </div>
                     </div>
 
+                    {/* Alamat Tujuan */}
+                    <div className="mb-10 text-[12pt] font-serif">
+                      <p>
+                        Yth. <strong>Pimpinan {detailData.receiverName}</strong>
+                      </p>
+                      <p>di Tempat</p>
+                    </div>
+
                     {/* ISI SURAT (DARI FIELD FILE) */}
                     <div
-                      className="content-render text-slate-900 flex-1 font-serif"
+                      className="content-render flex-1 font-serif text-black"
                       dangerouslySetInnerHTML={{
                         __html: renderLetterContent(),
                       }}
                     />
 
-                    {/* Tanda Tangan (Opsional) */}
-                    <div className="mt-20 self-end text-right w-64 text-sm mr-10">
-                      <p className="font-bold uppercase">
-                        Kepala {detailData.senderName},
-                      </p>
-                      <div className="h-24"></div>
+                    {/* Tanda Tangan (Sisi Kanan Bawah) */}
+                    <div className="mt-20 self-end text-left w-[60mm] text-[12pt] font-serif">
+                      <p className="font-bold uppercase">Kepala Dinas,</p>
+                      <div className="h-28"></div>
                       <p className="font-bold underline uppercase">
-                        Nama Pejabat Terkait, M.Pd
+                        NAMA PEJABAT TERKAIT, M.Pd
                       </p>
+                      <p>Pembina Tingkat I</p>
                       <p>NIP. 19820311 200501 1 002</p>
                     </div>
                   </div>
