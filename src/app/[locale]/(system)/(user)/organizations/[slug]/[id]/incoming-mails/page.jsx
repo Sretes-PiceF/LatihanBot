@@ -13,11 +13,9 @@ import {
   Paperclip,
   Printer,
   MoreVertical,
-  FileText,
-  Download,
   Mail,
-  ArchiveRestore, // Icon untuk unarchive
-  ListFilter,
+  ArchiveRestore,
+  ArrowLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,27 +30,23 @@ export default function MailApp() {
   const [detailData, setDetailData] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
-
-  // State untuk Tab: 'all' | 'unread' | 'archived'
   const [activeTab, setActiveTab] = useState("all");
 
   const { locale } = useLang();
   const params = useParams();
+  const router = useRouter();
+  const pathname = usePathname();
 
-  // 1. Fetch Daftar Email berdasarkan Tab
   useEffect(() => {
     if (params.id) {
-      // Jika tab adalah archived, kirim isArchived=true ke API
       const isArchived = activeTab === "archived";
       fetch(`/${locale}/api/mails?orgId=${params.id}&isArchived=${isArchived}`)
         .then((res) => res.json())
         .then((data) => setMails(data));
     }
-    // Setiap ganti tab, reset pilihan detail
     setSelectedId(null);
   }, [locale, params.id, activeTab]);
 
-  // 2. Fetch Detail Email
   useEffect(() => {
     if (selectedId) {
       setDetailData(null);
@@ -62,7 +56,6 @@ export default function MailApp() {
     }
   }, [selectedId, locale]);
 
-  // 3. Auto-Read 5 Detik
   useEffect(() => {
     let timer;
     if (selectedId && detailData && detailData.read === false) {
@@ -88,29 +81,16 @@ export default function MailApp() {
     }
   };
 
-  // Helper Templating
-  const renderDynamicContent = () => {
-    if (!detailData || !detailData.description) return "";
-    const fields = {
-      nama_penerima: detailData.receiverName,
-      nama_pengirim: detailData.senderName,
-      tanggal: detailData.date,
-      subjek: detailData.subject,
-    };
-    return detailData.description.replace(/\{\{(.*?)\}\}/g, (match, key) => {
-      return fields[key.trim()] || match;
-    });
+  const renderLetterContent = () => {
+    if (!detailData) return "";
+    return detailData.file || detailData.description || "";
   };
 
-  // Filter pencarian dan filter lokal untuk 'unread'
   const filteredMails = useMemo(() => {
     let list = mails;
-
-    // Jika tab unread, kita filter lokal dari hasil fetch isArchived=false
     if (activeTab === "unread") {
       list = list.filter((m) => !m.read);
     }
-
     return list.filter(
       (m) =>
         m.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -118,40 +98,64 @@ export default function MailApp() {
     );
   }, [mails, searchQuery, activeTab]);
 
+  const toggleSelect = (id, e) => {
+    e.stopPropagation();
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectedIds.length === filteredMails.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(filteredMails.map((m) => m.id));
+    }
+  };
+
   return (
     <div className="flex h-screen bg-[#f6f8fc] overflow-hidden">
+      {/* CSS INJECTOR UNTUK MERENDER HTML AGAR SESUAI TAG */}
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+        .content-render h1 { font-size: 24px !important; font-weight: 800 !important; margin-bottom: 15px !important; text-align: center; text-decoration: underline; }
+        .content-render p { font-size: 16px !important; margin-bottom: 10px !important; line-height: 1.6; text-align: justify; }
+        .content-render b, .content-render strong { font-weight: bold !important; }
+        .content-render ul { list-style-type: disc !important; margin-left: 20px !important; margin-bottom: 10px !important; }
+      `,
+        }}
+      />
+
       {/* --- SISI KIRI: DAFTAR EMAIL --- */}
       <div className="w-[350px] lg:w-[450px] flex flex-col border-r border-slate-200 bg-white shrink-0">
-        {/* Header Kiri: Search */}
-        <div className="p-4 border-b flex flex-col gap-3 shrink-0">
-          <div className="flex items-center justify-between">
-            <h1 className="text-xl font-bold text-slate-800">Email</h1>
-            <div className="flex px-2 py-1 border-b bg-white gap-1 shrink-0">
-              <Button
-                variant={activeTab === "all" ? "secondary" : "ghost"}
-                size="sm"
-                className="flex-1 text-xs h-8"
-                onClick={() => setActiveTab("all")}
-              >
-                Semua
-              </Button>
-              <Button
-                variant={activeTab === "unread" ? "secondary" : "ghost"}
-                size="sm"
-                className="flex-1 text-xs h-8"
-                onClick={() => setActiveTab("unread")}
-              >
-                Belum Dibaca
-              </Button>
-              <Button
-                variant={activeTab === "archived" ? "secondary" : "ghost"}
-                size="sm"
-                className="flex-1 text-xs h-8"
-                onClick={() => setActiveTab("archived")}
-              >
-                Arsip
-              </Button>
-            </div>
+        <div className="p-4 border-b flex flex-col gap-4 shrink-0">
+          <h1 className="text-xl font-bold text-slate-800 px-1">Kotak Masuk</h1>
+          <div className="flex p-1 bg-slate-100 rounded-lg gap-1">
+            <Button
+              variant={activeTab === "all" ? "white" : "ghost"}
+              size="sm"
+              className={`flex-1 text-xs h-8 ${activeTab === "all" ? "bg-white shadow-sm font-semibold" : ""}`}
+              onClick={() => setActiveTab("all")}
+            >
+              Semua
+            </Button>
+            <Button
+              variant={activeTab === "unread" ? "white" : "ghost"}
+              size="sm"
+              className={`flex-1 text-xs h-8 ${activeTab === "unread" ? "bg-white shadow-sm font-semibold" : ""}`}
+              onClick={() => setActiveTab("unread")}
+            >
+              Belum Dibaca
+            </Button>
+            <Button
+              variant={activeTab === "archived" ? "white" : "ghost"}
+              size="sm"
+              className={`flex-1 text-xs h-8 ${activeTab === "archived" ? "bg-white shadow-sm font-semibold" : ""}`}
+              onClick={() => setActiveTab("archived")}
+            >
+              Arsip
+            </Button>
           </div>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -159,104 +163,96 @@ export default function MailApp() {
               placeholder="Cari email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-slate-100 border-none h-9 text-sm"
+              className="pl-10 bg-slate-50 border-slate-200 h-9 text-sm focus-visible:ring-blue-500"
             />
           </div>
         </div>
 
-        {/* TAB NAVIGATION */}
+        <div className="h-10 px-4 border-b flex items-center justify-between bg-white shrink-0">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            onClick={handleSelectAll}
+          >
+            {selectedIds.length > 0 ? (
+              <CheckSquare size={16} className="text-blue-600" />
+            ) : (
+              <Square size={16} />
+            )}
+          </Button>
+          <span className="text-[10px] text-slate-400 font-bold uppercase">
+            {filteredMails.length} Pesan
+          </span>
+        </div>
 
-        {/* Toolbar Bulk Actions */}
-
-        {/* Scrollable List */}
         <ScrollArea className="flex-1">
-          {filteredMails.length === 0 ? (
-            <div className="flex flex-col items-center justify-center p-10 text-slate-400">
-              <Inbox size={32} className="mb-2 opacity-20" />
-              <p className="text-sm">Tidak ada pesan di kategori ini.</p>
-            </div>
-          ) : (
-            filteredMails.map((mail) => (
-              <div
-                key={mail.id}
-                onClick={() => setSelectedId(mail.id)}
-                className={`relative flex flex-col px-5 py-4 border-b cursor-pointer transition-all ${
-                  selectedId === mail.id
-                    ? "bg-blue-50 shadow-[inset_3px_0_0_#2563eb]"
-                    : "hover:bg-slate-50"
-                }`}
-              >
-                <div className="flex justify-between items-start mb-1">
-                  <span
-                    className={`text-sm truncate ${!mail.read ? "font-bold text-slate-900" : "text-slate-600"}`}
-                  >
-                    {mail.senderName}
-                  </span>
-                  <span className="text-[10px] text-slate-400">
-                    {mail.date}
-                  </span>
-                </div>
-                <h4
-                  className={`text-xs truncate ${!mail.read ? "font-semibold text-slate-800" : "text-slate-500"}`}
+          {filteredMails.map((mail) => (
+            <div
+              key={mail.id}
+              onClick={() => setSelectedId(mail.id)}
+              className={`relative flex flex-col px-5 py-4 border-b cursor-pointer transition-all ${
+                selectedId === mail.id
+                  ? "bg-blue-50 shadow-[inset_4px_0_0_#2563eb]"
+                  : "hover:bg-slate-50"
+              }`}
+            >
+              <div className="flex justify-between items-start mb-1">
+                <span
+                  className={`text-sm truncate ${!mail.read ? "font-bold text-slate-900" : "text-slate-600"}`}
                 >
-                  {mail.subject}
-                </h4>
-                <p className="text-xs text-slate-400 line-clamp-1 mt-1 font-normal">
-                  {mail.snippet}
-                </p>
-                {mail.hasAttachment && (
-                  <Paperclip
-                    size={12}
-                    className="absolute bottom-4 right-5 text-slate-300"
-                  />
-                )}
+                  {mail.senderName}
+                </span>
+                <span className="text-[10px] text-slate-400">{mail.date}</span>
               </div>
-            ))
-          )}
+              <div className="flex items-center gap-2">
+                <div onClick={(e) => toggleSelect(mail.id, e)}>
+                  {selectedIds.includes(mail.id) ? (
+                    <CheckSquare size={14} className="text-blue-600" />
+                  ) : (
+                    <Square size={14} className="text-slate-200" />
+                  )}
+                </div>
+                <h4 className="text-xs truncate flex-1">{mail.subject}</h4>
+              </div>
+            </div>
+          ))}
         </ScrollArea>
       </div>
 
-      {/* --- SISI KANAN: DETAIL EMAIL --- */}
-      <div className="flex-1 flex flex-col bg-white">
+      {/* --- SISI KANAN: DETAIL (KERTAS SURAT RESMI) --- */}
+      <div className="flex-1 flex flex-col bg-[#f8fafc]">
         {!selectedId ? (
           <div className="flex-1 flex flex-col items-center justify-center text-slate-300">
-            <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-4 text-slate-200">
-              <Mail size={40} />
-            </div>
-            <p className="text-sm font-medium">Pilih pesan untuk ditampilkan</p>
+            <Mail size={48} className="mb-4 opacity-10" />
+            <p className="text-sm font-medium">Pilih pesan untuk dibaca</p>
           </div>
         ) : (
           <>
-            <div className="h-14 border-b flex items-center px-6 justify-between shrink-0">
+            <div className="h-14 border-b flex items-center px-6 justify-between shrink-0 bg-white shadow-sm z-10">
               <div className="flex items-center gap-3">
-                {detailData?.isArchived ? (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    title="Pindahkan ke Inbox"
-                  >
-                    <ArchiveRestore size={18} />
-                  </Button>
-                ) : (
-                  <Button variant="ghost" size="icon" title="Arsipkan">
-                    <Archive size={18} />
-                  </Button>
-                )}
-                <Button variant="ghost" size="icon" className="text-slate-600">
-                  <Trash2 size={18} />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setSelectedId(null)}
+                  className="md:hidden"
+                >
+                  <ArrowLeft />
                 </Button>
-                <Separator orientation="vertical" className="h-6" />
-                <Button variant="ghost" size="icon" className="text-slate-600">
-                  <Star size={18} />
+                <Button variant="ghost" size="icon">
+                  <Archive size={18} />
+                </Button>
+                <Button variant="ghost" size="icon" className="text-red-500">
+                  <Trash2 size={18} />
                 </Button>
               </div>
               <div className="flex items-center gap-2">
                 <Button
-                  variant="ghost"
-                  size="icon"
+                  variant="outline"
+                  size="sm"
                   onClick={() => window.print()}
                 >
-                  <Printer size={18} />
+                  <Printer size={16} className="mr-2" /> Cetak
                 </Button>
                 <Button variant="ghost" size="icon">
                   <MoreVertical size={18} />
@@ -266,68 +262,86 @@ export default function MailApp() {
 
             <ScrollArea className="flex-1">
               {!detailData ? (
-                <div className="p-10 space-y-4">
-                  <div className="h-8 bg-slate-100 animate-pulse rounded w-1/2"></div>
-                  <div className="h-4 bg-slate-50 animate-pulse rounded w-full"></div>
-                </div>
+                <div className="p-10 text-center animate-pulse">Memuat...</div>
               ) : (
-                <div className="max-w-4xl mx-auto p-8 lg:p-12">
-                  <h1 className="text-3xl font-normal text-slate-800 tracking-tight mb-10">
-                    {detailData.subject}
-                  </h1>
+                <div className="p-6 md:p-12">
+                  <div className="max-w-[800px] mx-auto bg-white shadow-2xl border border-slate-300 min-h-[1000px] p-10 md:p-16 flex flex-col">
+                    {/* --- KOP SURAT RESMI --- */}
+                    <div className="flex items-center mb-1 relative">
+                      {/* Logo Instansi */}
+                      <div className="absolute left-0">
+                        <img
+                          src={detailData.senderLogo}
+                          alt="logo"
+                          className="h-24 w-24 object-contain"
+                        />
+                      </div>
 
-                  <div className="flex items-center justify-between mb-10 bg-slate-50 p-4 rounded-xl border border-slate-100">
-                    <div className="flex items-center gap-4">
-                      <Avatar className="h-12 w-12 border-2 border-white shadow-sm">
-                        <AvatarImage src={detailData.senderLogo} />
-                        <AvatarFallback className="bg-blue-600 text-white font-bold">
-                          {detailData.senderName?.[0]}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-900">
-                            {detailData.senderName}
-                          </span>
-                          <span className="text-xs text-slate-500">{`<${detailData.senderEmail}>`}</span>
-                        </div>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          Kepada: {detailData.receiverName}
+                      {/* Teks Kop Surat */}
+                      <div className="w-full text-center flex flex-col justify-center px-24">
+                        <h2 className="text-xl font-bold uppercase leading-tight">
+                          Pemerintah Provinsi{" "}
+                          {detailData.location || "DKI Jakarta"}
+                        </h2>
+                        <h2 className="text-2xl font-extrabold uppercase leading-tight">
+                          Dinas Pendidikan
+                        </h2>
+                        <h1 className="text-2xl font-black uppercase leading-tight tracking-wide">
+                          {detailData.senderName}
+                        </h1>
+                        <p className="text-[12px] font-medium mt-1 leading-tight">
+                          {detailData.senderAddress ||
+                            "Jl. Raya Pendidikan No. 123, Indonesia"}
+                        </p>
+                        <p className="text-[11px] italic">
+                          Email: {detailData.senderEmail} | Website: www.
+                          {detailData.senderName
+                            .toLowerCase()
+                            .replace(/\s/g, "")}
+                          .go.id
                         </p>
                       </div>
                     </div>
-                    <div className="text-right text-xs text-slate-400 font-medium">
-                      {detailData.date}
-                    </div>
-                  </div>
 
-                  <div
-                    className="prose prose-slate max-w-none text-slate-800 leading-relaxed text-base"
-                    dangerouslySetInnerHTML={{ __html: renderDynamicContent() }}
-                  />
+                    {/* Garis Kop Surat (Double Line Style) */}
+                    <div className="border-b-[3px] border-black w-full mt-2"></div>
+                    <div className="border-b-[1px] border-black w-full mt-[2px] mb-8"></div>
 
-                  {detailData.file && (
-                    <div className="mt-16">
-                      <Separator className="mb-6" />
-                      <div className="inline-flex items-center gap-4 p-4 border rounded-2xl hover:bg-slate-50 cursor-pointer group transition-all border-slate-200 min-w-[300px]">
-                        <div className="bg-red-50 p-3 rounded-xl text-red-600 group-hover:bg-red-100 transition-colors">
-                          <FileText size={28} />
-                        </div>
-                        <div className="flex-1 truncate">
-                          <p className="text-sm font-bold text-slate-700 truncate">
-                            {detailData.file}
-                          </p>
-                          <p className="text-[10px] text-slate-400 font-mono uppercase">
-                            Document PDF
-                          </p>
-                        </div>
-                        <Download
-                          size={20}
-                          className="text-slate-300 group-hover:text-blue-600 transition-colors mr-2"
-                        />
+                    {/* Nomor Surat & Tanggal */}
+                    <div className="flex justify-between text-sm mb-10">
+                      <div className="flex flex-col">
+                        <p>Nomor : {detailData.id}/DISDIK/2026</p>
+                        <p>Sifat : Penting</p>
+                        <p>Lampiran : -</p>
+                        <p>Hal : {detailData.subject}</p>
+                      </div>
+                      <div className="text-right">
+                        <p>
+                          {detailData.location || "Jakarta"}, {detailData.date}
+                        </p>
                       </div>
                     </div>
-                  )}
+
+                    {/* ISI SURAT (DARI FIELD FILE) */}
+                    <div
+                      className="content-render text-slate-900 flex-1 font-serif"
+                      dangerouslySetInnerHTML={{
+                        __html: renderLetterContent(),
+                      }}
+                    />
+
+                    {/* Tanda Tangan (Opsional) */}
+                    <div className="mt-20 self-end text-right w-64 text-sm mr-10">
+                      <p className="font-bold uppercase">
+                        Kepala {detailData.senderName},
+                      </p>
+                      <div className="h-24"></div>
+                      <p className="font-bold underline uppercase">
+                        Nama Pejabat Terkait, M.Pd
+                      </p>
+                      <p>NIP. 19820311 200501 1 002</p>
+                    </div>
+                  </div>
                 </div>
               )}
             </ScrollArea>
