@@ -16,13 +16,21 @@ import {
   Mail,
   ArchiveRestore,
   ArrowLeft,
-  FileDown, // Icon tambahan untuk Download
+  Send,
+  Reply,
+  Forward,
+  X,
+  CornerUpLeft,
+  CornerUpRight,
+  Smile,
+  Image as ImageIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Switch } from "@/components/ui/switch";
 import { useLang } from "@/components/LanguageProvider";
 import { useDateFormatter } from "@/utils/formatDate";
 
@@ -34,16 +42,15 @@ export default function MailApp() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [activeTab, setActiveTab] = useState("all");
 
+  const [replyMode, setReplyMode] = useState(null);
+  const [replyValue, setReplyValue] = useState("");
+
   const { locale } = useLang();
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname();
   const { formatDate } = useDateFormatter();
 
-  // Ref untuk menargetkan kertas A4 saat download PDF
-  const certificateRef = useRef(null);
-
-  // 1. Fetch Daftar Email
   useEffect(() => {
     if (params.id) {
       const isArchived = activeTab === "archived";
@@ -54,23 +61,22 @@ export default function MailApp() {
     setSelectedId(null);
   }, [locale, params.id, activeTab]);
 
-  // 2. Fetch Detail Email
   useEffect(() => {
     if (selectedId) {
       setDetailData(null);
+      setReplyMode(null);
       fetch(`/${locale}/api/mails/${selectedId}`)
         .then((res) => res.json())
         .then((json) => setDetailData(json));
     }
   }, [selectedId, locale]);
 
-  // 3. LOGIKA AUTO-READ 5 DETIK
   useEffect(() => {
     let timer;
     if (selectedId && detailData && detailData.read === false) {
       timer = setTimeout(() => {
         handleMarkAsRead(selectedId);
-      }, 5000); // 5 detik
+      }, 5000);
     }
     return () => clearTimeout(timer);
   }, [selectedId, detailData]);
@@ -82,33 +88,14 @@ export default function MailApp() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ read: true }),
       });
-
       setMails((prev) =>
         prev.map((m) => (m.id === id ? { ...m, read: true } : m)),
       );
-
       setDetailData((prev) =>
         prev && prev.id === id ? { ...prev, read: true } : prev,
       );
     } catch (err) {
-      console.error("Gagal mengubah status baca:", err);
-    }
-  };
-
-  // Fitur Download ke PDF
-  const handleDownloadPDF = async () => {
-    if (typeof window !== "undefined" && detailData) {
-      // Import dinamis agar tidak error di server-side (Next.js)
-      const html2pdf = (await import("html2pdf.js")).default;
-      const element = certificateRef.current;
-      const options = {
-        margin: 0,
-        filename: `Surat_${detailData.id}_${detailData.subject}.pdf`,
-        image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, letterRendering: true },
-        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-      };
-      html2pdf().set(options).from(element).save();
+      console.error(err);
     }
   };
 
@@ -149,48 +136,18 @@ export default function MailApp() {
       <style
         dangerouslySetInnerHTML={{
           __html: `
-        .content-render h1 { font-size: 16pt !important; font-weight: bold !important; margin-bottom: 15px !important; text-align: center; text-decoration: underline; }
-        .content-render p { font-size: 12pt !important; margin-bottom: 10px !important; line-height: 1.5; text-align: justify; }
-        .content-render b, .content-render strong { font-weight: bold !important; }
-        .content-render table { width: 100%; border-collapse: collapse; margin: 15px 0; }
-        .content-render th, .content-render td { border: 1px solid black; padding: 8px; font-size: 11pt; }
-        .content-render th { background-color: #f2f2f2; }
-
-        .a4-paper {
-          width: 210mm;
-          min-height: 297mm;
-          padding: 20mm 25mm;
-          margin: 0 auto;
-          background: white;
-          box-shadow: 0 4px 20px rgba(0,0,0,0.2);
-          box-sizing: border-box;
-          position: relative;
-          color: black;
-          font-family: "Times New Roman", Times, serif;
-          display: flex;
-          flex-direction: column;
-        }
-
-        @media print {
-          @page { size: A4; margin: 0; }
-          body * { visibility: hidden; }
-          .a4-paper, .a4-paper * { visibility: visible; }
-          .a4-paper { 
-            position: absolute; 
-            left: 0; 
-            top: 0; 
-            margin: 0; 
-            box-shadow: none; 
-          }
-        }
+        .content-box-render table { width: 100%; border-collapse: collapse; margin: 16px 0; border: 1px solid #e2e8f0; }
+        .content-box-render th, .content-box-render td { border: 1px solid #e2e8f0; padding: 12px; text-align: left; }
+        .content-box-render th { background-color: #f8fafc; font-weight: 600; }
+        .content-box-render h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; }
+        .content-box-render p { margin-bottom: 1rem; line-height: 1.6; color: #334155; }
       `,
         }}
       />
 
-      {/* --- SISI KIRI: DAFTAR EMAIL --- */}
-      <div className="w-[350px] lg:w-[420px] flex flex-col border-r border-slate-200 bg-white shrink-0 print:hidden h-full">
+      <div className="w-[350px] lg:w-[420px] flex flex-col border-r border-slate-200 bg-white shrink-0 h-full">
         <div className="p-4 border-b flex flex-col gap-4 shrink-0">
-          <h1 className="text-xl font-bold text-slate-800 px-1">Surat Masuk</h1>
+          <h1 className="text-xl font-bold text-slate-800 px-1">Kotak Masuk</h1>
           <div className="flex p-1 bg-slate-100 rounded-lg gap-1">
             <Button
               variant={activeTab === "all" ? "white" : "ghost"}
@@ -217,18 +174,36 @@ export default function MailApp() {
               Arsip
             </Button>
           </div>
-          <div className="relative font-sans">
+          <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input
               placeholder="Cari email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-slate-50 border-slate-200 h-9 text-sm"
+              className="pl-10 bg-slate-50 border-none h-9 text-sm"
             />
           </div>
         </div>
 
-        <ScrollArea className="flex-1 font-sans">
+        <div className="h-10 px-4 border-b flex items-center justify-between bg-white shrink-0">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 text-slate-400"
+            onClick={handleSelectAll}
+          >
+            {selectedIds.length > 0 ? (
+              <CheckSquare size={16} className="text-blue-600" />
+            ) : (
+              <Square size={16} />
+            )}
+          </Button>
+          <span className="text-[10px] text-slate-400 font-bold uppercase">
+            {filteredMails.length} Pesan
+          </span>
+        </div>
+
+        <ScrollArea className="flex-1">
           {filteredMails.map((mail) => (
             <div
               key={mail.id}
@@ -240,7 +215,7 @@ export default function MailApp() {
               }`}
             >
               {!mail.read && (
-                <div className="absolute left-3 top-1/2 -translate-y-1/2 w-2 h-2 bg-blue-600 rounded-full" />
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-blue-600 rounded-full" />
               )}
               <div className="flex justify-between items-start mb-1">
                 <span
@@ -253,6 +228,13 @@ export default function MailApp() {
                 </span>
               </div>
               <div className="flex items-center gap-2">
+                <div onClick={(e) => toggleSelect(mail.id, e)}>
+                  {selectedIds.includes(mail.id) ? (
+                    <CheckSquare size={14} className="text-blue-600" />
+                  ) : (
+                    <Square size={14} className="text-slate-200" />
+                  )}
+                </div>
                 <h4
                   className={`text-xs truncate flex-1 ${!mail.read ? "font-semibold text-slate-800" : "text-slate-500"}`}
                 >
@@ -264,18 +246,16 @@ export default function MailApp() {
         </ScrollArea>
       </div>
 
-      {/* --- SISI KANAN: WORKSPACE A4 --- */}
-      <div className="flex-1 flex flex-col bg-[#cbd5e1] overflow-hidden relative">
+      <div className="flex-1 flex flex-col bg-white overflow-hidden relative">
         {!selectedId ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-slate-400 print:hidden h-full font-sans">
+          <div className="flex-1 flex flex-col items-center justify-center text-slate-300 h-full font-sans">
             <Mail size={48} className="mb-4 opacity-10" />
             <p className="text-sm font-medium">Pilih pesan untuk dibaca</p>
           </div>
         ) : (
           <>
-            {/* Action Bar */}
-            <div className="h-14 border-b flex items-center px-6 justify-between shrink-0 bg-white shadow-sm z-20 print:hidden font-sans">
-              <div className="flex items-center gap-3">
+            <div className="h-14 border-b flex items-center px-4 justify-between shrink-0 bg-white">
+              <div className="flex items-center gap-2">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -294,124 +274,204 @@ export default function MailApp() {
                 >
                   <Trash2 size={18} />
                 </Button>
+                <Separator orientation="vertical" className="h-6 mx-1" />
+                <Button variant="ghost" size="icon">
+                  <Star size={18} className="text-slate-400" />
+                </Button>
               </div>
-              <div className="flex items-center gap-2">
-                {/* <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleDownloadPDF}
-                  className="gap-2 font-bold h-9"
-                >
-                  <FileDown size={16} /> Unduh PDF
-                </Button> */}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => window.print()}
-                  className="gap-2 font-bold h-9"
-                >
-                  <Printer size={16} /> Cetak
+              <div className="flex items-center gap-1">
+                <Button variant="ghost" size="icon">
+                  <Printer size={18} />
+                </Button>
+                <Button variant="ghost" size="icon">
+                  <MoreVertical size={18} />
                 </Button>
               </div>
             </div>
 
-            <ScrollArea className="flex-1 w-full h-screen">
-              {!detailData ? (
-                <div className="p-10 text-center animate-pulse">
-                  Memuat Surat...
-                </div>
-              ) : (
-                <div className="pt-10 pb-24 px-4 print:p-0 flex justify-center">
-                  {/* --- KOMPONEN KERTAS A4 (Target PDF Ref) --- */}
-                  <div className="a4-paper shadow-2xl" ref={certificateRef}>
-                    {/* KOP SURAT */}
-                    <div className="flex items-center mb-1 relative">
-                      <div className="absolute left-0">
-                        <img
-                          src={detailData.senderLogo}
-                          alt="logo"
-                          className="h-28 w-28 object-contain"
-                        />
+            <div className="flex-1 flex flex-col overflow-hidden bg-slate-50/20">
+              <ScrollArea className="flex-1">
+                {!detailData ? (
+                  <div className="p-10 text-center animate-pulse">
+                    Memuat...
+                  </div>
+                ) : (
+                  <div className="flex flex-col pb-12">
+                    <div className="p-6 flex items-start justify-between bg-white border-b shadow-sm">
+                      <div className="flex gap-4">
+                        <Avatar className="h-12 w-12 border">
+                          <AvatarImage src={detailData.senderLogo} />
+                          <AvatarFallback className="bg-blue-100 text-blue-600 font-bold uppercase">
+                            {detailData.senderName?.[0]}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-2">
+                            <h2 className="text-lg font-bold text-slate-900 leading-tight">
+                              {detailData.senderName}
+                            </h2>
+                            <span className="text-xs text-slate-400 font-normal">
+                              &lt;{detailData.senderEmail}&gt;
+                            </span>
+                          </div>
+                          <p className="text-sm text-slate-700 font-medium">
+                            {detailData.subject}
+                          </p>
+                          {/* FIXED: Menggunakan <div> alih-alih <p> untuk membungkus Separator (div) */}
+                          <div className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                            Ke: saya{" "}
+                            <Separator
+                              orientation="vertical"
+                              className="h-3 mx-1"
+                            />{" "}
+                            Reply-To: {detailData.senderEmail}
+                          </div>
+                        </div>
                       </div>
-                      <div className="w-full text-center flex flex-col justify-center px-24">
-                        <h2 className="text-[14pt] font-bold uppercase leading-tight">
-                          Pemerintah Provinsi{" "}
-                          {detailData.location || "DKI Jakarta"}
-                        </h2>
-                        <h2 className="text-[16pt] font-bold uppercase leading-tight">
-                          Dinas Pendidikan
-                        </h2>
-                        <h1 className="text-[18pt] font-black uppercase leading-tight tracking-wide">
-                          {detailData.senderName}
-                        </h1>
-                        <p className="text-[10pt] font-medium mt-1 leading-tight">
-                          {detailData.senderAddress ||
-                            "Jl. Raya Pendidikan No. 123, Indonesia"}
-                        </p>
-                        <p className="text-[9pt] italic text-blue-800">
-                          Email: {detailData.senderEmail} | Laman: www.
-                          {detailData.senderName
-                            .toLowerCase()
-                            .replace(/\s/g, "")}
-                          .go.id
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="border-b-[3.5px] border-black w-full mt-3"></div>
-                    <div className="border-b-[1px] border-black w-full mt-[1.5px] mb-8"></div>
-
-                    {/* NOMOR & TANGGAL */}
-                    <div className="flex justify-between text-[11pt] mb-10">
-                      <div className="flex flex-col">
-                        <p>Nomor : 421.3/{detailData.id}/DISDIK/2026</p>
-                        <p>Sifat : Penting</p>
-                        <p>Lampiran : -</p>
-                        <p>
-                          Hal : <b>{detailData.subject}</b>
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p>
-                          {detailData.location || "Jakarta"}, {detailData.date}
-                        </p>
+                      <div className="text-[13px] text-slate-400 font-medium">
+                        {formatDate(detailData.date)}
                       </div>
                     </div>
 
-                    {/* TUJUAN */}
-                    <div className="mb-10 text-[12pt]">
-                      <p>Yth. Bapak/Ibu Pimpinan DU-DI</p>
-                      <p>
-                        <b>PT. Glints</b>
-                      </p>
-                      <p>di jl. jakarta no.1233332, DKI Jakarta</p>
-                    </div>
+                    <div className="p-6 lg:p-8">
+                      <div className="bg-white border border-slate-200 rounded-none shadow-sm min-h-[200px]">
+                        <div className="p-8 content-box-render">
+                          <div
+                            dangerouslySetInnerHTML={{
+                              __html: renderLetterContent(),
+                            }}
+                          />
+                        </div>
+                      </div>
 
-                    {/* ISI SURAT */}
-                    <div
-                      className="content-render flex-1"
-                      dangerouslySetInnerHTML={{
-                        __html: renderLetterContent(),
-                      }}
-                    />
+                      {!replyMode && (
+                        <div className="mt-8 flex items-center gap-3">
+                          <Button
+                            variant="outline"
+                            className="rounded-full gap-2 px-6 border-slate-300 text-slate-600 hover:bg-white hover:shadow-sm"
+                            onClick={() => setReplyMode("reply")}
+                          >
+                            <Reply size={16} /> Balas
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="rounded-full gap-2 px-6 border-slate-300 text-slate-600 hover:bg-white hover:shadow-sm"
+                            onClick={() => setReplyMode("forward")}
+                          >
+                            <Forward size={16} /> Teruskan
+                          </Button>
+                        </div>
+                      )}
 
-                    {/* TANDA TANGAN */}
-                    <div className="mt-16 self-end text-left w-[70mm] text-[12pt]">
-                      <p>Hormat Kami</p>
-                      <p className="text-[11pt] mb-0">
-                        Kepala {detailData.senderName},
-                      </p>
-                      <div className="h-24"></div>
-                      <p className="font-bold underline uppercase mb-0">
-                        NAMA PEJABAT TERKAIT, M.Pd
-                      </p>
-                      <p className="text-[11pt] mb-0">Pembina Tingkat I</p>
-                      <p className="text-[11pt]">NIP. 19820311 200501 1 002</p>
+                      {replyMode && (
+                        <div className="mt-8 border border-slate-200 rounded-xl shadow-lg bg-white overflow-hidden animate-in slide-in-from-bottom-2 duration-300">
+                          <div className="bg-slate-50/80 px-4 py-3 border-b flex justify-between items-center">
+                            <div className="flex items-center gap-3 text-[13px] text-slate-600 font-semibold">
+                              {replyMode === "reply" ? (
+                                <CornerUpLeft
+                                  size={16}
+                                  className="text-blue-600"
+                                />
+                              ) : (
+                                <CornerUpRight
+                                  size={16}
+                                  className="text-green-600"
+                                />
+                              )}
+                              {replyMode === "reply"
+                                ? `Membalas ke ${detailData.senderName}`
+                                : `Teruskan: ${detailData.subject}`}
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 rounded-full"
+                              onClick={() => setReplyMode(null)}
+                            >
+                              <X size={16} />
+                            </Button>
+                          </div>
+
+                          <div className="p-0 flex flex-col">
+                            {replyMode === "forward" && (
+                              <div className="px-4 py-2 border-b flex items-center gap-2">
+                                <span className="text-sm text-slate-400">
+                                  Ke:
+                                </span>
+                                <input
+                                  type="text"
+                                  className="flex-1 text-sm outline-none bg-transparent"
+                                  placeholder="Alamat email penerima..."
+                                  autoFocus
+                                />
+                              </div>
+                            )}
+                            <textarea
+                              placeholder="Ketik pesan Anda di sini..."
+                              className="w-full min-h-[180px] p-4 resize-none outline-none text-sm text-slate-700 leading-relaxed"
+                              value={replyValue}
+                              onChange={(e) => setReplyValue(e.target.value)}
+                              autoFocus={replyMode === "reply"}
+                            />
+                          </div>
+
+                          <div className="p-3 border-t bg-slate-50/50 flex justify-between items-center">
+                            <div className="flex items-center gap-1">
+                              <Button className="bg-blue-600 hover:bg-blue-700 text-white px-5 h-9 rounded-lg gap-2 shadow-md shadow-blue-100">
+                                Kirim <Send size={14} />
+                              </Button>
+                              <Separator
+                                orientation="vertical"
+                                className="h-6 mx-2"
+                              />
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="text-slate-500 h-9 w-9"
+                              >
+                                <Paperclip size={18} />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="text-slate-500 h-9 w-9"
+                              >
+                                <Smile size={18} />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="text-slate-500 h-9 w-9"
+                              >
+                                <ImageIcon size={18} />
+                              </Button>
+                            </div>
+                            <div className="flex items-center gap-3 pr-2">
+                              <div className="flex items-center gap-2">
+                                <Switch id="mute" size="sm" />
+                                <label
+                                  htmlFor="mute"
+                                  className="text-[11px] font-semibold text-slate-500 uppercase tracking-tighter"
+                                >
+                                  Mute thread
+                                </label>
+                              </div>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="text-slate-400 h-9 w-9"
+                              >
+                                <Trash2 size={18} />
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
-                </div>
-              )}
-            </ScrollArea>
+                )}
+              </ScrollArea>
+            </div>
           </>
         )}
       </div>
