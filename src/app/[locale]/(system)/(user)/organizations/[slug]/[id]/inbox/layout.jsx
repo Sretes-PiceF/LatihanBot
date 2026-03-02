@@ -50,7 +50,7 @@ export default function MailLayout({ children }) {
       {/* --- SIDEBAR KIRI: DAFTAR EMAIL (STATIS) --- */}
       <div className="w-[350px] lg:w-[420px] flex flex-col border-r border-slate-200 bg-white shrink-0 h-full">
         <div className="p-4 border-b flex flex-col gap-4 shrink-0">
-          <h1 className="text-xl font-bold text-slate-800 px-1">Kotak Masuk</h1>
+          <h1 className="text-xl font-bold text-slate-800 px-1">Surat Masuk</h1>
 
           <div className="flex p-1 bg-slate-100 rounded-lg gap-1">
             <Button
