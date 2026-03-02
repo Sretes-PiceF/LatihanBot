@@ -121,7 +121,7 @@ export default function MailDetailPage() {
       <ScrollArea className="flex-1 bg-slate-50/30">
         <div className="flex flex-col pb-12">
           {/* Header Detail */}
-          <div className="p-6 flex items-start justify-between bg-white border-b shadow-sm">
+          <div className="p-6 flex items-start justify-between bg-white border-b ">
             <div className="flex gap-4">
               <Avatar className="h-12 w-12 border">
                 <AvatarImage src={data.senderLogo} />
@@ -153,7 +153,7 @@ export default function MailDetailPage() {
 
           {/* Isi Pesan */}
           <div className="p-6 lg:p-8">
-            <div className="bg-white border border-slate-200 rounded-none shadow-sm p-8 content-box-render">
+            <div className="bg-white border border-slate-200 rounded-none p-8 content-box-render">
               <div
                 dangerouslySetInnerHTML={{
                   __html: data.file || data.description,
