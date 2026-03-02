@@ -281,9 +281,6 @@ export default function MailApp() {
               </div>
               <div className="flex items-center gap-1">
                 <Button variant="ghost" size="icon">
-                  <Printer size={18} />
-                </Button>
-                <Button variant="ghost" size="icon">
                   <MoreVertical size={18} />
                 </Button>
               </div>
