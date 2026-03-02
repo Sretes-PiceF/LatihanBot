@@ -153,7 +153,7 @@ export default function MailDetailPage() {
 
           {/* Isi Pesan */}
           <div className="p-6 lg:p-8">
-            <div className="bg-white border border-slate-200 rounded-none p-8 content-box-render">
+            <div className="bg-white border border-slate-200 rounded-none p-7 content-box-render">
               <div
                 dangerouslySetInnerHTML={{
                   __html: data.file || data.description,
