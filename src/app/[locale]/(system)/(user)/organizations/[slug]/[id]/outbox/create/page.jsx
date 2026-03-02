@@ -102,7 +102,7 @@ export default function CreateMailPage() {
         alert("Surat berhasil dikirim!");
         // Arahkan kembali ke halaman surat keluar (sent)
         router.push(
-          `/${locale}/organizations/${slug}/${senderId}/outgoing-mails`,
+          `/${locale}/organizations/${slug}/${senderId}/outbox`,
         );
       } else {
         alert("Gagal mengirim surat");

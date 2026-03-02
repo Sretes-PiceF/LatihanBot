@@ -195,7 +195,7 @@ export default function SentMailApp() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => router.push("outgoing-mails/create")}
+              onClick={() => router.push("outbox/create")}
             >
               <Plus />
             </Button>

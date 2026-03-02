@@ -103,7 +103,7 @@ export default function MailLayout({ children }) {
                 // Navigasi ganti URL saja
                 onClick={() =>
                   router.push(
-                    `/${locale}/organizations/${params.slug}/${params.id}/incoming-mails/${mail.id}`,
+                    `/${locale}/organizations/${params.slug}/${params.id}/inbox/${mail.id}`,
                   )
                 }
                 className={`relative flex flex-col px-6 py-4 border-b cursor-pointer transition-all ${

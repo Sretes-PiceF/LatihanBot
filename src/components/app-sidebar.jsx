@@ -450,12 +450,12 @@ export function AppSidebar({
           },
           {
             title: "Surat Masuk",
-            url: `${orgPrefix}/incoming-mails`,
+            url: `${orgPrefix}/inbox`,
             icon: InboxIcon,
           },
           {
             title: "Surat Keluar",
-            url: `${orgPrefix}/outgoing-mails`,
+            url: `${orgPrefix}/outbox`,
             icon: MessageSquare,
           },
           {
