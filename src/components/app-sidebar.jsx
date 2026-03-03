@@ -100,48 +100,6 @@ const sentenceCase = (text) => {
   return text.toLowerCase().replace(/^\w/, (char) => char.toUpperCase());
 };
 
-const GLOBAL_MENU = {
-  admin: [
-    {
-      groupLabel: "Platform Management",
-      items: [
-        { title: "Statistik Global", url: "/admin/dashboard", icon: Globe },
-        { title: "Daftar Pengguna", url: "/admin/users", icon: Users },
-        {
-          title: "Verifikasi Institusi",
-          url: "/admin/verify",
-          icon: UserCheck,
-        },
-      ],
-    },
-    {
-      groupLabel: "System",
-      items: [
-        { title: "Database", url: "/admin/db", icon: Database },
-        { title: "Security", url: "/admin/security", icon: Shield },
-      ],
-    },
-  ],
-  support: [
-    {
-      groupLabel: "Support",
-      items: [
-        { title: "Tiket Aktif", url: "/support/tickets", icon: HeartHandshake },
-        { title: "Knowledge Base", url: "/support/kb", icon: BookOpen },
-      ],
-    },
-  ],
-  billing: [
-    {
-      groupLabel: "Revenue",
-      items: [
-        { title: "Transaksi", url: "/billing/transactions", icon: ReceiptText },
-        { title: "Analitik", url: "/billing/analytics", icon: BarChart3 },
-      ],
-    },
-  ],
-};
-
 const ORG_MENUS = {
   industry: {
     owner: [
@@ -409,11 +367,6 @@ export function AppSidebar({
         { title: t("sidebar.favorites"), url: "/favorites", icon: Bookmark },
       ],
     };
-
-    if (viewMode === "global") {
-      const globalBase = GLOBAL_MENU[user?.role] || GLOBAL_MENU.support || [];
-      return [...globalBase, explorationMenu];
-    }
 
     if (viewMode === "org" && activeOrg) {
       const role = activeOrg.role?.toLowerCase() || "owner";

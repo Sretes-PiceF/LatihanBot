@@ -1,249 +1,311 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
-  Star,
-  UserCheck,
-  Code,
-  Award,
-  Info,
-  TrendingUp,
-  MessageSquare,
-  Lightbulb,
+  Search,
+  Filter,
+  Loader2,
+  Download,
+  Calendar as CalendarIcon,
   FileText,
 } from "lucide-react";
+import { format, startOfDay, subDays, isAfter, isBefore } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
+import * as XLSX from "xlsx";
+
+// Shadcn UI
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 
-// --- SUB-KOMPONEN PENILAIAN ---
-const EvaluationItem = ({ label, score, max = 5 }) => (
-  <div className="space-y-2 gap-2 group pr-1 pb-1">
-    <div className="flex justify-between text-sm">
-      <span className="text-slate-500 font-medium group-hover:text-slate-900 transition-colors">
-        {label}
-      </span>
-      <span className="text-[#F04E30] font-bold">
-        {score} <span className="text-slate-300 font-normal">/ {max}</span>
-      </span>
-    </div>
-    <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-      <div
-        className="h-full bg-[#F04E30] rounded-full transition-all duration-1000 ease-out"
-        style={{ width: `${(score / max) * 100}%` }}
-      />
-    </div>
-  </div>
-);
+import { useLang } from "@/components/LanguageProvider";
+import { useDateFormatter } from "@/utils/formatDate";
+import EvaluationDetailDialog from "@/components/Dialog/detail-penilaian";
 
-const EvaluationSection = ({ title, icon: Icon, children }) => (
-  <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-6">
-    <div className="flex items-center gap-3">
-      <div className="p-2 bg-orange-50 rounded-lg">
-        <Icon className="w-5 h-5 text-[#F04E30]" />
-      </div>
-      <h3 className="font-bold text-slate-800 tracking-tight">{title}</h3>
-    </div>
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
-      {children}
-    </div>
-  </div>
-);
+export default function EvaluationView({ memberId }) {
+  const { locale } = useLang();
+  const today = startOfDay(new Date());
+  const { formatDate } = useDateFormatter();
 
-export default function EvaluationView() {
-  // Data Penilaian Berdasarkan Kriteria yang Diminta
-  const evaluationData = {
-    softSkills: [
-      { label: "Disiplin & Aturan", score: 5 },
-      { label: "Tanggung Jawab", score: 4 },
-      { label: "Etika & Sopan Santun", score: 5 },
-      { label: "Kerja Sama Tim", score: 4 },
-      { label: "Inisiatif & Proaktif", score: 4 },
-    ],
-    hardSkills: [
-      { label: "Kemampuan Teknis/Coding", score: 4 },
-      { label: "Pemahaman Logika", score: 5 },
-      { label: "Kualitas Hasil Kerja", score: 4 },
-      { label: "Penguasaan Tools", score: 5 },
-    ],
-    productivity: [
-      { label: "Kuantitas Tugas", score: 4 },
-      { label: "Ketepatan Deadline", score: 5 },
-      { label: "Konsistensi Performa", score: 4 },
-    ],
-    communication: [
-      { label: "Cara Menerima Feedback", score: 5 },
-      { label: "Kemampuan Menjelaskan", score: 4 },
-      { label: "Responsivitas", score: 5 },
-    ],
-    problemSolving: [
-      { label: "Penyelesaian Masalah", score: 4 },
-      { label: "Kemandirian Mencari Solusi", score: 4 },
-    ],
-    documentation: [
-      { label: "Konsistensi Logbook", score: 5 },
-      { label: "Kerapihan Laporan", score: 4 },
-    ],
+  // --- STATE ---
+  const [evaluations, setEvaluations] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // --- STATE FILTER ---
+  const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [startDate, setStartDate] = useState(subDays(today, 30));
+  const [endDate, setEndDate] = useState(today);
+
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+
+  // --- FETCH DATA (Read Only) ---
+  const fetchData = useCallback(async () => {
+    if (!memberId) return;
+    setLoading(true);
+    try {
+      const query = new URLSearchParams({
+        memberId: memberId.toString(),
+        search: searchQuery,
+        category: categoryFilter === "all" ? "" : categoryFilter,
+        startDate: startDate.toISOString(),
+        endDate: endDate.toISOString(),
+      }).toString();
+
+      const [userRes, evalRes] = await Promise.all([
+        fetch(`/${locale}/api/users`),
+        fetch(`/${locale}/api/evaluations?${query}`),
+      ]);
+
+      const userData = await userRes.json();
+      const evalData = await evalRes.json();
+
+      setUsers(Array.isArray(userData) ? userData : userData.data || []);
+      setEvaluations(Array.isArray(evalData) ? evalData : evalData.data || []);
+    } catch (error) {
+      console.error("Fetch Error:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, [memberId, locale, searchQuery, categoryFilter, startDate, endDate]);
+
+  useEffect(() => {
+    fetchData();
+  }, [memberId]);
+
+  const getUser = (userId) => {
+    return (
+      users.find((u) => String(u.id) === String(userId)) || {
+        name: `User #${userId}`,
+      }
+    );
+  };
+
+  const handleExportExcel = () => {
+    if (evaluations.length === 0) return alert("Tidak ada data");
+    const dataToExport = evaluations.map((item) => ({
+      Tanggal: format(new Date(item.created_at), "yyyy-MM-dd"),
+      Anggota: getUser(item.user_id).name,
+      Kategori: item.category,
+      Penilai: getUser(item.created_by).name,
+      Nilai: item.value_number,
+      Grade: item.value_alphabet,
+    }));
+    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Data Penilaian");
+    XLSX.writeFile(workbook, `Export_Penilaian.xlsx`);
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-in fade-in duration-500">
-      {/* Kolom Kiri: Detail Semua Kriteria */}
-      <div className="lg:col-span-8 space-y-6">
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-xl font-bold text-slate-800">
-            Transkrip Nilai Magang
+    <div className="w-full space-y-6">
+      {/* HEADER & FILTERS */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
+          <FileText className="w-5 h-5 text-slate-400" />
+          <h2 className="text-xl font-bold tracking-tight text-slate-900">
+            Riwayat Penilaian
           </h2>
-          <div className="flex gap-2">
-            <Badge className="bg-emerald-50 text-emerald-600 border-emerald-100 hover:bg-emerald-50">
-              Sangat Baik (4.2/5.0)
-            </Badge>
-          </div>
         </div>
 
-        {/* 1. Soft Skills */}
-        <EvaluationSection title="Sikap & Profesionalisme" icon={UserCheck}>
-          {evaluationData.softSkills.map((item, i) => (
-            <EvaluationItem key={i} {...item} />
-          ))}
-        </EvaluationSection>
-
-        {/* 2. Hard Skills */}
-        <EvaluationSection title="Kompetensi Teknis" icon={Code}>
-          {evaluationData.hardSkills.map((item, i) => (
-            <EvaluationItem key={i} {...item} />
-          ))}
-        </EvaluationSection>
-
-        {/* 3. Produktivitas */}
-        <EvaluationSection title="Produktivitas & Performa" icon={TrendingUp}>
-          {evaluationData.productivity.map((item, i) => (
-            <EvaluationItem key={i} {...item} />
-          ))}
-        </EvaluationSection>
-
-        {/* 4. Komunikasi */}
-        <EvaluationSection title="Komunikasi & Interaksi" icon={MessageSquare}>
-          {evaluationData.communication.map((item, i) => (
-            <EvaluationItem key={i} {...item} />
-          ))}
-        </EvaluationSection>
-
-        {/* 5. Problem Solving */}
-        <EvaluationSection title="Problem Solving" icon={Lightbulb}>
-          {evaluationData.problemSolving.map((item, i) => (
-            <EvaluationItem key={i} {...item} />
-          ))}
-        </EvaluationSection>
-
-        {/* 6. Dokumentasi */}
-        <EvaluationSection title="Laporan & Dokumentasi" icon={FileText}>
-          {evaluationData.documentation.map((item, i) => (
-            <EvaluationItem key={i} {...item} />
-          ))}
-        </EvaluationSection>
-
-        {/* Catatan Akhir */}
-        <Card className="rounded-2xl border-slate-100 shadow-sm bg-blue-50/50 border-none">
-          <CardContent className="p-6 flex gap-4">
-            <div className="p-2 bg-blue-100 rounded-lg h-fit">
-              <Info className="w-5 h-5 text-blue-600" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="font-bold text-blue-900">
-                Evaluasi Pembimbing Industri
-              </h4>
-              <p className="text-sm text-blue-800/70 leading-relaxed italic">
-                "Mahasiswa memiliki disiplin yang sangat tinggi dan etika
-                komunikasi yang sangat baik. Secara teknis sudah sangat mumpuni
-                dalam menangani tugas rutin. Kedepannya, disarankan untuk lebih
-                berani dalam mengambil keputusan pada masalah kompleks."
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Kolom Kanan: Skor Akhir & Rekomendasi */}
-      <div className="lg:col-span-4 space-y-6">
-        <Card className="bg-white text-black overflow-hidden roujnded-2xl border-slate-100 shadow-sm">
-          <CardContent className="p-2 text-center space-y-6">
-            <div className="inline-block px-4 py-1.5 bg-white/10 rounded-full backdrop-blur-md">
-              <p className="text-[10px] text-orange-400 uppercase font-black tracking-[0.2em]">
-                Final Result
-              </p>
-            </div>
-
-            <div className="relative inline-block">
-              <div className="text-8xl font-black text-[#F04E30]">A</div>
-              {/* <div className="absolute -top-2 -right-4 bg-emerald-500 w-8 h-8 rounded-full border-4 border-slate-900 flex items-center justify-center">
-                <Star className="w-3 h-3 fill-black text-black" />
-              </div> */}
-            </div>
-
-            <div className="space-y-1">
-              <div className="text-3xl font-bold">
-                4.2 <span className="text-slate-500 text-lg">/ 5.0</span>
-              </div>
-              <p className="text-slate-400 font-medium italic">
-                "Sangat Memuaskan"
-              </p>
-            </div>
-
-            <Separator className="bg-white/10" />
-
-            <div className="space-y-4">
-              <div className="flex items-center gap-4 text-left bg-white/5 p-5 rounded-[1.5rem] border border-white/10">
-                <div className="bg-[#F04E30] p-3 rounded-2xl">
-                  <Award className="w-6 h-6 text-black" />
-                </div>
-                <div>
-                  <p className="text-[10px] text-slate-900 font-bold uppercase tracking-wider">
-                    Status
-                  </p>
-                  <p className="text-sm font-bold">Lulus Magang</p>
-                </div>
-              </div>
-
-              <div className="bg-emerald-500/10 border border-emerald-500/20 p-5 rounded-[1.5rem] text-left">
-                <p className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider mb-1">
-                  Rekomendasi Industri
-                </p>
-                <p className="text-sm font-bold text-emerald-50">
-                  Sangat Layak Direkomendasikan Bekerja
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Legenda Skor */}
-        <Card className="rounded-2xl border-slate-100 bg-white p-6 shadow-sm">
-          <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">
-            Indikator Skor
-          </h4>
-          <div className="space-y-2">
-            {[
-              { s: 5, t: "Sangat Baik" },
-              { s: 4, t: "Baik" },
-              { s: 3, t: "Cukup" },
-              { s: 2, t: "Kurang" },
-              { s: 1, t: "Sangat Kurang" },
-            ].map((item) => (
-              <div key={item.s} className="flex items-center gap-3 text-xs">
-                <span className="w-4 font-bold text-slate-700">{item.s}</span>
-                <div className="flex-1 h-1 bg-slate-100 rounded-full">
-                  <div
-                    className="h-full bg-slate-300 rounded-full"
-                    style={{ width: `${item.s * 20}%` }}
-                  />
-                </div>
-                <span className="text-slate-500 w-20 text-right">{item.t}</span>
-              </div>
-            ))}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Search */}
+          <div className="relative w-full md:w-48">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Input
+              placeholder="Cari..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9 h-9 text-sm bg-white"
+            />
           </div>
-        </Card>
+
+          {/* Category */}
+          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+            <SelectTrigger className="w-[150px] h-9 text-sm bg-white shrink-0">
+              <Filter className="mr-2 h-3.5 w-3.5 text-slate-500" />
+              <SelectValue placeholder="Kategori" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Semua Kategori</SelectItem>
+              <SelectItem value="Kinerja">Kinerja</SelectItem>
+              <SelectItem value="Kedisiplinan">Kedisiplinan</SelectItem>
+              <SelectItem value="Sikap">Sikap</SelectItem>
+            </SelectContent>
+          </Select>
+
+          {/* Date Picker Range */}
+          <div className="flex items-center rounded-md border border-slate-200 bg-white h-9 overflow-hidden shrink-0">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="h-9 px-3 text-xs font-normal"
+                >
+                  {format(startDate, "dd MMM yyyy", { locale: idLocale })}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={startDate}
+                  onSelect={setStartDate}
+                />
+              </PopoverContent>
+            </Popover>
+            <div className="h-4 w-[1px] bg-slate-200" />
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="h-9 px-3 text-xs font-normal"
+                >
+                  {format(endDate, "dd MMM yyyy", { locale: idLocale })}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={endDate}
+                  onSelect={setEndDate}
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+
+          <Button
+            onClick={fetchData}
+            disabled={loading}
+            className="h-9 bg-orange-500 hover:bg-orange-600 text-white px-4"
+          >
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              "Tampilkan"
+            )}
+          </Button>
+
+          <Button
+            variant="outline"
+            onClick={handleExportExcel}
+            className="h-9 border-slate-200 px-3 text-slate-600 hover:bg-slate-50"
+          >
+            <Download className="h-4 w-4 md:mr-2" />
+            <span className="hidden md:inline text-xs">Export</span>
+          </Button>
+        </div>
       </div>
+
+      {/* TABLE */}
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden relative">
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader className="bg-slate-50/50">
+              <TableRow>
+                <TableHead>Tgl Penilaian</TableHead>
+                <TableHead>Anggota</TableHead>
+                <TableHead>Kategori</TableHead>
+                <TableHead>Penilai</TableHead>
+                <TableHead>Deskripsi</TableHead>
+                <TableHead className="text-center">Nilai</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-48 text-center">
+                    <Loader2 className="animate-spin inline-block text-orange-500" />
+                  </TableCell>
+                </TableRow>
+              ) : evaluations.length > 0 ? (
+                evaluations.map((item) => (
+                  <TableRow
+                    key={item.id}
+                    className="hover:bg-slate-50 cursor-pointer"
+                    onClick={() => {
+                      setSelectedItem(item);
+                      setIsDetailOpen(true);
+                    }}
+                  >
+                    <TableCell className="text-sm text-slate-600">
+                      {formatDate(item.created_at)}
+                    </TableCell>
+                    <TableCell className="font-medium text-sm text-slate-900">
+                      {getUser(item.user_id).name}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant="outline"
+                        className="font-normal text-[11px] bg-slate-50"
+                      >
+                        {item.category}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-sm text-slate-600">
+                      {getUser(item.created_by).name}
+                    </TableCell>
+                    <TableCell className="text-sm text-slate-600 max-w-[200px] truncate">
+                      {item.description}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <div className="inline-flex flex-col items-center justify-center bg-orange-50 border border-orange-100 rounded px-3 py-1">
+                        <span className="text-sm font-bold text-orange-700">
+                          {item.value_number}
+                        </span>
+                        <span className="text-[10px] font-black text-orange-800 uppercase">
+                          {item.value_alphabet}
+                        </span>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={6}
+                    className="h-48 text-center text-slate-500"
+                  >
+                    Data tidak ditemukan.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
+
+      {/* Detail Dialog - Hanya kirim data, tanpa onSave agar read-only */}
+      <EvaluationDetailDialog
+        isOpen={isDetailOpen}
+        onOpenChange={setIsDetailOpen}
+        data={selectedItem}
+        users={users}
+        getUser={getUser}
+        readOnly={true} // Pastikan dialog Anda menerima prop ini
+      />
     </div>
   );
 }
