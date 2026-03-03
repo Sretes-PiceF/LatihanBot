@@ -65,7 +65,7 @@ export let groups = [
     profile_image: "/images/group-profiles/default.webp",
     description:
       "Automasi infrastruktur, CI/CD pipelines, Docker, Kubernetes, dan manajemen cloud provider.",
-    organizationId: 101,
+    organizationId: 1,
     managed_by: 1,
     created_at: "2024-04-05T13:10:00Z",
   },
