@@ -61,7 +61,7 @@ export default function EvaluationPage() {
   const [evaluations, setEvaluations] = useState([]);
   const [users, setUsers] = useState([]);
   const [groups, setGroups] = useState([]);
-  const [joinedGroups, setJoinedGroups] = useState([]); // Relasi User-Group
+  const [joinedGroups, setJoinedGroups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isMetadataLoaded, setIsMetadataLoaded] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
@@ -80,14 +80,14 @@ export default function EvaluationPage() {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
 
-  // --- FETCH METADATA (Users, Groups, JoinedGroups) ---
+  // --- FETCH METADATA ---
   const fetchMetadata = useCallback(async () => {
     if (!orgId) return;
     try {
       const [userRes, groupRes, joinedRes] = await Promise.all([
         fetch(`/${locale}/api/users`),
         fetch(`/${locale}/api/groups?orgId=${orgId}`),
-        fetch(`/${locale}/api/groups/joined`), // Ambil data relasi user-group
+        fetch(`/${locale}/api/groups/joined`),
       ]);
 
       const userData = await userRes.json();
@@ -110,7 +110,6 @@ export default function EvaluationPage() {
   const handleTerapkan = useCallback(
     async (forceRefresh = false) => {
       if (!orgId) return;
-
       setLoading(true);
       try {
         const queryParams = new URLSearchParams({
@@ -126,7 +125,6 @@ export default function EvaluationPage() {
           `/${locale}/api/evaluations?${queryParams.toString()}`,
         );
         const evalData = await evalRes.json();
-
         setEvaluations(
           Array.isArray(evalData) ? evalData : evalData.data || [],
         );
@@ -147,7 +145,6 @@ export default function EvaluationPage() {
     ],
   );
 
-  // --- EFFECTS ---
   useEffect(() => {
     fetchMetadata();
   }, [fetchMetadata]);
@@ -180,24 +177,83 @@ export default function EvaluationPage() {
     if (isBefore(newEnd, startDate)) setStartDate(newEnd);
   };
 
-  // --- ACTIONS ---
+  // --- LOGIKA IMPORT EXCEL ---
+  const handleImportExcel = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setIsImporting(true);
+    const reader = new FileReader();
+
+    reader.onload = async (event) => {
+      try {
+        const bstr = event.target.result;
+        const workbook = XLSX.read(bstr, { type: "binary" });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = workbook.Sheets[sheetName];
+        const fileData = XLSX.utils.sheet_to_json(sheet);
+
+        if (fileData.length === 0) {
+          alert("File Excel kosong.");
+          setIsImporting(false);
+          return;
+        }
+
+        // Kirim data satu per satu ke API
+        let successCount = 0;
+        for (const row of fileData) {
+          try {
+            const res = await fetch(`/${locale}/api/evaluations`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                orgId: orgId,
+                user_id: row["User ID"] || row["user_id"],
+                category: row["Kategori"] || row["category"] || "Kinerja",
+                value_number: row["Nilai"] || row["value_number"],
+                description: row["Deskripsi"] || row["description"] || "",
+                note: row["Catatan"] || row["note"] || "",
+                start_date:
+                  row["Tgl Mulai"] ||
+                  row["start_date"] ||
+                  new Date().toISOString(),
+                end_date:
+                  row["Tgl Selesai"] ||
+                  row["end_date"] ||
+                  new Date().toISOString(),
+                created_by: 1, // Penilai default
+              }),
+            });
+            if (res.ok) successCount++;
+          } catch (err) {
+            console.error("Gagal import baris:", row, err);
+          }
+        }
+
+        alert(`Berhasil mengimpor ${successCount} data.`);
+        handleTerapkan(true); // Refresh tabel
+      } catch (error) {
+        console.error("Import Error:", error);
+        alert("Gagal membaca file Excel. Pastikan format benar.");
+      } finally {
+        setIsImporting(false);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      }
+    };
+
+    reader.readAsBinaryString(file);
+  };
+
   const handleSaveEvaluation = async (newRating) => {
     try {
       const response = await fetch(`/${locale}/api/evaluations`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...newRating,
-          orgId: orgId,
-          created_by: 1, // Ganti dengan ID user dari session asli
-        }),
+        body: JSON.stringify({ ...newRating, orgId: orgId, created_by: 1 }),
       });
-
       if (response.ok) {
         handleTerapkan(true);
         alert("Penilaian berhasil disimpan!");
-      } else {
-        throw new Error("Gagal menyimpan data");
       }
     } catch (error) {
       alert("Terjadi kesalahan saat menyimpan.");
@@ -214,7 +270,6 @@ export default function EvaluationPage() {
           body: JSON.stringify(updatedData),
         },
       );
-
       if (response.ok) {
         alert("Penilaian berhasil diperbarui!");
         handleTerapkan(true);
@@ -252,7 +307,7 @@ export default function EvaluationPage() {
         <h2 className="text-xl font-bold text-slate-900">Penilaian</h2>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Search */}
+          {/* Filter Search, Group, Category, Date (Tetap sama) */}
           <div className="relative w-full md:w-48">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input
@@ -264,7 +319,6 @@ export default function EvaluationPage() {
             />
           </div>
 
-          {/* Group Filter */}
           <Select value={groupFilter} onValueChange={setGroupFilter}>
             <SelectTrigger className="w-[150px] h-9 text-sm bg-white shrink-0">
               <Users className="mr-2 h-3.5 w-3.5 text-slate-500" />
@@ -280,7 +334,6 @@ export default function EvaluationPage() {
             </SelectContent>
           </Select>
 
-          {/* Category Filter */}
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
             <SelectTrigger className="w-[150px] h-9 text-sm">
               <Filter className="mr-2 h-3.5 w-3.5 text-slate-500" />
@@ -294,7 +347,7 @@ export default function EvaluationPage() {
             </SelectContent>
           </Select>
 
-          {/* Date Picker */}
+          {/* Date Picker Range */}
           <div className="flex items-center rounded-md border border-slate-200 bg-white h-9 overflow-hidden shadow-sm shrink-0">
             <Popover>
               <PopoverTrigger asChild>
@@ -346,6 +399,28 @@ export default function EvaluationPage() {
               ) : (
                 "Tampilkan"
               )}
+            </Button>
+
+            {/* TOMBOL IMPORT (BARU) */}
+            <input
+              type="file"
+              ref={fileInputRef}
+              className="hidden"
+              accept=".xlsx, .xls"
+              onChange={handleImportExcel}
+            />
+            <Button
+              variant="outline"
+              onClick={() => fileInputRef.current.click()}
+              disabled={isImporting || loading}
+              className="h-9 border-slate-200 px-3 hover:bg-slate-50 text-slate-600"
+            >
+              {isImporting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Upload className="h-4 w-4 md:mr-2" />
+              )}
+              <span className="hidden md:inline text-xs">Import</span>
             </Button>
 
             <Button
@@ -451,7 +526,6 @@ export default function EvaluationPage() {
         </div>
       </div>
 
-      {/* DIALOGS */}
       <EvaluationDetailDialog
         isOpen={isDetailOpen}
         onOpenChange={setIsDetailOpen}
@@ -461,10 +535,6 @@ export default function EvaluationPage() {
         getUser={getUser}
       />
 
-      {/* 
-          PENTING: Pastikan semua data metadata dikirim agar Child 
-          tidak melakukan fetch sendiri yang bisa menyebabkan Loop 
-      */}
       <EvaluationAddDialog
         isOpen={isAddOpen}
         onOpenChange={setIsAddOpen}
