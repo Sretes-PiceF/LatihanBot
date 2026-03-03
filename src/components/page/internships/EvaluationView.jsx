@@ -35,6 +35,7 @@ import { Badge } from "@/components/ui/badge";
 import { useLang } from "@/components/LanguageProvider";
 import { useDateFormatter } from "@/utils/formatDate";
 import EvaluationDetailDialog from "@/components/Dialog/detail-penilaian";
+import CustomPagination from "@/components/pagination"; // Sesuaikan path-nya
 
 export default function EvaluationView() {
   const { locale } = useLang();
@@ -46,6 +47,12 @@ export default function EvaluationView() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentUserId, setCurrentUserId] = useState(null);
+
+  // --- STATE PAGINATION ---
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [totalItems, setTotalItems] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
 
   // --- STATE FILTER (Input) ---
   const [searchQuery, setSearchQuery] = useState("");
@@ -68,46 +75,63 @@ export default function EvaluationView() {
   }, []);
 
   // --- 2. FUNGSI FETCH DATA ---
-  // Kita bungkus dengan useCallback agar bisa dipanggil di useEffect dan Button
-  const handleFetchData = useCallback(async () => {
-    if (!currentUserId) return;
+  // Ditambahkan parameter p (page) untuk membedakan antara klik tombol "Filter" dan klik "Pagination"
+  const handleFetchData = useCallback(
+    async (targetPage = 1, targetLimit = limit) => {
+      if (!currentUserId) return;
 
-    setLoading(true);
-    try {
-      const query = new URLSearchParams({
-        userId: currentUserId.toString(),
-        search: searchQuery,
-        category: categoryFilter === "all" ? "" : categoryFilter,
-        startDate: startDate.toISOString(),
-        endDate: endDate.toISOString(),
-      }).toString();
+      setLoading(true);
+      try {
+        const query = new URLSearchParams({
+          userId: currentUserId.toString(),
+          search: searchQuery,
+          category: categoryFilter === "all" ? "" : categoryFilter,
+          startDate: startDate.toISOString(),
+          endDate: endDate.toISOString(),
+          page: targetPage.toString(),
+          limit: targetLimit.toString(),
+        }).toString();
 
-      const [userRes, evalRes] = await Promise.all([
-        fetch(`/${locale}/api/users`),
-        fetch(`/${locale}/api/evaluations?${query}`),
-      ]);
+        const [userRes, evalRes] = await Promise.all([
+          fetch(`/${locale}/api/users`),
+          fetch(`/${locale}/api/evaluations?${query}`),
+        ]);
 
-      const userData = await userRes.json();
-      const evalData = await evalRes.json();
+        const userData = await userRes.json();
+        const evalData = await evalRes.json();
 
-      setUsers(Array.isArray(userData) ? userData : userData.data || []);
-      setEvaluations(Array.isArray(evalData) ? evalData : evalData.data || []);
-    } catch (error) {
-      console.error("Fetch Error:", error);
-    } finally {
-      setLoading(false);
-    }
-  }, [currentUserId, locale, searchQuery, categoryFilter, startDate, endDate]);
+        // Pastikan backend mengembalikan struktur { data, total, totalPages }
+        setUsers(Array.isArray(userData) ? userData : userData.data || []);
+        setEvaluations(evalData.data || []);
+        setTotalItems(evalData.total || 0);
+        setTotalPages(evalData.totalPages || 1);
+
+        // Update state page dan limit saat ini
+        setPage(targetPage);
+      } catch (error) {
+        console.error("Fetch Error:", error);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [
+      currentUserId,
+      locale,
+      searchQuery,
+      categoryFilter,
+      startDate,
+      endDate,
+      limit,
+    ],
+  );
 
   // --- 3. INITIAL LOAD ---
-  // Hanya berjalan saat pertama kali currentUserId ditemukan
   useEffect(() => {
     if (currentUserId) {
-      handleFetchData();
+      handleFetchData(1);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUserId]);
-  // Kosongkan searchQuery dkk dari sini agar tidak auto-fetch saat mengetik
 
   const getUser = (userId) => {
     return (
@@ -115,6 +139,16 @@ export default function EvaluationView() {
         name: `User #${userId}`,
       }
     );
+  };
+
+  // --- HANDLER PAGINATION ---
+  const onPageChange = (newPage) => {
+    handleFetchData(newPage, limit);
+  };
+
+  const onLimitChange = (newLimit) => {
+    setLimit(newLimit);
+    handleFetchData(1, newLimit); // Balik ke halaman 1 jika limit berubah
   };
 
   const handleExportExcel = () => {
@@ -152,13 +186,12 @@ export default function EvaluationView() {
               placeholder="Cari deskripsi..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              // Tekan Enter juga memicu filter
-              onKeyDown={(e) => e.key === "Enter" && handleFetchData()}
+              onKeyDown={(e) => e.key === "Enter" && handleFetchData(1)}
               className="pl-9 h-9 text-sm bg-white"
             />
           </div>
 
-          {/* Category */}
+          {/* Category Filter */}
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
             <SelectTrigger className="w-[150px] h-9 text-sm bg-white shrink-0">
               <Filter className="mr-2 h-3.5 w-3.5 text-slate-500" />
@@ -172,7 +205,7 @@ export default function EvaluationView() {
             </SelectContent>
           </Select>
 
-          {/* Date Picker Range */}
+          {/* Date Pickers */}
           <div className="flex items-center rounded-md border border-slate-200 bg-white h-9 overflow-hidden shrink-0">
             <Popover>
               <PopoverTrigger asChild>
@@ -211,9 +244,8 @@ export default function EvaluationView() {
             </Popover>
           </div>
 
-          {/* TOMBOL FILTER (Pemicu Utama) */}
           <Button
-            onClick={() => handleFetchData()}
+            onClick={() => handleFetchData(1)}
             disabled={loading}
             className="h-9 bg-orange-500 hover:bg-orange-600 text-white px-4"
           >
@@ -304,6 +336,17 @@ export default function EvaluationView() {
           </Table>
         </div>
       </div>
+
+      {/* COMPONENT PAGINATION */}
+      <CustomPagination
+        currentPage={page}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        limit={limit}
+        onPageChange={onPageChange}
+        onLimitChange={onLimitChange}
+        loading={loading}
+      />
 
       <EvaluationDetailDialog
         isOpen={isDetailOpen}
