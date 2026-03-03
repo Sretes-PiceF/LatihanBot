@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { evaluations } from "@/data/evaluations";
-import { users } from "@/data/users"; // 1. IMPORT DATA USER JUGA DI SINI
+import { users } from "@/data/users";
+import { joinedGroups } from "@/data/joined-groups"; // Data relasi User ke Group
 
 export async function GET(request) {
   try {
@@ -9,7 +10,8 @@ export async function GET(request) {
     const orgId = searchParams.get("orgId");
     const category = searchParams.get("category");
     const search = searchParams.get("search");
-    const startDate = searchParams.get("startDate");
+    const groupId = searchParams.get("groupId"); // Filter Grup
+    const startDate = searchParams.get("startDate"); // Range tanggal created_at
     const endDate = searchParams.get("endDate");
     const page = parseInt(searchParams.get("page")) || 1;
     const limit = parseInt(searchParams.get("limit")) || 10;
@@ -23,30 +25,41 @@ export async function GET(request) {
       );
     }
 
-    // 2. Filter Kategori
+    // 2. Filter Grup (Cari user yang tergabung dalam grup tertentu)
+    if (groupId && groupId !== "all") {
+      // Ambil daftar user_id yang ada di grup tersebut
+      const userIdsInGroup = joinedGroups
+        .filter((jg) => String(jg.groupId) === String(groupId))
+        .map((jg) => jg.userId);
+
+      filteredData = filteredData.filter((item) =>
+        userIdsInGroup.includes(item.user_id),
+      );
+    }
+
+    // 3. Filter Kategori
     if (category && category !== "all" && category !== "") {
       filteredData = filteredData.filter(
         (item) => item.category.toLowerCase() === category.toLowerCase(),
       );
     }
 
-    // 3. PERBAIKAN SEARCH: Bisa cari Deskripsi, Note, dan NAMA USER
+    // 4. Search (Nama User, Deskripsi, Note)
     if (search) {
       const query = search.toLowerCase();
       filteredData = filteredData.filter((item) => {
-        // Cari info user berdasarkan user_id yang ada di penilaian
         const user = users.find((u) => String(u.id) === String(item.user_id));
         const userName = user ? user.name.toLowerCase() : "";
 
         return (
-          userName.includes(query) || // Cari berdasarkan Nama
-          item.description?.toLowerCase().includes(query) || // Cari berdasarkan Deskripsi
-          item.note?.toLowerCase().includes(query) // Cari berdasarkan Catatan
+          userName.includes(query) ||
+          item.description?.toLowerCase().includes(query) ||
+          item.note?.toLowerCase().includes(query)
         );
       });
     }
 
-    // 4. Filter Range Tanggal
+    // 5. Filter Range Tanggal (Berdasarkan created_at)
     if (startDate) {
       const start = new Date(startDate);
       start.setHours(0, 0, 0, 0);
@@ -73,14 +86,13 @@ export async function GET(request) {
     const startIndex = (page - 1) * limit;
     const paginatedData = filteredData.slice(startIndex, startIndex + limit);
 
+    // Response disesuaikan dengan kebutuhan frontend (CustomPagination)
     return NextResponse.json({
       data: paginatedData,
-      meta: {
-        totalItems,
-        totalPages,
-        currentPage: page,
-        limit,
-      },
+      total: totalItems,
+      totalPages: totalPages,
+      currentPage: page,
+      limit: limit,
     });
   } catch (error) {
     console.error("API Error:", error);
@@ -95,33 +107,42 @@ export async function POST(request) {
   try {
     const body = await request.json();
 
-    // Validasi input
-    const { orgId, user_id, value_number, category, created_by } = body;
+    const {
+      orgId,
+      user_id,
+      value_number,
+      category,
+      created_by,
+      description,
+      note,
+      start_date, // Periode mulai
+      end_date, // Periode selesai
+    } = body;
+
     if (!orgId || !user_id || value_number === undefined) {
       return NextResponse.json(
-        {
-          message:
-            "Data tidak lengkap (orgId, user_id, value_number wajib isi)",
-        },
+        { message: "Data tidak lengkap" },
         { status: 400 },
       );
     }
 
-    // Buat data baru
     const newEvaluation = {
       id:
         evaluations.length > 0
           ? Math.max(...evaluations.map((e) => e.id)) + 1
           : 1,
       created_at: new Date().toISOString(),
-      created_by: created_by || 1, // Asumsi ID User penilai
+      created_by: parseInt(created_by) || 1,
       orgId: parseInt(orgId),
       user_id: parseInt(user_id),
-      category: category || "Umum",
-      description: body.description || "",
+      category: category || "Kinerja",
+      description: description || "",
+      note: note || "",
+      // Tambahkan periode penilaian
+      start_date: start_date || new Date().toISOString(),
+      end_date: end_date || new Date().toISOString(),
       value_number: parseFloat(value_number),
       value_alphabet: calculateAlphabet(parseFloat(value_number)),
-      note: body.note || "",
     };
 
     evaluations.push(newEvaluation);
@@ -138,7 +159,6 @@ export async function POST(request) {
   }
 }
 
-// Helper function
 function calculateAlphabet(score) {
   if (score >= 85) return "A";
   if (score >= 75) return "B";
