@@ -41,13 +41,13 @@ export default function EvaluationView() {
   const today = startOfDay(new Date());
   const { formatDate } = useDateFormatter();
 
-  // --- STATE ---
+  // --- STATE DATA ---
   const [evaluations, setEvaluations] = useState([]);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentUserId, setCurrentUserId] = useState(null);
 
-  // --- STATE FILTER ---
+  // --- STATE FILTER (Input) ---
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [startDate, setStartDate] = useState(subDays(today, 30));
@@ -67,14 +67,14 @@ export default function EvaluationView() {
     }
   }, []);
 
-  // --- 2. FETCH DATA (Berdasarkan session ID) ---
-  const fetchData = useCallback(async () => {
+  // --- 2. FUNGSI FETCH DATA ---
+  // Kita bungkus dengan useCallback agar bisa dipanggil di useEffect dan Button
+  const handleFetchData = useCallback(async () => {
     if (!currentUserId) return;
 
     setLoading(true);
     try {
       const query = new URLSearchParams({
-        // Gunakan currentUserId agar API hanya mengembalikan data milik user ini
         userId: currentUserId.toString(),
         search: searchQuery,
         category: categoryFilter === "all" ? "" : categoryFilter,
@@ -99,9 +99,15 @@ export default function EvaluationView() {
     }
   }, [currentUserId, locale, searchQuery, categoryFilter, startDate, endDate]);
 
+  // --- 3. INITIAL LOAD ---
+  // Hanya berjalan saat pertama kali currentUserId ditemukan
   useEffect(() => {
-    fetchData();
-  }, [currentUserId, fetchData]);
+    if (currentUserId) {
+      handleFetchData();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUserId]);
+  // Kosongkan searchQuery dkk dari sini agar tidak auto-fetch saat mengetik
 
   const getUser = (userId) => {
     return (
@@ -146,6 +152,8 @@ export default function EvaluationView() {
               placeholder="Cari deskripsi..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              // Tekan Enter juga memicu filter
+              onKeyDown={(e) => e.key === "Enter" && handleFetchData()}
               className="pl-9 h-9 text-sm bg-white"
             />
           </div>
@@ -203,8 +211,9 @@ export default function EvaluationView() {
             </Popover>
           </div>
 
+          {/* TOMBOL FILTER (Pemicu Utama) */}
           <Button
-            onClick={fetchData}
+            onClick={() => handleFetchData()}
             disabled={loading}
             className="h-9 bg-orange-500 hover:bg-orange-600 text-white px-4"
           >
@@ -287,7 +296,7 @@ export default function EvaluationView() {
                     colSpan={5}
                     className="h-48 text-center text-slate-500 italic"
                   >
-                    Anda belum memiliki riwayat penilaian.
+                    Data tidak ditemukan. Silakan sesuaikan filter.
                   </TableCell>
                 </TableRow>
               )}
@@ -296,7 +305,6 @@ export default function EvaluationView() {
         </div>
       </div>
 
-      {/* Detail Dialog (Read-Only) */}
       <EvaluationDetailDialog
         isOpen={isDetailOpen}
         onOpenChange={setIsDetailOpen}
