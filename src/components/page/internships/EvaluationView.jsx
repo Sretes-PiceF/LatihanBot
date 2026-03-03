@@ -40,7 +40,7 @@ import CustomPagination from "@/components/pagination"; // Sesuaikan path-nya
 export default function EvaluationView() {
   const { locale } = useLang();
   const today = startOfDay(new Date());
-  const { formatDate } = useDateFormatter();
+  const { formatDate, formatDateRange } = useDateFormatter();
 
   // --- STATE DATA ---
   const [evaluations, setEvaluations] = useState([]);
@@ -270,6 +270,7 @@ export default function EvaluationView() {
             <TableHeader className="bg-slate-50/50">
               <TableRow>
                 <TableHead>Tgl Penilaian</TableHead>
+                <TableHead>Periode</TableHead>
                 <TableHead>Kategori</TableHead>
                 <TableHead>Penilai</TableHead>
                 <TableHead>Deskripsi</TableHead>
@@ -295,6 +296,9 @@ export default function EvaluationView() {
                   >
                     <TableCell className="text-sm text-slate-600 font-medium">
                       {formatDate(item.created_at)}
+                    </TableCell>
+                    <TableCell>
+                      {formatDateRange(item.start_date, item.end_date)}
                     </TableCell>
                     <TableCell>
                       <Badge
