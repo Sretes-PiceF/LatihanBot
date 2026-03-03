@@ -448,7 +448,17 @@ export default function EvaluationPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {evaluations.length > 0 ? (
+              {loading ? (
+                // 1. TAMPILAN SAAT SEDANG LOADING
+                <TableRow>
+                  <TableCell colSpan={7} className="h-48 text-center">
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : evaluations.length > 0 ? (
+                // 2. TAMPILAN SAAT DATA ADA
                 evaluations.map((item) => {
                   const member = getUser(item.user_id);
                   const evaluator = getUser(item.created_by);
@@ -456,7 +466,7 @@ export default function EvaluationPage() {
                   return (
                     <TableRow
                       key={item.id}
-                      className="hover:bg-slate-50 transition-colors"
+                      className="hover:bg-slate-50 transition-colors cursor-pointer"
                       onClick={() => {
                         setSelectedItem(item);
                         setIsDetailOpen(true);
@@ -465,15 +475,13 @@ export default function EvaluationPage() {
                       <TableCell className="text-sm text-slate-600">
                         {formatDate(item.created_at)}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="text-xs text-slate-500">
                         {formatDateRange(item.start_date, item.end_date)}
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium text-sm text-slate-900">
-                            {member.name}
-                          </span>
-                        </div>
+                        <span className="font-medium text-sm text-slate-900">
+                          {member.name}
+                        </span>
                       </TableCell>
                       <TableCell>
                         <Badge
@@ -483,12 +491,8 @@ export default function EvaluationPage() {
                           {item.category}
                         </Badge>
                       </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2 cursor-help group">
-                          <span className="text-sm text-slate-600">
-                            {evaluator.name}
-                          </span>
-                        </div>
+                      <TableCell className="text-sm text-slate-600">
+                        {evaluator.name}
                       </TableCell>
                       <TableCell className="text-sm text-slate-600">
                         {item.description}
@@ -507,12 +511,13 @@ export default function EvaluationPage() {
                   );
                 })
               ) : (
+                // 3. TAMPILAN SAAT LOADING SELESAI TAPI DATA KOSONG
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={7}
                     className="h-48 text-center text-slate-500"
                   >
-                    Data tidak ditemukan.
+                    Data tidak ditemukan
                   </TableCell>
                 </TableRow>
               )}
