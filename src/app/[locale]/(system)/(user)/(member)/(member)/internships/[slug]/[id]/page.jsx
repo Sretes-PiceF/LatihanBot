@@ -74,7 +74,7 @@ export default function InternshipDetailPage() {
         const [resRoles, resInterns, resOrgs] = await Promise.all([
           fetch(`/${locale}/api/roles?userId=${session.id}`),
           fetch(`/${locale}/api/interships`),
-          fetch(`/${locale}/api/organization/`),
+          fetch(`/${locale}/api/organization`),
         ]);
 
         const roles = await resRoles.json();
@@ -193,19 +193,22 @@ export default function InternshipDetailPage() {
           <div className="flex overflow-x-auto pb-4 md:pb-6 gap-6 md:gap-12 text-sm border-t border-gray-100 dark:border-gray-800 pt-4 scrollbar-hide">
             <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
               <MapPin className="w-4 h-4 text-orange-500" />
-              <span>{data.internship.addresses || "Lokasi tidak spesifik"}</span>
+              <span>{data.internship.location || "Lokasi tidak spesifik"}</span>
             </div>
             <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
               <Globe className="w-4 h-4 text-blue-500" />
               <span className="hover:text-blue-600 cursor-pointer">
-                Website Perusahaan
+                {data.organization.website || "Website tidak ditampilkan"}
               </span>
             </div>
             <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
               <Briefcase className="w-4 h-4 text-emerald-500" />
-              <span>{data.internship.type || "Full-time Internship"}</span>
+              <span>{data.internship.location_type || "On Site"}</span>
             </div>
           </div>
+        </div>
+        <div>
+          
         </div>
       </div>
 
