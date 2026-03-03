@@ -47,6 +47,10 @@ import {
   FilePenLine,
   ClipboardCheckIcon,
   MessageSquareIcon,
+  Mails,
+  MailPlus,
+  Mail,
+  ChartPie,
 } from "lucide-react";
 
 import {
@@ -445,28 +449,28 @@ export function AppSidebar({
         items: [
           {
             title: "Dashboard",
-            url: `${orgPrefix}/surat`,
-            icon: InboxIcon,
+            url: `${orgPrefix}/mail-dashboard`,
+            icon: ChartPie,
           },
           {
             title: "Surat Masuk",
             url: `${orgPrefix}/inbox`,
-            icon: InboxIcon,
+            icon: Mail,
           },
           {
             title: "Surat Keluar",
             url: `${orgPrefix}/outbox`,
-            icon: MessageSquare,
+            icon: MailPlus,
           },
           {
             title: "Template",
-            url: `${orgPrefix}/surat`,
-            icon: InboxIcon,
+            url: `${orgPrefix}/mail-templates`,
+            icon: Mails,
           },
           {
             title: "Setting",
-            url: `${orgPrefix}/surat`,
-            icon: InboxIcon,
+            url: `${orgPrefix}/mail-settings`,
+            icon: Settings,
           },
         ],
       });

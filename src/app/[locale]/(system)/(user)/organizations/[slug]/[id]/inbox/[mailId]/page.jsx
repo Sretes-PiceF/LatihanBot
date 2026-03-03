@@ -121,7 +121,7 @@ export default function MailDetailPage() {
       <ScrollArea className="flex-1 bg-slate-50/30">
         <div className="flex flex-col pb-12">
           {/* Header Detail */}
-          <div className="p-6 flex items-start justify-between bg-white border-b">
+          <div className="p-6 flex items-start justify-between bg-slate-50/30 border-b">
             <div className="flex gap-4">
               <Avatar className="h-12 w-12 border">
                 <AvatarImage src={data.senderLogo} />
@@ -132,17 +132,12 @@ export default function MailDetailPage() {
                   <h2 className="text-lg font-bold text-slate-900 leading-tight">
                     {data.senderName}
                   </h2>
-                  <span className="text-xs text-slate-400">
-                    &lt;{data.senderEmail}&gt;
-                  </span>
                 </div>
                 <p className="text-sm text-slate-700 font-medium">
                   {data.subject}
                 </p>
                 <div className="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                  Ke: saya{" "}
-                  <Separator orientation="vertical" className="h-3 mx-1" />{" "}
-                  Reply-To: {data.senderEmail}
+                  Kepada saya{" "}
                 </div>
               </div>
             </div>
