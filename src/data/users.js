@@ -422,7 +422,7 @@ export const users = [
     level: "",
     category: "",
     status: "",
-    avatar: "/images/avatar/IMG-20250720-WA0013.jpg",
+    avatar: "/images/avatar/women.jpg",
     bannerUrl:
       "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2070",
     city: "Sleman",
