@@ -131,6 +131,10 @@ export const useDateFormatter = () => {
       return `${eDay} ${months[eMonthIndex]} ${eYear}`;
     }
 
+    if (sYear === eYear && sMonthIndex === eMonthIndex) {
+      return `${sDay} - ${eDay} ${months[eMonthIndex]} ${eYear}`;
+    }
+
     // 2. Jika Tahun Sama tapi Bulan Beda (Contoh: 30 Jan - 1 Feb 2025)
     if (sYear === eYear) {
       return `${sDay} ${months[sMonthIndex]} - ${eDay} ${months[eMonthIndex]} ${eYear}`;
