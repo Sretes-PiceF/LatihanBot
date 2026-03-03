@@ -193,7 +193,7 @@ export default function InternshipDetailPage() {
           <div className="flex overflow-x-auto pb-4 md:pb-6 gap-6 md:gap-12 text-sm border-t border-gray-100 dark:border-gray-800 pt-4 scrollbar-hide">
             <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
               <MapPin className="w-4 h-4 text-orange-500" />
-              <span>{data.internship.location || "Lokasi tidak spesifik"}</span>
+              <span>{data.internship.addresses || "Lokasi tidak spesifik"}</span>
             </div>
             <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
               <Globe className="w-4 h-4 text-blue-500" />
@@ -211,7 +211,7 @@ export default function InternshipDetailPage() {
 
       {/* --- MAIN CONTENT --- */}
       <div className="max-w-full mx-auto px-4 md:px-6 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="gap-8">
           {/* LEFT COLUMN */}
           <div className="lg:col-span-2 space-y-8">
             <Tabs defaultValue="main" className="w-full">
@@ -220,7 +220,7 @@ export default function InternshipDetailPage() {
                   value="main"
                   className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 rounded-md px-6 py-2"
                 >
-                  {status === "active" ? "Progress Kerja" : "Detail Lowongan"}
+                  {status === "active" ? "Progress Magang" : "Detail Lowongan"}
                 </TabsTrigger>
                 <TabsTrigger
                   value="company"
@@ -251,11 +251,7 @@ export default function InternshipDetailPage() {
                 value="company"
                 className="animate-in fade-in-50 duration-300"
               >
-                <Card className="">
-                  <CardContent className="pt-6">
-                    <CompanyDetailView organization={data.organization} />
-                  </CardContent>
-                </Card>
+                <CompanyDetailView organization={data.organization} />
               </TabsContent>
 
               <TabsContent
@@ -265,166 +261,6 @@ export default function InternshipDetailPage() {
                 <LogbookView />
               </TabsContent>
             </Tabs>
-          </div>
-
-          {/* RIGHT COLUMN (Sidebar Identik) */}
-          <div className="lg:col-span-1 space-y-6">
-            {/* Internship Status Card (Informasi Spesifik User) */}
-            <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
-              <CardHeader className="border-b border-gray-100 dark:border-gray-800">
-                <CardTitle className="text-sm font-bold flex items-center gap-2 text-gray-900 dark:text-gray-100">
-                  <Calendar className="w-4 h-4 text-orange-500" /> Informasi
-                  Magang Saya
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-4 space-y-3">
-                <div className="grid grid-cols-3 gap-3">
-                  {/* Tanggal Mulai */}
-                  <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                    <p className="text-[10px] text-blue-700 dark:text-blue-300 uppercase font-bold mb-1">
-                      Mulai
-                    </p>
-                    <div className="text-xs md:text-sm font-bold text-gray-800 dark:text-gray-200">
-                      {formatDate(data.role.active_at)}
-                    </div>
-                  </div>
-
-                  {/* Tanggal Selesai */}
-                  <div className="p-3 bg-orange-50 dark:bg-orange-950/20 rounded-lg">
-                    <p className="text-[10px] text-orange-700 dark:text-orange-300 uppercase font-bold mb-1">
-                      Selesai
-                    </p>
-                    <div className="text-xs md:text-sm font-bold text-gray-800 dark:text-gray-200">
-                      {formatDate(data.role.ended_at)}
-                    </div>
-                  </div>
-
-                  {/* Durasi Magang */}
-                  <div className="p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg">
-                    <p className="text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-bold mb-1">
-                      Durasi
-                    </p>
-                    <div className="text-xs md:text-sm font-bold text-gray-800 dark:text-gray-200">
-                      {/* Contoh logika durasi statis atau dinamis */}
-                      {data.role.active_at && data.role.ended_at
-                        ? `${Math.ceil((new Date(data.role.ended_at) - new Date(data.role.active_at)) / (1000 * 60 * 60 * 24 * 30.44))} Bulan`
-                        : "6 Bulan"}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Status & Peran */}
-                <div className="p-3 bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800 rounded-lg">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-bold">
-                      Status Keaktifan
-                    </span>
-                    <Badge
-                      className={cn(
-                        "text-[10px] px-2 py-0 h-5",
-                        status === "active" ? "bg-green-500" : "bg-amber-500",
-                      )}
-                    >
-                      {status === "active" ? "Aktif" : "Selesai"}
-                    </Badge>
-                  </div>
-                </div>
-
-                {/* Progress Bar (Jika sudah aktif) */}
-                {status === "active" && (
-                  <div className="pt-2">
-                    <div className="flex justify-between items-center mb-1.5">
-                      <span className="text-[10px] font-bold text-gray-500 uppercase">
-                        Progress Magang
-                      </span>
-                      <span className="text-[10px] font-bold text-orange-600">
-                        65%
-                      </span>
-                    </div>
-                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
-                      <div
-                        className="bg-orange-500 h-1.5 rounded-full"
-                        style={{ width: "65%" }}
-                      ></div>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Policy Card */}
-            <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
-              <CardHeader className="pb-3 border-b border-gray-100 dark:border-gray-800">
-                <CardTitle className="text-sm font-bold text-gray-800 dark:text-gray-100">
-                  Ketentuan Kerja
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-4 space-y-4">
-                <div className="flex items-start gap-3">
-                  <div className="bg-blue-50 dark:bg-blue-900/20 p-2 rounded-lg text-blue-600 dark:text-blue-400">
-                    <Laptop className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Sistem Kerja
-                    </p>
-                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
-                      Onsite / WFO
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="bg-purple-50 dark:bg-purple-900/20 p-2 rounded-lg text-purple-600 dark:text-purple-400">
-                    <Clock className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Batas Melamar
-                    </p>
-                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
-                      24 Oktober 2024
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="bg-pink-50 dark:bg-pink-900/20 p-2 rounded-lg text-pink-600 dark:text-pink-400">
-                    <Shirt className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Dress Code
-                    </p>
-                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
-                      Casual / Bebas Rapi
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="bg-amber-50 dark:bg-amber-900/20 p-2 rounded-lg text-amber-600 dark:text-amber-400">
-                    <Award className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Sertifikat
-                    </p>
-                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
-                      Sertifikat Industri
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Help Card (Tambahan dari Desain Baru) */}
-            <div className="bg-gradient-to-br from-orange-600 to-amber-500 rounded-2xl p-6 text-white shadow-lg">
-              <h3 className="font-bold text-lg mb-2">Butuh Bantuan?</h3>
-              <p className="text-white/80 text-sm mb-4">
-                Hubungi tim helpdesk kami jika mengalami kendala pendaftaran.
-              </p>
-              <Button className="w-full bg-white text-orange-600 hover:bg-gray-100 font-bold border-0">
-                Pusat Bantuan
-              </Button>
-            </div>
           </div>
         </div>
       </div>

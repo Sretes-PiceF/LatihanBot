@@ -1,15 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
-import {
-  Search,
-  Filter,
-  Loader2,
-  Download,
-  Calendar as CalendarIcon,
-  FileText,
-} from "lucide-react";
-import { format, startOfDay, subDays, isAfter, isBefore } from "date-fns";
+import React, { useState, useEffect, useCallback } from "react";
+import { Search, Filter, Loader2, Download, FileText } from "lucide-react";
+import { format, startOfDay, subDays } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 import * as XLSX from "xlsx";
 
@@ -43,7 +36,7 @@ import { useLang } from "@/components/LanguageProvider";
 import { useDateFormatter } from "@/utils/formatDate";
 import EvaluationDetailDialog from "@/components/Dialog/detail-penilaian";
 
-export default function EvaluationView({ memberId }) {
+export default function EvaluationView() {
   const { locale } = useLang();
   const today = startOfDay(new Date());
   const { formatDate } = useDateFormatter();
@@ -52,6 +45,7 @@ export default function EvaluationView({ memberId }) {
   const [evaluations, setEvaluations] = useState([]);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [currentUserId, setCurrentUserId] = useState(null);
 
   // --- STATE FILTER ---
   const [searchQuery, setSearchQuery] = useState("");
@@ -62,13 +56,26 @@ export default function EvaluationView({ memberId }) {
   const [selectedItem, setSelectedItem] = useState(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
-  // --- FETCH DATA (Read Only) ---
+  // --- 1. AMBIL SESSION USER ---
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const session = localStorage.getItem("session_user");
+      if (session) {
+        const user = JSON.parse(session);
+        setCurrentUserId(user.id);
+      }
+    }
+  }, []);
+
+  // --- 2. FETCH DATA (Berdasarkan session ID) ---
   const fetchData = useCallback(async () => {
-    if (!memberId) return;
+    if (!currentUserId) return;
+
     setLoading(true);
     try {
       const query = new URLSearchParams({
-        memberId: memberId.toString(),
+        // Gunakan currentUserId agar API hanya mengembalikan data milik user ini
+        userId: currentUserId.toString(),
         search: searchQuery,
         category: categoryFilter === "all" ? "" : categoryFilter,
         startDate: startDate.toISOString(),
@@ -90,11 +97,11 @@ export default function EvaluationView({ memberId }) {
     } finally {
       setLoading(false);
     }
-  }, [memberId, locale, searchQuery, categoryFilter, startDate, endDate]);
+  }, [currentUserId, locale, searchQuery, categoryFilter, startDate, endDate]);
 
   useEffect(() => {
     fetchData();
-  }, [memberId]);
+  }, [currentUserId, fetchData]);
 
   const getUser = (userId) => {
     return (
@@ -108,16 +115,16 @@ export default function EvaluationView({ memberId }) {
     if (evaluations.length === 0) return alert("Tidak ada data");
     const dataToExport = evaluations.map((item) => ({
       Tanggal: format(new Date(item.created_at), "yyyy-MM-dd"),
-      Anggota: getUser(item.user_id).name,
       Kategori: item.category,
       Penilai: getUser(item.created_by).name,
+      Deskripsi: item.description,
       Nilai: item.value_number,
       Grade: item.value_alphabet,
     }));
     const worksheet = XLSX.utils.json_to_sheet(dataToExport);
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Data Penilaian");
-    XLSX.writeFile(workbook, `Export_Penilaian.xlsx`);
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Nilai_Saya");
+    XLSX.writeFile(workbook, `Riwayat_Penilaian_${currentUserId}.xlsx`);
   };
 
   return (
@@ -127,7 +134,7 @@ export default function EvaluationView({ memberId }) {
         <div className="flex items-center gap-2">
           <FileText className="w-5 h-5 text-slate-400" />
           <h2 className="text-xl font-bold tracking-tight text-slate-900">
-            Riwayat Penilaian
+            Penilaian Saya
           </h2>
         </div>
 
@@ -136,7 +143,7 @@ export default function EvaluationView({ memberId }) {
           <div className="relative w-full md:w-48">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input
-              placeholder="Cari..."
+              placeholder="Cari deskripsi..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-9 text-sm bg-white"
@@ -168,7 +175,7 @@ export default function EvaluationView({ memberId }) {
                   {format(startDate, "dd MMM yyyy", { locale: idLocale })}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
+              <PopoverContent className="w-auto p-0" align="end">
                 <Calendar
                   mode="single"
                   selected={startDate}
@@ -186,7 +193,7 @@ export default function EvaluationView({ memberId }) {
                   {format(endDate, "dd MMM yyyy", { locale: idLocale })}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
+              <PopoverContent className="w-auto p-0" align="end">
                 <Calendar
                   mode="single"
                   selected={endDate}
@@ -201,11 +208,7 @@ export default function EvaluationView({ memberId }) {
             disabled={loading}
             className="h-9 bg-orange-500 hover:bg-orange-600 text-white px-4"
           >
-            {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              "Tampilkan"
-            )}
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Filter"}
           </Button>
 
           <Button
@@ -220,23 +223,22 @@ export default function EvaluationView({ memberId }) {
       </div>
 
       {/* TABLE */}
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden relative">
+      <div className="rounded-none border border-slate-200 bg-white overflow-hidden relative">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader className="bg-slate-50/50">
               <TableRow>
                 <TableHead>Tgl Penilaian</TableHead>
-                <TableHead>Anggota</TableHead>
                 <TableHead>Kategori</TableHead>
                 <TableHead>Penilai</TableHead>
                 <TableHead>Deskripsi</TableHead>
-                <TableHead className="text-center">Nilai</TableHead>
+                <TableHead className="text-center">Hasil</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-48 text-center">
+                  <TableCell colSpan={5} className="h-48 text-center">
                     <Loader2 className="animate-spin inline-block text-orange-500" />
                   </TableCell>
                 </TableRow>
@@ -244,17 +246,14 @@ export default function EvaluationView({ memberId }) {
                 evaluations.map((item) => (
                   <TableRow
                     key={item.id}
-                    className="hover:bg-slate-50 cursor-pointer"
+                    className="hover:bg-slate-50 cursor-pointer transition-colors"
                     onClick={() => {
                       setSelectedItem(item);
                       setIsDetailOpen(true);
                     }}
                   >
-                    <TableCell className="text-sm text-slate-600">
+                    <TableCell className="text-sm text-slate-600 font-medium">
                       {formatDate(item.created_at)}
-                    </TableCell>
-                    <TableCell className="font-medium text-sm text-slate-900">
-                      {getUser(item.user_id).name}
                     </TableCell>
                     <TableCell>
                       <Badge
@@ -267,11 +266,11 @@ export default function EvaluationView({ memberId }) {
                     <TableCell className="text-sm text-slate-600">
                       {getUser(item.created_by).name}
                     </TableCell>
-                    <TableCell className="text-sm text-slate-600 max-w-[200px] truncate">
-                      {item.description}
+                    <TableCell className="text-sm text-slate-600 max-w-[300px] truncate">
+                      {item.description || "-"}
                     </TableCell>
                     <TableCell className="text-center">
-                      <div className="inline-flex flex-col items-center justify-center bg-orange-50 border border-orange-100 rounded px-3 py-1">
+                      <div className="inline-flex flex-col items-center justify-center bg-orange-50 border border-orange-100 rounded-lg px-4 py-1">
                         <span className="text-sm font-bold text-orange-700">
                           {item.value_number}
                         </span>
@@ -285,10 +284,10 @@ export default function EvaluationView({ memberId }) {
               ) : (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
-                    className="h-48 text-center text-slate-500"
+                    colSpan={5}
+                    className="h-48 text-center text-slate-500 italic"
                   >
-                    Data tidak ditemukan.
+                    Anda belum memiliki riwayat penilaian.
                   </TableCell>
                 </TableRow>
               )}
@@ -297,14 +296,14 @@ export default function EvaluationView({ memberId }) {
         </div>
       </div>
 
-      {/* Detail Dialog - Hanya kirim data, tanpa onSave agar read-only */}
+      {/* Detail Dialog (Read-Only) */}
       <EvaluationDetailDialog
         isOpen={isDetailOpen}
         onOpenChange={setIsDetailOpen}
         data={selectedItem}
         users={users}
         getUser={getUser}
-        readOnly={true} // Pastikan dialog Anda menerima prop ini
+        readOnly={true}
       />
     </div>
   );

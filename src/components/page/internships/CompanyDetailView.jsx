@@ -16,8 +16,7 @@ export default function CompanyDetailView({ organization }) {
 
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-300">
-      {/* 1. DESKRIPSI (Identik dengan CompanyDetailPage) */}
-      <Card className="border-gray-200 dark:border-gray-800 shadow-sm bg-white dark:bg-slate-900">
+      <Card className="">
         <CardHeader>
           <CardTitle className="text-xl text-gray-800 dark:text-gray-100">
             Deskripsi
