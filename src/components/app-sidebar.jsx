@@ -154,7 +154,7 @@ const ORG_MENUS = {
   education: {
     owner: [
       {
-        groupLabel: "Dashboard Institusi",
+        groupLabel: "Dashboard",
         items: [
           { title: "Dashboard", url: "/dashboard", icon: School },
           { title: "Program Magang", url: "/programs", icon: Layers },
