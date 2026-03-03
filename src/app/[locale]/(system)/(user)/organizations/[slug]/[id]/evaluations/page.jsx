@@ -46,6 +46,7 @@ import { useDateFormatter } from "@/utils/formatDate";
 // Components
 import EvaluationDetailDialog from "@/components/Dialog/detail-penilaian";
 import EvaluationAddDialog from "@/components/Dialog/tambah-penilaian";
+import ImportEvaluationDialog from "@/components/Dialog/ImportEvaluationDialog";
 
 export default function EvaluationPage() {
   const params = useParams();
@@ -300,6 +301,43 @@ export default function EvaluationPage() {
     );
   };
 
+  const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
+
+  // Fungsi untuk menangani data yang dikirim dari Dialog Import
+  const handleBulkImport = async (fileData) => {
+    setIsImporting(true);
+    let successCount = 0;
+
+    for (const row of fileData) {
+      try {
+        const res = await fetch(`/${locale}/api/evaluations`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orgId: orgId,
+            user_id: row["User ID"] || row["user_id"],
+            category: row["Kategori"] || row["category"] || "Kinerja",
+            value_number: row["Nilai"] || row["value_number"],
+            description: row["Deskripsi"] || row["description"] || "",
+            note: row["Catatan"] || row["note"] || "",
+            start_date:
+              row["Tgl Mulai"] || row["start_date"] || new Date().toISOString(),
+            end_date:
+              row["Tgl Selesai"] || row["end_date"] || new Date().toISOString(),
+            created_by: 1, // Sesuaikan dengan session
+          }),
+        });
+        if (res.ok) successCount++;
+      } catch (err) {
+        console.error("Gagal simpan baris:", err);
+      }
+    }
+
+    alert(`Berhasil mengimpor ${successCount} dari ${fileData.length} data.`);
+    setIsImporting(false);
+    handleTerapkan(true); // Refresh data tabel
+  };
+
   return (
     <div className="w-full mx-auto py-4 md:py-8 px-4 space-y-6 text-left">
       {/* HEADER & FILTERS */}
@@ -402,16 +440,9 @@ export default function EvaluationPage() {
             </Button>
 
             {/* TOMBOL IMPORT (BARU) */}
-            <input
-              type="file"
-              ref={fileInputRef}
-              className="hidden"
-              accept=".xlsx, .xls"
-              onChange={handleImportExcel}
-            />
             <Button
               variant="outline"
-              onClick={() => fileInputRef.current.click()}
+              onClick={() => setIsImportDialogOpen(true)}
               disabled={isImporting || loading}
               className="h-9 border-slate-200 px-3 hover:bg-slate-50 text-slate-600"
             >
@@ -420,7 +451,9 @@ export default function EvaluationPage() {
               ) : (
                 <Upload className="h-4 w-4 md:mr-2" />
               )}
-              <span className="hidden md:inline text-xs">Import</span>
+              <span className="hidden md:inline text-xs font-bold uppercase">
+                Import
+              </span>
             </Button>
 
             <Button
@@ -542,6 +575,12 @@ export default function EvaluationPage() {
         groups={groups}
         joinedGroups={joinedGroups}
         onSave={handleSaveEvaluation}
+      />
+
+      <ImportEvaluationDialog
+        isOpen={isImportDialogOpen}
+        onOpenChange={setIsImportDialogOpen}
+        onImport={handleBulkImport}
       />
     </div>
   );
