@@ -7,8 +7,7 @@ import {
   Search,
   Filter,
   Loader2,
-  User,
-  UserCheck,
+  Users, // Icon baru untuk Grup
   Calendar as CalendarIcon,
   Download,
   Upload,
@@ -42,12 +41,6 @@ import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useLang } from "@/components/LanguageProvider";
 import { useDateFormatter } from "@/utils/formatDate";
 import EvaluationDetailDialog from "@/components/Dialog/detail-penilaian";
@@ -63,11 +56,12 @@ export default function EvaluationPage() {
   const hasAutoApplied = useRef(false);
   const dataCache = useRef({});
   const lastFilterKey = useRef("");
-  const fileInputRef = useRef(null); // Ref tanpa tipe TS
+  const fileInputRef = useRef(null);
 
   // --- STATE UTAMA ---
   const [evaluations, setEvaluations] = useState([]);
   const [users, setUsers] = useState([]);
+  const [groups, setGroups] = useState([]); // State untuk daftar grup
   const [loading, setLoading] = useState(true);
   const [isMetadataLoaded, setIsMetadataLoaded] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
@@ -75,6 +69,7 @@ export default function EvaluationPage() {
   // --- STATE FILTER ---
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [groupFilter, setGroupFilter] = useState("all"); // State filter grup
   const [startDate, setStartDate] = useState(subDays(today, 30));
   const [endDate, setEndDate] = useState(today);
   const { formatDate, formatDateRange } = useDateFormatter();
@@ -82,14 +77,6 @@ export default function EvaluationPage() {
   const [selectedItem, setSelectedItem] = useState(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
-
-  const getSessionUserId = () => {
-    if (typeof window !== "undefined") {
-      const session = localStorage.getItem("session_user");
-      return session ? JSON.parse(session).id : null;
-    }
-    return null;
-  };
 
   // --- VALIDASI TANGGAL ---
   const handleStartDateChange = (newStart) => {
@@ -104,69 +91,68 @@ export default function EvaluationPage() {
     if (isBefore(newEnd, startDate)) setStartDate(newEnd);
   };
 
-  // --- FETCH DATA ---
+  // --- FETCH METADATA (Users & Groups) ---
+  const fetchMetadata = useCallback(async () => {
+    try {
+      const [userRes, groupRes] = await Promise.all([
+        fetch(`/${locale}/api/users`),
+        fetch(`/${locale}/api/groups?orgId=${orgId}`), // Ambil data grup berdasarkan orgId
+      ]);
+      const userData = await userRes.json();
+      const groupData = await groupRes.json();
+
+      setUsers(Array.isArray(userData) ? userData : userData.data || []);
+      setGroups(Array.isArray(groupData) ? groupData : groupData.data || []);
+      setIsMetadataLoaded(true);
+    } catch (error) {
+      console.error("Metadata Error:", error);
+    }
+  }, [locale, orgId]);
+
+  // --- FETCH DATA EVALUASI ---
   const handleTerapkan = useCallback(
     async (forceRefresh = false) => {
       if (!orgId) return;
 
-      const filterKey = JSON.stringify({
-        orgId,
-        search: searchQuery,
-        category: categoryFilter,
-        start: startDate.toISOString(),
-        end: endDate.toISOString(),
-      });
-
-      if (filterKey !== lastFilterKey.current) {
-        dataCache.current = {};
-        lastFilterKey.current = filterKey;
-      }
-
-      if (dataCache.current["data"] && !forceRefresh) {
-        setEvaluations(dataCache.current["data"]);
-        return;
-      }
-
       setLoading(true);
       try {
-        const query = new URLSearchParams({
+        const queryParams = new URLSearchParams({
           orgId: orgId.toString(),
           search: searchQuery,
           category: categoryFilter === "all" ? "" : categoryFilter,
+          groupId: groupFilter === "all" ? "" : groupFilter, // Kirim groupId ke API
           startDate: startDate.toISOString(),
           endDate: endDate.toISOString(),
-        }).toString();
+        });
 
-        const [userRes, evalRes] = await Promise.all([
-          fetch(`/${locale}/api/users`),
-          fetch(`/${locale}/api/evaluations?${query}`),
-        ]);
-
-        const userData = await userRes.json();
+        const evalRes = await fetch(
+          `/${locale}/api/evaluations?${queryParams.toString()}`,
+        );
         const evalData = await evalRes.json();
 
-        const usersList = Array.isArray(userData)
-          ? userData
-          : userData.data || [];
-        const evalsList = Array.isArray(evalData)
-          ? evalData
-          : evalData.data || [];
-
-        setUsers(usersList);
-        setEvaluations(evalsList);
-        dataCache.current["data"] = evalsList;
+        setEvaluations(
+          Array.isArray(evalData) ? evalData : evalData.data || [],
+        );
       } catch (error) {
         console.error("Fetch Error:", error);
       } finally {
         setLoading(false);
       }
     },
-    [orgId, locale, searchQuery, categoryFilter, startDate, endDate],
+    [
+      orgId,
+      locale,
+      searchQuery,
+      categoryFilter,
+      groupFilter,
+      startDate,
+      endDate,
+    ],
   );
 
   useEffect(() => {
-    setIsMetadataLoaded(true);
-  }, []);
+    fetchMetadata();
+  }, [fetchMetadata]);
 
   useEffect(() => {
     if (orgId && isMetadataLoaded && !hasAutoApplied.current) {
@@ -322,6 +308,21 @@ export default function EvaluationPage() {
               className="pl-9 h-9 text-sm bg-white"
             />
           </div>
+          {/* FILTER GROUP (BARU) */}
+          <Select value={groupFilter} onValueChange={setGroupFilter}>
+            <SelectTrigger className="w-[150px] h-9 text-sm bg-white shrink-0">
+              <Users className="mr-2 h-3.5 w-3.5 text-slate-500" />
+              <SelectValue placeholder="Semua Grup" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Semua Grup</SelectItem>
+              {groups.map((group) => (
+                <SelectItem key={group.id} value={String(group.id)}>
+                  {group.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
             <SelectTrigger className="w-[150px] h-9 text-sm bg-white shrink-0">
