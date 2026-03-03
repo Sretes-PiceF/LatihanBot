@@ -77,7 +77,7 @@ export default function EvaluationPage() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [startDate, setStartDate] = useState(subDays(today, 30));
   const [endDate, setEndDate] = useState(today);
-  const { formatDate } = useDateFormatter();
+  const { formatDate, formatDateRange } = useDateFormatter();
 
   const [selectedItem, setSelectedItem] = useState(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
@@ -438,6 +438,7 @@ export default function EvaluationPage() {
             <TableHeader className="bg-slate-50/50">
               <TableRow>
                 <TableHead>Tgl Penilaian</TableHead>
+                <TableHead>Periode</TableHead>
                 <TableHead>Anggota</TableHead>
                 <TableHead>Kategori</TableHead>
                 <TableHead>Penilai</TableHead>
@@ -462,6 +463,9 @@ export default function EvaluationPage() {
                     >
                       <TableCell className="text-sm text-slate-600">
                         {formatDate(item.created_at)}
+                      </TableCell>
+                      <TableCell>
+                        {formatDateRange(item.start_date, item.end_date)}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">

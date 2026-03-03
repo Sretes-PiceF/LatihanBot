@@ -8,7 +8,6 @@ export let evaluations = [
     user_id: 1,
     category: "Kinerja",
     description: "Evaluasi Triwulan I",
-    // Periode Bulanan (1 Januari - 31 Maret)
     start_date: "2026-01-01T00:00:00",
     end_date: "2026-03-31T23:59:59",
     value_number: 90,
