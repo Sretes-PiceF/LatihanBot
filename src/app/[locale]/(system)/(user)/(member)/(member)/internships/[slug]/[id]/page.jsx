@@ -190,25 +190,35 @@ export default function InternshipDetailPage() {
             </div>
           </div>
 
-          <div className="flex overflow-x-auto pb-4 md:pb-6 gap-6 md:gap-12 text-sm border-t border-gray-100 dark:border-gray-800 pt-4 scrollbar-hide">
-            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
-              <MapPin className="w-4 h-4 text-orange-500" />
-              <span>{data.internship.location || "Lokasi tidak spesifik"}</span>
+          <div className="flex justify-between items-center text-sm">
+            <div className="flex overflow-x-auto pb-4 md:pb-6 gap-6 md:gap-12 text-sm border-t border-gray-100 dark:border-gray-800 pt-4 scrollbar-hide">
+              <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
+                <MapPin className="w-4 h-4 text-orange-500" />
+                <span>
+                  {data.internship.location || "Lokasi tidak spesifik"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
+                <Globe className="w-4 h-4 text-blue-500" />
+                <span className="hover:text-blue-600 cursor-pointer">
+                  {data.organization.website || "Website tidak ditampilkan"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
+                <Briefcase className="w-4 h-4 text-emerald-500" />
+                <span>{data.internship.location_type || "On Site"}</span>
+              </div>
             </div>
-            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
-              <Globe className="w-4 h-4 text-blue-500" />
-              <span className="hover:text-blue-600 cursor-pointer">
-                {data.organization.website || "Website tidak ditampilkan"}
+            <div>
+              <span className="text-gray-600">
+                {formatDate(data.role.active_at)} -{" "}
+                {formatDate(data.role.ended_at)} /{" "}
+                {data.role.active_at && data.role.ended_at
+                  ? `${Math.ceil((new Date(data.role.ended_at) - new Date(data.role.active_at)) / (1000 * 60 * 60 * 24 * 30.44))} Bulan`
+                  : "6 Bulan"}
               </span>
             </div>
-            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
-              <Briefcase className="w-4 h-4 text-emerald-500" />
-              <span>{data.internship.location_type || "On Site"}</span>
-            </div>
           </div>
-        </div>
-        <div>
-          
         </div>
       </div>
 
