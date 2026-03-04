@@ -56,7 +56,6 @@ export default function TemplateLayout({ children }) {
         <div className="p-4 border-b border-orange-100 flex flex-col gap-4 shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-orange-600">
-              <Sparkles size={20} />
               <h1 className="text-xl font-bold text-slate-800 tracking-tight">
                 Templates
               </h1>
