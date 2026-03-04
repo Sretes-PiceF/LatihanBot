@@ -37,6 +37,7 @@ import CompanyDetailView from "@/components/page/internships/CompanyDetailView";
 import LogbookView from "@/components/page/internships/LogbookView";
 import LoadingSkeleton from "@/components/page/internships/LoadingSkeleton";
 import ProjectsView from "@/components/page/my-internship/project-tab";
+import TasksListView from "@/components/page/my-internship/tasks-tab";
 
 // Placeholder View
 const PlaceholderView = ({ title }) => (
@@ -183,50 +184,63 @@ export default function InternshipDetailPage() {
       {/* --- MAIN CONTENT (Tabs) --- */}
       <div className="max-w-full mx-auto px-4 md:px-6 py-8">
         <Tabs defaultValue={isActive ? "proyek" : "main"} className="w-full">
-          <TabsList className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-800 p-1 w-full justify-start h-auto rounded-xl mb-8 overflow-x-auto no-scrollbar">
+          <TabsList className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-gray-800 p-1.5 w-full flex justify-between md:justify-around h-auto rounded-2xl mb-8 shadow-sm overflow-x-auto no-scrollbar">
             {isActive ? (
               <>
                 <TabsTrigger
                   value="proyek"
-                  className="data-[state=active]:bg-orange-500 data-[state=active]:text-white rounded-lg px-5 py-2.5 flex items-center gap-2"
+                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/20 data-[state=active]:text-orange-600 text-gray-600 dark:text-gray-400 rounded-xl px-8 py-3 text-sm font-medium transition-all flex items-center gap-2"
                 >
-                  <FolderKanban className="w-4 h-4" /> Proyek
+                  Proyek
                 </TabsTrigger>
+
                 <TabsTrigger
                   value="tugas"
-                  className="data-[state=active]:bg-orange-500 data-[state=active]:text-white rounded-lg px-5 py-2.5 flex items-center gap-2"
+                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/20 data-[state=active]:text-orange-600 text-gray-600 dark:text-gray-400 rounded-xl px-8 py-3 text-sm font-medium transition-all flex items-center gap-2"
                 >
-                  <ListTodo className="w-4 h-4" /> Tugas
+                  Tugas
+                  {/* Badge Oranye seperti gambar */}
+                  <span className="flex items-center justify-center w-5 h-5 text-[10px] font-bold bg-orange-600 text-white rounded-full">
+                    4
+                  </span>
                 </TabsTrigger>
+
                 <TabsTrigger
                   value="logbook"
-                  className="data-[state=active]:bg-orange-500 data-[state=active]:text-white rounded-lg px-5 py-2.5 flex items-center gap-2"
+                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/20 data-[state=active]:text-orange-600 text-gray-600 dark:text-gray-400 rounded-xl px-8 py-3 text-sm font-medium transition-all flex items-center gap-2"
                 >
-                  <BookOpen className="w-4 h-4" /> LogBook
+                  LogBook
                 </TabsTrigger>
+
                 <TabsTrigger
                   value="penilaian"
-                  className="data-[state=active]:bg-orange-500 data-[state=active]:text-white rounded-lg px-5 py-2.5 flex items-center gap-2"
+                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/20 data-[state=active]:text-orange-600 text-gray-600 dark:text-gray-400 rounded-xl px-8 py-3 text-sm font-medium transition-all flex items-center gap-2"
                 >
-                  <BarChart3 className="w-4 h-4" /> Penilaian
+                  Penilaian
+                  {/* Badge Abu-abu seperti gambar */}
+                  <span className="flex items-center justify-center px-1.5 h-5 text-[10px] font-bold bg-slate-100 text-slate-500 rounded-full">
+                    12
+                  </span>
                 </TabsTrigger>
+
                 <TabsTrigger
                   value="sertifikat"
-                  className="data-[state=active]:bg-orange-500 data-[state=active]:text-white rounded-lg px-5 py-2.5 flex items-center gap-2"
+                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/20 data-[state=active]:text-orange-600 text-gray-600 dark:text-gray-400 rounded-xl px-8 py-3 text-sm font-medium transition-all flex items-center gap-2"
                 >
-                  <FileBadge className="w-4 h-4" /> Sertifikat
+                  Sertifikat
                 </TabsTrigger>
               </>
             ) : (
               <>
                 <TabsTrigger
                   value="main"
-                  className="data-[state=active]:bg-orange-500 data-[state=active]:text-white rounded-lg px-5 py-2.5"
+                  className="data-[state=active]:bg-orange-50 data-[state=active]:text-orange-600 text-gray-600 rounded-xl px-12 py-3 text-sm font-medium transition-all flex-1"
                 >
                   {status === "in_progress"
                     ? "Proses Seleksi"
                     : "Detail Lowongan"}
                 </TabsTrigger>
+                {/* Anda bisa menambah tab Tentang Kami/Perusahaan di sini agar sama persis layoutnya */}
               </>
             )}
           </TabsList>
@@ -247,7 +261,7 @@ export default function InternshipDetailPage() {
               value="tugas"
               className="animate-in fade-in-50 duration-300"
             >
-              <PlaceholderView title="Tugas" />
+              <TasksListView projectId={data.internship.id} locale={locale} />
             </TabsContent>
 
             <TabsContent
