@@ -1,56 +1,51 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
-  ChevronLeft,
   MapPin,
-  Calendar,
-  Clock,
-  Briefcase,
-  Share2,
-  ExternalLink,
   Building2,
-  CheckCircle2,
   Star,
+  Share2,
   Bookmark,
-  MessageCircle,
   Globe,
-  Trophy,
-  Laptop,
-  Shirt,
-  Award,
-  ChevronRight,
-  X,
-  Users,
-  Target,
-  UserCheck,
-  ClipboardList,
+  Briefcase,
+  CheckCircle2,
+  FolderKanban,
+  ListTodo,
+  BookOpen,
+  BarChart3,
+  FileBadge,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { useLang } from "@/components/LanguageProvider";
 import { cn } from "@/lib/utils";
 
-// Import Sub-komponen Anda
+// Import Utilities
+import { slugify } from "@/utils/slugify"; // <--- Pastikan path import benar
+import { useDateFormatter } from "@/utils/formatDate";
+import Link from "next/link";
+
+// Import Sub-komponen
 import JobDetailView from "@/components/page/internships/JobDetailView";
 import SelectionProcessView from "@/components/page/internships/SelectionProcessView";
 import EvaluationView from "@/components/page/internships/EvaluationView";
 import CompanyDetailView from "@/components/page/internships/CompanyDetailView";
 import LogbookView from "@/components/page/internships/LogbookView";
 import LoadingSkeleton from "@/components/page/internships/LoadingSkeleton";
-import { useDateFormatter } from "@/utils/formatDate";
+import ProjectsView from "@/components/page/my-internship/project-tab";
+
+// Placeholder View
+const PlaceholderView = ({ title }) => (
+  <Card className="border-dashed border-2">
+    <CardContent className="h-40 flex items-center justify-center text-slate-400">
+      Konten {title} akan muncul di sini
+    </CardContent>
+  </Card>
+);
 
 export default function InternshipDetailPage() {
   const params = useParams();
@@ -100,28 +95,18 @@ export default function InternshipDetailPage() {
   }, [targetId, locale]);
 
   if (loading) return <LoadingSkeleton />;
-  if (!data?.internship)
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-950 p-4">
-        <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
-          Lowongan Tidak Ditemukan
-        </h2>
-        <Button onClick={() => router.back()} className="mt-4">
-          Kembali
-        </Button>
-      </div>
-    );
+  if (!data?.internship) return null;
 
   const status = data.role.status?.toLowerCase();
-  const isEducationOnly = data.organization.status === "pendidikan";
+  const isActive = status === "active" || status === "completed";
 
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-slate-950 pb-20 font-sans transition-colors duration-300">
-      {/* --- HERO SECTION (Identik dengan Company Page) --- */}
+    <div className="min-h-screen bg-gray-50/50 dark:bg-slate-950 pb-20 font-sans">
+      {/* --- HERO SECTION --- */}
       <div className="relative bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-gray-800">
-        <div className="h-48 md:h-64 w-full overflow-hidden relative bg-gray-200 dark:bg-gray-800">
+        <div className="h-48 md:h-64 w-full overflow-hidden relative bg-gray-200">
           <img
-            src={"/images/org-banner/i3.webp"}
+            src="/images/org-banner/i3.webp"
             alt="Banner"
             className="w-full h-full object-cover opacity-90"
           />
@@ -130,8 +115,8 @@ export default function InternshipDetailPage() {
 
         <div className="max-w-full mx-auto px-4 md:px-6 relative">
           <div className="flex flex-col md:flex-row items-start gap-6 -mt-16 md:-mt-20 mb-6">
-            <div className="relative z-10 p-1 bg-white dark:bg-slate-900 rounded-xl shadow-lg transition-colors duration-300">
-              <div className="w-32 h-32 md:w-40 md:h-40 rounded-lg overflow-hidden bg-white dark:bg-slate-950 border border-gray-100 dark:border-gray-800 flex items-center justify-center transition-colors duration-300">
+            <div className="relative z-10 p-1 bg-white dark:bg-slate-900 rounded-xl shadow-lg">
+              <div className="w-32 h-32 md:w-40 md:h-40 rounded-lg overflow-hidden bg-white border border-gray-100 flex items-center justify-center">
                 <img
                   src={data.organization.logo}
                   alt={data.organization.name}
@@ -147,135 +132,161 @@ export default function InternshipDetailPage() {
                     <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-50">
                       {data.internship.title}
                     </h1>
-                    <CheckCircle2
-                      className="text-blue-500 fill-blue-500 text-white dark:text-slate-900 w-6 h-6"
-                      strokeWidth={2}
-                    />
+                    <CheckCircle2 className="text-blue-500 fill-blue-500 text-white w-6 h-6" />
                   </div>
-                  <div className="flex items-center gap-4 text-gray-500 dark:text-gray-400 text-sm md:text-base">
-                    <span className="flex items-center gap-1 font-semibold text-orange-600 dark:text-orange-400">
-                      <Building2 className="w-4 h-4" /> {data.organization.name}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Star className="w-4 h-4 fill-orange-500 text-orange-500" />{" "}
-                      4.8 (12 Ulasan)
+                  <div className="flex items-center gap-4 text-gray-500 text-sm md:text-base">
+                    {/* --- UPDATE LINK DISINI --- */}
+                    <Link
+                      href={`/internship-places/${slugify(data.organization.name)}/${data.organization.id}`}
+                    >
+                      <span className="flex items-center gap-1 font-semibold text-orange-600 hover:text-orange-700 hover:underline transition-all">
+                        <Building2 className="w-4 h-4" />{" "}
+                        {data.organization.name}
+                      </span>
+                    </Link>
+                  </div>
+                </div>
+                <div className="flex flex-col items-end gap-3">
+                  <div className="flex items-center gap-3">
+                    <Button variant="outline" size="icon">
+                      <Share2 className="w-5 h-5" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setIsFavorited(!isFavorited)}
+                    >
+                      <Bookmark
+                        className={cn(
+                          "w-5 h-5",
+                          isFavorited && "fill-red-500 text-red-500",
+                        )}
+                      />
+                    </Button>
+                  </div>
+                  <div className="text-sm">
+                    <span className="text-gray-600">
+                      {formatDate(data.role.active_at)} -{" "}
+                      {formatDate(data.role.ended_at)} /{" "}
+                      {data.role.active_at && data.role.ended_at
+                        ? `${Math.ceil((new Date(data.role.ended_at) - new Date(data.role.active_at)) / (1000 * 60 * 60 * 24 * 30.44))} Bulan`
+                        : "6 Bulan"}
                     </span>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-3">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300"
-                  >
-                    <Share2 className="w-5 h-5" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setIsFavorited(!isFavorited)}
-                    className={cn(
-                      "border-gray-300 dark:border-gray-700",
-                      isFavorited &&
-                        "text-red-500 bg-red-50 dark:bg-red-900/20",
-                    )}
-                  >
-                    <Bookmark
-                      className={cn("w-5 h-5", isFavorited && "fill-red-500")}
-                    />
-                  </Button>
-                </div>
               </div>
-            </div>
-          </div>
-
-          <div className="flex justify-between items-center text-sm">
-            <div className="flex overflow-x-auto pb-4 md:pb-6 gap-6 md:gap-12 text-sm border-t border-gray-100 dark:border-gray-800 pt-4 scrollbar-hide">
-              <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                <MapPin className="w-4 h-4 text-orange-500" />
-                <span>
-                  {data.internship.location || "Lokasi tidak spesifik"}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                <Globe className="w-4 h-4 text-blue-500" />
-                <span className="hover:text-blue-600 cursor-pointer">
-                  {data.organization.website || "Website tidak ditampilkan"}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                <Briefcase className="w-4 h-4 text-emerald-500" />
-                <span>{data.internship.location_type || "On Site"}</span>
-              </div>
-            </div>
-            <div>
-              <span className="text-gray-600">
-                {formatDate(data.role.active_at)} -{" "}
-                {formatDate(data.role.ended_at)} /{" "}
-                {data.role.active_at && data.role.ended_at
-                  ? `${Math.ceil((new Date(data.role.ended_at) - new Date(data.role.active_at)) / (1000 * 60 * 60 * 24 * 30.44))} Bulan`
-                  : "6 Bulan"}
-              </span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* --- MAIN CONTENT --- */}
+      {/* --- MAIN CONTENT (Tabs) --- */}
       <div className="max-w-full mx-auto px-4 md:px-6 py-8">
-        <div className="gap-8">
-          {/* LEFT COLUMN */}
-          <div className="lg:col-span-2 space-y-8">
-            <Tabs defaultValue="main" className="w-full">
-              <TabsList className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-800 p-1 w-full md:w-auto h-auto rounded-lg mb-6 flex flex-wrap">
+        <Tabs defaultValue={isActive ? "proyek" : "main"} className="w-full">
+          <TabsList className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-800 p-1 w-full justify-start h-auto rounded-xl mb-8 overflow-x-auto no-scrollbar">
+            {isActive ? (
+              <>
+                <TabsTrigger
+                  value="proyek"
+                  className="data-[state=active]:bg-orange-500 data-[state=active]:text-white rounded-lg px-5 py-2.5 flex items-center gap-2"
+                >
+                  <FolderKanban className="w-4 h-4" /> Proyek
+                </TabsTrigger>
+                <TabsTrigger
+                  value="tugas"
+                  className="data-[state=active]:bg-orange-500 data-[state=active]:text-white rounded-lg px-5 py-2.5 flex items-center gap-2"
+                >
+                  <ListTodo className="w-4 h-4" /> Tugas
+                </TabsTrigger>
+                <TabsTrigger
+                  value="logbook"
+                  className="data-[state=active]:bg-orange-500 data-[state=active]:text-white rounded-lg px-5 py-2.5 flex items-center gap-2"
+                >
+                  <BookOpen className="w-4 h-4" /> LogBook
+                </TabsTrigger>
+                <TabsTrigger
+                  value="penilaian"
+                  className="data-[state=active]:bg-orange-500 data-[state=active]:text-white rounded-lg px-5 py-2.5 flex items-center gap-2"
+                >
+                  <BarChart3 className="w-4 h-4" /> Penilaian
+                </TabsTrigger>
+                <TabsTrigger
+                  value="sertifikat"
+                  className="data-[state=active]:bg-orange-500 data-[state=active]:text-white rounded-lg px-5 py-2.5 flex items-center gap-2"
+                >
+                  <FileBadge className="w-4 h-4" /> Sertifikat
+                </TabsTrigger>
+              </>
+            ) : (
+              <>
                 <TabsTrigger
                   value="main"
-                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 rounded-md px-6 py-2"
+                  className="data-[state=active]:bg-orange-500 data-[state=active]:text-white rounded-lg px-5 py-2.5"
                 >
-                  {status === "active" ? "Progress Magang" : "Detail Lowongan"}
+                  {status === "in_progress"
+                    ? "Proses Seleksi"
+                    : "Detail Lowongan"}
                 </TabsTrigger>
-                <TabsTrigger
-                  value="company"
-                  className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/30 data-[state=active]:text-orange-600 rounded-md px-6 py-2"
-                >
-                  Tentang Perusahaan
-                </TabsTrigger>
-              </TabsList>
+              </>
+            )}
+          </TabsList>
 
-              <TabsContent
-                value="main"
-                className="animate-in fade-in-50 duration-300"
-              >
-                <Card className="">
-                  <CardContent className="pt-6">
-                    {status === "active" || status === "completed" ? (
-                      <EvaluationView data={data} />
-                    ) : status === "in_progress" ? (
-                      <SelectionProcessView role={data.role} />
-                    ) : (
-                      <JobDetailView internship={data.internship} />
-                    )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
+          {/* --- CONTENT AREA --- */}
+          <div className="mt-4">
+            <TabsContent
+              value="proyek"
+              className="animate-in fade-in-50 duration-300"
+            >
+              <ProjectsView
+                orgId={data.organization.id}
+                userId={JSON.parse(localStorage.getItem("session_user"))?.id}
+              />
+            </TabsContent>
 
-              <TabsContent
-                value="company"
-                className="animate-in fade-in-50 duration-300"
-              >
-                <CompanyDetailView organization={data.organization} />
-              </TabsContent>
+            <TabsContent
+              value="tugas"
+              className="animate-in fade-in-50 duration-300"
+            >
+              <PlaceholderView title="Tugas" />
+            </TabsContent>
 
-              <TabsContent
-                value="logbook"
-                className="animate-in fade-in-50 duration-300"
-              >
-                <LogbookView />
-              </TabsContent>
-            </Tabs>
+            <TabsContent
+              value="logbook"
+              className="animate-in fade-in-50 duration-300"
+            >
+              <LogbookView />
+            </TabsContent>
+
+            <TabsContent
+              value="penilaian"
+              className="animate-in fade-in-50 duration-300"
+            >
+              <EvaluationView data={data} />
+            </TabsContent>
+
+            <TabsContent
+              value="sertifikat"
+              className="animate-in fade-in-50 duration-300"
+            >
+              <PlaceholderView title="Sertifikat" />
+            </TabsContent>
+
+            <TabsContent
+              value="main"
+              className="animate-in fade-in-50 duration-300"
+            >
+              <Card>
+                <CardContent className="pt-6">
+                  {status === "in_progress" ? (
+                    <SelectionProcessView role={data.role} />
+                  ) : (
+                    <JobDetailView internship={data.internship} />
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
           </div>
-        </div>
+        </Tabs>
       </div>
     </div>
   );
