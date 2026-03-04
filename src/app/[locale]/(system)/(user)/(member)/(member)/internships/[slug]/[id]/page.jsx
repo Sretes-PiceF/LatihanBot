@@ -200,10 +200,6 @@ export default function InternshipDetailPage() {
                   className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/20 data-[state=active]:text-orange-600 text-gray-600 dark:text-gray-400 rounded-xl px-8 py-3 text-sm font-medium transition-all flex items-center gap-2"
                 >
                   Tugas
-                  {/* Badge Oranye seperti gambar */}
-                  <span className="flex items-center justify-center w-5 h-5 text-[10px] font-bold bg-orange-600 text-white rounded-full">
-                    4
-                  </span>
                 </TabsTrigger>
 
                 <TabsTrigger
@@ -218,10 +214,6 @@ export default function InternshipDetailPage() {
                   className="data-[state=active]:bg-orange-50 dark:data-[state=active]:bg-orange-950/20 data-[state=active]:text-orange-600 text-gray-600 dark:text-gray-400 rounded-xl px-8 py-3 text-sm font-medium transition-all flex items-center gap-2"
                 >
                   Penilaian
-                  {/* Badge Abu-abu seperti gambar */}
-                  <span className="flex items-center justify-center px-1.5 h-5 text-[10px] font-bold bg-slate-100 text-slate-500 rounded-full">
-                    12
-                  </span>
                 </TabsTrigger>
 
                 <TabsTrigger
@@ -247,7 +239,7 @@ export default function InternshipDetailPage() {
           </TabsList>
 
           {/* --- CONTENT AREA --- */}
-          <div className="mt-4">
+          <div className="">
             <TabsContent
               value="proyek"
               className="animate-in fade-in-50 duration-300"
