@@ -92,7 +92,7 @@ let internships = [
   {
     id: 4,
     title: "Mobile Developer Intern (Flutter)",
-    organization_id: 4, // Ruangguru
+    organization_id: 1, // Ruangguru
     category: "Technology",
     description:
       "Bantu kami menciptakan aplikasi edukasi yang interaktif dan mudah digunakan oleh jutaan siswa.",

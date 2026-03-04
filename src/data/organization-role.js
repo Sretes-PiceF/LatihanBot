@@ -48,7 +48,7 @@ export const organizationRoles = [
 
     // Data Tambahan (Durasi: 6 Bulan - Lintas Tahun)
     internship_id: 4,
-    status: "completed",
+    status: "active",
     active_at: "2025-10-05T08:00:00",
     ended_at: "2026-04-05T17:00:00",
   },
