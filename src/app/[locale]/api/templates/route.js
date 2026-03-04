@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { templates } from "@/data/templates";
+import { templates } from "@/data/mail-templates";
 
 // GET ALL TEMPLATES
 export async function GET() {

@@ -22,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useLang } from "@/components/LanguageProvider";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function TemplateDetailPage() {
   const { locale, slug, id, templateId } = useParams();

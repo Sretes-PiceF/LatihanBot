@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
-import { templates } from "@/data/templates";
+import { templates } from "@/data/mail-templates";
 
 // GET DETAIL
 export async function GET(request, { params }) {
+  // Await params untuk Next.js 15+
   const { id } = await params;
-  const template = templates.find((t) => t.id === id);
+
+  // Gunakan toString() agar perbandingan ID string vs number tetap cocok
+  const template = templates.find((t) => t.id.toString() === id.toString());
 
   if (!template) {
     return NextResponse.json({ error: "Not Found" }, { status: 404 });
@@ -17,13 +20,15 @@ export async function GET(request, { params }) {
 export async function PUT(request, { params }) {
   const { id } = await params;
   const body = await request.json();
-  const index = templates.findIndex((t) => t.id === id);
+
+  // Gunakan toString() untuk mencari index
+  const index = templates.findIndex((t) => t.id.toString() === id.toString());
 
   if (index === -1) {
     return NextResponse.json({ error: "Not Found" }, { status: 404 });
   }
 
-  // Proteksi: Jangan biarkan template sistem diupdate lewat API
+  // Proteksi: Jangan biarkan template sistem diupdate
   if (templates[index].created_by === null) {
     return NextResponse.json(
       { error: "Template sistem tidak boleh diubah" },
@@ -45,7 +50,9 @@ export async function PUT(request, { params }) {
 // DELETE TEMPLATE
 export async function DELETE(request, { params }) {
   const { id } = await params;
-  const index = templates.findIndex((t) => t.id === id);
+
+  // Gunakan toString() untuk mencari index
+  const index = templates.findIndex((t) => t.id.toString() === id.toString());
 
   if (index === -1) {
     return NextResponse.json({ error: "Not Found" }, { status: 404 });
