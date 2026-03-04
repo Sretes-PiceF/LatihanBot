@@ -113,7 +113,7 @@ export default function TasksListView({ projectId, locale }) {
       </div>
 
       {/* Table Area */}
-      <Card className="border-slate-200 shadow-sm overflow-hidden rounded-xl py-0">
+      <Card className="border-slate-200 shadow-sm overflow-hidden rounded-none py-0">
         <Table>
           <TableHeader className="bg-slate-50/50">
             <TableRow>

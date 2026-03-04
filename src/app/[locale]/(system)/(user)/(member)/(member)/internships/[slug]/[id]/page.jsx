@@ -38,6 +38,7 @@ import LogbookView from "@/components/page/internships/LogbookView";
 import LoadingSkeleton from "@/components/page/internships/LoadingSkeleton";
 import ProjectsView from "@/components/page/my-internship/project-tab";
 import TasksListView from "@/components/page/my-internship/tasks-tab";
+import LogbookListView from "@/components/page/my-internship/logbook-tabs";
 
 // Placeholder View
 const PlaceholderView = ({ title }) => (
@@ -184,7 +185,7 @@ export default function InternshipDetailPage() {
       {/* --- MAIN CONTENT (Tabs) --- */}
       <div className="max-w-full mx-auto px-4 md:px-6 py-8">
         <Tabs defaultValue={isActive ? "proyek" : "main"} className="w-full">
-          <TabsList className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-gray-800 p-1.5 w-full flex justify-between md:justify-around h-auto rounded-2xl mb-8 shadow-sm overflow-x-auto no-scrollbar">
+          <TabsList className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-800 p-1 w-full md:w-auto h-auto rounded-lg mb-6 flex flex-wrap transition-colors">
             {isActive ? (
               <>
                 <TabsTrigger
@@ -268,7 +269,11 @@ export default function InternshipDetailPage() {
               value="logbook"
               className="animate-in fade-in-50 duration-300"
             >
-              <LogbookView />
+              <LogbookListView
+                userId={JSON.parse(localStorage.getItem("session_user"))?.id}
+                orgId={data.organization.id}
+                locale={locale}
+              />
             </TabsContent>
 
             <TabsContent
