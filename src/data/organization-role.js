@@ -104,4 +104,30 @@ export const organizationRoles = [
     active_at: "2025-12-05T09:00:00",
     ended_at: "2026-06-05T17:00:00",
   },
+  {
+    id: 9,
+    userId: 4,
+    organizationId: 1,
+    role: "admin",
+    joined_at: "2025-12-01T09:00:00",
+
+    // Data Tambahan (Durasi: 6 Bulan)
+    internship_id: null,
+    status: null,
+    active_at: null,
+    ended_at: null,
+  },
+  {
+    id: 10,
+    userId: 5,
+    organizationId: 1,
+    role: "staff",
+    joined_at: "2025-12-01T09:00:00",
+
+    // Data Tambahan (Durasi: 6 Bulan)
+    internship_id: null,
+    status: null,
+    active_at: null,
+    ended_at: null,
+  },
 ];
