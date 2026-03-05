@@ -12,6 +12,7 @@ import {
   Users,
   Calendar as CalendarIcon,
   CheckCircle2,
+  Info,
 } from "lucide-react";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
@@ -37,12 +38,18 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import StatusDialog from "@/components/status-dialog"; // Pastikan path benar
-import { FormSkeleton } from "@/components/skeleton/addlogbook"; // Menggunakan skeleton yang sama
+import StatusDialog from "@/components/status-dialog";
+import { FormSkeleton } from "@/components/skeleton/addlogbook";
 
 export default function EvaluationAddDialog({
   isOpen,
@@ -74,14 +81,12 @@ export default function EvaluationAddDialog({
     message: "",
   });
 
-  // Reset & Init Data
   useEffect(() => {
     const init = async () => {
       if (!isOpen) {
         setIsInitializing(true);
         return;
       }
-
       const firstGroupId = groups.length > 0 ? String(groups[0].id) : "";
       setFormData({
         user_id: "",
@@ -94,15 +99,11 @@ export default function EvaluationAddDialog({
         start_date: new Date(),
         end_date: new Date(),
       });
-
-      // Simulasi loading agar konsisten dengan EditFormDialog
       setTimeout(() => setIsInitializing(false), 400);
     };
-
     init();
   }, [isOpen, groups]);
 
-  // Filter Anggota berdasarkan Group
   const filteredUsers = useMemo(() => {
     if (!formData.groupId || formData.groupId === "all") return users;
     const memberIds = joinedGroups
@@ -111,7 +112,6 @@ export default function EvaluationAddDialog({
     return users.filter((u) => memberIds.includes(String(u.id)));
   }, [formData.groupId, users, joinedGroups]);
 
-  // Hitung Grade Otomatis
   useEffect(() => {
     const calculateGrade = (score) => {
       const num = parseFloat(score);
@@ -131,9 +131,30 @@ export default function EvaluationAddDialog({
   const handleUpdate = (field, value) =>
     setFormData((prev) => ({ ...prev, [field]: value }));
 
+  // --- LOGIC PERBAIKAN INPUT ---
+  const handleScoreChange = (e) => {
+    let val = e.target.value;
+
+    // 1. Hanya izinkan angka (Hapus semua yang bukan digit 0-9)
+    // Ini mencegah tanda minus (-), plus (+), titik (.), dan huruf
+    let cleanVal = val.replace(/\D/g, "");
+
+    if (cleanVal === "") {
+      handleUpdate("value_number", "");
+      return;
+    }
+
+    // 2. Ubah ke integer untuk pengecekan range
+    let num = parseInt(cleanVal, 10);
+
+    // 3. Batasi maksimal 100
+    if (num > 100) num = 100;
+
+    handleUpdate("value_number", num.toString());
+  };
+
   const handleSubmit = async () => {
     if (!formData.user_id || !formData.value_number) return;
-
     setLoading(true);
     try {
       await onSave(formData);
@@ -154,11 +175,10 @@ export default function EvaluationAddDialog({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="w-[95vw] sm:max-w-[850px] p-0 overflow-hidden border-slate-200 shadow-2xl flex flex-col max-h-[90vh]">
-        {/* HEADER */}
         <DialogHeader className="p-4 bg-slate-50 border-b border-slate-200 text-left shrink-0">
           <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 uppercase tracking-tight">
             <PlusCircle className="text-orange-600 h-5 w-5" />
-            <span className="truncate">
+            <span>
               Tambah <span className="text-orange-600">Penilaian</span>
             </span>
           </DialogTitle>
@@ -169,9 +189,8 @@ export default function EvaluationAddDialog({
             <FormSkeleton />
           ) : (
             <div className="space-y-6">
-              {/* GRID ATAS: GRUP, ANGGOTA, TGL MULAI, TGL SELESAI */}
+              {/* GRID ATAS */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-                {/* SELECT GROUP */}
                 <div className="space-y-1.5 w-full">
                   <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">
                     Grup
@@ -197,7 +216,6 @@ export default function EvaluationAddDialog({
                   </Select>
                 </div>
 
-                {/* SELECT ANGGOTA */}
                 <div className="space-y-1.5 w-full">
                   <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">
                     Anggota Magang
@@ -220,7 +238,6 @@ export default function EvaluationAddDialog({
                   </Select>
                 </div>
 
-                {/* DATE START */}
                 <div className="space-y-1.5 w-full">
                   <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">
                     Periode Mulai
@@ -247,7 +264,6 @@ export default function EvaluationAddDialog({
                   </Popover>
                 </div>
 
-                {/* DATE END */}
                 <div className="space-y-1.5 w-full">
                   <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">
                     Periode Selesai
@@ -278,9 +294,8 @@ export default function EvaluationAddDialog({
 
               <Separator className="bg-slate-100" />
 
-              {/* GRID TENGAH: KATEGORI & NILAI */}
+              {/* GRID TENGAH */}
               <div className="grid grid-cols-3 sm:grid-cols-12 gap-6 items-start">
-                {/* KATEGORI */}
                 <div className="sm:col-span-5 space-y-2">
                   <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                     Aspek Penilaian
@@ -301,34 +316,80 @@ export default function EvaluationAddDialog({
                   </Select>
                 </div>
 
-                {/* NILAI ANGKA */}
                 <div className="sm:col-span-4 space-y-2">
                   <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest flex items-center gap-1">
-                    <Award className="h-3 w-3" /> Skor (0-100)
+                    Nilai
                   </Label>
+                  {/* UPDATE INPUT DISINI */}
                   <Input
-                    type="number"
-                    placeholder="Masukkan nilai..."
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="0-100"
                     className="h-10 border-slate-200 text-sm focus-visible:ring-orange-500 font-bold"
                     value={formData.value_number}
-                    onChange={(e) =>
-                      handleUpdate("value_number", e.target.value)
-                    }
+                    onChange={handleScoreChange}
                   />
                 </div>
 
-                {/* GRADE DISPLAY */}
                 <div className="sm:col-span-3 space-y-2">
-                  <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest text-center block">
+                  <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest flex items-center gap-1">
                     Grade
                   </Label>
-                  <div className="h-10 flex items-center justify-center bg-orange-50 border-2 border-orange-200 rounded-lg text-xl font-black text-orange-600 shadow-inner">
-                    {formData.value_alphabet}
-                  </div>
+                  <TooltipProvider>
+                    <Tooltip delayDuration={200}>
+                      <TooltipTrigger asChild>
+                        <div className="h-10 flex items-center justify-center bg-orange-50 border-2 border-orange-200 rounded-lg text-xl font-black text-orange-600 shadow-inner cursor-help">
+                          {formData.value_alphabet}
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent
+                        side="top"
+                        className="bg-white border-slate-200 p-3 shadow-xl"
+                      >
+                        <div className="space-y-1.5">
+                          <p className="text-[10px] font-bold text-slate-500 uppercase border-b pb-1 mb-2">
+                            Rentang Nilai
+                          </p>
+                          <div className="grid grid-cols-2 gap-x-4 text-xs">
+                            <span className="font-bold text-emerald-600">
+                              85 - 100
+                            </span>{" "}
+                            <span className="text-right font-bold">
+                              Grade A
+                            </span>
+                            <span className="font-bold text-blue-600">
+                              75 - 84
+                            </span>{" "}
+                            <span className="text-right font-bold">
+                              Grade B
+                            </span>
+                            <span className="font-bold text-orange-600">
+                              65 - 74
+                            </span>{" "}
+                            <span className="text-right font-bold">
+                              Grade C
+                            </span>
+                            <span className="font-bold text-amber-600">
+                              50 - 64
+                            </span>{" "}
+                            <span className="text-right font-bold">
+                              Grade D
+                            </span>
+                            <span className="font-bold text-red-600">
+                              0 - 49
+                            </span>{" "}
+                            <span className="text-right font-bold">
+                              Grade E
+                            </span>
+                          </div>
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
               </div>
 
-              {/* DESKRIPSI EVALUASI */}
+              {/* ... sisanya tetap sama ... */}
               <div className="space-y-2">
                 <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                   Deskripsi Hasil Kerja
@@ -341,7 +402,6 @@ export default function EvaluationAddDialog({
                 />
               </div>
 
-              {/* CATATAN REKOMENDASI */}
               <div className="space-y-2">
                 <Label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">
                   Catatan & Rekomendasi
@@ -357,7 +417,6 @@ export default function EvaluationAddDialog({
           )}
         </div>
 
-        {/* FOOTER */}
         <DialogFooter className="p-4 bg-slate-50 border-t border-slate-200 flex flex-row items-center justify-end gap-3 shrink-0">
           <Button
             variant="ghost"
@@ -380,8 +439,6 @@ export default function EvaluationAddDialog({
           </Button>
         </DialogFooter>
       </DialogContent>
-
-      {/* STATUS DIALOG */}
       <StatusDialog
         isOpen={dialogStatus.isOpen}
         onOpenChange={(open) =>
