@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { Search, Inbox, Mail } from "lucide-react";
+import { Search, Inbox, Mail, Star } from "lucide-react"; // Tambahkan icon Star
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -12,7 +12,7 @@ import { useDateFormatter } from "@/utils/formatDate";
 export default function MailLayout({ children }) {
   const [mails, setMails] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState("all");
+  const [activeTab, setActiveTab] = useState("all"); // all, unread, starred, archived
 
   const { locale } = useLang();
   const params = useParams();
@@ -20,12 +20,12 @@ export default function MailLayout({ children }) {
   const pathname = usePathname();
   const { formatDate } = useDateFormatter();
 
-  // Ambil mailId dari URL untuk styling 'active'
   const currentMailId = params.mailId;
 
   // 1. Fetch Daftar Email
   useEffect(() => {
     if (params.id) {
+      // Hanya tab 'archived' yang mengambil data terarsip, tab lain (all, unread, starred) mengambil inbox
       const isArchived = activeTab === "archived";
       fetch(`/${locale}/api/mails?orgId=${params.id}&isArchived=${isArchived}`)
         .then((res) => res.json())
@@ -35,9 +35,15 @@ export default function MailLayout({ children }) {
 
   const filteredMails = useMemo(() => {
     let list = mails;
+
+    // Filter berdasarkan Tab
     if (activeTab === "unread") {
       list = list.filter((m) => !m.read);
+    } else if (activeTab === "starred") {
+      list = list.filter((m) => m.starred); // Pastikan field 'starred' ada di data API Anda
     }
+
+    // Filter berdasarkan Pencarian
     return list.filter(
       (m) =>
         m.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -56,7 +62,7 @@ export default function MailLayout({ children }) {
             <Button
               variant={activeTab === "all" ? "white" : "ghost"}
               size="sm"
-              className={`flex-1 text-xs h-8 ${activeTab === "all" ? "bg-white shadow-sm font-semibold" : ""}`}
+              className={`flex-1 text-[11px] h-8 ${activeTab === "all" ? "bg-white shadow-sm font-semibold" : ""}`}
               onClick={() => setActiveTab("all")}
             >
               Semua
@@ -64,15 +70,24 @@ export default function MailLayout({ children }) {
             <Button
               variant={activeTab === "unread" ? "white" : "ghost"}
               size="sm"
-              className={`flex-1 text-xs h-8 ${activeTab === "unread" ? "bg-white shadow-sm font-semibold" : ""}`}
+              className={`flex-1 text-[11px] h-8 ${activeTab === "unread" ? "bg-white shadow-sm font-semibold" : ""}`}
               onClick={() => setActiveTab("unread")}
             >
               Belum Dibaca
             </Button>
+            {/* TAB BERBINTANG */}
+            <Button
+              variant={activeTab === "starred" ? "white" : "ghost"}
+              size="sm"
+              className={`flex-1 text-[11px] h-8 ${activeTab === "starred" ? "bg-white shadow-sm font-semibold" : ""}`}
+              onClick={() => setActiveTab("starred")}
+            >
+              Berbintang
+            </Button>
             <Button
               variant={activeTab === "archived" ? "white" : "ghost"}
               size="sm"
-              className={`flex-1 text-xs h-8 ${activeTab === "archived" ? "bg-white shadow-sm font-semibold" : ""}`}
+              className={`flex-1 text-[11px] h-8 ${activeTab === "archived" ? "bg-white shadow-sm font-semibold" : ""}`}
               onClick={() => setActiveTab("archived")}
             >
               Arsip
@@ -100,7 +115,6 @@ export default function MailLayout({ children }) {
             filteredMails.map((mail) => (
               <div
                 key={mail.id}
-                // Navigasi ganti URL saja
                 onClick={() =>
                   router.push(
                     `/${locale}/organizations/${params.slug}/${params.id}/inbox/${mail.id}`,
@@ -116,14 +130,25 @@ export default function MailLayout({ children }) {
                   <div className="absolute left-2 top-1/2 -translate-y-1/2 w-2 h-2 bg-blue-600 rounded-full" />
                 )}
                 <div className="flex justify-between items-start mb-1">
-                  <span
-                    className={`text-sm truncate ${!mail.read ? "font-bold text-slate-900" : "text-slate-600"}`}
-                  >
-                    {mail.senderName}
-                  </span>
-                  <span className="text-[10px] text-slate-400 font-medium">
-                    {formatDate(mail.date)}
-                  </span>
+                  <div className="flex items-center gap-2 truncate">
+                    <span
+                      className={`text-sm truncate ${!mail.read ? "font-bold text-slate-900" : "text-slate-600"}`}
+                    >
+                      {mail.senderName}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {/* Indikator Bintang Kecil di List */}
+                    {mail.starred && (
+                      <Star
+                        size={12}
+                        className="fill-yellow-400 text-yellow-400"
+                      />
+                    )}
+                    <span className="text-[10px] text-slate-400 font-medium">
+                      {formatDate(mail.date)}
+                    </span>
+                  </div>
                 </div>
                 <h4
                   className={`text-xs truncate ${!mail.read ? "font-semibold text-slate-800" : "text-slate-500 font-normal"}`}
@@ -136,7 +161,7 @@ export default function MailLayout({ children }) {
         </ScrollArea>
       </div>
 
-      {/* --- SISI KANAN: DETAIL (DINAMIS DARI CHILDREN) --- */}
+      {/* --- SISI KANAN: DETAIL --- */}
       <div className="flex-1 flex flex-col bg-white overflow-hidden relative">
         {children}
       </div>
