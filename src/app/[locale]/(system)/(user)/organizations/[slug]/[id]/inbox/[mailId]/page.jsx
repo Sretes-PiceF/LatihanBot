@@ -142,9 +142,6 @@ export default function MailDetailPage() {
                   <h2 className="text-lg font-bold text-slate-900 leading-tight">
                     {data.senderName}
                   </h2>
-                  <span className="text-xs text-slate-400 font-normal">
-                    &lt;{data.senderEmail || "no-reply@mail.com"}&gt;
-                  </span>
                 </div>
                 <p className="text-sm text-slate-700 font-medium">
                   {data.subject}
