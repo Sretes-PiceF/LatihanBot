@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { Search, Inbox, Mail, Star } from "lucide-react"; // Tambahkan icon Star
+import { Search, Inbox, Mail, Star, Pencil } from "lucide-react"; // Tambahkan icon Star
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -58,7 +58,22 @@ export default function MailLayout({ children }) {
       {/* --- SIDEBAR KIRI: DAFTAR EMAIL (STATIS) --- */}
       <div className="w-[350px] lg:w-[420px] flex flex-col border-r border-slate-200 bg-white shrink-0 h-full">
         <div className="p-4 border-b flex flex-col gap-4 shrink-0">
-          <h1 className="text-xl font-bold text-slate-800 px-1">Surat Masuk</h1>
+          <div className="flex items-center justify-between">
+            <h1 className="text-xl font-bold text-slate-800 px-1">
+              Surat Masuk
+            </h1>
+            <Button
+              onClick={() =>
+                router.push(
+                  `/${locale}/organizations/${params.slug}/${params.id}/outbox/send`,
+                )
+              }
+              size="sm"
+              className="bg-orange-600 hover:bg-orange-700 h-8 w-8 p-0 rounded-sm shadow-lg shadow-orange-100"
+            >
+              <Pencil size={10} />
+            </Button>
+          </div>
 
           <div className="flex p-1 bg-slate-100 rounded-lg gap-1">
             <Button
