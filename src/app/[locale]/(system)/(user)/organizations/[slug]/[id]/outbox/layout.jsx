@@ -64,7 +64,7 @@ export default function MailLayout({ children }) {
             <Button
               variant={activeTab === "all" ? "white" : "ghost"}
               size="sm"
-              className={`flex-1 text-[11px] h-8 ${activeTab === "all" ? "bg-white shadow-sm font-semibold" : ""}`}
+              className={`flex-1 text-[11px] h-8 ${activeTab === "all" ? "bg-orange-100 text-orange-700 shadow-sm font-semibold" : ""}`}
               onClick={() => setActiveTab("all")}
             >
               Semua
@@ -72,7 +72,7 @@ export default function MailLayout({ children }) {
             <Button
               variant={activeTab === "unread" ? "white" : "ghost"}
               size="sm"
-              className={`flex-1 text-[11px] h-8 ${activeTab === "unread" ? "bg-white shadow-sm font-semibold" : ""}`}
+              className={`flex-1 text-[11px] h-8 ${activeTab === "unread" ? "bg-orange-100 text-orange-700 shadow-sm font-semibold" : ""}`}
               onClick={() => setActiveTab("unread")}
             >
               Belum Dibaca
@@ -81,7 +81,7 @@ export default function MailLayout({ children }) {
             <Button
               variant={activeTab === "starred" ? "white" : "ghost"}
               size="sm"
-              className={`flex-1 text-[11px] h-8 ${activeTab === "starred" ? "bg-white shadow-sm font-semibold" : ""}`}
+              className={`flex-1 text-[11px] h-8 ${activeTab === "starred" ? "bg-orange-100 text-orange-700 shadow-sm font-semibold" : ""}`}
               onClick={() => setActiveTab("starred")}
             >
               Berbintang
@@ -89,7 +89,7 @@ export default function MailLayout({ children }) {
             <Button
               variant={activeTab === "archived" ? "white" : "ghost"}
               size="sm"
-              className={`flex-1 text-[11px] h-8 ${activeTab === "archived" ? "bg-white shadow-sm font-semibold" : ""}`}
+              className={`flex-1 text-[11px] h-8 ${activeTab === "archived" ? "bg-orange-100 text-orange-700 shadow-sm font-semibold" : ""}`}
               onClick={() => setActiveTab("archived")}
             >
               Arsip
@@ -119,17 +119,17 @@ export default function MailLayout({ children }) {
                 key={mail.id}
                 onClick={() =>
                   router.push(
-                    `/${locale}/organizations/${params.slug}/${params.id}/inbox/${mail.id}`,
+                    `/${locale}/organizations/${params.slug}/${params.id}/outbox/${mail.id}`,
                   )
                 }
                 className={`relative flex flex-col px-6 py-4 border-b cursor-pointer transition-all ${
                   currentMailId === mail.id
-                    ? "bg-blue-50 shadow-[inset_4px_0_0_#2563eb]"
+                    ? "bg-orange-50 shadow-[inset_4px_0_0_#2563eb]"
                     : "hover:bg-slate-50 bg-white"
                 }`}
               >
                 {!mail.read && (
-                  <div className="absolute left-2 top-1/2 -translate-y-1/2 w-2 h-2 bg-blue-600 rounded-full" />
+                  <div className="absolute left-2 top-1/2 -translate-y-1/2 w-2 h-2 bg-orange-600 rounded-full" />
                 )}
                 <div className="flex justify-between items-start mb-1">
                   <div className="flex items-center gap-2 truncate">
