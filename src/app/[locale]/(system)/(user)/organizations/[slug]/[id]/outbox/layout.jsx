@@ -60,7 +60,7 @@ export default function MailLayout({ children }) {
         <div className="p-4 border-b flex flex-col gap-4 shrink-0">
           <div className="flex items-center justify-between">
             <h1 className="text-xl font-bold text-slate-800 px-1">
-              Surat Masuk
+              Surat Keluar
             </h1>
             <Button
               onClick={() =>

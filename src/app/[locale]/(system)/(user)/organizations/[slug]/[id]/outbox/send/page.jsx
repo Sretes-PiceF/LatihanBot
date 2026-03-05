@@ -322,7 +322,7 @@ export default function SendMailPage() {
             className="bg-orange-600 hover:bg-orange-700 text-white gap-2 px-6 shadow-sm ml-2 font-semibold transition-all active:scale-95"
             onClick={() => alert("Fitur Kirim API dipanggil")}
           >
-            <Send size={16} /> Kirim Surat
+            <Send size={16} /> Kirim
           </Button>
         </div>
         <div className="flex items-center gap-1 text-slate-400">
