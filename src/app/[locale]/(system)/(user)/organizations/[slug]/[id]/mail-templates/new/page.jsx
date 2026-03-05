@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   Trash2,
@@ -11,16 +11,26 @@ import {
   Eye,
   ArrowLeft,
   Archive,
+  Type,
+  UserPlus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useLang } from "@/components/LanguageProvider";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function CreateTemplatePage() {
   const router = useRouter();
   const { locale, slug, id } = useParams();
+  const textareaRef = useRef(null); // Ref untuk akses langsung ke textarea
 
   // State untuk data organisasi dari localStorage
   const [activeOrg, setActiveOrg] = useState(null);
@@ -29,7 +39,8 @@ export default function CreateTemplatePage() {
   const [formData, setFormData] = useState({
     name: "Template Baru",
     subject: "Subjek Surat Default",
-    html: "<h1>Halo {{nama_penerima}}</h1>\n<p>Ketik isi template Anda di sini...</p>",
+    format: "html",
+    html: "<h1>Halo {{ member_name }}</h1>\n<p>Ketik isi template Anda di sini...</p>",
   });
 
   // Ambil logo dan data organisasi dari localStorage
@@ -43,6 +54,30 @@ export default function CreateTemplatePage() {
       }
     }
   }, []);
+
+  // Fungsi untuk menyisipkan placeholder di posisi kursor
+  const insertPlaceholder = (placeholder) => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const text = formData.html;
+    const before = text.substring(0, start);
+    const after = text.substring(end, text.length);
+    const tag = `{{ ${placeholder} }}`;
+
+    const newValue = before + tag + after;
+
+    setFormData({ ...formData, html: newValue });
+
+    // Kembalikan fokus ke textarea dan posisikan kursor setelah tag yang baru dimasukkan
+    setTimeout(() => {
+      textarea.focus();
+      const newCursorPos = start + tag.length;
+      textarea.setSelectionRange(newCursorPos, newCursorPos);
+    }, 0);
+  };
 
   const handleSave = async () => {
     try {
@@ -64,7 +99,6 @@ export default function CreateTemplatePage() {
 
   return (
     <div className="flex flex-col h-full overflow-hidden bg-white">
-      {/* CSS UNTUK RENDER TABEL & HTML (Sesuai detail mail) */}
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -78,40 +112,20 @@ export default function CreateTemplatePage() {
         }}
       />
 
-      {/* Toolbar Atas - PERSIS Detail Mail */}
+      {/* Toolbar Atas */}
       <div className="h-14 border-b flex items-center px-4 justify-between shrink-0 bg-white font-sans">
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" onClick={() => router.back()}>
             <ArrowLeft size={18} />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-slate-400"
-            disabled
-          >
-            <Archive size={18} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-slate-400"
-            disabled
-          >
-            <Trash2 size={18} />
-          </Button>
+
           <Separator orientation="vertical" className="h-6 mx-1" />
           <Button
             size="sm"
             className="bg-orange-600 hover:bg-orange-700 text-white gap-2 px-6 shadow-sm ml-2 font-semibold"
             onClick={handleSave}
           >
-            <Save size={16} /> Simpan Template
-          </Button>
-        </div>
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon">
-            <MoreVertical size={18} />
+            <Save size={16} /> Simpan
           </Button>
         </div>
       </div>
@@ -122,7 +136,6 @@ export default function CreateTemplatePage() {
           <div className="p-6 flex items-start justify-between bg-slate-50/30 border-b">
             <div className="flex gap-4 w-full">
               <Avatar className="h-12 w-12 border bg-white">
-                {/* Menampilkan Logo dari LocalStorage */}
                 <AvatarImage
                   src={activeOrg?.image || activeOrg?.logo}
                   alt={activeOrg?.name}
@@ -132,7 +145,6 @@ export default function CreateTemplatePage() {
                 </AvatarFallback>
               </Avatar>
               <div className="flex flex-col w-full max-w-2xl font-sans">
-                {/* Input Nama Template (Posisi Judul) */}
                 <input
                   className="text-lg font-bold text-slate-900 bg-transparent outline-none border-b border-transparent focus:border-orange-300 transition-all leading-tight mb-1"
                   value={formData.name}
@@ -141,7 +153,6 @@ export default function CreateTemplatePage() {
                   }
                   placeholder="Nama Template..."
                 />
-                {/* Input Subjek (Posisi Subjek) */}
                 <input
                   className="text-sm text-slate-700 font-medium bg-transparent outline-none border-b border-transparent focus:border-orange-300 transition-all"
                   value={formData.subject}
@@ -152,23 +163,78 @@ export default function CreateTemplatePage() {
                 />
               </div>
             </div>
-            <div className="text-[13px] text-slate-400 font-medium whitespace-nowrap font-sans">
-              Baru Saja
+            <div className="flex flex-col items-end gap-2 shrink-0 font-sans">
+              <span className="text-[13px] text-slate-400 font-medium whitespace-nowrap">
+                Baru Saja
+              </span>
+              <Select
+                value={formData.format}
+                onValueChange={(val) =>
+                  setFormData({ ...formData, format: val })
+                }
+              >
+                <SelectTrigger className="h-8 w-28 text-xs border-orange-200 focus:ring-orange-500 bg-white">
+                  <SelectValue placeholder="Format" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="html">HTML</SelectItem>
+                  <SelectItem value="text">Teks</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
           <div className="p-6 lg:p-8 space-y-6">
-            {/* HTML EDITOR */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 px-1 font-sans">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">
-                  HTML Editor
-                </span>
+            {/* TOOLBAR VARIABEL & EDITOR */}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-1 font-sans">
+                <div className="flex items-center gap-2">
+                  {formData.format === "html" ? (
+                    <Code size={14} className="text-blue-500" />
+                  ) : (
+                    <Type size={14} className="text-orange-500" />
+                  )}
+                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">
+                    {formData.format === "html"
+                      ? "HTML Source Editor"
+                      : "Plain Text Editor"}
+                  </span>
+                </div>
+
+                {/* Tombol Sisipkan Variabel */}
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { label: "Member Name", value: "member_name" },
+                    { label: "Group Name", value: "group_name" },
+                    { label: "Org Name", value: "org_name" },
+                    { label: "Sender Name", value: "sender_name" },
+                  ].map((btn) => (
+                    <Button
+                      key={btn.value}
+                      variant="outline"
+                      size="sm"
+                      className="h-7 px-2.5 text-[10px] font-bold border-orange-200 text-orange-600 hover:bg-orange-50 hover:text-orange-700"
+                      onClick={() => insertPlaceholder(btn.value)}
+                    >
+                      <UserPlus size={10} className="mr-1" /> {btn.label}
+                    </Button>
+                  ))}
+                </div>
               </div>
+
               <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
                 <textarea
-                  className="w-full min-h-[250px] p-6 outline-none text-sm font-mono text-slate-700 resize-none leading-relaxed bg-white"
-                  placeholder="Ketik kode HTML di sini..."
+                  ref={textareaRef}
+                  className={`w-full min-h-[250px] p-6 outline-none text-sm resize-none leading-relaxed bg-white ${
+                    formData.format === "html"
+                      ? "font-mono text-blue-800 bg-slate-50/20"
+                      : "font-sans text-slate-700"
+                  }`}
+                  placeholder={
+                    formData.format === "html"
+                      ? "<html><body>...</body></html>"
+                      : "Tulis pesan teks Anda di sini..."
+                  }
                   value={formData.html}
                   onChange={(e) =>
                     setFormData({ ...formData, html: e.target.value })
@@ -180,27 +246,25 @@ export default function CreateTemplatePage() {
 
             <Separator className="my-8" />
 
-            {/* LIVE PREVIEW (Kotak Pesan) */}
+            {/* LIVE PREVIEW */}
             <div className="space-y-2">
               <div className="flex items-center gap-2 px-1 font-sans">
+                <Eye size={14} className="text-orange-600" />
                 <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">
                   Live Preview
                 </span>
               </div>
-              <div className="bg-white border border-slate-200 rounded-none p-8 content-box-render shadow-sm min-h-[300px]">
-                <div dangerouslySetInnerHTML={{ __html: formData.html }} />
-              </div>
-
-              {/* Helper Info */}
-              <div className="p-4 bg-orange-50 border border-orange-100 rounded-xl flex items-start gap-3 mt-4 font-sans">
-                <div className="bg-orange-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">
-                  TIPS
-                </div>
-                <p className="text-xs text-orange-800 leading-relaxed">
-                  Gunakan variabel kurung kurawal ganda seperti{" "}
-                  <b>{"{{ nama_penerima }}"}</b> untuk otomatis mengisi data
-                  saat surat dikirimkan melalui sistem.
-                </p>
+              <div className="bg-white border border-slate-200 rounded-none p-8 shadow-sm min-h-[300px]">
+                {formData.format === "html" ? (
+                  <div
+                    className="content-box-render"
+                    dangerouslySetInnerHTML={{ __html: formData.html }}
+                  />
+                ) : (
+                  <div className="text-sm text-slate-700 font-sans whitespace-pre-wrap leading-relaxed">
+                    {formData.html}
+                  </div>
+                )}
               </div>
             </div>
           </div>

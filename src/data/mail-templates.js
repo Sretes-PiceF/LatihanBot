@@ -3,7 +3,7 @@ export const templates = [
     id: 1,
     name: "Surat Pengajuan Magang",
     subject: "Permohonan Magang - {{university_name}}",
-    html: `
+    description: `
       <div style="font-family: 'Times New Roman', serif; line-height: 1.6; color: #000;">
         <p>Yth. Pimpinan <strong>{{target_org_name}}</strong>,</p>
         <p>Dengan hormat, kami dari <strong>{{university_name}}</strong> bermaksud mengajukan permohonan magang untuk mahasiswa kami:</p>
@@ -18,6 +18,7 @@ export const templates = [
         <p>Hormat kami,<br><strong>{{sender_org_name}}</strong></p>
       </div>
     `,
+    format: "html",
     fields: [
       "target_org_name",
       "university_name",
@@ -33,7 +34,7 @@ export const templates = [
     id: 2,
     name: "Konfirmasi Penerimaan Magang",
     subject: "Konfirmasi Penerimaan Magang - {{company_name}}",
-    html: `
+    description: `
       <div style="font-family: sans-serif; line-height: 1.6; color: #334155;">
         <p>Halo <strong>{{university_name}}</strong>,</p>
         <p>Berkenaan dengan surat permohonan magang yang kami terima, dengan ini kami sampaikan bahwa mahasiswa berikut:</p>
@@ -55,6 +56,7 @@ export const templates = [
         <p>Salam hangat,<br><strong>HR Department {{company_name}}</strong></p>
       </div>
     `,
+    format: "html",
     fields: [
       "university_name",
       "student_name",
@@ -69,7 +71,7 @@ export const templates = [
     id: 3,
     name: "Surat Penarikan Mahasiswa PKL",
     subject: "Penarikan Kembali Mahasiswa PKL - {{university_name}}",
-    html: `
+    description: `
       <div style="font-family: serif; line-height: 1.5;">
         <p>Yth. HRD <strong>{{target_org_name}}</strong>,</p>
         <p>Dengan hormat,</p>
@@ -81,6 +83,7 @@ export const templates = [
         <p>Salam hormat,<br>Kepala Bagian Kerjasama<br><strong>{{sender_org_name}}</strong></p>
       </div>
     `,
+    format: "html",
     fields: [
       "target_org_name",
       "period",
@@ -95,7 +98,7 @@ export const templates = [
     id: 4,
     name: "Undangan Wawancara Magang",
     subject: "Undangan Interview Magang: {{position}} - {{company_name}}",
-    html: `
+    description: `
       <div style="font-family: sans-serif; line-height: 1.6;">
         <p>Yth. {{student_name}},</p>
         <p>Terima kasih telah melamar posisi magang <strong>{{position}}</strong> di <strong>{{company_name}}</strong>. Kami telah meninjau profil Anda dan ingin mengundang Anda untuk sesi wawancara daring.</p>
@@ -108,6 +111,7 @@ export const templates = [
         <p>Best regards,<br><strong>{{interviewer_name}}</strong><br>{{company_name}}</p>
       </div>
     `,
+    format: "html",
     fields: [
       "student_name",
       "position",
@@ -124,7 +128,7 @@ export const templates = [
     id: 5,
     name: "Sertifikat Selesai Magang",
     subject: "Surat Keterangan Selesai Magang - {{student_name}}",
-    html: `
+    description: `
       <div style="text-align: center; border: 5px double #e2e8f0; padding: 40px; font-family: 'Georgia', serif;">
         <h1 style="margin-bottom: 5px;">SURAT KETERANGAN</h1>
         <p style="margin-top: 0;">Nomor: {{document_number}}</p>
@@ -138,6 +142,7 @@ export const templates = [
         <p><strong>{{manager_name}}</strong><br>HR Manager {{company_name}}</p>
       </div>
     `,
+    format: "html",
     fields: [
       "document_number",
       "company_name",
@@ -157,7 +162,7 @@ export const templates = [
     id: 6,
     name: "Penolakan Permohonan Magang",
     subject: "Update Status Permohonan Magang - {{company_name}}",
-    html: `
+    description: `
       <div style="font-family: sans-serif; line-height: 1.6; color: #334155;">
         <p>Yth. Bagian Kerjasama <strong>{{university_name}}</strong>,</p>
         <p>Terima kasih atas minat mahasiswa Anda untuk bergabung dalam program magang di <strong>{{company_name}}</strong>. Kami telah meninjau permohonan untuk mahasiswa atas nama <strong>{{student_name}}</strong>.</p>
@@ -166,6 +171,7 @@ export const templates = [
         <p>Salam,<br><strong>Talent Acquisition {{company_name}}</strong></p>
       </div>
     `,
+    format: "html",
     fields: ["university_name", "company_name", "student_name", "reason"],
     created_by: null,
     created_at: "2026-03-03T16:45:00",
@@ -174,7 +180,7 @@ export const templates = [
     id: 7,
     name: "Permohonan Izin Kunjungan Industri",
     subject: "Permohonan Kunjungan Industri - {{university_name}}",
-    html: `
+    description: `
       <div style="font-family: serif; line-height: 1.6;">
         <p>Yth. Manajer Operasional <strong>{{target_org_name}}</strong>,</p>
         <p>Kami dari <strong>{{university_name}}</strong> bermaksud mengajukan permohonan kunjungan industri bagi mahasiswa kami dari jurusan <strong>{{major}}</strong>.</p>
@@ -187,6 +193,7 @@ export const templates = [
         <p>Terima kasih,<br><strong>{{sender_org_name}}</strong></p>
       </div>
     `,
+    format: "html",
     fields: [
       "target_org_name",
       "university_name",
