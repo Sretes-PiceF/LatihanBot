@@ -19,6 +19,7 @@ export default function TemplateLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
 
+  const currentOrgId = params.id;
   const currentId = params.templateId;
 
   // 1. Fetch Daftar Template
@@ -36,23 +37,32 @@ export default function TemplateLayout({ children }) {
   }, [locale, pathname]);
 
   const filteredTemplates = useMemo(() => {
-    let list = templates;
-    if (activeTab === "system")
-      list = list.filter((t) => t.created_by === null);
-    if (activeTab === "custom")
-      list = list.filter((t) => t.created_by !== null);
+    // FILTER UTAMA: Hanya ambil yang sistem (null) ATAU milik organisasi ini
+    let list = templates.filter((t) => {
+      return (
+        t.created_by === null || String(t.created_by) === String(currentOrgId)
+      );
+    });
 
+    // FILTER TAB: Berdasarkan kategori yang dipilih
+    if (activeTab === "system") {
+      list = list.filter((t) => t.created_by === null);
+    } else if (activeTab === "custom") {
+      list = list.filter((t) => t.created_by !== null);
+    }
+
+    // FILTER PENCARIAN
     return list.filter(
       (t) =>
         t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         t.subject.toLowerCase().includes(searchQuery.toLowerCase()),
     );
-  }, [templates, searchQuery, activeTab]);
+  }, [templates, searchQuery, activeTab, currentOrgId]);
 
   return (
     <div className="flex h-screen w-full bg-[#fcfcfc] overflow-hidden">
       {/* --- SIDEBAR KIRI --- */}
-      <div className="w-[350px] lg:w-[400px] flex flex-col border-r border-orange-100 bg-white shrink-0 h-full">
+      <div className="w-[350px] lg:w-[400px] flex flex-col border-r border-orange-100 bg-white shrink-0 h-full font-sans">
         <div className="p-4 border-b border-orange-100 flex flex-col gap-4 shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-orange-600">
@@ -67,9 +77,9 @@ export default function TemplateLayout({ children }) {
                 )
               }
               size="sm"
-              className="bg-orange-600 hover:bg-orange-700 h-8 rounded-sm shadow-lg shadow-orange-100"
+              className="bg-orange-600 hover:bg-orange-700 h-8 w-8 p-0 rounded-sm shadow-lg shadow-orange-100"
             >
-              <Plus size={16} className="" />
+              <Plus size={16} />
             </Button>
           </div>
 
@@ -97,7 +107,7 @@ export default function TemplateLayout({ children }) {
               placeholder="Cari template..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 bg-orange-50/30 border-orange-100 h-8 text-xs focus-visible:ring-orange-500"
+              className="pl-10 bg-orange-50/30 border-orange-100 h-8 text-xs focus-visible:ring-orange-500"
             />
           </div>
         </div>
@@ -108,43 +118,51 @@ export default function TemplateLayout({ children }) {
               <Loader2 className="animate-spin mx-auto text-orange-500" />
             </div>
           ) : (
-            filteredTemplates.map((template) => (
-              <div
-                key={template.id}
-                onClick={() =>
-                  router.push(
-                    `/${locale}/organizations/${params.slug}/${params.id}/mail-templates/${template.id}`,
-                  )
-                }
-                className={`relative flex flex-col px-6 py-5 border-b border-orange-50 cursor-pointer transition-all ${
-                  currentId === String(template.id)
-                    ? "bg-orange-50 shadow-[inset_4px_0_0_#ea580c]"
-                    : "hover:bg-orange-50/30 bg-white"
-                }`}
-              >
-                <div className="flex justify-between items-start mb-1">
-                  <span
-                    className={`text-sm font-bold truncate max-w-[220px] ${currentId === String(template.id) ? "text-orange-900" : "text-slate-700"}`}
-                  >
-                    {template.name}
-                  </span>
-                  {template.created_by === null ? (
-                    <Lock size={12} className="text-orange-200" />
-                  ) : (
-                    <User size={12} className="text-orange-400" />
-                  )}
+            <div className="flex flex-col">
+              {filteredTemplates.length === 0 ? (
+                <div className="p-10 text-center text-slate-400 text-xs italic">
+                  Template tidak ditemukan
                 </div>
-                <p className="text-[11px] text-slate-400 line-clamp-1 italic font-medium">
-                  {template.subject}
-                </p>
-              </div>
-            ))
+              ) : (
+                filteredTemplates.map((template) => (
+                  <div
+                    key={template.id}
+                    onClick={() =>
+                      router.push(
+                        `/${locale}/organizations/${params.slug}/${params.id}/mail-templates/${template.id}`,
+                      )
+                    }
+                    className={`relative flex flex-col px-6 py-5 border-b border-orange-50 cursor-pointer transition-all ${
+                      currentId === String(template.id)
+                        ? "bg-orange-50 shadow-[inset_4px_0_0_#ea580c]"
+                        : "hover:bg-orange-50/30 bg-white"
+                    }`}
+                  >
+                    <div className="flex justify-between items-start mb-1">
+                      <span
+                        className={`text-sm font-bold truncate max-w-[220px] ${currentId === String(template.id) ? "text-orange-900" : "text-slate-700"}`}
+                      >
+                        {template.name}
+                      </span>
+                      {template.created_by === null ? (
+                        <Lock size={12} className="text-orange-200" />
+                      ) : (
+                        <User size={12} className="text-orange-400" />
+                      )}
+                    </div>
+                    <p className="text-[11px] text-slate-400 line-clamp-1 italic font-medium">
+                      {template.subject}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
           )}
         </ScrollArea>
       </div>
 
-      {/* --- SISI KANAN (DETAIL/EDITOR) --- */}
-      <div className="flex-1 flex flex-col bg-white overflow-hidden relative">
+      {/* --- SISI KANAN --- */}
+      <div className="flex-1 flex flex-col bg-white overflow-hidden relative h-full">
         {children}
       </div>
     </div>

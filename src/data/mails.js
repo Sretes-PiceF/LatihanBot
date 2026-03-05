@@ -10,6 +10,7 @@ export const mails = [
     to: 1, // Glints
     subject: "Laporan Peringatan Keamanan Akses Ilegal",
     description: "Deteksi adanya upaya login mencurigakan pada sistem admin.",
+    type: "html",
     file: `
       <p>Dengan hormat,</p>
       <p>Melalui surat elektronik ini, Tim Keamanan Sistem menginformasikan bahwa telah terdeteksi adanya upaya akses tidak sah ke akun organisasi Anda pada sistem pusat.</p>
@@ -25,9 +26,11 @@ export const mails = [
       <p>Demikian informasi ini kami sampaikan agar menjadi perhatian. Terima kasih.</p>
     `,
     date: "2026-02-27T10:45:00",
-    location: "DKI Jakarta",
     isArchived: true,
     read: false,
+    attachments: [
+      { name: "panduan_keamanan.pdf", size: "1.2 MB", type: "pdf" },
+    ],
   },
   {
     id: "2",
@@ -35,6 +38,7 @@ export const mails = [
     to: 1,
     subject: "Penarikan Siswa Praktik Kerja Lapangan (PKL)",
     description: "Surat resmi penarikan siswa PKL periode 2025/2026.",
+    type: "html",
     file: `
       <p>Dengan hormat,</p>
       <p>Sehubungan dengan telah berakhirnya masa Praktik Kerja Lapangan (PKL) bagi siswa kami di instansi Bapak/Ibu, maka bersama ini kami bermaksud untuk menarik kembali siswa-siswi kami yang telah melaksanakan praktik selama 3 (tiga) bulan di <b>PT. Glints</b>.</p>
@@ -57,9 +61,12 @@ export const mails = [
       <p>Demikian surat ini kami sampaikan, atas perhatian dan kerja samanya kami ucapkan terima kasih.</p>
     `,
     date: "2026-02-24T09:00:00",
-    location: "DKI Jakarta",
     isArchived: false,
     read: true,
+    attachments: [
+      { name: "rekap_nilai_pkl.xlsx", size: "450 KB", type: "excel" },
+      { name: "sertifikat_kolektif.pdf", size: "2.8 MB", type: "pdf" },
+    ],
   },
   {
     id: "3",
@@ -68,6 +75,7 @@ export const mails = [
     subject: "Undangan Diskusi Kolaborasi Partnership 2026",
     description:
       "Permohonan diskusi rencana kerja sama strategis kuartal kedua.",
+    type: "html",
     file: `
       <p>Dengan hormat,</p>
       <p>Kami dari Manajemen Tech Corp bermaksud menyampaikan apresiasi atas reputasi PT. Glints dalam mengelola talenta digital di Asia Tenggara. Berkenaan dengan hal tersebut, kami ingin mengundang tim Anda untuk mendiskusikan peluang kerja sama strategis.</p>
@@ -85,9 +93,11 @@ export const mails = [
       <p>Besar harapan kami Bapak/Ibu dapat mengonfirmasi kesediaan waktu tersebut. Terima kasih.</p>
     `,
     date: "2026-02-23T10:00:00",
-    location: "Bandung",
     isArchived: false,
     read: false,
+    attachments: [
+      { name: "proposal_partnership.pdf", size: "3.5 MB", type: "pdf" },
+    ],
   },
   {
     id: "4",
@@ -96,6 +106,7 @@ export const mails = [
     subject: "Laporan Hasil Pembaruan Sistem v2.4",
     description:
       "Sistem telah diperbarui. Dashboard Analytics dan fitur ekspor kini tersedia.",
+    type: "html",
     file: `
       <p>Kepada Pengguna Sistem,</p>
       <p>Kami informasikan bahwa proses pemeliharaan dan pemutakhiran sistem ke versi 2.4 telah selesai dilaksanakan tanpa kendala teknis yang berarti.</p>
@@ -110,9 +121,9 @@ export const mails = [
       <p>Hormat kami,<br/>Divisi Infrastruktur IT</p>
     `,
     date: "2026-02-21T15:30:00",
-    location: "DKI Jakarta",
     isArchived: false,
     read: true,
+    attachments: [],
   },
   {
     id: "5",
@@ -121,6 +132,7 @@ export const mails = [
     subject: "Pengajuan Proposal Program Magang Industri",
     description:
       "Permohonan penempatan 15 mahasiswa magang prodi Teknik Informatika.",
+    type: "html",
     file: `
       <p>Yth. Manajer HRD PT. Glints,</p>
       <p>Dalam rangka implementasi kurikulum Merdeka Belajar Kampus Merdeka (MBKM), kami dari Universitas Teknologi Nusantara bermaksud mengajukan kerja sama penempatan mahasiswa magang di perusahaan Bapak/Ibu.</p>
@@ -135,9 +147,12 @@ export const mails = [
       <p>Besar harapan kami mahasiswa kami dapat berkontribusi di PT. Glints. Atas perhatiannya kami ucapkan terima kasih.</p>
     `,
     date: "2026-02-20T08:15:00",
-    location: "Yogyakarta",
     isArchived: false,
     read: false,
+    attachments: [
+      { name: "proposal_magang_UTN.pdf", size: "4.2 MB", type: "pdf" },
+      { name: "daftar_nama_mahasiswa.pdf", size: "800 KB", type: "pdf" },
+    ],
   },
   {
     id: "6",
@@ -145,6 +160,7 @@ export const mails = [
     to: 1,
     subject: "Invoice Tagihan Layanan Server Cloud - Februari 2026",
     description: "Pemberitahuan tagihan jatuh tempo pada 5 Maret 2026.",
+    type: "html",
     file: `
       <p>Pelanggan yang terhormat,</p>
       <p>Terima kasih telah menggunakan layanan Cloud Infrastruktur dari Mitra Tech Corp. Berikut adalah rincian tagihan pemakaian sumber daya server Anda untuk periode 1 - 28 Februari 2026.</p>
@@ -159,9 +175,9 @@ export const mails = [
       <p>Hormat kami,<br/>Billing Department</p>
     `,
     date: "2026-02-18T11:00:00",
-    location: "DKI Jakarta",
     isArchived: false,
     read: true,
+    attachments: [{ name: "INV-2026-002.pdf", size: "150 KB", type: "pdf" }],
   },
   {
     id: "7",
@@ -170,22 +186,12 @@ export const mails = [
     subject: "Instruksi Wajib: Verifikasi Keamanan 2FA",
     description:
       "Kewajiban aktivasi 2FA bagi seluruh akun tingkat administratif.",
-    file: `
-      <p>Halo Admin,</p>
-      <p>Berdasarkan audit keamanan berkala yang dilakukan oleh tim audit eksternal, ditemukan bahwa akun Anda belum mengaktifkan fitur <b>Multi-Factor Authentication</b>.</p>
-      <p>Sesuai dengan SOP Keamanan Data Organisasi Pasal 4, seluruh pemegang akses database dan data pelamar diwajibkan untuk:</p>
-      <ol>
-        <li>Mengunduh aplikasi autentikator (Google Authenticator/Microsoft Authenticator).</li>
-        <li>Menautkan akun kerja ke aplikasi tersebut.</li>
-        <li>Melakukan login verifikasi minimal sekali setiap 24 jam.</li>
-      </ol>
-      <p>Kegagalan dalam mengikuti instruksi ini hingga akhir bulan akan mengakibatkan penangguhan akun sementara (suspend) demi keamanan sistem.</p>
-      <p>Terima kasih atas kerja samanya.</p>
-    `,
+    type: "text",
+    file: `Halo Admin,\n\nBerdasarkan audit keamanan berkala, akun Anda belum mengaktifkan fitur Multi-Factor Authentication.\n\nSesuai SOP Pasal 4, Anda diwajibkan untuk:\n1. Unduh Google Authenticator.\n2. Tautkan akun kerja.\n3. Login verifikasi setiap 24 jam.\n\nKegagalan mengikuti instruksi berakibat akun disuspend.\n\nTerima kasih.`,
     date: "2026-02-15T14:20:00",
-    location: "DKI Jakarta",
     isArchived: false,
     read: true,
+    attachments: [{ name: "panduan_2fa.png", size: "2.1 MB", type: "image" }],
   },
 
   // ==========================================
@@ -197,46 +203,31 @@ export const mails = [
     to: 2,
     subject: "Konfirmasi Kehadiran Diskusi Partnership 2026",
     description: "Persetujuan jadwal diskusi meeting partnership via Zoom.",
+    type: "html",
     file: `
       <p>Yth. Tim Partnership Tech Corp,</p>
-      <p>Terima kasih atas surat undangan yang dikirimkan sebelumnya. Kami menyambut baik rencana kolaborasi strategis ini untuk memperkuat ekosistem digital di Indonesia.</p>
-      <p>Dengan ini kami mengonfirmasi kehadiran tim kami pada:</p>
-      <table>
-        <tr><td><b>Hari/Tanggal</b></td><td>Jumat, 28 Februari 2026</td></tr>
-        <tr><td><b>Waktu</b></td><td>10:00 WIB</td></tr>
-        <tr><td><b>Peserta</b></td><td>Direktur Kemitraan & Manajer Produk</td></tr>
-      </table>
-      <p>Mohon dapat dikirimkan tautan Zoom Meeting 15 menit sebelum acara dimulai. Terima kasih.</p>
+      <p>Terima kasih atas surat undangan yang dikirimkan sebelumnya. Kami menyambut baik rencana kolaborasi strategis ini.</p>
+      <p>Dengan ini kami mengonfirmasi kehadiran tim kami pada Jumat, 28 Februari 2026 pukul 10:00 WIB.</p>
+      <p>Mohon dapat dikirimkan tautan Zoom Meeting. Terima kasih.</p>
       <p>Hormat kami,<br/><b>Tim Glints Indonesia</b></p>
     `,
     date: "2026-02-23T11:15:00",
-    location: "DKI Jakarta",
     isArchived: false,
     read: true,
+    attachments: [],
   },
   {
     id: "9",
     from: 1,
     to: 3,
     subject: "Permohonan Penambahan Kapasitas Penyimpanan Cloud",
-    description:
-      "Pengajuan upgrade storage dari 50GB ke 200GB untuk dokumen pelamar.",
-    file: `
-      <p>Kepada Tim Infrastruktur,</p>
-      <p>Sehubungan dengan meningkatnya volume pendaftaran pada program "Global Talent Recruitment" bulan ini, kapasitas penyimpanan (storage) pada server HR saat ini telah mencapai ambang batas 95%.</p>
-      <p>Kami mengajukan permohonan upgrade kapasitas sebagai berikut:</p>
-      <ul>
-        <li>Kapasitas Saat Ini: 50 GB</li>
-        <li>Kapasitas yang Diajukan: 200 GB</li>
-        <li>Alasan: Penyimpanan berkas PDF portofolio pelamar yang berukuran besar.</li>
-      </ul>
-      <p>Mohon bantuan untuk melakukan penambahan kuota secepatnya agar sistem pendaftaran tidak terganggu.</p>
-      <p>Terima kasih.</p>
-    `,
+    description: "Pengajuan upgrade storage dari 50GB ke 200GB.",
+    type: "text",
+    file: `Kepada Tim Infrastruktur,\n\nKapasitas storage server HR saat ini mencapai 95%.\n\nKami mengajukan upgrade:\n- Dari: 50 GB\n- Menjadi: 200 GB\n- Alasan: Penyimpanan portofolio pelamar baru.\n\nMohon bantuannya segera.\n\nTerima kasih.`,
     date: "2026-02-24T16:00:00",
-    location: "DKI Jakarta",
     isArchived: false,
     read: true,
+    attachments: [],
   },
   {
     id: "10",
@@ -245,21 +236,18 @@ export const mails = [
     subject: "Persetujuan Penerimaan Program Magang Mahasiswa",
     description:
       "Selamat, 15 mahasiswa UTN disetujui untuk magang di PT. Glints.",
+    type: "html",
     file: `
       <p>Yth. Pihak Universitas Teknologi Nusantara,</p>
-      <p>Berdasarkan hasil peninjauan proposal dan portofolio mahasiswa yang dikirimkan, dengan ini PT. Glints menyatakan <b>MENYETUJUI</b> permohonan magang untuk 15 mahasiswa Teknik Informatika tersebut.</p>
-      <p>Langkah selanjutnya adalah sebagai berikut:</p>
-      <ol>
-        <li>Penandatanganan dokumen MoU digital (terlampir link di dashboard).</li>
-        <li>Sesi onboarding daring pada tanggal 1 Maret 2026.</li>
-        <li>Pembagian mentor untuk masing-masing bidang keahlian.</li>
-      </ol>
-      <p>Kami berharap para mahasiswa dapat memaksimalkan kesempatan ini untuk belajar langsung di industri. Sampai jumpa di hari pertama magang!</p>
+      <p>Berdasarkan hasil peninjauan, PT. Glints menyatakan <b>MENYETUJUI</b> permohonan magang untuk 15 mahasiswa Teknik Informatika tersebut.</p>
+      <p>Sesi onboarding daring pada tanggal 1 Maret 2026. Sampai jumpa di hari pertama magang!</p>
       <p>Salam hangat,<br/>Talent Acquisition PT. Glints</p>
     `,
     date: "2026-02-22T13:00:00",
-    location: "DKI Jakarta",
     isArchived: false,
     read: true,
+    attachments: [
+      { name: "mou_magang_signed.pdf", size: "1.1 MB", type: "pdf" },
+    ],
   },
 ];
