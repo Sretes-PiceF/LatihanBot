@@ -126,175 +126,177 @@ export default function MailDetailPage() {
         </div>
       </div>
 
-      <ScrollArea className="flex-1 bg-slate-50/30 font-sans">
-        <div className="flex flex-col pb-12">
-          {/* Header Detail */}
-          <div className="p-6 flex items-start justify-between bg-slate-50/30 border-b">
-            <div className="flex gap-4">
-              <Avatar className="h-12 w-12 border">
-                <AvatarImage src={data.senderLogo} />
-                <AvatarFallback className="bg-orange-100 text-orange-600 font-bold uppercase">
-                  {data.senderName?.[0]}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-bold text-slate-900 leading-tight">
-                    {data.senderName}
-                  </h2>
+      <div className="flex-1">
+        <ScrollArea className=" bg-slate-50/30 font-sans h-screen">
+          <div className="flex flex-col pb-12">
+            {/* Header Detail */}
+            <div className="p-6 flex items-start justify-between bg-slate-50/30 border-b">
+              <div className="flex gap-4">
+                <Avatar className="h-12 w-12 border">
+                  <AvatarImage src={data.senderLogo} />
+                  <AvatarFallback className="bg-orange-100 text-orange-600 font-bold uppercase">
+                    {data.senderName?.[0]}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-lg font-bold text-slate-900 leading-tight">
+                      {data.senderName}
+                    </h2>
+                  </div>
+                  <p className="text-sm text-slate-700 font-medium">
+                    {data.subject}
+                  </p>
+                  <div className="text-xs text-slate-500 mt-1">Kepada saya</div>
                 </div>
-                <p className="text-sm text-slate-700 font-medium">
-                  {data.subject}
-                </p>
-                <div className="text-xs text-slate-500 mt-1">Kepada saya</div>
+              </div>
+              <div className="text-[13px] text-slate-400 font-medium">
+                {formatDate(data.date)}
               </div>
             </div>
-            <div className="text-[13px] text-slate-400 font-medium">
-              {formatDate(data.date)}
-            </div>
-          </div>
 
-          {/* Isi Pesan & Lampiran */}
-          <div className="p-6 lg:p-8">
-            <div className="bg-white border border-slate-200 rounded-none p-8 shadow-sm">
-              {/* RENDERING BERDASARKAN TYPE (HTML/TEXT) */}
-              <div className="content-box-render">
-                {data.type === "html" ? (
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: data.file || data.description,
-                    }}
-                  />
-                ) : (
-                  <div className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
-                    {data.file || data.description}
+            {/* Isi Pesan & Lampiran */}
+            <div className="p-6 lg:p-8">
+              <div className="bg-white border border-slate-200 rounded-none p-8 shadow-sm">
+                {/* RENDERING BERDASARKAN TYPE (HTML/TEXT) */}
+                <div className="content-box-render">
+                  {data.type === "html" ? (
+                    <div
+                      dangerouslySetInnerHTML={{
+                        __html: data.file || data.description,
+                      }}
+                    />
+                  ) : (
+                    <div className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
+                      {data.file || data.description}
+                    </div>
+                  )}
+                </div>
+
+                {/* BAGIAN LAMPIRAN */}
+                {data.attachments && data.attachments.length > 0 && (
+                  <div className="mt-12 pt-8 border-t">
+                    <div className="flex items-center gap-2 mb-4">
+                      <Paperclip size={14} className="text-slate-400" />
+                      <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">
+                        Lampiran ({data.attachments.length})
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {data.attachments.map((file, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-3 p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer group transition-all"
+                        >
+                          <div className="p-2 bg-orange-50 text-orange-600 rounded">
+                            <FileText size={20} />
+                          </div>
+                          <div className="flex-1 overflow-hidden">
+                            <p className="text-xs font-bold text-slate-700 truncate">
+                              {file.name}
+                            </p>
+                            <p className="text-[10px] text-slate-400 uppercase font-medium">
+                              {file.size}
+                            </p>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            <Download size={14} className="text-slate-400" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
 
-              {/* BAGIAN LAMPIRAN */}
-              {data.attachments && data.attachments.length > 0 && (
-                <div className="mt-12 pt-8 border-t">
-                  <div className="flex items-center gap-2 mb-4">
-                    <Paperclip size={14} className="text-slate-400" />
-                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">
-                      Lampiran ({data.attachments.length})
-                    </span>
+              {/* Tombol Balas/Teruskan */}
+              {!replyMode && (
+                <div className="mt-8 flex items-center gap-3">
+                  <Button
+                    variant="outline"
+                    className="rounded-full gap-2 px-6 border-slate-300 text-slate-600 hover:bg-white shadow-sm"
+                    onClick={() => setReplyMode("reply")}
+                  >
+                    <Reply size={16} /> Balas
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="rounded-full gap-2 px-6 border-slate-300 text-slate-600 hover:bg-white shadow-sm"
+                    onClick={() => setReplyMode("forward")}
+                  >
+                    <Forward size={16} /> Teruskan
+                  </Button>
+                </div>
+              )}
+
+              {/* Reply Editor */}
+              {replyMode && (
+                <div className="mt-8 border border-slate-200 rounded-xl shadow-lg bg-white overflow-hidden animate-in slide-in-from-bottom-2">
+                  <div className="bg-slate-50/80 px-4 py-3 border-b flex justify-between items-center">
+                    <div className="flex items-center gap-3 text-[13px] text-slate-600 font-semibold uppercase">
+                      {replyMode === "reply" ? (
+                        <CornerUpLeft size={16} className="text-blue-600" />
+                      ) : (
+                        <CornerUpRight size={16} className="text-green-600" />
+                      )}
+                      {replyMode}
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 rounded-full"
+                      onClick={() => setReplyMode(null)}
+                    >
+                      <X size={16} />
+                    </Button>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {data.attachments.map((file, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center gap-3 p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer group transition-all"
-                      >
-                        <div className="p-2 bg-orange-50 text-orange-600 rounded">
-                          <FileText size={20} />
-                        </div>
-                        <div className="flex-1 overflow-hidden">
-                          <p className="text-xs font-bold text-slate-700 truncate">
-                            {file.name}
-                          </p>
-                          <p className="text-[10px] text-slate-400 uppercase font-medium">
-                            {file.size}
-                          </p>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <Download size={14} className="text-slate-400" />
-                        </Button>
+                  <div className="p-4">
+                    {replyMode === "forward" && (
+                      <div className="mb-4 border-b pb-2">
+                        <input
+                          className="w-full text-sm outline-none bg-transparent"
+                          placeholder="Alamat email penerima..."
+                        />
                       </div>
-                    ))}
+                    )}
+                    <textarea
+                      placeholder="Ketik pesan..."
+                      className="w-full min-h-[150px] outline-none text-sm resize-none text-black leading-relaxed"
+                      value={replyValue}
+                      onChange={(e) => setReplyValue(e.target.value)}
+                      autoFocus
+                    />
+                  </div>
+                  <div className="p-3 border-t bg-slate-50 flex justify-between items-center">
+                    <Button
+                      className="bg-blue-600 hover:bg-blue-700 text-white gap-2 px-6 shadow-md shadow-blue-100"
+                      onClick={() => {
+                        setReplyMode(null);
+                        setReplyValue("");
+                      }}
+                    >
+                      Kirim <Send size={14} />
+                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Switch id="mute" size="sm" />
+                      <label
+                        htmlFor="mute"
+                        className="text-[10px] font-bold text-slate-400 uppercase cursor-pointer"
+                      >
+                        Mute thread
+                      </label>
+                    </div>
                   </div>
                 </div>
               )}
             </div>
-
-            {/* Tombol Balas/Teruskan */}
-            {!replyMode && (
-              <div className="mt-8 flex items-center gap-3">
-                <Button
-                  variant="outline"
-                  className="rounded-full gap-2 px-6 border-slate-300 text-slate-600 hover:bg-white shadow-sm"
-                  onClick={() => setReplyMode("reply")}
-                >
-                  <Reply size={16} /> Balas
-                </Button>
-                <Button
-                  variant="outline"
-                  className="rounded-full gap-2 px-6 border-slate-300 text-slate-600 hover:bg-white shadow-sm"
-                  onClick={() => setReplyMode("forward")}
-                >
-                  <Forward size={16} /> Teruskan
-                </Button>
-              </div>
-            )}
-
-            {/* Reply Editor */}
-            {replyMode && (
-              <div className="mt-8 border border-slate-200 rounded-xl shadow-lg bg-white overflow-hidden animate-in slide-in-from-bottom-2">
-                <div className="bg-slate-50/80 px-4 py-3 border-b flex justify-between items-center">
-                  <div className="flex items-center gap-3 text-[13px] text-slate-600 font-semibold uppercase">
-                    {replyMode === "reply" ? (
-                      <CornerUpLeft size={16} className="text-blue-600" />
-                    ) : (
-                      <CornerUpRight size={16} className="text-green-600" />
-                    )}
-                    {replyMode}
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 rounded-full"
-                    onClick={() => setReplyMode(null)}
-                  >
-                    <X size={16} />
-                  </Button>
-                </div>
-                <div className="p-4">
-                  {replyMode === "forward" && (
-                    <div className="mb-4 border-b pb-2">
-                      <input
-                        className="w-full text-sm outline-none bg-transparent"
-                        placeholder="Alamat email penerima..."
-                      />
-                    </div>
-                  )}
-                  <textarea
-                    placeholder="Ketik pesan..."
-                    className="w-full min-h-[150px] outline-none text-sm resize-none text-black leading-relaxed"
-                    value={replyValue}
-                    onChange={(e) => setReplyValue(e.target.value)}
-                    autoFocus
-                  />
-                </div>
-                <div className="p-3 border-t bg-slate-50 flex justify-between items-center">
-                  <Button
-                    className="bg-blue-600 hover:bg-blue-700 text-white gap-2 px-6 shadow-md shadow-blue-100"
-                    onClick={() => {
-                      setReplyMode(null);
-                      setReplyValue("");
-                    }}
-                  >
-                    Kirim <Send size={14} />
-                  </Button>
-                  <div className="flex items-center gap-2">
-                    <Switch id="mute" size="sm" />
-                    <label
-                      htmlFor="mute"
-                      className="text-[10px] font-bold text-slate-400 uppercase cursor-pointer"
-                    >
-                      Mute thread
-                    </label>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
-        </div>
-      </ScrollArea>
+        </ScrollArea>
+      </div>
     </>
   );
 }
