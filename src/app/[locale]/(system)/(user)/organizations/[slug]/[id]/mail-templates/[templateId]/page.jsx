@@ -52,8 +52,6 @@ export default function TemplateDetailPage() {
     }
   }, [templateId, locale]);
 
-  
-
   const handleToggleStar = async () => {
     const newStatus = !data.starred;
     setData({ ...data, starred: newStatus });
@@ -173,9 +171,6 @@ export default function TemplateDetailPage() {
                 <p className="text-sm text-slate-700 font-medium">
                   {data.subject}
                 </p>
-                <div className="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                  Template ID: #{data.id}
-                </div>
               </div>
             </div>
             <div className="text-[13px] text-slate-400 font-medium">
