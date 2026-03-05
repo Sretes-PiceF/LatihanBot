@@ -545,7 +545,7 @@ export function AppSidebar({
     );
   };
 
-  const menuButtonClass = `font-medium transition-all duration-200 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-orange-50 dark:hover:bg-neutral-900 hover:text-[#F04E30] data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#F04E30] data-[active=true]:to-[#F9A01B] data-[active=true]:text-white data-[active=true]:shadow-md data-[active=true]:shadow-orange-500/25 h-9 px-3`;
+  const menuButtonClass = `font-medium transition-all duration-200 rounded-md text-gray-600 dark:text-gray-400 hover:bg-orange-50 dark:hover:bg-neutral-900 hover:text-[#F04E30] data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#F04E30] data-[active=true]:to-[#F9A01B] data-[active=true]:text-white data-[active=true]:shadow-md data-[active=true]:shadow-orange-500/25 h-9 px-3`;
 
   if (!isMounted || !user)
     return (
@@ -569,7 +569,7 @@ export function AppSidebar({
               <PopoverTrigger asChild>
                 <SidebarMenuButton
                   size="lg"
-                  className="group rounded-xl hover:bg-orange-50 dark:hover:bg-neutral-900 transition-all border dark:border-neutral-800"
+                  className="group rounded-md hover:bg-orange-50 dark:hover:bg-neutral-900 transition-all border dark:border-neutral-800"
                 >
                   <div className="flex items-center gap-3 w-full">
                     <div className="shrink-0 overflow-hidden rounded-full">
