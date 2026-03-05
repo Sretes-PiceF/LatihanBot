@@ -38,22 +38,7 @@ export default function TemplateDetailPage() {
 
   // 1. Fetch Detail Template
   useEffect(() => {
-    if (templateId === "new") {
-      const newData = {
-        id: "new",
-        name: "Template Baru",
-        subject: "Subjek Default",
-        html: "<p>Ketik isi template di sini...</p>",
-        created_by: 1,
-      };
-      setData(newData);
-      setFormData({
-        name: newData.name,
-        subject: newData.subject,
-        html: newData.html,
-      });
-      setEditMode("edit");
-    } else if (templateId) {
+    if (templateId) {
       fetch(`/${locale}/api/templates/${templateId}`)
         .then((res) => res.json())
         .then((json) => {
@@ -66,6 +51,8 @@ export default function TemplateDetailPage() {
         });
     }
   }, [templateId, locale]);
+
+  
 
   const handleToggleStar = async () => {
     const newStatus = !data.starred;

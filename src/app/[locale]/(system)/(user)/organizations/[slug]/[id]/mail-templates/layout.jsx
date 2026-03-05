@@ -67,9 +67,9 @@ export default function TemplateLayout({ children }) {
                 )
               }
               size="sm"
-              className="bg-orange-600 hover:bg-orange-700 h-8 rounded-full shadow-lg shadow-orange-100"
+              className="bg-orange-600 hover:bg-orange-700 h-8 rounded-sm shadow-lg shadow-orange-100"
             >
-              <Plus size={16} className="mr-1" /> Baru
+              <Plus size={16} className="" />
             </Button>
           </div>
 
