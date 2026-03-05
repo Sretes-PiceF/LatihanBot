@@ -2,20 +2,20 @@ export const templates = [
   {
     id: 1,
     name: "Surat Pengajuan Magang",
-    subject: "Permohonan Magang - {{university_name}}",
+    subject: "Permohonan Magang",
     description: `
       <div style="font-family: 'Times New Roman', serif; line-height: 1.6; color: #000;">
-        <p>Yth. Pimpinan <strong>{{target_org_name}}</strong>,</p>
+        <p>Yth. Pimpinan <strong>{{org_name}}</strong>,</p>
         <p>Dengan hormat, kami dari <strong>{{university_name}}</strong> bermaksud mengajukan permohonan magang untuk mahasiswa kami:</p>
         <ul style="list-style-type: none;">
-          <li><strong>Nama:</strong> {{student_name}}</li>
-          <li><strong>Jurusan:</strong> {{major}}</li>
+          <li><strong>Nama:</strong> {{member_name}}</li>
+          <li><strong>Jurusan:</strong> {{group_name}}</li>
           <li><strong>Durasi:</strong> {{duration}} bulan</li>
         </ul>
         <p>Mahasiswa tersebut bermaksud untuk mempelajari praktik kerja nyata di perusahaan yang Bapak/Ibu pimpin. Besar harapan kami agar permohonan ini dapat diterima.</p>
         <p>Atas perhatian dan kerja samanya, kami ucapkan terima kasih.</p>
         <br>
-        <p>Hormat kami,<br><strong>{{sender_org_name}}</strong></p>
+        <p>Hormat kami,<br><strong>{{sender_name}}</strong></p>
       </div>
     `,
     format: "html",
@@ -33,10 +33,10 @@ export const templates = [
   {
     id: 2,
     name: "Konfirmasi Penerimaan Magang",
-    subject: "Konfirmasi Penerimaan Magang - {{company_name}}",
+    subject: "Konfirmasi Penerimaan Magang - {{org_name}}",
     description: `
       <div style="font-family: sans-serif; line-height: 1.6; color: #334155;">
-        <p>Halo <strong>{{university_name}}</strong>,</p>
+        <p>Halo <strong>{{org _name}}</strong>,</p>
         <p>Berkenaan dengan surat permohonan magang yang kami terima, dengan ini kami sampaikan bahwa mahasiswa berikut:</p>
         <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
           <tr style="background: #f8fafc;">
