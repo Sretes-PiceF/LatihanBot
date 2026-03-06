@@ -10,7 +10,6 @@ export const mails = [
     to: 1, // Glints
     subject: "Laporan Peringatan Keamanan Akses Ilegal",
     description: "Deteksi adanya upaya login mencurigakan pada sistem admin.",
-    type: "html",
     file: `
       <p>Dengan hormat,</p>
       <p>Melalui surat elektronik ini, Tim Keamanan Sistem menginformasikan bahwa telah terdeteksi adanya upaya akses tidak sah ke akun organisasi Anda pada sistem pusat.</p>
@@ -38,7 +37,6 @@ export const mails = [
     to: 1,
     subject: "Penarikan Siswa Praktik Kerja Lapangan (PKL)",
     description: "Surat resmi penarikan siswa PKL periode 2025/2026.",
-    type: "html",
     file: `
       <p>Dengan hormat,</p>
       <p>Sehubungan dengan telah berakhirnya masa Praktik Kerja Lapangan (PKL) bagi siswa kami di instansi Bapak/Ibu, maka bersama ini kami bermaksud untuk menarik kembali siswa-siswi kami yang telah melaksanakan praktik selama 3 (tiga) bulan di <b>PT. Glints</b>.</p>
@@ -75,7 +73,6 @@ export const mails = [
     subject: "Undangan Diskusi Kolaborasi Partnership 2026",
     description:
       "Permohonan diskusi rencana kerja sama strategis kuartal kedua.",
-    type: "html",
     file: `
       <p>Dengan hormat,</p>
       <p>Kami dari Manajemen Tech Corp bermaksud menyampaikan apresiasi atas reputasi PT. Glints dalam mengelola talenta digital di Asia Tenggara. Berkenaan dengan hal tersebut, kami ingin mengundang tim Anda untuk mendiskusikan peluang kerja sama strategis.</p>
@@ -106,7 +103,6 @@ export const mails = [
     subject: "Laporan Hasil Pembaruan Sistem v2.4",
     description:
       "Sistem telah diperbarui. Dashboard Analytics dan fitur ekspor kini tersedia.",
-    type: "html",
     file: `
       <p>Kepada Pengguna Sistem,</p>
       <p>Kami informasikan bahwa proses pemeliharaan dan pemutakhiran sistem ke versi 2.4 telah selesai dilaksanakan tanpa kendala teknis yang berarti.</p>
@@ -132,7 +128,6 @@ export const mails = [
     subject: "Pengajuan Proposal Program Magang Industri",
     description:
       "Permohonan penempatan 15 mahasiswa magang prodi Teknik Informatika.",
-    type: "html",
     file: `
       <p>Yth. Manajer HRD PT. Glints,</p>
       <p>Dalam rangka implementasi kurikulum Merdeka Belajar Kampus Merdeka (MBKM), kami dari Universitas Teknologi Nusantara bermaksud mengajukan kerja sama penempatan mahasiswa magang di perusahaan Bapak/Ibu.</p>
@@ -160,7 +155,6 @@ export const mails = [
     to: 1,
     subject: "Invoice Tagihan Layanan Server Cloud - Februari 2026",
     description: "Pemberitahuan tagihan jatuh tempo pada 5 Maret 2026.",
-    type: "html",
     file: `
       <p>Pelanggan yang terhormat,</p>
       <p>Terima kasih telah menggunakan layanan Cloud Infrastruktur dari Mitra Tech Corp. Berikut adalah rincian tagihan pemakaian sumber daya server Anda untuk periode 1 - 28 Februari 2026.</p>
@@ -186,7 +180,6 @@ export const mails = [
     subject: "Instruksi Wajib: Verifikasi Keamanan 2FA",
     description:
       "Kewajiban aktivasi 2FA bagi seluruh akun tingkat administratif.",
-    type: "text",
     file: `Halo Admin,\n\nBerdasarkan audit keamanan berkala, akun Anda belum mengaktifkan fitur Multi-Factor Authentication.\n\nSesuai SOP Pasal 4, Anda diwajibkan untuk:\n1. Unduh Google Authenticator.\n2. Tautkan akun kerja.\n3. Login verifikasi setiap 24 jam.\n\nKegagalan mengikuti instruksi berakibat akun disuspend.\n\nTerima kasih.`,
     date: "2026-02-15T14:20:00",
     isArchived: false,
@@ -203,7 +196,6 @@ export const mails = [
     to: 2,
     subject: "Konfirmasi Kehadiran Diskusi Partnership 2026",
     description: "Persetujuan jadwal diskusi meeting partnership via Zoom.",
-    type: "html",
     file: `
       <p>Yth. Tim Partnership Tech Corp,</p>
       <p>Terima kasih atas surat undangan yang dikirimkan sebelumnya. Kami menyambut baik rencana kolaborasi strategis ini.</p>
@@ -222,7 +214,6 @@ export const mails = [
     to: 3,
     subject: "Permohonan Penambahan Kapasitas Penyimpanan Cloud",
     description: "Pengajuan upgrade storage dari 50GB ke 200GB.",
-    type: "text",
     file: `Kepada Tim Infrastruktur,\n\nKapasitas storage server HR saat ini mencapai 95%.\n\nKami mengajukan upgrade:\n- Dari: 50 GB\n- Menjadi: 200 GB\n- Alasan: Penyimpanan portofolio pelamar baru.\n\nMohon bantuannya segera.\n\nTerima kasih.`,
     date: "2026-02-24T16:00:00",
     isArchived: false,
@@ -236,7 +227,6 @@ export const mails = [
     subject: "Persetujuan Penerimaan Program Magang Mahasiswa",
     description:
       "Selamat, 15 mahasiswa UTN disetujui untuk magang di PT. Glints.",
-    type: "html",
     file: `
       <p>Yth. Pihak Universitas Teknologi Nusantara,</p>
       <p>Berdasarkan hasil peninjauan, PT. Glints menyatakan <b>MENYETUJUI</b> permohonan magang untuk 15 mahasiswa Teknik Informatika tersebut.</p>

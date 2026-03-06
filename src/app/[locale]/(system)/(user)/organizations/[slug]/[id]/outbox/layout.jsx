@@ -2,17 +2,19 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { Search, Inbox, Mail, Star, Pencil } from "lucide-react"; // Tambahkan icon Star
+import { Search, Inbox, Mail, Star, Pencil, Plus } from "lucide-react"; // Tambahkan icon Star
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useLang } from "@/components/LanguageProvider";
 import { useDateFormatter } from "@/utils/formatDate";
+import ComposeMailDialog from "@/components/Dialog/send-mails";
 
 export default function MailLayout({ children }) {
   const [mails, setMails] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("all"); // all, unread, starred, archived
+  const [isComposeOpen, setIsComposeOpen] = useState(false);
 
   const { locale } = useLang();
   const params = useParams();
@@ -63,15 +65,10 @@ export default function MailLayout({ children }) {
               Surat Keluar
             </h1>
             <Button
-              onClick={() =>
-                router.push(
-                  `/${locale}/organizations/${params.slug}/${params.id}/outbox/send`,
-                )
-              }
-              size="sm"
-              className="bg-orange-600 hover:bg-orange-700 h-8 w-8 p-0 rounded-sm shadow-lg shadow-orange-100"
+              onClick={() => setIsComposeOpen(true)}
+              className="bg-orange-600 hover:bg-orange-700 size-8 rounded-lg"
             >
-              <Pencil size={10} />
+              <Plus size={10} />
             </Button>
           </div>
 
@@ -182,6 +179,7 @@ export default function MailLayout({ children }) {
       <div className="flex-1 flex flex-col bg-white overflow-hidden relative">
         {children}
       </div>
+      <ComposeMailDialog open={isComposeOpen} setOpen={setIsComposeOpen} />
     </div>
   );
 }
