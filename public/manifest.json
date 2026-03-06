@@ -9,12 +9,12 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/maganghublogo.webp",
+      "src": "/images/maganghublogo.webp",
       "sizes": "192x192",
       "type": "image/webp"
     },
     {
-      "src": "/maganghublogo.webp",
+      "src": "/images/maganghublogo.webp",
       "sizes": "512x512",
       "type": "image/webp"
     }
