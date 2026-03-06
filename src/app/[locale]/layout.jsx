@@ -18,6 +18,7 @@ export const metadata = {
     ],
     shortcut: "/favicon.ico",
   },
+  manifest: "/manifest.json",
 };
 
 const geistSans = Geist({

@@ -1,0 +1,22 @@
+{
+  "name": "MagangHub",
+  "short_name": "MagangHub",
+  "description": "Platform magang terbaik buat kamu",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/maganghublogo.webp",
+      "sizes": "192x192",
+      "type": "image/webp"
+    },
+    {
+      "src": "/maganghublogo.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}

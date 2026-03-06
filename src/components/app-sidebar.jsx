@@ -108,7 +108,6 @@ const ORG_MENUS = {
         items: [
           { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
           { title: "Lowongan", url: "/jobs", icon: Briefcase },
-          { title: "Seleksi Pelamar", url: "/pelamar", icon: UserCheck },
         ],
       },
       {
@@ -143,7 +142,6 @@ const ORG_MENUS = {
         items: [
           { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
           { title: "Lowongan Saya", url: "/jobs", icon: Briefcase },
-          { title: "Review Pelamar", url: "/pelamar", icon: UserCheck },
           { title: "Project", url: "/tasks", icon: FilePenLine },
           { title: "LogBook", url: "/logbook", icon: FileText },
           { title: "Penilaian", url: "/evaluations", icon: ClipboardCheck },
