@@ -13,37 +13,152 @@ import {
   Archive,
   Type,
   UserPlus,
+  Bold,
+  Italic,
+  Underline,
+  List as ListIcon,
+  ListOrdered,
 } from "lucide-react";
+
+// Lexical Core & React
+import { LexicalComposer } from "@lexical/react/LexicalComposer";
+import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
+import { ContentEditable } from "@lexical/react/LexicalContentEditable";
+import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
+import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
+import { ListPlugin } from "@lexical/react/LexicalListPlugin";
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
+import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
+
+// Lexical Nodes (PENTING: Harus didaftarkan di initialConfig)
+import { ListNode, ListItemNode } from "@lexical/list";
+import { HeadingNode, QuoteNode } from "@lexical/rich-text";
+
+// Lexical Utilities
+import { $getSelection, $isRangeSelection, FORMAT_TEXT_COMMAND } from "lexical";
+import {
+  INSERT_ORDERED_LIST_COMMAND,
+  INSERT_UNORDERED_LIST_COMMAND,
+} from "@lexical/list";
+import { $generateHtmlFromNodes } from "@lexical/html";
+
+// UI Components
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useLang } from "@/components/LanguageProvider";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+
+// --- Lexical Configuration ---
+const theme = {
+  paragraph: "mb-2",
+  text: {
+    bold: "font-bold",
+    italic: "italic",
+    underline: "underline",
+  },
+  list: {
+    ul: "list-disc ml-5",
+    ol: "list-decimal ml-5",
+    listitem: "lexical-list-item",
+  },
+  heading: {
+    h1: "text-2xl font-bold mb-4",
+    h2: "text-xl font-bold mb-3",
+  },
+};
+
+// --- Toolbar Plugin ---
+function LexicalToolbar() {
+  const [editor] = useLexicalComposerContext();
+
+  return (
+    <div className="flex items-center gap-1 p-2 border-b bg-slate-50/50">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-slate-600"
+        onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold")}
+      >
+        <Bold size={16} />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-slate-600"
+        onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic")}
+      >
+        <Italic size={16} />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-slate-600"
+        onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline")}
+      >
+        <Underline size={16} />
+      </Button>
+      <Separator orientation="vertical" className="h-4 mx-1" />
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-slate-600"
+        onClick={() =>
+          editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined)
+        }
+      >
+        <ListIcon size={16} />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-slate-600"
+        onClick={() =>
+          editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined)
+        }
+      >
+        <ListOrdered size={16} />
+      </Button>
+    </div>
+  );
+}
+
+// --- Placeholder Inserter Plugin ---
+function InsertPlaceholderPlugin({ trigger }) {
+  const [editor] = useLexicalComposerContext();
+
+  useEffect(() => {
+    if (trigger.tag) {
+      editor.update(() => {
+        const selection = $getSelection();
+        if ($isRangeSelection(selection)) {
+          selection.insertText(`{{ ${trigger.tag} }}`);
+        }
+      });
+      trigger.onDone();
+    }
+  }, [trigger, editor]);
+
+  return null;
+}
 
 export default function CreateTemplatePage() {
   const router = useRouter();
   const { locale, slug, id } = useParams();
-  const textareaRef = useRef(null); // Ref untuk akses langsung ke textarea
 
-  // State untuk data organisasi dari localStorage
   const [activeOrg, setActiveOrg] = useState(null);
+  const [placeholderTrigger, setPlaceholderTrigger] = useState({
+    tag: null,
+    onDone: () => {},
+  });
 
-  // State Form
   const [formData, setFormData] = useState({
     name: "Template Baru",
     subject: "Subjek Surat Default",
     format: "html",
-    html: "<h1>Halo {{ member_name }}</h1>\n<p>Ketik isi template Anda di sini...</p>",
+    html: "<h1>Halo {{ member_name }}</h1><p>Ketik isi template Anda di sini...</p>",
   });
 
-  // Ambil logo dan data organisasi dari localStorage
   useEffect(() => {
     const storedOrg = localStorage.getItem("maganghub_active_org");
     if (storedOrg) {
@@ -55,28 +170,18 @@ export default function CreateTemplatePage() {
     }
   }, []);
 
-  // Fungsi untuk menyisipkan placeholder di posisi kursor
-  const insertPlaceholder = (placeholder) => {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
+  const handleEditorChange = (editorState, editor) => {
+    editor.read(() => {
+      const htmlString = $generateHtmlFromNodes(editor);
+      setFormData((prev) => ({ ...prev, html: htmlString }));
+    });
+  };
 
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const text = formData.html;
-    const before = text.substring(0, start);
-    const after = text.substring(end, text.length);
-    const tag = `{{ ${placeholder} }}`;
-
-    const newValue = before + tag + after;
-
-    setFormData({ ...formData, html: newValue });
-
-    // Kembalikan fokus ke textarea dan posisikan kursor setelah tag yang baru dimasukkan
-    setTimeout(() => {
-      textarea.focus();
-      const newCursorPos = start + tag.length;
-      textarea.setSelectionRange(newCursorPos, newCursorPos);
-    }, 0);
+  const insertPlaceholder = (tag) => {
+    setPlaceholderTrigger({
+      tag,
+      onDone: () => setPlaceholderTrigger({ tag: null, onDone: () => {} }),
+    });
   };
 
   const handleSave = async () => {
@@ -89,7 +194,7 @@ export default function CreateTemplatePage() {
       if (res.ok) {
         const result = await res.json();
         router.push(
-          `/${locale}/organizations/${slug}/${id}/templates/${result.id}`,
+          `/${locale}/organizations/${slug}/${id}/mail-templates/${result.id}`,
         );
       }
     } catch (err) {
@@ -97,8 +202,16 @@ export default function CreateTemplatePage() {
     }
   };
 
+  const initialConfig = {
+    namespace: "TemplateRichEditor",
+    theme: theme,
+    // SOLUSI: Daftarkan semua node yang diperlukan di sini
+    nodes: [HeadingNode, ListNode, ListItemNode, QuoteNode],
+    onError: (error) => console.error(error),
+  };
+
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-white">
+    <div className="flex flex-col h-full overflow-hidden bg-white text-black font-sans">
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -106,19 +219,18 @@ export default function CreateTemplatePage() {
         .content-box-render th, .content-box-render td { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
         .content-box-render th { background-color: #f8fafc; font-weight: 600; }
         .content-box-render h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; color: #1e293b; }
-        .content-box-render h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; color: #1e293b; }
         .content-box-render p { margin-bottom: 1rem; line-height: 1.6; color: #334155; }
+        .lexical-content-editable { min-height: 300px; outline: none; padding: 24px; font-size: 14px; line-height: 1.6; background-color: white; }
       `,
         }}
       />
 
       {/* Toolbar Atas */}
-      <div className="h-14 border-b flex items-center px-4 justify-between shrink-0 bg-white font-sans">
+      <div className="h-14 border-b flex items-center px-4 justify-between shrink-0 bg-white">
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" onClick={() => router.back()}>
             <ArrowLeft size={18} />
           </Button>
-
           <Separator orientation="vertical" className="h-6 mx-1" />
           <Button
             size="sm"
@@ -133,9 +245,9 @@ export default function CreateTemplatePage() {
       <ScrollArea className="flex-1 bg-slate-50/30">
         <div className="flex flex-col pb-12">
           {/* Header Detail */}
-          <div className="p-6 flex items-start justify-between bg-slate-50/30 border-b">
+          <div className="p-6 flex items-start justify-between bg-slate-50/30 border-b text-black">
             <div className="flex gap-4 w-full">
-              <Avatar className="h-12 w-12 border bg-white">
+              <Avatar className="h-12 w-12 border bg-white shadow-sm">
                 <AvatarImage
                   src={activeOrg?.image || activeOrg?.logo}
                   alt={activeOrg?.name}
@@ -144,14 +256,13 @@ export default function CreateTemplatePage() {
                   {activeOrg?.name ? activeOrg.name.charAt(0) : "T"}
                 </AvatarFallback>
               </Avatar>
-              <div className="flex flex-col w-full max-w-2xl font-sans">
+              <div className="flex flex-col w-full max-w-2xl">
                 <input
-                  className="text-lg font-bold text-slate-900 bg-transparent outline-none border-b border-transparent focus:border-orange-300 transition-all leading-tight mb-1"
+                  className="text-lg font-bold text-slate-900 bg-transparent outline-none border-b border-transparent focus:border-orange-300 transition-all mb-1"
                   value={formData.name}
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  placeholder="Nama Template..."
                 />
                 <input
                   className="text-sm text-slate-700 font-medium bg-transparent outline-none border-b border-transparent focus:border-orange-300 transition-all"
@@ -159,48 +270,18 @@ export default function CreateTemplatePage() {
                   onChange={(e) =>
                     setFormData({ ...formData, subject: e.target.value })
                   }
-                  placeholder="Subjek Email Default..."
                 />
               </div>
             </div>
-            <div className="flex flex-col items-end gap-2 shrink-0 font-sans">
-              <span className="text-[13px] text-slate-400 font-medium whitespace-nowrap">
-                Baru Saja
-              </span>
-              <Select
-                value={formData.format}
-                onValueChange={(val) =>
-                  setFormData({ ...formData, format: val })
-                }
-              >
-                <SelectTrigger className="h-8 w-28 text-xs border-orange-200 focus:ring-orange-500 bg-white">
-                  <SelectValue placeholder="Format" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="html">HTML</SelectItem>
-                  <SelectItem value="text">Teks</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="text-[13px] text-slate-400 font-medium whitespace-nowrap">
+              Baru Saja
             </div>
           </div>
 
           <div className="p-6 lg:p-8 space-y-6">
-            {/* TOOLBAR VARIABEL & EDITOR */}
+            {/* LEXICAL EDITOR BOX */}
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-3 px-1 font-sans">
-                <div className="flex items-center gap-2">
-                  {formData.format === "html" ? (
-                    <Code size={14} className="text-blue-500" />
-                  ) : (
-                    <Type size={14} className="text-orange-500" />
-                  )}
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">
-                    {formData.format === "html"
-                      ? "HTML Source Editor"
-                      : "Plain Text Editor"}
-                  </span>
-                </div>
-
+              <div className="flex flex-wrap items-center justify-between gap-3 px-1">
                 {/* Tombol Sisipkan Variabel */}
                 <div className="flex flex-wrap gap-1.5">
                   {[
@@ -222,25 +303,27 @@ export default function CreateTemplatePage() {
                 </div>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-                <textarea
-                  ref={textareaRef}
-                  className={`w-full min-h-[250px] p-6 outline-none text-sm resize-none leading-relaxed bg-white ${
-                    formData.format === "html"
-                      ? "font-mono text-blue-800 bg-slate-50/20"
-                      : "font-sans text-slate-700"
-                  }`}
-                  placeholder={
-                    formData.format === "html"
-                      ? "<html><body>...</body></html>"
-                      : "Tulis pesan teks Anda di sini..."
-                  }
-                  value={formData.html}
-                  onChange={(e) =>
-                    setFormData({ ...formData, html: e.target.value })
-                  }
-                  autoFocus
-                />
+              <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden relative">
+                <LexicalComposer initialConfig={initialConfig}>
+                  <LexicalToolbar />
+                  <div className="relative">
+                    <RichTextPlugin
+                      contentEditable={
+                        <ContentEditable className="lexical-content-editable prose prose-slate max-w-none" />
+                      }
+                      placeholder={
+                        <div className="absolute top-6 left-6 text-slate-300 pointer-events-none text-sm">
+                          Mulai menulis isi surat...
+                        </div>
+                      }
+                      ErrorBoundary={LexicalErrorBoundary}
+                    />
+                    <HistoryPlugin />
+                    <ListPlugin />
+                    <OnChangePlugin onChange={handleEditorChange} />
+                    <InsertPlaceholderPlugin trigger={placeholderTrigger} />
+                  </div>
+                </LexicalComposer>
               </div>
             </div>
 
@@ -248,23 +331,17 @@ export default function CreateTemplatePage() {
 
             {/* LIVE PREVIEW */}
             <div className="space-y-2">
-              <div className="flex items-center gap-2 px-1 font-sans">
+              <div className="flex items-center gap-2 px-1">
                 <Eye size={14} className="text-orange-600" />
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest text-black">
                   Live Preview
                 </span>
               </div>
-              <div className="bg-white border border-slate-200 rounded-none p-8 shadow-sm min-h-[300px]">
-                {formData.format === "html" ? (
-                  <div
-                    className="content-box-render"
-                    dangerouslySetInnerHTML={{ __html: formData.html }}
-                  />
-                ) : (
-                  <div className="text-sm text-slate-700 font-sans whitespace-pre-wrap leading-relaxed">
-                    {formData.html}
-                  </div>
-                )}
+              <div className="bg-white border border-slate-200 rounded-none p-10 shadow-sm min-h-[300px]">
+                <div
+                  className="content-box-render text-black"
+                  dangerouslySetInnerHTML={{ __html: formData.html }}
+                />
               </div>
             </div>
           </div>
