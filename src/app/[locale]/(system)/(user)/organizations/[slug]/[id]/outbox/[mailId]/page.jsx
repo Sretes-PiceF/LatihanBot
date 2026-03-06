@@ -161,17 +161,11 @@ export default function MailDetailPage() {
             <div className="bg-white border border-slate-200 rounded-none p-8 shadow-sm">
               {/* RENDERING BERDASARKAN TYPE (HTML/TEXT) */}
               <div className="content-box-render">
-                {data.type === "html" ? (
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: data.file || data.description,
-                    }}
-                  />
-                ) : (
-                  <div className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
-                    {data.file || data.description}
-                  </div>
-                )}
+                <div
+                  dangerouslySetInnerHTML={{
+                    __html: data.file || data.description,
+                  }}
+                />
               </div>
 
               {/* BAGIAN LAMPIRAN */}
