@@ -75,25 +75,6 @@ export default function MailDashboard() {
   return (
     <div className="h-screen w-full bg-[#f8fafc] flex flex-col overflow-hidden text-slate-900 font-sans">
       {/* HEADER RINGKAS */}
-      <header className="h-14 border-b bg-white flex items-center justify-between px-6 shrink-0 z-10">
-        <div className="flex items-center gap-2 text-orange-600">
-          <Sparkles size={18} />
-          <h1 className="text-sm font-black uppercase tracking-widest text-slate-800">
-            Mail Hub
-          </h1>
-        </div>
-        <Button
-          size="sm"
-          onClick={() =>
-            router.push(
-              `/${locale}/organizations/${slug}/${id}/incoming-mails/compose`,
-            )
-          }
-          className="bg-orange-600 hover:bg-orange-700 text-white h-8 px-4 font-bold text-xs rounded-md shadow-sm shadow-orange-200"
-        >
-          <Plus size={14} className="mr-1.5" /> Tulis Surat
-        </Button>
-      </header>
 
       {/* MAIN LAYOUT */}
       <main className="flex-1 p-4 grid grid-cols-1 md:grid-cols-12 gap-4 overflow-hidden">
@@ -107,7 +88,7 @@ export default function MailDashboard() {
                 val: data.inbox.length,
                 extra: data.inbox.filter((m) => !m.read).length,
                 color: "text-orange-600",
-                path: "incoming-mails",
+                path: "inbox",
               },
               {
                 label: "Surat Keluar",
@@ -159,7 +140,7 @@ export default function MailDashboard() {
           </div>
 
           {/* AKTIVITAS TERBARU */}
-          <Card className="flex-1 shadow-sm border-slate-200 overflow-hidden flex flex-col">
+          <Card className="flex-1 shadow-sm border-slate-200 overflow-hidden flex flex-col py-0 h-full">
             <CardHeader className="p-4 border-b bg-slate-50/50 flex flex-row items-center gap-2">
               <Clock size={14} className="text-orange-600" />
               <CardTitle className="text-[11px] font-black uppercase tracking-widest text-slate-500">
@@ -173,7 +154,7 @@ export default function MailDashboard() {
                     key={mail.id}
                     onClick={() =>
                       router.push(
-                        `/${locale}/organizations/${slug}/${id}/${mail.category === "masuk" ? "incoming-mails" : "outgoing-mails"}/${mail.id}`,
+                        `/${locale}/organizations/${slug}/${id}/${mail.category === "masuk" ? "inbox" : "outgoing-mails"}/${mail.id}`,
                       )
                     }
                     className="p-3 hover:bg-orange-50/50 transition-colors cursor-pointer flex items-center gap-3 group"
@@ -219,43 +200,8 @@ export default function MailDashboard() {
 
         {/* KOLOM KANAN (5 Column) */}
         <div className="md:col-span-4 flex flex-col gap-4 overflow-hidden h-full">
-          {/* QUICK ACTION CARD */}
-          <Card className="shadow-sm border-slate-200 shrink-0">
-            <CardHeader className="p-4 border-b bg-slate-50/50">
-              <CardTitle className="text-[11px] font-black uppercase tracking-widest text-slate-500">
-                Navigasi Cepat
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-2 flex flex-col gap-1">
-              <Button
-                variant="ghost"
-                className="w-full justify-between h-9 text-xs font-bold hover:bg-orange-50 hover:text-orange-600 rounded-md"
-                onClick={() =>
-                  router.push(
-                    `/${locale}/organizations/${slug}/${id}/mail-templates`,
-                  )
-                }
-              >
-                Kelola Template Surat
-                <ArrowRight size={14} />
-              </Button>
-              <Button
-                variant="ghost"
-                className="w-full justify-between h-9 text-xs font-bold hover:bg-orange-50 hover:text-orange-600 rounded-md"
-                onClick={() =>
-                  router.push(
-                    `/${locale}/organizations/${slug}/${id}/incoming-mails`,
-                  )
-                }
-              >
-                Manajemen Inbox
-                <ArrowRight size={14} />
-              </Button>
-            </CardContent>
-          </Card>
-
           {/* TEMPLATES LIST */}
-          <Card className="flex-1 shadow-sm border-slate-200 overflow-hidden flex flex-col">
+          <Card className="flex-1 shadow-sm border-slate-200 overflow-hidden flex flex-col py-0     ">
             <CardHeader className="p-4 border-b bg-slate-50/50 flex flex-row items-center gap-2">
               <FileText size={14} className="text-orange-600" />
               <CardTitle className="text-[11px] font-black uppercase tracking-widest text-slate-500">
@@ -291,20 +237,6 @@ export default function MailDashboard() {
               </div>
             </ScrollArea>
           </Card>
-
-          {/* TIPS/INFO BOX */}
-          <div className="p-4 bg-orange-600 text-white rounded-xl shadow-sm shadow-orange-100">
-            <div className="flex items-center gap-2 mb-1.5">
-              <Sparkles size={14} />
-              <span className="text-[10px] font-black uppercase tracking-widest">
-                Informasi
-              </span>
-            </div>
-            <p className="text-[10px] leading-relaxed font-medium opacity-90">
-              Selalu periksa status surat masuk untuk memastikan koordinasi
-              berjalan lancar.
-            </p>
-          </div>
         </div>
       </main>
     </div>
