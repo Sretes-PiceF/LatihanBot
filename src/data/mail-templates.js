@@ -18,7 +18,6 @@ export const templates = [
         <p>Hormat kami,<br><strong>{{org_name}}</strong></p>
       </div>
     `,
-    format: "html",
     fields: [
       "org_name",
       "org_name",
@@ -56,7 +55,6 @@ export const templates = [
         <p>Salam hangat,<br><strong>HR Department {{org_name}}</strong></p>
       </div>
     `,
-    format: "html",
     fields: ["org_name", "member_name", "position", "start_date", "org_name"],
     created_by: null,
     created_at: "2026-02-27T10:00:00",
@@ -77,7 +75,6 @@ export const templates = [
         <p>Salam hormat,<br>Kepala Bagian Kerjasama<br><strong>{{org_name}}</strong></p>
       </div>
     `,
-    format: "html",
     fields: ["org_name", "period", "org_name", "member_names", "org_name"],
     created_by: null,
     created_at: "2026-02-28T09:00:00",
@@ -99,7 +96,6 @@ export const templates = [
         <p>Best regards,<br><strong>{{interviewer_name}}</strong><br>{{org_name}}</p>
       </div>
     `,
-    format: "html",
     fields: [
       "member_name",
       "position",
@@ -130,7 +126,6 @@ export const templates = [
         <p><strong>{{manager_name}}</strong><br>HR Manager {{org_name}}</p>
       </div>
     `,
-    format: "html",
     fields: [
       "document_number",
       "org_name",
@@ -159,7 +154,6 @@ export const templates = [
         <p>Salam,<br><strong>Talent Acquisition {{org_name}}</strong></p>
       </div>
     `,
-    format: "html",
     fields: ["org_name", "org_name", "member_name", "reason"],
     created_by: null,
     created_at: "2026-03-03T16:45:00",
@@ -181,7 +175,6 @@ export const templates = [
         <p>Terima kasih,<br><strong>{{org_name}}</strong></p>
       </div>
     `,
-    format: "html",
     fields: [
       "org_name",
       "org_name",
