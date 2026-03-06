@@ -9,19 +9,30 @@ import {
   Plus,
   ArrowRight,
   Clock,
-  LayoutDashboard,
   Loader2,
-  Mail,
   ChevronRight,
   Sparkles,
+  BarChart3,
+  PieChart as PieChartIcon,
+  TrendingUp,
+  Mail as MailIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 import { useLang } from "@/components/LanguageProvider";
 import { useDateFormatter } from "@/utils/formatDate";
+
+// Mini Component untuk Progress Bar agar tidak menyebabkan Error recognize prop
+const CustomProgress = ({ value, colorClass = "bg-orange-600" }) => (
+  <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+    <div
+      className={`h-full transition-all duration-500 ${colorClass}`}
+      style={{ width: `${value}%` }}
+    />
+  </div>
+);
 
 export default function MailDashboard() {
   const router = useRouter();
@@ -55,6 +66,17 @@ export default function MailDashboard() {
     fetchDashboardData();
   }, [locale, id]);
 
+  const analytics = useMemo(() => {
+    const total = data.inbox.length + data.sent.length;
+    const inboxPercent = total > 0 ? (data.inbox.length / total) * 100 : 0;
+    const sentPercent = total > 0 ? (data.sent.length / total) * 100 : 0;
+    const readCount = data.inbox.filter((m) => m.read).length;
+    const readPercent =
+      data.inbox.length > 0 ? (readCount / data.inbox.length) * 100 : 0;
+
+    return { inboxPercent, sentPercent, readPercent, total, readCount };
+  }, [data]);
+
   const recentActivities = useMemo(() => {
     const combined = [
       ...data.inbox.map((m) => ({ ...m, category: "masuk" })),
@@ -62,7 +84,7 @@ export default function MailDashboard() {
     ];
     return combined
       .sort((a, b) => new Date(b.date) - new Date(a.date))
-      .slice(0, 12);
+      .slice(0, 8);
   }, [data]);
 
   if (loading)
@@ -73,82 +95,68 @@ export default function MailDashboard() {
     );
 
   return (
-    <div className="h-screen w-full bg-[#f8fafc] flex flex-col overflow-hidden text-slate-900 font-sans">
-      {/* HEADER RINGKAS */}
-
-      {/* MAIN LAYOUT */}
+    <div className="h-screen w-full bg-[#fcfcfc] flex flex-col overflow-hidden text-slate-900 font-sans">
+      {/* MAIN CONTENT AREA */}
       <main className="flex-1 p-4 grid grid-cols-1 md:grid-cols-12 gap-4 overflow-hidden">
-        {/* KOLOM KIRI (7 Column) */}
-        <div className="md:col-span-8 flex flex-col gap-4 overflow-hidden h-full">
-          {/* STATS ROW */}
-          <div className="grid grid-cols-3 gap-4 shrink-0">
+        {/* KOLOM KIRI (7 Column) - List & Stats */}
+        <div className="md:col-span-7 flex flex-col gap-4 overflow-hidden">
+          {/* STATS SUMMARY */}
+          <div className="grid grid-cols-3 gap-3 shrink-0">
             {[
               {
-                label: "Surat Masuk",
+                label: "Inbox",
                 val: data.inbox.length,
-                extra: data.inbox.filter((m) => !m.read).length,
+                icon: Inbox,
                 color: "text-orange-600",
-                path: "inbox",
               },
               {
-                label: "Surat Keluar",
+                label: "Outbox",
                 val: data.sent.length,
+                icon: Send,
                 color: "text-blue-600",
-                path: "outgoing-mails",
               },
               {
-                label: "Draft Template",
+                label: "Active Template",
                 val: data.templates.length,
-                color: "text-slate-600",
-                path: "mail-templates",
+                icon: FileText,
+                color: "text-emerald-600",
               },
             ].map((stat, i) => (
               <Card
                 key={i}
-                className="shadow-sm border-slate-200 hover:border-orange-300 transition-colors cursor-pointer group"
-                onClick={() =>
-                  router.push(
-                    `/${locale}/organizations/${slug}/${id}/${stat.path}`,
-                  )
-                }
+                className="shadow-none border-slate-200 py-0 bg-white"
               >
-                <CardContent className="p-4 flex items-center justify-between">
-                  <div>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                <CardContent className="p-3 flex items-center gap-3">
+                  <div className="bg-slate-50 p-2 rounded-lg text-slate-400 shrink-0">
+                    <stat.icon size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[9px] font-bold text-slate-400 uppercase truncate">
                       {stat.label}
                     </p>
-                    <div className="flex items-end gap-2">
-                      <h3
-                        className={`text-2xl font-black leading-none ${stat.color}`}
-                      >
-                        {stat.val}
-                      </h3>
-                      {stat.extra > 0 && (
-                        <span className="text-[10px] font-bold text-orange-500 pb-0.5">
-                          {stat.extra} Baru
-                        </span>
-                      )}
-                    </div>
+                    <h3
+                      className={`text-lg font-black leading-none ${stat.color}`}
+                    >
+                      {stat.val}
+                    </h3>
                   </div>
-                  <ChevronRight
-                    size={16}
-                    className="text-slate-200 group-hover:text-orange-400 transition-colors"
-                  />
                 </CardContent>
               </Card>
             ))}
           </div>
 
           {/* AKTIVITAS TERBARU */}
-          <Card className="flex-1 shadow-sm border-slate-200 overflow-hidden flex flex-col py-0 h-full">
-            <CardHeader className="p-4 border-b bg-slate-50/50 flex flex-row items-center gap-2">
-              <Clock size={14} className="text-orange-600" />
-              <CardTitle className="text-[11px] font-black uppercase tracking-widest text-slate-500">
-                Aktivitas Terbaru
-              </CardTitle>
+          <Card className="flex-1 shadow-none border-slate-200 overflow-hidden flex flex-col bg-white py-0">
+            <CardHeader className="p-3 border-b bg-slate-50/50 flex flex-row items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Clock size={14} className="text-orange-600" />
+                <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                  Aktivitas Terkini
+                </CardTitle>
+              </div>
             </CardHeader>
             <ScrollArea className="flex-1">
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-50 font-sans">
                 {recentActivities.map((mail) => (
                   <div
                     key={mail.id}
@@ -157,38 +165,28 @@ export default function MailDashboard() {
                         `/${locale}/organizations/${slug}/${id}/${mail.category === "masuk" ? "inbox" : "outgoing-mails"}/${mail.id}`,
                       )
                     }
-                    className="p-3 hover:bg-orange-50/50 transition-colors cursor-pointer flex items-center gap-3 group"
+                    className="p-3 hover:bg-slate-50 transition-colors flex items-center gap-3 cursor-pointer group"
                   >
                     <div
-                      className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 ${mail.category === "masuk" ? "bg-orange-100 text-orange-600" : "bg-blue-100 text-blue-600"}`}
+                      className={`w-7 h-7 rounded flex items-center justify-center shrink-0 ${mail.category === "masuk" ? "bg-orange-50 text-orange-600" : "bg-blue-50 text-blue-600"}`}
                     >
                       {mail.category === "masuk" ? (
-                        <Inbox size={14} />
+                        <Inbox size={12} />
                       ) : (
-                        <Send size={14} />
+                        <Send size={12} />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p
-                          className={`text-xs font-bold truncate ${mail.read === false ? "text-slate-900" : "text-slate-500"}`}
-                        >
-                          {mail.category === "masuk"
-                            ? mail.senderName
-                            : `Ke: ${mail.receiverName}`}
-                        </p>
-                        <Badge
-                          variant="outline"
-                          className="text-[8px] h-3.5 px-1 uppercase font-bold border-slate-200 text-slate-400 bg-white"
-                        >
-                          {mail.category}
-                        </Badge>
-                      </div>
-                      <p className="text-[11px] text-slate-400 truncate">
+                      <p className="text-[11px] font-bold truncate text-slate-800 uppercase tracking-tight">
+                        {mail.category === "masuk"
+                          ? mail.senderName
+                          : `Ke: ${mail.receiverName}`}
+                      </p>
+                      <p className="text-[10px] text-slate-400 truncate font-medium">
                         {mail.subject}
                       </p>
                     </div>
-                    <div className="text-[10px] font-bold text-slate-400 whitespace-nowrap group-hover:text-orange-600">
+                    <div className="text-[9px] font-bold text-slate-300 group-hover:text-orange-600 transition-colors uppercase">
                       {formatDate(mail.date)}
                     </div>
                   </div>
@@ -198,19 +196,125 @@ export default function MailDashboard() {
           </Card>
         </div>
 
-        {/* KOLOM KANAN (5 Column) */}
-        <div className="md:col-span-4 flex flex-col gap-4 overflow-hidden h-full">
-          {/* TEMPLATES LIST */}
-          <Card className="flex-1 shadow-sm border-slate-200 overflow-hidden flex flex-col py-0     ">
-            <CardHeader className="p-4 border-b bg-slate-50/50 flex flex-row items-center gap-2">
-              <FileText size={14} className="text-orange-600" />
-              <CardTitle className="text-[11px] font-black uppercase tracking-widest text-slate-500">
-                Template Terakhir
+        {/* KOLOM KANAN (5 Column) - Analytics & Templates */}
+        <div className="md:col-span-5 flex flex-col gap-4 overflow-hidden">
+          {/* RATIO ANALYTICS */}
+          <Card className="shadow-none border-slate-200 bg-white shrink-0 py-0">
+            <CardHeader className="p-3 border-b bg-slate-50/50 flex flex-row items-center gap-2">
+              <BarChart3 size={14} className="text-orange-600" />
+              <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                Mail Performance
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 space-y-4">
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-[9px] font-black uppercase">
+                  <span className="text-slate-400">Incoming vs Outgoing</span>
+                  <span className="text-orange-600">
+                    {Math.round(analytics.inboxPercent)}% /{" "}
+                    {Math.round(analytics.sentPercent)}%
+                  </span>
+                </div>
+                <div className="h-1.5 w-full bg-slate-100 rounded-full flex overflow-hidden">
+                  <div
+                    className="bg-orange-500 h-full"
+                    style={{ width: `${analytics.inboxPercent}%` }}
+                  />
+                  <div
+                    className="bg-blue-500 h-full"
+                    style={{ width: `${analytics.sentPercent}%` }}
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-[9px] font-black uppercase">
+                  <span className="text-slate-400">Read Ratio (Inbox)</span>
+                  <span className="text-emerald-600">
+                    {Math.round(analytics.readPercent)}%
+                  </span>
+                </div>
+                <CustomProgress
+                  value={analytics.readPercent}
+                  colorClass="bg-emerald-500"
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* DISTRIBUTION CHART (SVG DONUT) */}
+          <Card className="shadow-none border-slate-200 bg-white shrink-0">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-6">
+                <div className="relative w-20 h-20 shrink-0">
+                  <svg
+                    viewBox="0 0 36 36"
+                    className="w-full h-full rotate-[-90deg]"
+                  >
+                    <circle
+                      cx="18"
+                      cy="18"
+                      r="15.9"
+                      fill="transparent"
+                      stroke="#f8fafc"
+                      strokeWidth="4"
+                    />
+                    <circle
+                      cx="18"
+                      cy="18"
+                      r="15.9"
+                      fill="transparent"
+                      stroke="#ea580c"
+                      strokeWidth="4"
+                      strokeDasharray={`${analytics.inboxPercent} 100`}
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex items-center justify-center flex-col">
+                    <span className="text-sm font-black leading-none">
+                      {analytics.total}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex-1 space-y-1.5">
+                  {[
+                    {
+                      label: "Masuk",
+                      count: data.inbox.length,
+                      color: "bg-orange-500",
+                    },
+                    {
+                      label: "Keluar",
+                      count: data.sent.length,
+                      color: "bg-blue-500",
+                    },
+                  ].map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between text-[10px] font-bold uppercase tracking-tight"
+                    >
+                      <div className="flex items-center gap-2">
+                        <div
+                          className={`w-1.5 h-1.5 rounded-full ${item.color}`}
+                        />{" "}
+                        {item.label}
+                      </div>
+                      <span className="text-slate-400">{item.count}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* TEMPLATE QUICK LIST (Compact) */}
+          <Card className="flex-1 shadow-none border-slate-200 overflow-hidden flex flex-col bg-white py-0">
+            <CardHeader className="p-3 border-b bg-slate-50/50">
+              <CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                Quick Templates
               </CardTitle>
             </CardHeader>
             <ScrollArea className="flex-1">
-              <div className="p-2 space-y-1">
-                {data.templates.slice(0, 10).map((t) => (
+              <div className="p-1">
+                {data.templates.slice(0, 6).map((t) => (
                   <div
                     key={t.id}
                     onClick={() =>
@@ -218,19 +322,19 @@ export default function MailDashboard() {
                         `/${locale}/organizations/${slug}/${id}/mail-templates/${t.id}`,
                       )
                     }
-                    className="p-2.5 hover:bg-slate-50 rounded-md flex items-center justify-between cursor-pointer group border border-transparent hover:border-slate-100"
+                    className="p-2 hover:bg-slate-50 rounded flex items-center justify-between cursor-pointer group transition-all"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
                       <div className="w-5 h-5 bg-orange-50 rounded text-orange-600 flex items-center justify-center text-[9px] font-black">
                         {t.name.charAt(0)}
                       </div>
-                      <p className="text-[11px] font-bold text-slate-700 truncate group-hover:text-orange-600">
+                      <p className="text-[10px] font-bold text-slate-600 truncate group-hover:text-orange-600">
                         {t.name}
                       </p>
                     </div>
-                    <ArrowRight
+                    <ChevronRight
                       size={12}
-                      className="text-slate-200 group-hover:text-orange-400"
+                      className="text-slate-300 group-hover:text-orange-400"
                     />
                   </div>
                 ))}
