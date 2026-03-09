@@ -44,6 +44,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import InfiniteLoader from "@/components/infinity-loader";
 
 // --- HELPER UNTUK PAGINATION ---
 const getPaginationStatus = (currentPage, totalPages) => {
@@ -53,69 +54,6 @@ const getPaginationStatus = (currentPage, totalPages) => {
 };
 
 // --- KOMPONEN INFINITE LOADER (SESUAI REQUEST) ---
-function InfiniteLoader({
-  currentPage,
-  totalPages,
-  totalItems,
-  currentLoaded,
-  onLoadMore,
-  loading,
-}) {
-  if (totalItems === 0) return null;
-
-  const { hasMore } = getPaginationStatus(currentPage, totalPages);
-
-  return (
-    <div className="flex flex-col items-center justify-center gap-4 py-8 w-full border-t border-slate-100 dark:border-slate-800 mt-4">
-      <div className="flex flex-col items-center gap-2">
-        <span className="text-sm text-slate-600 dark:text-slate-400">
-          Menampilkan{" "}
-          <span className="font-medium text-slate-900 dark:text-white">
-            {currentLoaded}
-          </span>{" "}
-          dari{" "}
-          <span className="font-medium text-slate-900 dark:text-white">
-            {totalItems}
-          </span>{" "}
-          data
-        </span>
-
-        <div className="w-64 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div
-            className="bg-orange-600 h-full transition-all duration-500"
-            style={{ width: `${(currentLoaded / totalItems) * 100}%` }}
-          />
-        </div>
-      </div>
-
-      {hasMore ? (
-        <Button
-          variant="outline"
-          size="lg"
-          className="mt-2 border-orange-600 text-orange-600 hover:bg-orange-50 hover:text-orange-700 font-medium px-8 h-11"
-          onClick={onLoadMore}
-          disabled={loading}
-        >
-          {loading ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Memuat...
-            </>
-          ) : (
-            <>
-              <ChevronDown className="mr-2 h-4 w-4" />
-              Muat Lebih Banyak
-            </>
-          )}
-        </Button>
-      ) : (
-        <p className="text-sm text-slate-400 italic mt-2">
-          Semua data telah ditampilkan
-        </p>
-      )}
-    </div>
-  );
-}
 
 const MONTHS = [
   { label: "Januari", value: "0" },
@@ -166,57 +104,53 @@ export default function BlogListPage() {
   };
 
   // --- FETCHING LOGIC ---
-  const fetchBlogs = useCallback(
-    async (pageNum, isLoadMore = false) => {
-      if (isLoadMore) setLoadingMore(true);
-      else setLoading(true);
+  // Di dalam fungsi fetchBlogs (BlogListPage.js)
+const fetchBlogs = useCallback(async (pageNum, isLoadMore = false) => {
+  if (isLoadMore) setLoadingMore(true);
+  else setLoading(true);
 
-      try {
-        const params = new URLSearchParams({
-          q: searchQuery,
-          category:
-            selectedCategories.length > 0
-              ? selectedCategories.join(",")
-              : "all",
-          month: selectedMonth,
-          year: selectedYear,
-          sort: sortBy,
-          page: pageNum.toString(),
-          limit: "8", // Kamu bisa atur limitnya di sini
+  try {
+    const params = new URLSearchParams({
+      q: searchQuery,
+      category: selectedCategories.length > 0 ? selectedCategories.join(",") : "all",
+      month: selectedMonth,
+      year: selectedYear,
+      sort: sortBy,
+      page: pageNum.toString(),
+      limit: "8",
+    });
+
+    const res = await fetch(`/${locale}/api/blog?${params.toString()}`);
+    const result = await res.json();
+
+    if (result.status === "success") {
+      if (isLoadMore) {
+        // --- PROTEKSI DISINI ---
+        setPosts((prev) => {
+          // Ambil ID yang sudah ada di state sebelumnya
+          const existingIds = new Set(prev.map(post => post.id));
+          // Hanya masukkan data dari API yang ID-nya BELUM ada di state
+          const uniqueNewData = result.data.filter(post => !existingIds.has(post.id));
+          
+          return [...prev, ...uniqueNewData];
         });
-
-        const res = await fetch(`/${locale}/api/blog?${params.toString()}`);
-        const result = await res.json();
-
-        if (result.status === "success") {
-          if (isLoadMore) {
-            setPosts((prev) => [...prev, ...result.data]);
-          } else {
-            setPosts(result.data);
-          }
-
-          setPaginationInfo({
-            totalPages: result.pagination?.totalPages || 1,
-            totalItems: result.pagination?.totalItems || 0,
-          });
-        }
-      } catch (error) {
-        console.error("Gagal mengambil data blog:", error);
-      } finally {
-        setLoading(false);
-        setLoadingMore(false);
+      } else {
+        // Jika bukan load more (filter berubah), ganti total datanya
+        setPosts(result.data);
       }
-    },
-    [
-      searchQuery,
-      selectedCategories,
-      selectedMonth,
-      selectedYear,
-      sortBy,
-      locale,
-    ],
-  );
-
+      
+      setPaginationInfo({
+        totalPages: result.pagination?.totalPages || 1,
+        totalItems: result.pagination?.totalItems || 0,
+      });
+    }
+  } catch (error) {
+    console.error("Gagal mengambil data blog:", error);
+  } finally {
+    setLoading(false);
+    setLoadingMore(false);
+  }
+}, [searchQuery, selectedCategories, selectedMonth, selectedYear, sortBy, locale]);
   // Effect saat filter berubah (Reset ke page 1)
   useEffect(() => {
     setPage(1);
