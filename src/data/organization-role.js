@@ -9,6 +9,7 @@ export const organizationRoles = [
 
     // Data Tambahan (Durasi: 1 Tahun)
     internship_id: 1,
+    applied_at: "2025-01-10T08:00:00",
     status: "active",
     active_at: "2025-01-15T09:00:00",
     ended_at: "2026-01-15T17:00:00",
@@ -22,6 +23,7 @@ export const organizationRoles = [
 
     // Data Tambahan (Durasi: 6 Bulan)
     internship_id: 2,
+    applied_at: "2025-01-10T08:00:00",
     status: "completed",
     active_at: "2025-03-05T08:30:00",
     ended_at: "2025-09-05T17:00:00",
@@ -35,6 +37,7 @@ export const organizationRoles = [
 
     // Data Tambahan (Durasi: 10 Bulan)
     internship_id: 3,
+    applied_at: "2025-01-10T08:00:00",
     status: "completed",
     active_at: "2025-02-15T09:00:00",
     ended_at: "2025-12-15T17:00:00",
@@ -48,6 +51,7 @@ export const organizationRoles = [
 
     // Data Tambahan (Durasi: 6 Bulan - Lintas Tahun)
     internship_id: 4,
+    applied_at: "2025-01-10T08:00:00",
     status: "active",
     active_at: "2025-10-05T08:00:00",
     ended_at: "2026-04-05T17:00:00",
@@ -61,6 +65,7 @@ export const organizationRoles = [
 
     // Data Tambahan (Durasi: 1 Tahun)
     internship_id: 5,
+    applied_at: "2025-08-01T11:15:00",
     status: "active", // Masih berjalan jika asumsi sekarang pertengahan 2026
     active_at: "2025-08-10T09:00:00",
     ended_at: "2026-08-10T17:00:00",
@@ -74,6 +79,7 @@ export const organizationRoles = [
 
     // Data Tambahan (Durasi: 6 Bulan)
     internship_id: 6,
+    applied_at: "2026-01-15T11:15:00",
     status: "active",
     active_at: "2026-01-20T10:00:00",
     ended_at: "2026-07-20T17:00:00",
@@ -87,6 +93,7 @@ export const organizationRoles = [
 
     // Data Tambahan (Durasi: 10 Bulan)
     internship_id: 7,
+    applied_at: "2025-09-01T11:15:00",
     status: "active",
     active_at: "2025-09-05T08:00:00",
     ended_at: "2026-07-05T17:00:00",
@@ -100,6 +107,7 @@ export const organizationRoles = [
 
     // Data Tambahan (Durasi: 6 Bulan)
     internship_id: 8,
+    applied_at: "2025-12-01T09:00:00",
     status: "completed",
     active_at: "2025-12-05T09:00:00",
     ended_at: "2026-06-05T17:00:00",
@@ -113,6 +121,7 @@ export const organizationRoles = [
 
     // Data Tambahan (Durasi: 6 Bulan)
     internship_id: null,
+    applied_at: null,
     status: null,
     active_at: null,
     ended_at: null,
@@ -126,6 +135,7 @@ export const organizationRoles = [
 
     // Data Tambahan (Durasi: 6 Bulan)
     internship_id: null,
+    applied_at: null,
     status: null,
     active_at: null,
     ended_at: null,
