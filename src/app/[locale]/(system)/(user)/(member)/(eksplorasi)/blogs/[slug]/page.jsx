@@ -16,8 +16,8 @@ import {
   Copy,
   Check,
   Send,
-  Search, // Tambahan icon
-  Loader2, // Tambahan icon
+  Search,
+  Loader2,
 } from "lucide-react";
 
 // --- UI COMPONENTS ---
@@ -33,7 +33,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area"; // Pastikan sudah install scroll-area
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 // --- DATA HELPERS & HOOKS ---
 import { BLOG_POSTS } from "@/data/blog";
@@ -56,7 +56,7 @@ export default function BlogDetailPage() {
   const [friends, setFriends] = useState([]);
   const [searchFriend, setSearchFriend] = useState("");
   const [isFetchingFriends, setIsFetchingFriends] = useState(false);
-  const [sentFriends, setSentFriends] = useState([]); // Track ID yang sudah dikirim
+  const [sentFriends, setSentFriends] = useState([]);
 
   const slugify = (text) => {
     if (!text) return "";
@@ -72,6 +72,12 @@ export default function BlogDetailPage() {
   const slug = typeof rawSlug === "string" ? decodeURIComponent(rawSlug) : "";
   const post = BLOG_POSTS.find((p) => slugify(p.title) === slug);
 
+  // --- LOGIC SHARE URL (DIPERBAIKI) ---
+  const shareUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/${locale}/blogs/${slugify(post?.title || "")}`
+      : "";
+
   useEffect(() => {
     if (post?.authorId) {
       fetch(`/${locale}/api/users/${post.authorId}`)
@@ -84,6 +90,7 @@ export default function BlogDetailPage() {
         .catch((err) => console.error("Gagal mengambil data penulis:", err));
     }
   }, [post?.authorId, locale]);
+
   useEffect(() => {
     const sessionData = localStorage.getItem("session_user");
     if (sessionData) {
@@ -93,16 +100,12 @@ export default function BlogDetailPage() {
       } catch (e) {
         console.error(e);
       }
-    } else {
-      setLoading(false);
     }
   }, []);
 
-  // --- FETCH FRIENDS (DIPANGGIL SAAT DIALOG DIBUKA) ---
   const handleOpenShare = (open) => {
-    if (open && friends.length === 0) {
+    if (open && friends.length === 0 && user) {
       setIsFetchingFriends(true);
-      // Menggunakan post.authorId sebagai contoh userId yang login
       fetch(`/${locale}/api/friend/${user}`)
         .then((res) => res.json())
         .then((data) => {
@@ -113,10 +116,8 @@ export default function BlogDetailPage() {
     }
   };
 
-  // --- LOGIC KIRIM ---
   const handleSendToFriend = (friendId) => {
     setSentFriends((prev) => [...prev, friendId]);
-    // Logic kirim pesan/notifikasi bisa ditambahkan di sini
   };
 
   const filteredFriends = friends.filter((f) =>
@@ -128,11 +129,8 @@ export default function BlogDetailPage() {
     return null;
   }
 
-  // --- SHARE HANDLERS ---
-  const currentUrl = typeof window !== "undefined" ? window.location.href : "";
-
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(currentUrl);
+    navigator.clipboard.writeText(shareUrl);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
   };
@@ -141,25 +139,25 @@ export default function BlogDetailPage() {
     {
       name: "WhatsApp",
       icon: "https://cdn-icons-png.flaticon.com/512/3670/3670051.png",
-      url: `https://wa.me/?text=${encodeURIComponent(post.title + " " + currentUrl)}`,
+      url: `https://wa.me/?text=${encodeURIComponent(post.title + " " + shareUrl)}`,
       color: "hover:bg-green-50",
     },
     {
       name: "X (Twitter)",
       icon: "https://cdn-icons-png.flaticon.com/512/5968/5968830.png",
-      url: `https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(currentUrl)}`,
+      url: `https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(shareUrl)}`,
       color: "hover:bg-slate-100",
     },
     {
       name: "Facebook",
       icon: "https://cdn-icons-png.flaticon.com/512/5968/5968764.png",
-      url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentUrl)}`,
+      url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
       color: "hover:bg-blue-50",
     },
     {
       name: "LinkedIn",
       icon: "https://cdn-icons-png.flaticon.com/512/3536/3536505.png",
-      url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(currentUrl)}`,
+      url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`,
       color: "hover:bg-blue-100",
     },
   ];
@@ -206,7 +204,6 @@ export default function BlogDetailPage() {
                     <Bookmark className="w-5 h-5" />
                   </Button>
 
-                  {/* --- DIALOG SHARE --- */}
                   <Dialog onOpenChange={handleOpenShare}>
                     <DialogTrigger asChild>
                       <Button
@@ -228,7 +225,6 @@ export default function BlogDetailPage() {
                       </DialogHeader>
 
                       <div className="p-6 pt-4 space-y-6">
-                        {/* Social Icons Grid */}
                         <div className="grid grid-cols-4 gap-4">
                           {shareLinks.map((link) => (
                             <a
@@ -250,11 +246,10 @@ export default function BlogDetailPage() {
                           ))}
                         </div>
 
-                        {/* Copy Link Section */}
                         <div className="flex items-center space-x-2 bg-slate-50 dark:bg-slate-900 p-2 rounded-lg border border-slate-100 dark:border-slate-800">
                           <Input
                             readOnly
-                            value={currentUrl}
+                            value={shareUrl}
                             className="h-9 border-none bg-transparent focus-visible:ring-0 text-xs text-slate-500"
                           />
                           <Button
@@ -273,7 +268,6 @@ export default function BlogDetailPage() {
                           </Button>
                         </div>
 
-                        {/* Internal Share / Message Member (IG STYLE) */}
                         <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
                           <div className="relative mb-4">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
