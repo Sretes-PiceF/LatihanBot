@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -15,6 +15,7 @@ import {
   Bookmark,
   LayoutGrid,
   List,
+  ChevronDown, // Tambahan untuk loader
 } from "lucide-react";
 
 import { useDateFormatter } from "@/utils/formatDate";
@@ -44,6 +45,78 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
+// --- HELPER UNTUK PAGINATION ---
+const getPaginationStatus = (currentPage, totalPages) => {
+  return {
+    hasMore: currentPage < totalPages,
+  };
+};
+
+// --- KOMPONEN INFINITE LOADER (SESUAI REQUEST) ---
+function InfiniteLoader({
+  currentPage,
+  totalPages,
+  totalItems,
+  currentLoaded,
+  onLoadMore,
+  loading,
+}) {
+  if (totalItems === 0) return null;
+
+  const { hasMore } = getPaginationStatus(currentPage, totalPages);
+
+  return (
+    <div className="flex flex-col items-center justify-center gap-4 py-8 w-full border-t border-slate-100 dark:border-slate-800 mt-4">
+      <div className="flex flex-col items-center gap-2">
+        <span className="text-sm text-slate-600 dark:text-slate-400">
+          Menampilkan{" "}
+          <span className="font-medium text-slate-900 dark:text-white">
+            {currentLoaded}
+          </span>{" "}
+          dari{" "}
+          <span className="font-medium text-slate-900 dark:text-white">
+            {totalItems}
+          </span>{" "}
+          data
+        </span>
+
+        <div className="w-64 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div
+            className="bg-orange-600 h-full transition-all duration-500"
+            style={{ width: `${(currentLoaded / totalItems) * 100}%` }}
+          />
+        </div>
+      </div>
+
+      {hasMore ? (
+        <Button
+          variant="outline"
+          size="lg"
+          className="mt-2 border-orange-600 text-orange-600 hover:bg-orange-50 hover:text-orange-700 font-medium px-8 h-11"
+          onClick={onLoadMore}
+          disabled={loading}
+        >
+          {loading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Memuat...
+            </>
+          ) : (
+            <>
+              <ChevronDown className="mr-2 h-4 w-4" />
+              Muat Lebih Banyak
+            </>
+          )}
+        </Button>
+      ) : (
+        <p className="text-sm text-slate-400 italic mt-2">
+          Semua data telah ditampilkan
+        </p>
+      )}
+    </div>
+  );
+}
+
 const MONTHS = [
   { label: "Januari", value: "0" },
   { label: "Februari", value: "1" },
@@ -66,13 +139,21 @@ export default function BlogListPage() {
   // --- STATES ---
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [sortBy, setSortBy] = useState("newest");
   const [selectedMonth, setSelectedMonth] = useState("all");
   const [selectedYear, setSelectedYear] = useState("all");
-
   const [viewMode, setViewMode] = useState("grid");
+
+  // --- PAGINATION STATES ---
+  const [page, setPage] = useState(1);
+  const [paginationInfo, setPaginationInfo] = useState({
+    totalPages: 1,
+    totalItems: 0,
+  });
 
   const slugify = (text) => {
     return text
@@ -84,9 +165,12 @@ export default function BlogListPage() {
       .replace(/--+/g, "-");
   };
 
-  useEffect(() => {
-    const fetchBlogs = async () => {
-      setLoading(true);
+  // --- FETCHING LOGIC ---
+  const fetchBlogs = useCallback(
+    async (pageNum, isLoadMore = false) => {
+      if (isLoadMore) setLoadingMore(true);
+      else setLoading(true);
+
       try {
         const params = new URLSearchParams({
           q: searchQuery,
@@ -97,27 +181,64 @@ export default function BlogListPage() {
           month: selectedMonth,
           year: selectedYear,
           sort: sortBy,
+          page: pageNum.toString(),
+          limit: "8", // Kamu bisa atur limitnya di sini
         });
 
         const res = await fetch(`/${locale}/api/blog?${params.toString()}`);
         const result = await res.json();
 
         if (result.status === "success") {
-          setPosts(result.data);
+          if (isLoadMore) {
+            setPosts((prev) => [...prev, ...result.data]);
+          } else {
+            setPosts(result.data);
+          }
+
+          setPaginationInfo({
+            totalPages: result.pagination?.totalPages || 1,
+            totalItems: result.pagination?.totalItems || 0,
+          });
         }
       } catch (error) {
         console.error("Gagal mengambil data blog:", error);
       } finally {
         setLoading(false);
+        setLoadingMore(false);
       }
-    };
+    },
+    [
+      searchQuery,
+      selectedCategories,
+      selectedMonth,
+      selectedYear,
+      sortBy,
+      locale,
+    ],
+  );
 
+  // Effect saat filter berubah (Reset ke page 1)
+  useEffect(() => {
+    setPage(1);
     const timeoutId = setTimeout(() => {
-      fetchBlogs();
+      fetchBlogs(1, false);
     }, 300);
-
     return () => clearTimeout(timeoutId);
-  }, [searchQuery, selectedCategories, selectedMonth, selectedYear, sortBy]);
+  }, [
+    searchQuery,
+    selectedCategories,
+    selectedMonth,
+    selectedYear,
+    sortBy,
+    fetchBlogs,
+  ]);
+
+  // Function Load More
+  const handleLoadMore = () => {
+    const nextPage = page + 1;
+    setPage(nextPage);
+    fetchBlogs(nextPage, true);
+  };
 
   const categoryOptions = [
     "Engineering",
@@ -145,6 +266,7 @@ export default function BlogListPage() {
     setSelectedMonth("all");
     setSelectedYear("all");
     setSortBy("newest");
+    setPage(1);
   };
 
   return (
@@ -309,166 +431,173 @@ export default function BlogListPage() {
         </div>
 
         {/* Content Section */}
-        {loading ? (
+        {loading && page === 1 ? (
           <div className="flex flex-col items-center justify-center py-32">
             <Loader2 className="w-10 h-10 text-orange-600 animate-spin mb-4" />
             <p className="text-gray-500 font-medium">Memuat konten...</p>
           </div>
         ) : posts.length > 0 ? (
-          <div
-            className={cn(
-              "gap-4 sm:gap-6 transition-all duration-300",
-              viewMode === "grid"
-                ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-                : "flex flex-col",
-            )}
-          >
-            {posts.map((post) => (
-              <Link
-                href={`/blogs/${slugify(post.title)}`}
-                key={post.id}
-                className="group block"
-                prefetch={false}
-              >
-                <Card
-                  className={cn(
-                    "flex border-none bg-white dark:bg-gray-900 group-hover:shadow-md transition-all duration-300 overflow-hidden shadow-sm pt-0 pb-0 gap-0",
-                    viewMode === "grid"
-                      ? "flex-col h-full"
-                      : "flex-col sm:flex-row h-auto sm:h-44 md:h-48",
-                  )}
+          <>
+            <div
+              className={cn(
+                "gap-4 sm:gap-6 transition-all duration-300",
+                viewMode === "grid"
+                  ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                  : "flex flex-col",
+              )}
+            >
+              {posts.map((post) => (
+                <Link
+                  href={`/blogs/${slugify(post.title)}`}
+                  key={post.id}
+                  className="group block"
+                  prefetch={false}
                 >
-                  <div
+                  <Card
                     className={cn(
-                      "bg-gradient-to-r from-orange-600 to-amber-400",
+                      "flex border-none bg-white dark:bg-gray-900 group-hover:shadow-md transition-all duration-300 overflow-hidden shadow-sm pt-0 pb-0 gap-0",
                       viewMode === "grid"
-                        ? "h-1 w-full"
-                        : "w-1.5 sm:h-full shrink-0",
-                    )}
-                  />
-
-                  <div
-                    className={cn(
-                      "relative overflow-hidden shrink-0",
-                      viewMode === "grid"
-                        ? "h-48 w-full"
-                        : "h-44 sm:h-full sm:w-48 md:w-64 lg:w-72",
+                        ? "flex-col h-full"
+                        : "flex-col sm:flex-row h-auto sm:h-44 md:h-48",
                     )}
                   >
-                    <img
-                      src={post.image}
-                      alt={post.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    <div
+                      className={cn(
+                        "bg-gradient-to-r from-orange-600 to-amber-400",
+                        viewMode === "grid"
+                          ? "h-1 w-full"
+                          : "w-1.5 sm:h-full shrink-0",
+                      )}
                     />
-                  </div>
-
-                  <div className="flex flex-col flex-grow min-w-0">
-                    <CardHeader
+                    <div
                       className={cn(
-                        "px-4 py-3 space-y-1.5",
-                        viewMode === "list" && "sm:pt-4",
+                        "relative overflow-hidden shrink-0",
+                        viewMode === "grid"
+                          ? "h-48 w-full"
+                          : "h-44 sm:h-full sm:w-48 md:w-64 lg:w-72",
                       )}
                     >
-                      {/* --- CATEGORIES --- */}
-                      <div className="flex flex-wrap gap-1">
-                        {(Array.isArray(post.categories)
-                          ? post.categories
-                          : [post.category]
-                        ).map((cat, idx) => (
-                          <Badge
-                            key={idx}
-                            variant="secondary"
-                            className="bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-400 border-none text-[8px] font-bold uppercase tracking-tighter px-1.5 h-4"
-                          >
-                            {cat}
-                          </Badge>
-                        ))}
-                      </div>
+                      <img
+                        src={post.image}
+                        alt={post.title}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
 
-                      <div>
-                        <div className="flex items-center gap-1.5 text-[10px] text-gray-400 mb-1">
-                          <Calendar className="w-3 h-3 text-orange-500" />
-                          {formatDate(post.date)}
-                        </div>
-                        <h3
-                          className={cn(
-                            "font-bold text-gray-900 dark:text-white group-hover:text-orange-600 transition-colors line-clamp-2 leading-tight",
-                            viewMode === "grid"
-                              ? "text-base"
-                              : "text-base md:text-lg",
-                          )}
-                        >
-                          {post.title}
-                        </h3>
-                      </div>
-                    </CardHeader>
-
-                    <CardContent
-                      className={cn(
-                        "px-4 flex-grow",
-                        viewMode === "list" ? "py-0" : "py-1",
-                      )}
-                    >
-                      <p
+                    <div className="flex flex-col flex-grow min-w-0">
+                      <CardHeader
                         className={cn(
-                          "text-gray-500 dark:text-gray-400 text-xs md:text-sm leading-relaxed",
-                          viewMode === "grid"
-                            ? "line-clamp-2"
-                            : "line-clamp-1 md:line-clamp-2",
+                          "px-4 py-3 space-y-1.5",
+                          viewMode === "list" && "sm:pt-4",
                         )}
                       >
-                        {post.subtitle || post.excerpt}
-                      </p>
-
-                      {/* --- TAGS --- */}
-                      {post.tags && post.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-2 mt-2">
-                          {post.tags.slice(0, 3).map((tag, idx) => (
-                            <div
+                        <div className="flex flex-wrap gap-1">
+                          {(Array.isArray(post.categories)
+                            ? post.categories
+                            : [post.category]
+                          ).map((cat, idx) => (
+                            <Badge
                               key={idx}
-                              className="flex items-center text-[10px] text-gray-400 italic"
+                              variant="secondary"
+                              className="bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-400 border-none text-[8px] font-bold uppercase tracking-tighter px-1.5 h-4"
                             >
-                              <Tag className="w-3 h-3 mr-1" />#{tag}
-                            </div>
+                              {cat}
+                            </Badge>
                           ))}
                         </div>
-                      )}
-                    </CardContent>
-
-                    <CardFooter
-                      className={cn(
-                        "px-4 border-t border-gray-50 dark:border-slate-800 flex items-center justify-between mt-auto",
-                        viewMode === "list" ? "py-4" : "py-4",
-                      )}
-                    >
-                      <div className="flex items-center gap-2">
-                        <Avatar className="h-6 w-6 sm:h-7 sm:w-7 border border-gray-100">
-                          <AvatarImage
-                            src={post.author?.avatar}
-                            className="object-cover"
-                          />
-                          <AvatarFallback className="bg-orange-100 text-orange-600 text-[8px] font-bold">
-                            {post.author?.name?.substring(0, 2).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex flex-col">
-                          <span className="text-[10px] font-bold text-gray-900 dark:text-white line-clamp-1">
-                            {post.author?.name}
-                          </span>
-                          <span className="text-[8px] text-gray-500 line-clamp-1">
-                            {post.author?.role}
-                          </span>
+                        <div>
+                          <div className="flex items-center gap-1.5 text-[10px] text-gray-400 mb-1">
+                            <Calendar className="w-3 h-3 text-orange-500" />
+                            {formatDate(post.date)}
+                          </div>
+                          <h3
+                            className={cn(
+                              "font-bold text-gray-900 dark:text-white group-hover:text-orange-600 transition-colors line-clamp-2 leading-tight",
+                              viewMode === "grid"
+                                ? "text-base"
+                                : "text-base md:text-lg",
+                            )}
+                          >
+                            {post.title}
+                          </h3>
                         </div>
-                      </div>
-                      <div className="p-1.5 rounded-full bg-gray-50 dark:bg-slate-800 text-gray-400 group-hover:bg-orange-600 group-hover:text-white transition-all">
-                        <Bookmark className="w-3.5 h-3.5" />
-                      </div>
-                    </CardFooter>
-                  </div>
-                </Card>
-              </Link>
-            ))}
-          </div>
+                      </CardHeader>
+
+                      <CardContent
+                        className={cn(
+                          "px-4 flex-grow",
+                          viewMode === "list" ? "py-0" : "py-1",
+                        )}
+                      >
+                        <p
+                          className={cn(
+                            "text-gray-500 dark:text-gray-400 text-xs md:text-sm leading-relaxed",
+                            viewMode === "grid"
+                              ? "line-clamp-2"
+                              : "line-clamp-1 md:line-clamp-2",
+                          )}
+                        >
+                          {post.subtitle || post.excerpt}
+                        </p>
+                        {post.tags && post.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-2 mt-2">
+                            {post.tags.slice(0, 3).map((tag, idx) => (
+                              <div
+                                key={idx}
+                                className="flex items-center text-[10px] text-gray-400 italic"
+                              >
+                                <Tag className="w-3 h-3 mr-1" />#{tag}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </CardContent>
+
+                      <CardFooter
+                        className={cn(
+                          "px-4 border-t border-gray-50 dark:border-slate-800 flex items-center justify-between mt-auto",
+                          viewMode === "list" ? "py-4" : "py-4",
+                        )}
+                      >
+                        <div className="flex items-center gap-2">
+                          <Avatar className="h-6 w-6 sm:h-7 sm:w-7 border border-gray-100">
+                            <AvatarImage
+                              src={post.author?.avatar}
+                              className="object-cover"
+                            />
+                            <AvatarFallback className="bg-orange-100 text-orange-600 text-[8px] font-bold">
+                              {post.author?.name?.substring(0, 2).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex flex-col">
+                            <span className="text-[10px] font-bold text-gray-900 dark:text-white line-clamp-1">
+                              {post.author?.name}
+                            </span>
+                            <span className="text-[8px] text-gray-500 line-clamp-1">
+                              {post.author?.role}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="p-1.5 rounded-full bg-gray-50 dark:bg-slate-800 text-gray-400 group-hover:bg-orange-600 group-hover:text-white transition-all">
+                          <Bookmark className="w-3.5 h-3.5" />
+                        </div>
+                      </CardFooter>
+                    </div>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+
+            {/* INTEGRASI INFINITE LOADER DISINI */}
+            <InfiniteLoader
+              currentPage={page}
+              totalPages={paginationInfo.totalPages}
+              totalItems={paginationInfo.totalItems}
+              currentLoaded={posts.length}
+              onLoadMore={handleLoadMore}
+              loading={loadingMore}
+            />
+          </>
         ) : (
           <div className="text-center py-20 bg-white dark:bg-gray-900 rounded-2xl border border-dashed border-gray-200">
             <Search className="w-8 h-8 text-orange-600 mx-auto mb-4" />
