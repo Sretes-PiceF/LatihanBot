@@ -233,7 +233,9 @@ export default function TemplateDetailPage() {
                 <Button
                   variant="outline"
                   className="rounded-full gap-2 px-6 border-slate-300 text-slate-600 hover:bg-white shadow-sm"
-                  onClick={() => setEditMode("edit")}
+                  onClick={router.push(
+                    `/${locale}/organizations/${slug}/${id}/mail-templates/edit/${tempId}`,
+                  )}
                 >
                   <Edit3 size={16} /> Edit Template
                 </Button>
