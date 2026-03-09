@@ -133,7 +133,7 @@ export default function ComposeMailDialog({ open, setOpen }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTitle></DialogTitle>
-      <DialogContent className="w-full max-w-none sm:max-w-7xl h-screen md:h-[95vh] p-0 flex flex-col overflow-hidden bg-white border-none shadow-2xl">
+      <DialogContent className="w-full max-w-none sm:max-w-7xl h-screen max-h-[90vh] md:h-[95vh] p-0 flex flex-col overflow-hidden bg-white border-none shadow-2xl">
         <style
           dangerouslySetInnerHTML={{
             __html: `
@@ -226,8 +226,8 @@ export default function ComposeMailDialog({ open, setOpen }) {
           </div>
         </div>
 
-        <ScrollArea className="flex-1 bg-slate-50/30">
-          <div className="max-w-4xl mx-auto py-10 px-6">
+        <ScrollArea className="flex-1 bg-slate-50/30 h-full">
+          <div className="max-w-4xl mx-auto py-10 px-6 pb-40">
             {/* --- TAHAP 1: KONFIGURASI --- */}
             {currentStep === 1 && (
               <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
@@ -248,7 +248,7 @@ export default function ComposeMailDialog({ open, setOpen }) {
                         <PopoverTrigger asChild>
                           <Button
                             variant="outline"
-                            className="w-full justify-between h-9 border-slate-200 text-black"
+                            className="w-full justify-between h-12 border-slate-200 text-black"
                           >
                             {formData.to
                               ? orgList.find(
@@ -299,7 +299,7 @@ export default function ComposeMailDialog({ open, setOpen }) {
                           Judul
                         </Label>
                         <Input
-                          className="w-full h-9 px-3 rounded-md border border-slate-200 text-sm outline-none focus:ring-1 focus:ring-orange-500 text-black"
+                          className="w-full h-12 px-3 text-black"
                           value={formData.name}
                           onChange={(e) =>
                             setFormData({ ...formData, name: e.target.value })
@@ -325,9 +325,8 @@ export default function ComposeMailDialog({ open, setOpen }) {
                       </div>
                     </div>
 
-                    {/* LIVE PREVIEW TEMPLATE DI TAHAP 1 */}
                     {formData.html && (
-                      <div className="space-y-3 pt-4 animate-in zoom-in-95">
+                      <div className="space-y-3 pt-4">
                         <div className="flex items-center gap-2 px-1 text-slate-400">
                           <Eye size={14} />
                           <span className="text-[10px] font-bold uppercase tracking-widest">
@@ -363,7 +362,6 @@ export default function ComposeMailDialog({ open, setOpen }) {
                     </p>
                   </div>
                 </div>
-
                 <DynamicMailFields
                   content={formData.html}
                   orgId={orgId}
@@ -378,9 +376,16 @@ export default function ComposeMailDialog({ open, setOpen }) {
             {currentStep === 3 && (
               <div className="space-y-6 animate-in fade-in zoom-in-95 text-black font-sans">
                 <div className="flex items-center justify-between px-2">
-                  <h3 className="text-sm font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                    <Code size={16} className="text-orange-600" /> Editor Akhir
-                  </h3>
+                  <div className="flex flex-col gap-1">
+                    <h3 className="text-sm font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                      <Code size={16} className="text-orange-600" /> Editor
+                      Hasil Render
+                    </h3>
+                    <p className="text-[10px] text-slate-400 italic">
+                      Sistem telah memproses variabel. Anda dapat menyesuaikan
+                      isi secara manual.
+                    </p>
+                  </div>
                   <Badge className="bg-emerald-100 text-emerald-700 border-none px-3 font-bold uppercase">
                     Siap Kirim
                   </Badge>
@@ -388,13 +393,11 @@ export default function ComposeMailDialog({ open, setOpen }) {
 
                 <div className="bg-white border border-orange-100 rounded-2xl shadow-xl overflow-hidden">
                   <div className="bg-slate-50 px-6 py-3 border-b flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
-                    <span>Hasil Render</span>
-                    <span className="text-orange-600">
-                      Anda dapat mengubah isi secara manual
-                    </span>
+                    <span>Editor Akhir</span>
+                    <span className="text-orange-600">Mode Manual Edit</span>
                   </div>
                   <textarea
-                    className="w-full p-8 outline-none min-h-[400px] text-sm leading-relaxed text-black font-mono bg-white"
+                    className="w-full p-8 outline-none min-h-[400px] text-sm leading-relaxed text-black font-mono bg-white resize-none"
                     value={finalContent}
                     onChange={(e) => setFinalContent(e.target.value)}
                   />
@@ -407,9 +410,11 @@ export default function ComposeMailDialog({ open, setOpen }) {
                       Pratinjau Visual Akhir
                     </span>
                   </div>
-                  <div className="bg-white border border-slate-200 rounded-2xl p-12 content-box-render shadow-sm min-h-[300px]">
+                  <div className="bg-white border border-slate-200 rounded-2xl p-12 content-box-render shadow-sm min-h-[400px]">
                     <div dangerouslySetInnerHTML={{ __html: finalContent }} />
                   </div>
+                  {/* Spacer tambahan di bawah pratinjau agar tidak kepotong border dialog */}
+                  <div className="h-20" />
                 </div>
               </div>
             )}

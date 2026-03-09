@@ -15,7 +15,7 @@ export const templates = [
         <p>Mahasiswa tersebut bermaksud untuk mempelajari praktik kerja nyata di perusahaan yang Bapak/Ibu pimpin. Besar harapan kami agar permohonan ini dapat diterima.</p>
         <p>Atas perhatian dan kerja samanya, kami ucapkan terima kasih.</p>
         <br>
-        <p>Hormat kami,<br><strong>{{org_name}}</strong></p>
+        <p>Hormat kami,<br><strong>{{my_org.name}}</strong></p>
       </div>
     `,
     fields: [
