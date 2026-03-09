@@ -13,12 +13,24 @@ import {
   MoreHorizontal,
   LayoutGrid,
   User,
+  Copy,
+  Check,
+  Send,
 } from "lucide-react";
 
 // --- UI COMPONENTS ---
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 // --- DATA HELPERS & HOOKS ---
 import { BLOG_POSTS } from "@/data/blog";
@@ -33,6 +45,7 @@ export default function BlogDetailPage() {
   const { locale } = useLang();
 
   const [authorData, setAuthorData] = useState(null);
+  const [isCopied, setIsCopied] = useState(false);
 
   const slugify = (text) => {
     if (!text) return "";
@@ -66,6 +79,42 @@ export default function BlogDetailPage() {
     return null;
   }
 
+  // --- SHARE HANDLERS ---
+  const currentUrl = typeof window !== "undefined" ? window.location.href : "";
+
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(currentUrl);
+    setIsCopied(true);
+    setTimeout(() => setIsCopied(false), 2000);
+  };
+
+  const shareLinks = [
+    {
+      name: "WhatsApp",
+      icon: "https://cdn-icons-png.flaticon.com/512/3670/3670051.png",
+      url: `https://wa.me/?text=${encodeURIComponent(post.title + " " + currentUrl)}`,
+      color: "hover:bg-green-50",
+    },
+    {
+      name: "X (Twitter)",
+      icon: "https://cdn-icons-png.flaticon.com/512/5968/5968830.png",
+      url: `https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(currentUrl)}`,
+      color: "hover:bg-slate-100",
+    },
+    {
+      name: "Facebook",
+      icon: "https://cdn-icons-png.flaticon.com/512/5968/5968764.png",
+      url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentUrl)}`,
+      color: "hover:bg-blue-50",
+    },
+    {
+      name: "LinkedIn",
+      icon: "https://cdn-icons-png.flaticon.com/512/3536/3536505.png",
+      url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(currentUrl)}`,
+      color: "hover:bg-blue-100",
+    },
+  ];
+
   const relatedByTags = BLOG_POSTS.filter((p) => {
     if (slugify(p.title) === slug) return false;
     return p.tags.some((tag) => post.tags?.includes(tag));
@@ -93,7 +142,6 @@ export default function BlogDetailPage() {
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* ARTICLE CONTENT */}
           <article className="lg:col-span-8">
             <div className="mb-8">
               <div className="flex items-center justify-between mb-4">
@@ -108,13 +156,90 @@ export default function BlogDetailPage() {
                   >
                     <Bookmark className="w-5 h-5" />
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-9 w-9 text-slate-500 hover:text-orange-600"
-                  >
-                    <Share2 className="w-5 h-5" />
-                  </Button>
+
+                  {/* --- DIALOG SHARE --- */}
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9 text-slate-500 hover:text-orange-600"
+                      >
+                        <Share2 className="w-5 h-5" />
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-md bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800">
+                      <DialogHeader>
+                        <DialogTitle className="text-xl font-bold">
+                          Bagikan Artikel
+                        </DialogTitle>
+                        <DialogDescription>
+                          Bagikan wawasan ini ke teman atau media sosial kamu.
+                        </DialogDescription>
+                      </DialogHeader>
+
+                      <div className="py-4">
+                        {/* Social Icons Grid */}
+                        <div className="grid grid-cols-4 gap-4 mb-6">
+                          {shareLinks.map((link) => (
+                            <a
+                              key={link.name}
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`flex flex-col items-center gap-2 p-3 rounded-xl transition-all ${link.color}`}
+                            >
+                              <img
+                                src={link.icon}
+                                alt={link.name}
+                                className="w-10 h-10 object-contain"
+                              />
+                              <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">
+                                {link.name}
+                              </span>
+                            </a>
+                          ))}
+                        </div>
+
+                        {/* Copy Link Section */}
+                        <div className="flex items-center space-x-2 bg-slate-50 dark:bg-slate-900 p-2 rounded-lg border border-slate-100 dark:border-slate-800">
+                          <Input
+                            readOnly
+                            value={currentUrl}
+                            className="h-9 border-none bg-transparent focus-visible:ring-0 text-xs text-slate-500"
+                          />
+                          <Button
+                            size="sm"
+                            className="h-8 px-3 bg-orange-600 hover:bg-orange-700 text-white gap-2"
+                            onClick={handleCopyLink}
+                          >
+                            {isCopied ? (
+                              <Check className="w-4 h-4" />
+                            ) : (
+                              <Copy className="w-4 h-4" />
+                            )}
+                            <span className="text-xs">
+                              {isCopied ? "Tersalin" : "Salin"}
+                            </span>
+                          </Button>
+                        </div>
+
+                        {/* Internal Share / Message Member */}
+                        <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
+                          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
+                            Kirim ke Member
+                          </p>
+                          <div className="relative">
+                            <Input
+                              placeholder="Cari nama member..."
+                              className="pr-10 bg-white dark:bg-slate-900"
+                            />
+                            <Send className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                          </div>
+                        </div>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </div>
 
@@ -165,7 +290,6 @@ export default function BlogDetailPage() {
               </div>
             </div>
 
-            {/* Reactions */}
             <div className="mt-8 flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800">
               <div className="flex gap-4">
                 <Button variant="ghost" className="hover:text-orange-600 gap-2">
@@ -183,9 +307,7 @@ export default function BlogDetailPage() {
             </div>
           </article>
 
-          {/* SIDEBAR */}
           <aside className="lg:col-span-3 space-y-8">
-            {/* AUTHOR CARD */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
               <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">
                 Penulis
@@ -207,7 +329,6 @@ export default function BlogDetailPage() {
                   {authorData?.role_display || authorData?.headline || "..."}
                 </p>
 
-                {/* LINK PERBAIKAN DI SINI */}
                 <Link
                   href={`/${locale}/members/${slugify(
                     authorData?.name || "user",
@@ -222,7 +343,6 @@ export default function BlogDetailPage() {
               </div>
             </div>
 
-            {/* RELATED BLOGS */}
             {otherRandomBlogs.length > 0 && (
               <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight mb-5 flex items-center gap-2">
