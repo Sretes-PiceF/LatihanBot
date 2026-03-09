@@ -12,6 +12,8 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@ckeditor/ckeditor5-build-classic": "^41.4.2",
+    "@ckeditor/ckeditor5-react": "^11.0.1",
     "@hello-pangea/dnd": "^18.0.1",
     "@lexical/html": "^0.41.0",
     "@lexical/react": "^0.41.0",
@@ -37,6 +39,7 @@
     "add": "^2.0.6",
     "button": "^1.1.1",
     "card": "^2.5.4",
+    "ckeditor4": "^4.25.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",

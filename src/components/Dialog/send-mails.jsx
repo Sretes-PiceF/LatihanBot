@@ -28,30 +28,9 @@ import {
   Bold,
 } from "lucide-react";
 
-// --- LEXICAL IMPORTS ---
-import { LexicalComposer } from "@lexical/react/LexicalComposer";
-import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
-import { ContentEditable } from "@lexical/react/LexicalContentEditable";
-import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
-import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
-import { ListPlugin } from "@lexical/react/LexicalListPlugin";
-import { TablePlugin } from "@lexical/react/LexicalTablePlugin";
-import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
-import { ListNode, ListItemNode } from "@lexical/list";
-import { HeadingNode, QuoteNode } from "@lexical/rich-text";
-import { TableNode, TableCellNode, TableRowNode } from "@lexical/table";
-import {
-  $getSelection,
-  $isRangeSelection,
-  FORMAT_TEXT_COMMAND,
-  $getRoot,
-} from "lexical";
-import {
-  INSERT_ORDERED_LIST_COMMAND,
-  INSERT_UNORDERED_LIST_COMMAND,
-} from "@lexical/list";
-import { $generateHtmlFromNodes, $generateNodesFromDOM } from "@lexical/html";
+// --- CKEDITOR IMPORTS ---
+import { CKEditor } from "@ckeditor/ckeditor5-react";
+import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 
 // --- UI COMPONENTS ---
 import { Button } from "@/components/ui/button";
@@ -88,96 +67,6 @@ import { Label } from "../ui/label";
 import { Switch } from "../ui/switch";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 
-// --- LEXICAL THEME ---
-const theme = {
-  paragraph: "mb-2",
-  text: { bold: "font-bold", italic: "italic", underline: "underline" },
-  list: {
-    ul: "list-disc ml-5",
-    ol: "list-decimal ml-5",
-    listitem: "lexical-list-item",
-  },
-  heading: { h1: "text-2xl font-bold mb-4", h2: "text-xl font-bold mb-3" },
-  table: "border-collapse border border-slate-200 w-full my-4",
-  tableCell: "border border-slate-200 p-2",
-  tableRow: "border-b border-slate-100",
-};
-
-// Plugin untuk memuat konten HTML ke Lexical Nodes
-function InitialContentPlugin({ html }) {
-  const [editor] = useLexicalComposerContext();
-  const isLoaded = useRef(false);
-
-  useEffect(() => {
-    // Memasukkan HTML string sebagai Nodes visual di editor agar tidak jadi teks mentah
-    if (!isLoaded.current && html && editor) {
-      editor.update(() => {
-        const parser = new DOMParser();
-        const dom = parser.parseFromString(html, "text/html");
-        const nodes = $generateNodesFromDOM(editor, dom);
-        $getRoot().clear();
-        $getRoot().append(...nodes);
-      });
-      isLoaded.current = true;
-    }
-  }, [html, editor]);
-  return null;
-}
-
-// Plugin Toolbar Lexical
-function LexicalToolbar() {
-  const [editor] = useLexicalComposerContext();
-  return (
-    <div className="flex items-center gap-1 p-2 border-b bg-slate-50/50">
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8 text-slate-600"
-        onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold")}
-      >
-        <Bold size={16} />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8 text-slate-600"
-        onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic")}
-      >
-        <Italic size={16} />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8 text-slate-600"
-        onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline")}
-      >
-        <Underline size={16} />
-      </Button>
-      <Separator orientation="vertical" className="h-4 mx-1" />
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8 text-slate-600"
-        onClick={() =>
-          editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined)
-        }
-      >
-        <ListIcon size={16} />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8 text-slate-600"
-        onClick={() =>
-          editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined)
-        }
-      >
-        <ListOrdered size={16} />
-      </Button>
-    </div>
-  );
-}
-
 export default function ComposeMailDialog({ open, setOpen }) {
   const { locale, id: orgId } = useParams();
 
@@ -201,10 +90,12 @@ export default function ComposeMailDialog({ open, setOpen }) {
   const [finalContent, setFinalContent] = useState("");
   const [fieldValues, setFieldValues] = useState({});
 
+  // 1. Fetch Data Master
   useEffect(() => {
     if (!open) {
       setCurrentStep(1);
       setFinalContent("");
+      setFieldValues({});
       return;
     }
 
@@ -219,6 +110,26 @@ export default function ComposeMailDialog({ open, setOpen }) {
       .then((res) => res.json())
       .then((data) => setTemplates(data));
   }, [locale, orgId, open]);
+
+  // 2. Sync data organisasi terpilih ke fieldValues {{ org.name }} dkk
+  useEffect(() => {
+    if (formData.to && orgList.length > 0) {
+      const selectedOrg = orgList.find(
+        (o) => String(o.id) === String(formData.to),
+      );
+      if (selectedOrg) {
+        setFieldValues((prev) => ({
+          ...prev,
+          org: selectedOrg.name || "",
+          "org.name": selectedOrg.name || "",
+          "org.address": selectedOrg.address || "",
+          organization: selectedOrg.name || "",
+          "organization.name": selectedOrg.name || "",
+          _selected_org_id: formData.to,
+        }));
+      }
+    }
+  }, [formData.to, orgList]);
 
   const handleGenerate = () => {
     const processed = processMailContent(formData.html, fieldValues);
@@ -247,24 +158,10 @@ export default function ComposeMailDialog({ open, setOpen }) {
     setOpen(false);
   };
 
-  const lexicalConfig = {
-    namespace: "FinalComposeEditor",
-    nodes: [
-      HeadingNode,
-      ListNode,
-      ListItemNode,
-      QuoteNode,
-      TableNode,
-      TableRowNode,
-      TableCellNode,
-    ],
-    onError: (error) => console.error(error),
-  };
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTitle></DialogTitle>
-      <DialogContent className="w-full max-w-none sm:max-w-7xl h-screen max-h-[90vh] md:h-[95vh] p-0 flex flex-col overflow-hidden bg-white border-none shadow-2xl text-black">
+      <DialogContent className="w-full max-w-none sm:max-w-7xl h-screen max-h-[90vh] md:h-[95vh] p-0 flex flex-col overflow-hidden bg-white border-none shadow-2xl text-black font-sans">
         <style
           dangerouslySetInnerHTML={{
             __html: `
@@ -275,18 +172,16 @@ export default function ComposeMailDialog({ open, setOpen }) {
             .content-box-render h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; color: #1e293b; }
             .content-box-render p { margin-bottom: 1rem; line-height: 1.6; color: #334155; }
             
-            /* Visualisasi Lexical agar tidak tampil seperti teks biasa */
-            .lexical-content-editable h1 { font-size: 1.875rem !important; font-weight: 800 !important; margin-bottom: 1rem !important; display: block !important; }
-            .lexical-content-editable p { margin-bottom: 1rem !important; line-height: 1.6 !important; }
-            .lexical-content-editable table { border: 1px solid #cbd5e1 !important; width: 100% !important; border-collapse: collapse !important; margin: 1rem 0; }
-            .lexical-content-editable td, .lexical-content-editable th { border: 1px solid #cbd5e1 !important; padding: 8px !important; }
-            .lexical-content-editable { min-height: 400px; outline: none; padding: 32px; font-size: 14px; line-height: 1.6; background-color: white; }
+            /* CKEditor Styling */
+            .ck-editor__editable_inline { min-height: 400px; padding: 0 32px !important; }
+            .ck.ck-editor__main>.ck-editor__editable { background: white !important; color: black !important; }
+            .ck.ck-toolbar { border-top: none !important; border-left: none !important; border-right: none !important; background: #f8fafc !important; }
         `,
           }}
         />
 
         {/* --- NAVBAR DIALOG --- */}
-        <div className="h-14 border-b flex items-center px-4 justify-between shrink-0 bg-white font-sans text-black z-20">
+        <div className="h-14 border-b flex items-center px-4 justify-between shrink-0 bg-white z-20">
           <div className="flex items-center gap-2">
             <X
               className="h-5 w-5 cursor-pointer text-slate-400 hover:text-slate-600 mr-2"
@@ -366,8 +261,8 @@ export default function ComposeMailDialog({ open, setOpen }) {
           </div>
         </div>
 
-        <ScrollArea className="flex-1 bg-white h-full font-sans text-black">
-          <div className="max-w-4xl mx-auto py-8 px-6 pb-40">
+        <ScrollArea className="flex-1 bg-white h-full">
+          <div className="max-w-4xl mx-auto py-8 px-6 pb-40 text-black font-sans">
             {/* --- TAHAP 1 --- */}
             {currentStep === 1 && (
               <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2">
@@ -380,9 +275,8 @@ export default function ComposeMailDialog({ open, setOpen }) {
                     Tentukan tujuan dan template surat yang akan digunakan.
                   </p>
                 </div>
-
-                <div className="grid gap-6 font-sans">
-                  <div className="space-y-2">
+                <div className="grid gap-6">
+                  <div className="space-y-2 font-sans">
                     <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">
                       Tujuan Surat
                     </Label>
@@ -436,15 +330,13 @@ export default function ComposeMailDialog({ open, setOpen }) {
                       </PopoverContent>
                     </Popover>
                   </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 font-sans">
                     <div className="space-y-2">
                       <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">
                         Judul Laporan
                       </Label>
                       <Input
-                        className="h-10 bg-slate-50/50 border-slate-200 text-black"
-                        placeholder="Masukkan judul..."
+                        className="h-10 bg-slate-50/50 border-slate-200"
                         value={formData.name}
                         onChange={(e) =>
                           setFormData({ ...formData, name: e.target.value })
@@ -470,6 +362,7 @@ export default function ComposeMailDialog({ open, setOpen }) {
                     </div>
                   </div>
 
+                  {/* KEMBALIKAN PREVIEW AWAL DISINI */}
                   {formData.html && (
                     <div className="pt-4 space-y-3 font-sans">
                       <Separator />
@@ -499,15 +392,14 @@ export default function ComposeMailDialog({ open, setOpen }) {
                     <FileText size={20} />
                   </div>
                   <div>
-                    <h2 className="text-sm font-bold text-orange-900 uppercase tracking-tight font-sans">
+                    <h2 className="text-sm font-bold text-orange-900 uppercase tracking-tight">
                       {formData.name}
                     </h2>
-                    <p className="text-xs text-orange-700 font-sans">
+                    <p className="text-xs text-orange-700">
                       Lengkapi variabel untuk memproses surat secara otomatis.
                     </p>
                   </div>
                 </div>
-
                 <DynamicMailFields
                   content={formData.html}
                   orgId={orgId}
@@ -518,7 +410,7 @@ export default function ComposeMailDialog({ open, setOpen }) {
               </div>
             )}
 
-            {/* --- TAHAP 3: REVIEW & EDIT WITH LEXICAL --- */}
+            {/* --- TAHAP 3 --- */}
             {currentStep === 3 && (
               <div className="space-y-8 animate-in fade-in zoom-in-95 font-sans">
                 <div className="flex items-end justify-between border-b pb-4">
@@ -535,52 +427,44 @@ export default function ComposeMailDialog({ open, setOpen }) {
                     Siap Kirim
                   </Badge>
                 </div>
-
-                <div className="space-y-3 font-sans text-black rounded-none">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-1 font-sans">
-                    Editor
+                <div className="space-y-3 font-sans text-black">
+                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-1">
+                    Rich Text Editor
                   </Label>
-                  <div className="bg-white border border-slate-200 rounded-noney shadow-sm overflow-hidden relative">
-                    <LexicalComposer initialConfig={lexicalConfig}>
-                      <LexicalToolbar />
-                      <div className="relative">
-                        <RichTextPlugin
-                          contentEditable={
-                            <ContentEditable className="lexical-content-editable prose prose-slate max-w-none text-black font-sans" />
-                          }
-                          placeholder={
-                            <div className="absolute top-8 left-8 text-slate-300 pointer-events-none text-sm font-sans">
-                              Memuat konten...
-                            </div>
-                          }
-                          ErrorBoundary={LexicalErrorBoundary}
-                        />
-                        <HistoryPlugin />
-                        <ListPlugin />
-                        <TablePlugin />
-                        <OnChangePlugin
-                          onChange={(editorState, editor) => {
-                            editor.read(() => {
-                              const htmlString = $generateHtmlFromNodes(editor);
-                              setFinalContent(htmlString);
-                            });
-                          }}
-                        />
-                        {/* Mengimpor hasil render dari Tahap 2 ke Lexical Nodes */}
-                        <InitialContentPlugin html={finalContent} />
-                      </div>
-                    </LexicalComposer>
+                  <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                    <CKEditor
+                      editor={ClassicEditor}
+                      data={finalContent}
+                      onReady={(editor) => {
+                        editor.setData(finalContent);
+                      }}
+                      onChange={(event, editor) => {
+                        const data = editor.getData();
+                        setFinalContent(data);
+                      }}
+                      config={{
+                        htmlSupport: {
+                          allow: [
+                            {
+                              name: /.*/,
+                              attributes: true,
+                              classes: true,
+                              styles: true,
+                            },
+                          ],
+                        },
+                      }}
+                    />
                   </div>
                 </div>
-
-                <div className="space-y-4 font-sans text-black">
+                <div className="space-y-4 text-black">
                   <div className="flex items-center gap-2 px-1">
                     <Eye size={14} className="text-orange-600" />
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest font-sans">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
                       Pratinjau Akhir
                     </span>
                   </div>
-                  <div className="bg-white border border-slate-200 rounded-none p-10 content-box-render shadow-sm min-h-[400px] text-black">
+                  <div className="bg-white border border-slate-200 rounded-none p-10 content-box-render shadow-sm min-h-[400px] text-black font-sans">
                     <div dangerouslySetInnerHTML={{ __html: finalContent }} />
                   </div>
                 </div>

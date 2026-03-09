@@ -44,15 +44,24 @@ export default function DynamicMailFields({
 }) {
   const [members, setMembers] = useState([]);
   const [groups, setGroups] = useState([]);
-  const [organizations, setOrganizations] = useState([]);
+  const [organizations, setOrganizations] = useState([]); // Daftar organisasi tujuan
   const [myOrgData, setMyOrgData] = useState(null); // State untuk maganghub_active_org
   const [openMember, setOpenMember] = useState(false);
   const [openOrg, setOpenOrg] = useState(false);
 
+  // Deteksi semua field unik
   const fields = detectMailFields(content);
 
-  // Identifikasi kategori field
-  const hasOrgFields = fields.some((f) => f.startsWith("organization."));
+  // Identifikasi kategori field untuk "Organisasi Penerima" (org dan organization)
+  const hasOrgFields = fields.some(
+    (f) =>
+      f === "org" ||
+      f.startsWith("org.") ||
+      f === "organization" ||
+      f.startsWith("organization."),
+  );
+
+  // Identifikasi kategori field untuk "Organisasi Saya" (my_org)
   const hasMyOrgFields = fields.some(
     (f) => f === "my_org" || f.startsWith("my_org."),
   );
@@ -68,6 +77,7 @@ export default function DynamicMailFields({
       .then((res) => res.json())
       .then((data) => setGroups(data.data || []));
 
+    // Ambil daftar organisasi jika ada variabel {{org}} atau {{organization}}
     if (hasOrgFields) {
       fetch(`/${locale}/api/organization`)
         .then((res) => res.json())
@@ -90,7 +100,7 @@ export default function DynamicMailFields({
     }
   }, []);
 
-  // 3. LOGIKA AUTO-FILL untuk {{ my_org }}
+  // 3. LOGIKA AUTO-FILL untuk {{ my_org }} (Organisasi Pengirim/Aktif)
   useEffect(() => {
     if (!myOrgData || !hasMyOrgFields) return;
 
@@ -98,12 +108,10 @@ export default function DynamicMailFields({
     const newValues = { ...values };
 
     fields.forEach((field) => {
-      // Jika {{ my_org }} tampilkan nama organisasi aktif
       if (field === "my_org" && !newValues[field]) {
         newValues[field] = myOrgData.name || "";
         isChanged = true;
       }
-      // Jika {{ my_org.xxx }} tampilkan properti spesifik (name, address, logo, dll)
       if (field.startsWith("my_org.") && !newValues[field]) {
         const prop = field.split(".")[1];
         newValues[field] = myOrgData[prop] || "";
@@ -122,6 +130,7 @@ export default function DynamicMailFields({
     onChange((prev) => ({ ...prev, [key]: val }));
   };
 
+  // Fungsi khusus untuk menangani pemilihan organisasi penerima (Mengisi {{org}} dan {{organization}})
   const handleOrgChange = (selectedOrgId) => {
     const org = organizations.find(
       (o) => String(o.id) === String(selectedOrgId),
@@ -130,11 +139,25 @@ export default function DynamicMailFields({
 
     const newValues = { ...values };
     fields.forEach((field) => {
+      // Handle alias {{org}}
+      if (field === "org") {
+        newValues[field] = org.name || "";
+      }
+      if (field.startsWith("org.")) {
+        const prop = field.split(".")[1];
+        newValues[field] = org[prop] || "";
+      }
+
+      // Handle full {{organization}}
+      if (field === "organization") {
+        newValues[field] = org.name || "";
+      }
       if (field.startsWith("organization.")) {
         const prop = field.split(".")[1];
         newValues[field] = org[prop] || "";
       }
     });
+
     newValues["_selected_org_id"] = selectedOrgId;
     onChange(newValues);
     setOpenOrg(false);
@@ -150,38 +173,39 @@ export default function DynamicMailFields({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* INFO: INDICATOR AUTO FILL MY_ORG */}
+        {/* INDIKATOR AUTO FILL MY_ORG */}
         {hasMyOrgFields && (
           <div className="md:col-span-2 flex items-center gap-2 bg-emerald-50 border border-emerald-100 p-3 rounded-lg text-emerald-700">
             <ShieldCheck size={16} />
             <p className="text-[10px] font-bold uppercase tracking-tight">
-              Variabel Organisasi Anda telah terisi otomatis.
+              Variabel Pengirim terisi otomatis dari profil aktif.
             </p>
           </div>
         )}
 
-        {/* RENDER SELECTOR ORGANISASI LUAR */}
+        {/* SELECTOR ORGANISASI PENERIMA (Mengisi {{org}} dan {{organization}}) */}
         {hasOrgFields && (
           <div className="space-y-1.5 md:col-span-2 bg-orange-50/50 p-3 rounded-lg border border-orange-100">
             <Label className="text-[10px] font-black text-orange-600 uppercase tracking-widest flex items-center gap-2">
-              <Building2 size={12} /> Data Sumber Organisasi Penerima
+              <Building2 size={12} /> Sumber Data Organisasi Penerima
             </Label>
             <Popover open={openOrg} onOpenChange={setOpenOrg}>
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
-                  className="w-full justify-between bg-white border-orange-200 h-9 text-xs"
+                  disabled={true}
+                  className="w-full justify-between bg-white border-orange-200 h-9 disabled:opacity-50 text-xs text-black"
                 >
                   {values["_selected_org_id"]
                     ? organizations.find(
                         (o) =>
                           String(o.id) === String(values["_selected_org_id"]),
                       )?.name
-                    : "Pilih Organisasi Penerima..."}
+                    : "Pilih Organisasi Penerima untuk isi otomatis..."}
                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="p-0 w-[400px]" align="start">
+              <PopoverContent className="w-[400px] p-0" align="start">
                 <Command>
                   <CommandInput placeholder="Cari organisasi..." />
                   <CommandList>
@@ -213,8 +237,11 @@ export default function DynamicMailFields({
         )}
 
         {fields.map((field) => {
-          // JANGAN RENDER INPUT UNTUK VARIABEL OTOMATIS (organization.* & my_org.*)
+          // JANGAN RENDER INPUT UNTUK VARIABEL OTOMATIS
           if (
+            field === "org" ||
+            field.startsWith("org.") ||
+            field === "organization" ||
             field.startsWith("organization.") ||
             field === "my_org" ||
             field.startsWith("my_org.")

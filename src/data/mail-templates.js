@@ -5,8 +5,8 @@ export const templates = [
     subject: "Permohonan Magang",
     description: `
       <div style="font-family: 'Times New Roman', serif; line-height: 1.6; color: #000;">
-        <p>Yth. Pimpinan <strong>{{org_name}}</strong>,</p>
-        <p>Dengan hormat, kami dari <strong>{{org_name}}</strong> bermaksud mengajukan permohonan magang untuk mahasiswa kami:</p>
+        <p>Yth. Pimpinan <strong>{{org.name}}</strong>,</p>
+        <p>Dengan hormat, kami dari <strong>{{org.name}}</strong> bermaksud mengajukan permohonan magang untuk mahasiswa kami:</p>
         <ul style="list-style-type: none;">
           <li><strong>Nama:</strong> {{member_name}}</li>
           <li><strong>Jurusan:</strong> {{group_name}}</li>
