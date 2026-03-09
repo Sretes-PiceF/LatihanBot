@@ -184,7 +184,7 @@ export default function BlogDetailPage() {
           </article>
 
           {/* SIDEBAR */}
-          <aside className="lg:col-span-4 space-y-8">
+          <aside className="lg:col-span-3 space-y-8">
             {/* AUTHOR CARD */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
               <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">
@@ -206,9 +206,6 @@ export default function BlogDetailPage() {
                 <p className="text-sm text-orange-600 dark:text-orange-400 font-bold mb-4 uppercase tracking-tight">
                   {authorData?.role_display || authorData?.headline || "..."}
                 </p>
-                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-6 italic">
-                  "{authorData?.about || authorData?.bio || "..."}"
-                </p>
 
                 {/* LINK PERBAIKAN DI SINI */}
                 <Link
@@ -218,8 +215,8 @@ export default function BlogDetailPage() {
                   className="w-full"
                   prefetch={false}
                 >
-                  <Button className="w-full bg-slate-900 dark:bg-slate-800 hover:bg-orange-600 dark:hover:bg-orange-600 text-white font-bold gap-2 transition-all">
-                    <User className="w-4 h-4" /> Lihat Profil
+                  <Button className="w-full bg-orange-500 dark:bg-orange-800 hover:bg-orange-600 dark:hover:bg-orange-900 text-white font-bold gap-2 transition-all">
+                    <User className="w-4 h-4" /> Profil
                   </Button>
                 </Link>
               </div>

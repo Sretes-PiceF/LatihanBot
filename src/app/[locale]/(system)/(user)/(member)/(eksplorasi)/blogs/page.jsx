@@ -105,52 +105,67 @@ export default function BlogListPage() {
 
   // --- FETCHING LOGIC ---
   // Di dalam fungsi fetchBlogs (BlogListPage.js)
-const fetchBlogs = useCallback(async (pageNum, isLoadMore = false) => {
-  if (isLoadMore) setLoadingMore(true);
-  else setLoading(true);
+  const fetchBlogs = useCallback(
+    async (pageNum, isLoadMore = false) => {
+      if (isLoadMore) setLoadingMore(true);
+      else setLoading(true);
 
-  try {
-    const params = new URLSearchParams({
-      q: searchQuery,
-      category: selectedCategories.length > 0 ? selectedCategories.join(",") : "all",
-      month: selectedMonth,
-      year: selectedYear,
-      sort: sortBy,
-      page: pageNum.toString(),
-      limit: "8",
-    });
-
-    const res = await fetch(`/${locale}/api/blog?${params.toString()}`);
-    const result = await res.json();
-
-    if (result.status === "success") {
-      if (isLoadMore) {
-        // --- PROTEKSI DISINI ---
-        setPosts((prev) => {
-          // Ambil ID yang sudah ada di state sebelumnya
-          const existingIds = new Set(prev.map(post => post.id));
-          // Hanya masukkan data dari API yang ID-nya BELUM ada di state
-          const uniqueNewData = result.data.filter(post => !existingIds.has(post.id));
-          
-          return [...prev, ...uniqueNewData];
+      try {
+        const params = new URLSearchParams({
+          q: searchQuery,
+          category:
+            selectedCategories.length > 0
+              ? selectedCategories.join(",")
+              : "all",
+          month: selectedMonth,
+          year: selectedYear,
+          sort: sortBy,
+          page: pageNum.toString(),
+          limit: "8",
         });
-      } else {
-        // Jika bukan load more (filter berubah), ganti total datanya
-        setPosts(result.data);
+
+        const res = await fetch(`/${locale}/api/blog?${params.toString()}`);
+        const result = await res.json();
+
+        if (result.status === "success") {
+          if (isLoadMore) {
+            // --- PROTEKSI DISINI ---
+            setPosts((prev) => {
+              // Ambil ID yang sudah ada di state sebelumnya
+              const existingIds = new Set(prev.map((post) => post.id));
+              // Hanya masukkan data dari API yang ID-nya BELUM ada di state
+              const uniqueNewData = result.data.filter(
+                (post) => !existingIds.has(post.id),
+              );
+
+              return [...prev, ...uniqueNewData];
+            });
+          } else {
+            // Jika bukan load more (filter berubah), ganti total datanya
+            setPosts(result.data);
+          }
+
+          setPaginationInfo({
+            totalPages: result.pagination?.totalPages || 1,
+            totalItems: result.pagination?.totalItems || 0,
+          });
+        }
+      } catch (error) {
+        console.error("Gagal mengambil data blog:", error);
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
       }
-      
-      setPaginationInfo({
-        totalPages: result.pagination?.totalPages || 1,
-        totalItems: result.pagination?.totalItems || 0,
-      });
-    }
-  } catch (error) {
-    console.error("Gagal mengambil data blog:", error);
-  } finally {
-    setLoading(false);
-    setLoadingMore(false);
-  }
-}, [searchQuery, selectedCategories, selectedMonth, selectedYear, sortBy, locale]);
+    },
+    [
+      searchQuery,
+      selectedCategories,
+      selectedMonth,
+      selectedYear,
+      sortBy,
+      locale,
+    ],
+  );
   // Effect saat filter berubah (Reset ke page 1)
   useEffect(() => {
     setPage(1);
@@ -205,7 +220,7 @@ const fetchBlogs = useCallback(async (pageNum, isLoadMore = false) => {
 
   return (
     <div className="min-h-screen bg-[#F3F2EF] dark:bg-slate-950 py-6 sm:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-[1400px] mx-auto">
+      <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="text-left">
