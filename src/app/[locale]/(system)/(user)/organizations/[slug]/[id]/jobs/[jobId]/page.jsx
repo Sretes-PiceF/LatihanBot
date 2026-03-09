@@ -32,7 +32,19 @@ export default function JobApplicantsPage() {
   const [loading, setLoading] = useState(true);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
+  // Ubah default filter agar sesuai dengan label baru
+  const [statusFilter, setStatusFilter] = useState("Semua");
+
+  // Opsi Tab sesuai Gambar
+  const tabs = [
+    { id: "Semua", label: "Semua" },
+    { id: "Pengajuan", label: "Pengajuan" },
+    { id: "Direview", label: "Direview" },
+    { id: "Seleksi", label: "Seleksi" },
+    { id: "Aktif", label: "Aktif" },
+    { id: "Ditolak", label: "Ditolak" },
+    { id: "Selesai", label: "Selesai" },
+  ];
 
   useEffect(() => {
     const loadData = async () => {
@@ -72,16 +84,26 @@ export default function JobApplicantsPage() {
       const matchesName = can.user?.name
         ?.toLowerCase()
         .includes(searchQuery.toLowerCase());
-      const matchesStatus =
-        statusFilter === "All" || can.status === statusFilter;
-      return matchesName && matchesStatus;
+
+      // Logika mapping sederhana jika status di DB berbeda dengan label UI
+      if (statusFilter === "Semua") return matchesName;
+
+      // Contoh mapping (sesuaikan dengan status di database Anda)
+      const statusMap = {
+        Pengajuan: "Pending",
+        Direview: "in_review",
+        Seleksi: "Selection",
+        Aktif: "Active",
+        Ditolak: "Rejected",
+        Selesai: "Completed",
+      };
+
+      return matchesName && can.status === statusMap[statusFilter];
     });
   }, [candidates, searchQuery, statusFilter]);
 
-  // --- FUNGSI BARU: BUKA TAB BARU ---
   const handleOpenMemberProfile = (user) => {
     if (!user) return;
-    // Pastikan data user memiliki slug, jika tidak ada bisa pakai fallback name atau id
     const userSlug = user.slug || user.name.toLowerCase().replace(/\s+/g, "-");
     const url = `/${locale}/members/${userSlug}/${user.id}`;
     window.open(url, "_blank");
@@ -95,10 +117,10 @@ export default function JobApplicantsPage() {
     );
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20 font-sans">
+    <div className="min-h-screen bg-white pb-20 font-sans">
       <main className="max-w-full mx-auto px-6 py-8">
-        {/* Header Sederhana */}
-        <div className="mb-6">
+        {/* Header */}
+        <div className="mb-8">
           <h1 className="text-xl font-bold text-gray-900 leading-tight">
             {job?.title || "Daftar Pelamar"}
           </h1>
@@ -107,52 +129,55 @@ export default function JobApplicantsPage() {
           </p>
         </div>
 
-        {/* Filter Controls */}
-        <div className="flex flex-col md:flex-row gap-4 mb-6 items-center">
-          <div className="relative w-full md:w-80">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <Input
-              placeholder="Cari nama pelamar..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-white focus-visible:ring-[#FF6B00] border-gray-200"
-            />
-          </div>
+        {/* Search Bar Sederhana */}
+        <div className="relative w-full md:w-80 mb-8">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Input
+            placeholder="Cari nama pelamar..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10 bg-gray-50/50 border-gray-200 focus-visible:ring-[#FF6B00]"
+          />
+        </div>
 
-          <div className="flex bg-gray-100 p-1 rounded-lg w-full md:w-auto overflow-x-auto">
-            {["All", "Pending", "Interview", "Accepted", "Rejected"].map(
-              (status) => (
-                <button
-                  key={status}
-                  onClick={() => setStatusFilter(status)}
-                  className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-all whitespace-nowrap ${
-                    statusFilter === status
-                      ? "bg-white text-[#FF6B00] shadow-sm"
-                      : "text-gray-500 hover:text-gray-700"
-                  }`}
-                >
-                  {status}
-                </button>
-              ),
-            )}
+        {/* TABS SEPERTI DI GAMBAR */}
+        <div className="relative mb-8 border-b border-gray-100">
+          <div className="flex gap-10 overflow-x-auto scrollbar-hide">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setStatusFilter(tab.id)}
+                className={`pb-4 px-1 text-sm font-bold transition-all relative whitespace-nowrap ${
+                  statusFilter === tab.id
+                    ? "text-[#FF6B00]"
+                    : "text-slate-400 hover:text-slate-600"
+                }`}
+              >
+                {tab.label}
+                {/* Indicator Line */}
+                {statusFilter === tab.id && (
+                  <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#FF6B00] rounded-t-sm" />
+                )}
+              </button>
+            ))}
           </div>
         </div>
 
         {/* Applicants Table */}
-        <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-100 shadow-sm overflow-hidden">
           <Table>
-            <TableHeader className="bg-slate-50/50">
+            <TableHeader className="bg-slate-50/30">
               <TableRow>
-                <TableHead className="w-[350px] text-gray-600 font-bold uppercase text-[11px] tracking-wider">
+                <TableHead className="w-[350px] text-gray-500 font-bold uppercase text-[11px] tracking-wider">
                   Kandidat
                 </TableHead>
-                <TableHead className="text-gray-600 font-bold uppercase text-[11px] tracking-wider">
+                <TableHead className="text-gray-500 font-bold uppercase text-[11px] tracking-wider">
                   Tanggal Daftar
                 </TableHead>
-                <TableHead className="text-gray-600 font-bold uppercase text-[11px] tracking-wider">
+                <TableHead className="text-gray-500 font-bold uppercase text-[11px] tracking-wider">
                   Status
                 </TableHead>
-                <TableHead className="text-right text-gray-600 font-bold uppercase text-[11px] tracking-wider">
+                <TableHead className="text-right text-gray-500 font-bold uppercase text-[11px] tracking-wider">
                   Opsi
                 </TableHead>
               </TableRow>
@@ -162,32 +187,27 @@ export default function JobApplicantsPage() {
                 filteredCandidates.map((can) => (
                   <TableRow
                     key={can.id}
-                    // IMPLEMENTASI: Klik baris buka tab baru
                     onClick={() => handleOpenMemberProfile(can.user)}
-                    className="hover:bg-orange-50/40 transition-colors cursor-pointer group"
+                    className="hover:bg-orange-50/30 transition-colors cursor-pointer group"
                   >
                     <TableCell>
                       <div className="flex items-center gap-3">
-                        <Avatar className="h-10 w-10 border border-gray-100 flex-shrink-0">
-                          <AvatarImage
-                            src={can.user?.avatar}
-                            className="object-cover aspect-square"
-                          />
-                          <AvatarFallback className="bg-orange-100 text-[#FF6B00]">
+                        <Avatar className="h-10 w-10 border border-gray-100">
+                          <AvatarImage src={can.user?.avatar} />
+                          <AvatarFallback className="bg-orange-50 text-[#FF6B00]">
                             {can.user?.name?.[0]}
                           </AvatarFallback>
                         </Avatar>
-                        <div className="overflow-hidden">
-                          <p className="font-semibold text-gray-900 text-sm leading-tight group-hover:text-[#FF6B00] transition-colors">
+                        <div>
+                          <p className="font-semibold text-gray-900 text-sm group-hover:text-[#FF6B00]">
                             {can.user?.name}
                           </p>
-                          <p className="text-xs text-gray-500 mt-1 truncate">
+                          <p className="text-xs text-gray-400">
                             {can.user?.email}
                           </p>
                         </div>
                       </div>
                     </TableCell>
-
                     <TableCell className="text-sm text-gray-500">
                       {new Date(can.applied_at).toLocaleDateString(locale, {
                         day: "numeric",
@@ -198,8 +218,7 @@ export default function JobApplicantsPage() {
                     <TableCell>
                       <Badge
                         variant="secondary"
-                        className={`
-                        rounded-full px-3 py-0.5 text-[10px] font-bold uppercase border-none
+                        className={`rounded-full px-3 py-0.5 text-[10px] font-bold uppercase border-none
                         ${can.status === "Pending" ? "bg-orange-100 text-[#FF6B00]" : "bg-blue-100 text-blue-600"}
                       `}
                       >
@@ -207,33 +226,28 @@ export default function JobApplicantsPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      {/* Tetap pakai stopPropagation agar dropdown tidak memicu buka tab baru */}
                       <div onClick={(e) => e.stopPropagation()}>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 text-gray-400 hover:text-[#FF6B00]"
+                              className="h-8 w-8 text-gray-400"
                             >
                               <MoreHorizontal className="w-4 h-4" />
                             </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="end"
-                            className="w-40 shadow-xl border-gray-200"
-                          >
+                          <DropdownMenuContent align="end">
                             <DropdownMenuItem
                               onClick={() => handleOpenMemberProfile(can.user)}
-                              className="text-sm cursor-pointer"
                             >
-                              Lihat Profil Lengkap
+                              Lihat Profil
                             </DropdownMenuItem>
-                            <DropdownMenuItem className="text-sm text-[#FF6B00] cursor-pointer">
-                              Terima Pelamar
+                            <DropdownMenuItem className="text-[#FF6B00]">
+                              Terima
                             </DropdownMenuItem>
-                            <DropdownMenuItem className="text-sm text-red-600 cursor-pointer">
-                              Tolak Pelamar
+                            <DropdownMenuItem className="text-red-600">
+                              Tolak
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -245,9 +259,9 @@ export default function JobApplicantsPage() {
                 <TableRow>
                   <TableCell
                     colSpan={4}
-                    className="py-24 text-center text-gray-400 text-sm"
+                    className="py-20 text-center text-gray-400 text-sm"
                   >
-                    Tidak ada pelamar yang ditemukan.
+                    Data tidak ditemukan.
                   </TableCell>
                 </TableRow>
               )}
