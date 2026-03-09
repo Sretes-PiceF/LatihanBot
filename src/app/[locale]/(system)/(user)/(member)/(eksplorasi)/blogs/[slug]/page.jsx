@@ -16,6 +16,8 @@ import {
   Copy,
   Check,
   Send,
+  Search, // Tambahan icon
+  Loader2, // Tambahan icon
 } from "lucide-react";
 
 // --- UI COMPONENTS ---
@@ -31,12 +33,14 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area"; // Pastikan sudah install scroll-area
 
 // --- DATA HELPERS & HOOKS ---
 import { BLOG_POSTS } from "@/data/blog";
 import { useDateFormatter } from "@/utils/formatDate";
 import { notFound, useParams } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
+import { cn } from "@/lib/utils";
 
 export default function BlogDetailPage() {
   const params = useParams();
@@ -46,6 +50,13 @@ export default function BlogDetailPage() {
 
   const [authorData, setAuthorData] = useState(null);
   const [isCopied, setIsCopied] = useState(false);
+  const [user, setUserId] = useState(null);
+
+  // --- STATE TAMBAHAN UNTUK SHARE MEMBER ---
+  const [friends, setFriends] = useState([]);
+  const [searchFriend, setSearchFriend] = useState("");
+  const [isFetchingFriends, setIsFetchingFriends] = useState(false);
+  const [sentFriends, setSentFriends] = useState([]); // Track ID yang sudah dikirim
 
   const slugify = (text) => {
     if (!text) return "";
@@ -73,6 +84,44 @@ export default function BlogDetailPage() {
         .catch((err) => console.error("Gagal mengambil data penulis:", err));
     }
   }, [post?.authorId, locale]);
+  useEffect(() => {
+    const sessionData = localStorage.getItem("session_user");
+    if (sessionData) {
+      try {
+        const user = JSON.parse(sessionData);
+        setUserId(user.id);
+      } catch (e) {
+        console.error(e);
+      }
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  // --- FETCH FRIENDS (DIPANGGIL SAAT DIALOG DIBUKA) ---
+  const handleOpenShare = (open) => {
+    if (open && friends.length === 0) {
+      setIsFetchingFriends(true);
+      // Menggunakan post.authorId sebagai contoh userId yang login
+      fetch(`/${locale}/api/friend/${user}`)
+        .then((res) => res.json())
+        .then((data) => {
+          setFriends(data);
+          setIsFetchingFriends(false);
+        })
+        .catch(() => setIsFetchingFriends(false));
+    }
+  };
+
+  // --- LOGIC KIRIM ---
+  const handleSendToFriend = (friendId) => {
+    setSentFriends((prev) => [...prev, friendId]);
+    // Logic kirim pesan/notifikasi bisa ditambahkan di sini
+  };
+
+  const filteredFriends = friends.filter((f) =>
+    f.name?.toLowerCase().includes(searchFriend.toLowerCase()),
+  );
 
   if (!post) {
     notFound();
@@ -158,7 +207,7 @@ export default function BlogDetailPage() {
                   </Button>
 
                   {/* --- DIALOG SHARE --- */}
-                  <Dialog>
+                  <Dialog onOpenChange={handleOpenShare}>
                     <DialogTrigger asChild>
                       <Button
                         variant="ghost"
@@ -168,8 +217,8 @@ export default function BlogDetailPage() {
                         <Share2 className="w-5 h-5" />
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="sm:max-w-md bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800">
-                      <DialogHeader>
+                    <DialogContent className="sm:max-w-md bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 p-0 overflow-hidden">
+                      <DialogHeader className="p-6 pb-0">
                         <DialogTitle className="text-xl font-bold">
                           Bagikan Artikel
                         </DialogTitle>
@@ -178,9 +227,9 @@ export default function BlogDetailPage() {
                         </DialogDescription>
                       </DialogHeader>
 
-                      <div className="py-4">
+                      <div className="p-6 pt-4 space-y-6">
                         {/* Social Icons Grid */}
-                        <div className="grid grid-cols-4 gap-4 mb-6">
+                        <div className="grid grid-cols-4 gap-4">
                           {shareLinks.map((link) => (
                             <a
                               key={link.name}
@@ -224,18 +273,78 @@ export default function BlogDetailPage() {
                           </Button>
                         </div>
 
-                        {/* Internal Share / Message Member */}
-                        <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
-                          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
-                            Kirim ke Member
-                          </p>
-                          <div className="relative">
+                        {/* Internal Share / Message Member (IG STYLE) */}
+                        <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
+                          <div className="relative mb-4">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                             <Input
-                              placeholder="Cari nama member..."
-                              className="pr-10 bg-white dark:bg-slate-900"
+                              placeholder="Cari teman..."
+                              className="pl-10 bg-slate-50 dark:bg-slate-900 border-none focus-visible:ring-1 focus-visible:ring-orange-500"
+                              value={searchFriend}
+                              onChange={(e) => setSearchFriend(e.target.value)}
                             />
-                            <Send className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                           </div>
+
+                          <ScrollArea className="h-[280px] -mx-2 px-2">
+                            {isFetchingFriends ? (
+                              <div className="flex flex-col items-center justify-center h-full py-10 text-slate-400">
+                                <Loader2 className="w-6 h-6 animate-spin mb-2 text-orange-500" />
+                                <span className="text-xs">Memuat teman...</span>
+                              </div>
+                            ) : filteredFriends.length > 0 ? (
+                              <div className="space-y-1">
+                                {filteredFriends.map((friend) => (
+                                  <div
+                                    key={friend.id}
+                                    className="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors"
+                                  >
+                                    <div className="flex items-center gap-3">
+                                      <Avatar className="h-10 w-10 border border-slate-100 dark:border-slate-800">
+                                        <AvatarImage
+                                          src={friend.avatar}
+                                          className="object-cover"
+                                        />
+                                        <AvatarFallback className="text-[10px] bg-orange-100 text-orange-600 font-bold">
+                                          {friend.name
+                                            ?.substring(0, 2)
+                                            .toUpperCase()}
+                                        </AvatarFallback>
+                                      </Avatar>
+                                      <div className="flex flex-col">
+                                        <span className="text-sm font-bold text-slate-900 dark:text-white leading-none mb-1">
+                                          {friend.name}
+                                        </span>
+                                        <span className="text-[10px] text-slate-500 line-clamp-1">
+                                          {friend.headline || "Member"}
+                                        </span>
+                                      </div>
+                                    </div>
+                                    <Button
+                                      size="sm"
+                                      disabled={sentFriends.includes(friend.id)}
+                                      className={cn(
+                                        "h-8 rounded-lg px-4 text-xs font-bold transition-all",
+                                        sentFriends.includes(friend.id)
+                                          ? "bg-slate-100 text-slate-400 dark:bg-slate-800"
+                                          : "bg-orange-600 hover:bg-orange-700 text-white",
+                                      )}
+                                      onClick={() =>
+                                        handleSendToFriend(friend.id)
+                                      }
+                                    >
+                                      {sentFriends.includes(friend.id)
+                                        ? "Terkirim"
+                                        : "Kirim"}
+                                    </Button>
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <div className="text-center py-10 text-slate-400 text-xs italic">
+                                Tidak ada teman ditemukan.
+                              </div>
+                            )}
+                          </ScrollArea>
                         </div>
                       </div>
                     </DialogContent>
