@@ -96,7 +96,7 @@ export default function JobApplicantsPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/50 pb-20 font-sans">
-      <main className="max-w-7xl mx-auto px-6 py-8">
+      <main className="max-w-full mx-auto px-6 py-8">
         {/* Header Sederhana */}
         <div className="mb-6">
           <h1 className="text-xl font-bold text-gray-900 leading-tight">

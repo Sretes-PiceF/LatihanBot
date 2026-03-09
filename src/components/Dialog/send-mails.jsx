@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   Trash2,
@@ -21,7 +21,39 @@ import {
   FileText,
   User,
   Settings2,
+  ListOrdered,
+  List as ListIcon,
+  Underline,
+  Italic,
+  Bold,
 } from "lucide-react";
+
+// --- LEXICAL IMPORTS ---
+import { LexicalComposer } from "@lexical/react/LexicalComposer";
+import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
+import { ContentEditable } from "@lexical/react/LexicalContentEditable";
+import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
+import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
+import { ListPlugin } from "@lexical/react/LexicalListPlugin";
+import { TablePlugin } from "@lexical/react/LexicalTablePlugin";
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
+import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
+import { ListNode, ListItemNode } from "@lexical/list";
+import { HeadingNode, QuoteNode } from "@lexical/rich-text";
+import { TableNode, TableCellNode, TableRowNode } from "@lexical/table";
+import {
+  $getSelection,
+  $isRangeSelection,
+  FORMAT_TEXT_COMMAND,
+  $getRoot,
+} from "lexical";
+import {
+  INSERT_ORDERED_LIST_COMMAND,
+  INSERT_UNORDERED_LIST_COMMAND,
+} from "@lexical/list";
+import { $generateHtmlFromNodes, $generateNodesFromDOM } from "@lexical/html";
+
+// --- UI COMPONENTS ---
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -47,24 +79,110 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import DynamicMailFields from "@/components/mail/DynamicMailFields";
 import { processMailContent } from "@/utils/mail-utils";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
+import { Switch } from "../ui/switch";
+import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
+
+// --- LEXICAL THEME ---
+const theme = {
+  paragraph: "mb-2",
+  text: { bold: "font-bold", italic: "italic", underline: "underline" },
+  list: {
+    ul: "list-disc ml-5",
+    ol: "list-decimal ml-5",
+    listitem: "lexical-list-item",
+  },
+  heading: { h1: "text-2xl font-bold mb-4", h2: "text-xl font-bold mb-3" },
+  table: "border-collapse border border-slate-200 w-full my-4",
+  tableCell: "border border-slate-200 p-2",
+  tableRow: "border-b border-slate-100",
+};
+
+// Plugin untuk memuat konten HTML ke Lexical Nodes
+function InitialContentPlugin({ html }) {
+  const [editor] = useLexicalComposerContext();
+  const isLoaded = useRef(false);
+
+  useEffect(() => {
+    // Memasukkan HTML string sebagai Nodes visual di editor agar tidak jadi teks mentah
+    if (!isLoaded.current && html && editor) {
+      editor.update(() => {
+        const parser = new DOMParser();
+        const dom = parser.parseFromString(html, "text/html");
+        const nodes = $generateNodesFromDOM(editor, dom);
+        $getRoot().clear();
+        $getRoot().append(...nodes);
+      });
+      isLoaded.current = true;
+    }
+  }, [html, editor]);
+  return null;
+}
+
+// Plugin Toolbar Lexical
+function LexicalToolbar() {
+  const [editor] = useLexicalComposerContext();
+  return (
+    <div className="flex items-center gap-1 p-2 border-b bg-slate-50/50">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-slate-600"
+        onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold")}
+      >
+        <Bold size={16} />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-slate-600"
+        onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic")}
+      >
+        <Italic size={16} />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-slate-600"
+        onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline")}
+      >
+        <Underline size={16} />
+      </Button>
+      <Separator orientation="vertical" className="h-4 mx-1" />
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-slate-600"
+        onClick={() =>
+          editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined)
+        }
+      >
+        <ListIcon size={16} />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 text-slate-600"
+        onClick={() =>
+          editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined)
+        }
+      >
+        <ListOrdered size={16} />
+      </Button>
+    </div>
+  );
+}
 
 export default function ComposeMailDialog({ open, setOpen }) {
   const { locale, id: orgId } = useParams();
 
   // -- STEERING STATE --
-  const [currentStep, setCurrentStep] = useState(1); // 1, 2, 3
+  const [currentStep, setCurrentStep] = useState(1);
 
   // -- DATA MASTER --
   const [activeOrg, setActiveOrg] = useState(null);
@@ -76,17 +194,17 @@ export default function ComposeMailDialog({ open, setOpen }) {
   const [formData, setFormData] = useState({
     name: "Laporan Baru",
     subject: "Perihal Surat Default",
-    html: "", // Berisi template mentah
+    html: "",
     to: "",
   });
 
   const [finalContent, setFinalContent] = useState("");
   const [fieldValues, setFieldValues] = useState({});
 
-  // 1. Fetch Data Master
   useEffect(() => {
     if (!open) {
       setCurrentStep(1);
+      setFinalContent("");
       return;
     }
 
@@ -102,7 +220,6 @@ export default function ComposeMailDialog({ open, setOpen }) {
       .then((data) => setTemplates(data));
   }, [locale, orgId, open]);
 
-  // Handle pindah ke Tahap 3
   const handleGenerate = () => {
     const processed = processMailContent(formData.html, fieldValues);
     setFinalContent(processed);
@@ -130,10 +247,24 @@ export default function ComposeMailDialog({ open, setOpen }) {
     setOpen(false);
   };
 
+  const lexicalConfig = {
+    namespace: "FinalComposeEditor",
+    nodes: [
+      HeadingNode,
+      ListNode,
+      ListItemNode,
+      QuoteNode,
+      TableNode,
+      TableRowNode,
+      TableCellNode,
+    ],
+    onError: (error) => console.error(error),
+  };
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTitle></DialogTitle>
-      <DialogContent className="w-full max-w-none sm:max-w-7xl h-screen max-h-[90vh] md:h-[95vh] p-0 flex flex-col overflow-hidden bg-white border-none shadow-2xl">
+      <DialogContent className="w-full max-w-none sm:max-w-7xl h-screen max-h-[90vh] md:h-[95vh] p-0 flex flex-col overflow-hidden bg-white border-none shadow-2xl text-black">
         <style
           dangerouslySetInnerHTML={{
             __html: `
@@ -143,6 +274,13 @@ export default function ComposeMailDialog({ open, setOpen }) {
             .content-box-render h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; color: #1e293b; }
             .content-box-render h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; color: #1e293b; }
             .content-box-render p { margin-bottom: 1rem; line-height: 1.6; color: #334155; }
+            
+            /* Visualisasi Lexical agar tidak tampil seperti teks biasa */
+            .lexical-content-editable h1 { font-size: 1.875rem !important; font-weight: 800 !important; margin-bottom: 1rem !important; display: block !important; }
+            .lexical-content-editable p { margin-bottom: 1rem !important; line-height: 1.6 !important; }
+            .lexical-content-editable table { border: 1px solid #cbd5e1 !important; width: 100% !important; border-collapse: collapse !important; margin: 1rem 0; }
+            .lexical-content-editable td, .lexical-content-editable th { border: 1px solid #cbd5e1 !important; padding: 8px !important; }
+            .lexical-content-editable { min-height: 400px; outline: none; padding: 32px; font-size: 14px; line-height: 1.6; background-color: white; }
         `,
           }}
         />
@@ -160,7 +298,7 @@ export default function ComposeMailDialog({ open, setOpen }) {
                 variant="ghost"
                 size="sm"
                 onClick={() => setCurrentStep(currentStep - 1)}
-                className="text-slate-500"
+                className="text-slate-500 font-sans"
               >
                 <ChevronLeft size={16} className="mr-1" /> Kembali
               </Button>
@@ -176,7 +314,7 @@ export default function ComposeMailDialog({ open, setOpen }) {
                     currentStep === s
                       ? "bg-orange-600 border-orange-600 text-white shadow-md"
                       : currentStep > s
-                        ? "bg-emerald-500 border-emerald-500 text-white"
+                        ? "bg-emerald-50 border-emerald-50 text-white"
                         : "bg-slate-100 text-slate-400",
                   )}
                 >
@@ -185,7 +323,9 @@ export default function ComposeMailDialog({ open, setOpen }) {
                 <span
                   className={cn(
                     "text-[10px] font-bold uppercase tracking-widest hidden sm:inline",
-                    currentStep === s ? "text-orange-600" : "text-slate-400",
+                    currentStep === s
+                      ? "text-orange-600"
+                      : "text-slate-400 font-sans",
                   )}
                 >
                   {s === 1
@@ -203,7 +343,7 @@ export default function ComposeMailDialog({ open, setOpen }) {
             {currentStep === 3 ? (
               <Button
                 size="sm"
-                className="bg-orange-600 hover:bg-orange-700 text-white gap-2 px-6 shadow-sm font-bold"
+                className="bg-orange-600 hover:bg-orange-700 text-white gap-2 px-6 shadow-sm font-bold font-sans"
                 onClick={handleSend}
               >
                 <Send size={16} /> Kirim Surat
@@ -212,7 +352,7 @@ export default function ComposeMailDialog({ open, setOpen }) {
               <Button
                 disabled={currentStep === 1 && (!formData.to || !formData.html)}
                 size="sm"
-                className="bg-slate-900 hover:bg-black text-white gap-2 px-6"
+                className="bg-orange-500 hover:bg-orange-600 text-white gap-2 px-6 font-bold font-sans"
                 onClick={() =>
                   currentStep === 2
                     ? handleGenerate()
@@ -226,142 +366,148 @@ export default function ComposeMailDialog({ open, setOpen }) {
           </div>
         </div>
 
-        <ScrollArea className="flex-1 bg-slate-50/30 h-full">
-          <div className="max-w-4xl mx-auto py-10 px-6 pb-40">
-            {/* --- TAHAP 1: KONFIGURASI --- */}
+        <ScrollArea className="flex-1 bg-white h-full font-sans text-black">
+          <div className="max-w-4xl mx-auto py-8 px-6 pb-40">
+            {/* --- TAHAP 1 --- */}
             {currentStep === 1 && (
-              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
-                <div className="bg-white p-8 rounded-2xl border shadow-sm space-y-6">
-                  <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                    <Settings2 className="text-orange-600" /> Pengaturan Dasar
+              <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2">
+                <div className="space-y-1 text-black font-sans">
+                  <h2 className="text-lg font-semibold flex items-center gap-2 text-slate-900">
+                    <Settings2 className="h-5 w-5 text-orange-600" />
+                    Pengaturan Dasar
                   </h2>
+                  <p className="text-sm text-slate-500 font-sans">
+                    Tentukan tujuan dan template surat yang akan digunakan.
+                  </p>
+                </div>
 
-                  <div className="grid gap-6 font-sans">
+                <div className="grid gap-6 font-sans">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Tujuan Surat
+                    </Label>
+                    <Popover
+                      open={openOrgSelect}
+                      onOpenChange={setOpenOrgSelect}
+                    >
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className="w-full justify-between h-10 border-slate-200 bg-slate-50/50 text-black font-sans"
+                        >
+                          {formData.to
+                            ? orgList.find((o) => String(o.id) === formData.to)
+                                ?.name
+                            : "Cari dan pilih organisasi tujuan..."}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[400px] p-0" align="start">
+                        <Command>
+                          <CommandInput placeholder="Cari organisasi..." />
+                          <CommandList>
+                            <CommandEmpty>Tidak ditemukan.</CommandEmpty>
+                            <CommandGroup>
+                              {orgList.map((org) => (
+                                <CommandItem
+                                  key={org.id}
+                                  onSelect={() => {
+                                    setFormData({
+                                      ...formData,
+                                      to: String(org.id),
+                                    });
+                                    setOpenOrgSelect(false);
+                                  }}
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      formData.to === String(org.id)
+                                        ? "opacity-100"
+                                        : "opacity-0",
+                                    )}
+                                  />
+                                  {org.name}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold text-slate-500 uppercase tracking-tight">
-                        Tujuan Surat
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Judul Laporan
                       </Label>
-                      <Popover
-                        open={openOrgSelect}
-                        onOpenChange={setOpenOrgSelect}
-                      >
-                        <PopoverTrigger asChild>
-                          <Button
-                            variant="outline"
-                            className="w-full justify-between h-12 border-slate-200 text-black"
-                          >
-                            {formData.to
-                              ? orgList.find(
-                                  (o) => String(o.id) === formData.to,
-                                )?.name
-                              : "Pilih Organisasi..."}
-                            <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-[400px] p-0" align="start">
-                          <Command>
-                            <CommandInput placeholder="Cari organisasi..." />
-                            <CommandList>
-                              <CommandEmpty>Tidak ditemukan.</CommandEmpty>
-                              <CommandGroup>
-                                {orgList.map((org) => (
-                                  <CommandItem
-                                    key={org.id}
-                                    onSelect={() => {
-                                      setFormData({
-                                        ...formData,
-                                        to: String(org.id),
-                                      });
-                                      setOpenOrgSelect(false);
-                                    }}
-                                  >
-                                    <Check
-                                      className={cn(
-                                        "mr-2 h-4 w-4",
-                                        formData.to === String(org.id)
-                                          ? "opacity-100"
-                                          : "opacity-0",
-                                      )}
-                                    />
-                                    {org.name}
-                                  </CommandItem>
-                                ))}
-                              </CommandGroup>
-                            </CommandList>
-                          </Command>
-                        </PopoverContent>
-                      </Popover>
+                      <Input
+                        className="h-10 bg-slate-50/50 border-slate-200 text-black"
+                        placeholder="Masukkan judul..."
+                        value={formData.name}
+                        onChange={(e) =>
+                          setFormData({ ...formData, name: e.target.value })
+                        }
+                      />
                     </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Pilih Template
+                      </Label>
+                      <Select onValueChange={handleTemplateSelect}>
+                        <SelectTrigger className="h-10 bg-slate-50/50 border-slate-200 font-sans text-black">
+                          <SelectValue placeholder="Pilih template..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {templates.map((t) => (
+                            <SelectItem key={t.id} value={String(t.id)}>
+                              {t.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-slate-500 uppercase tracking-tight">
-                          Judul
-                        </Label>
-                        <Input
-                          className="w-full h-12 px-3 text-black"
-                          value={formData.name}
-                          onChange={(e) =>
-                            setFormData({ ...formData, name: e.target.value })
-                          }
+                  {formData.html && (
+                    <div className="pt-4 space-y-3 font-sans">
+                      <Separator />
+                      <div className="flex items-center gap-2 text-slate-400">
+                        <Eye size={14} />
+                        <span className="text-[10px] font-bold uppercase tracking-widest">
+                          Struktur Template Terpilih
+                        </span>
+                      </div>
+                      <div className="rounded-lg border border-dashed border-slate-200 p-6 bg-slate-50/30 opacity-60 pointer-events-none text-black">
+                        <div
+                          className="content-box-render scale-[0.9] origin-top text-black"
+                          dangerouslySetInnerHTML={{ __html: formData.html }}
                         />
                       </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-slate-500 uppercase tracking-tight">
-                          Pilih Template
-                        </Label>
-                        <Select onValueChange={handleTemplateSelect}>
-                          <SelectTrigger className="h-12 border-slate-200 text-black">
-                            <SelectValue placeholder="Pilih Template Surat..." />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {templates.map((t) => (
-                              <SelectItem key={t.id} value={String(t.id)}>
-                                {t.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
                     </div>
-
-                    {formData.html && (
-                      <div className="space-y-3 pt-4">
-                        <div className="flex items-center gap-2 px-1 text-slate-400">
-                          <Eye size={14} />
-                          <span className="text-[10px] font-bold uppercase tracking-widest">
-                            Preview Template
-                          </span>
-                        </div>
-                        <div className="bg-slate-50 border border-dashed border-slate-200 rounded-none p-8 content-box-render opacity-70 grayscale-[0.5]">
-                          <div
-                            dangerouslySetInnerHTML={{ __html: formData.html }}
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </div>
               </div>
             )}
 
-            {/* --- TAHAP 2: INPUT DATA --- */}
+            {/* --- TAHAP 2 --- */}
             {currentStep === 2 && (
-              <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
-                <div className="bg-orange-600 p-6 rounded-2xl text-white shadow-lg flex items-center gap-4">
-                  <div className="bg-white/20 p-3 rounded-xl">
-                    <FileText size={32} />
+              <div className="space-y-8 animate-in fade-in slide-in-from-right-2 font-sans">
+                <div className="bg-orange-50 border border-orange-100 p-4 rounded-lg flex items-center gap-4">
+                  <div className="bg-orange-600 p-2 rounded text-white shadow-sm">
+                    <FileText size={20} />
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold leading-tight uppercase tracking-tight">
+                    <h2 className="text-sm font-bold text-orange-900 uppercase tracking-tight font-sans">
                       {formData.name}
                     </h2>
-                    <p className="text-xs opacity-80 font-sans">
-                      Lengkapi variabel di bawah untuk mengisi data otomatis
-                      pada surat.
+                    <p className="text-xs text-orange-700 font-sans">
+                      Lengkapi variabel untuk memproses surat secara otomatis.
                     </p>
                   </div>
                 </div>
+
                 <DynamicMailFields
                   content={formData.html}
                   orgId={orgId}
@@ -372,49 +518,71 @@ export default function ComposeMailDialog({ open, setOpen }) {
               </div>
             )}
 
-            {/* --- TAHAP 3: REVIEW & EDIT --- */}
+            {/* --- TAHAP 3: REVIEW & EDIT WITH LEXICAL --- */}
             {currentStep === 3 && (
-              <div className="space-y-6 animate-in fade-in zoom-in-95 text-black font-sans">
-                <div className="flex items-center justify-between px-2">
-                  <div className="flex flex-col gap-1">
-                    <h3 className="text-sm font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                      <Code size={16} className="text-orange-600" /> Editor
-                      Hasil Render
+              <div className="space-y-8 animate-in fade-in zoom-in-95 font-sans">
+                <div className="flex items-end justify-between border-b pb-4">
+                  <div className="space-y-1 text-black">
+                    <h3 className="text-lg font-semibold flex items-center gap-2 text-slate-900">
+                      <Code className="h-5 w-5 text-orange-600" />
+                      Finalisasi Surat
                     </h3>
-                    <p className="text-[10px] text-slate-400 italic">
-                      Sistem telah memproses variabel. Anda dapat menyesuaikan
-                      isi secara manual.
+                    <p className="text-sm text-slate-500 font-sans">
+                      Sesuaikan isi surat jika diperlukan sebelum dikirim.
                     </p>
                   </div>
-                  <Badge className="bg-emerald-100 text-emerald-700 border-none px-3 font-bold uppercase">
+                  <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 px-3 py-1 font-bold uppercase tracking-wider">
                     Siap Kirim
                   </Badge>
                 </div>
 
-                <div className="bg-white border border-orange-100 rounded-2xl shadow-xl overflow-hidden">
-                  <div className="bg-slate-50 px-6 py-3 border-b flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
-                    <span>Editor Akhir</span>
-                    <span className="text-orange-600">Mode Manual Edit</span>
+                <div className="space-y-3 font-sans text-black rounded-none">
+                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-1 font-sans">
+                    Editor
+                  </Label>
+                  <div className="bg-white border border-slate-200 rounded-noney shadow-sm overflow-hidden relative">
+                    <LexicalComposer initialConfig={lexicalConfig}>
+                      <LexicalToolbar />
+                      <div className="relative">
+                        <RichTextPlugin
+                          contentEditable={
+                            <ContentEditable className="lexical-content-editable prose prose-slate max-w-none text-black font-sans" />
+                          }
+                          placeholder={
+                            <div className="absolute top-8 left-8 text-slate-300 pointer-events-none text-sm font-sans">
+                              Memuat konten...
+                            </div>
+                          }
+                          ErrorBoundary={LexicalErrorBoundary}
+                        />
+                        <HistoryPlugin />
+                        <ListPlugin />
+                        <TablePlugin />
+                        <OnChangePlugin
+                          onChange={(editorState, editor) => {
+                            editor.read(() => {
+                              const htmlString = $generateHtmlFromNodes(editor);
+                              setFinalContent(htmlString);
+                            });
+                          }}
+                        />
+                        {/* Mengimpor hasil render dari Tahap 2 ke Lexical Nodes */}
+                        <InitialContentPlugin html={finalContent} />
+                      </div>
+                    </LexicalComposer>
                   </div>
-                  <textarea
-                    className="w-full p-8 outline-none min-h-[400px] text-sm leading-relaxed text-black font-mono bg-white resize-none"
-                    value={finalContent}
-                    onChange={(e) => setFinalContent(e.target.value)}
-                  />
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-4 font-sans text-black">
                   <div className="flex items-center gap-2 px-1">
                     <Eye size={14} className="text-orange-600" />
-                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">
-                      Pratinjau Visual Akhir
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest font-sans">
+                      Pratinjau Akhir
                     </span>
                   </div>
-                  <div className="bg-white border border-slate-200 rounded-2xl p-12 content-box-render shadow-sm min-h-[400px]">
+                  <div className="bg-white border border-slate-200 rounded-none p-10 content-box-render shadow-sm min-h-[400px] text-black">
                     <div dangerouslySetInnerHTML={{ __html: finalContent }} />
                   </div>
-                  {/* Spacer tambahan di bawah pratinjau agar tidak kepotong border dialog */}
-                  <div className="h-20" />
                 </div>
               </div>
             )}
