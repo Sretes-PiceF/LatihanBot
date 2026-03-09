@@ -80,7 +80,7 @@ export default function BlogDetailPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10">
         <nav className="flex items-center gap-2 text-xs md:text-sm text-slate-500 dark:text-slate-400 mb-8 overflow-hidden whitespace-nowrap">
           <Link
-            href={`/${locale}/blog`}
+            href={`/${locale}/blogs`}
             className="hover:text-orange-600 transition-colors shrink-0"
             prefetch={false}
           >
@@ -232,7 +232,7 @@ export default function BlogDetailPage() {
                 <div className="space-y-5">
                   {otherRandomBlogs.map((item) => (
                     <Link
-                      href={`/${locale}/blog/${slugify(item.title)}`}
+                      href={`/${locale}/blogs/${slugify(item.title)}`}
                       key={item.id}
                       className="group block"
                       prefetch={false}
