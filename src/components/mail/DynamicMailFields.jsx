@@ -1,7 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Check, ChevronsUpDown, Settings2, Building2 } from "lucide-react";
+import {
+  Check,
+  ChevronsUpDown,
+  Settings2,
+  Building2,
+  ShieldCheck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -38,18 +44,23 @@ export default function DynamicMailFields({
 }) {
   const [members, setMembers] = useState([]);
   const [groups, setGroups] = useState([]);
-  const [organizations, setOrganizations] = useState([]); // Daftar organisasi tujuan
+  const [organizations, setOrganizations] = useState([]);
+  const [myOrgData, setMyOrgData] = useState(null); // State untuk maganghub_active_org
   const [openMember, setOpenMember] = useState(false);
+  const [openOrg, setOpenOrg] = useState(false);
 
-  // Deteksi semua field unik
   const fields = detectMailFields(content);
 
-  // Identifikasi apakah ada variabel yang diawali dengan "organization."
+  // Identifikasi kategori field
   const hasOrgFields = fields.some((f) => f.startsWith("organization."));
+  const hasMyOrgFields = fields.some(
+    (f) => f === "my_org" || f.startsWith("my_org."),
+  );
 
+  // 1. Ambil data master (Member, Group, List Org)
   useEffect(() => {
     if (!orgId) return;
-    // Ambil data member dan group berdasarkan orgId aktif
+
     fetch(`/${locale}/api/users?orgId=${orgId}`)
       .then((res) => res.json())
       .then((data) => setMembers(data.data || []));
@@ -57,7 +68,6 @@ export default function DynamicMailFields({
       .then((res) => res.json())
       .then((data) => setGroups(data.data || []));
 
-    // Ambil daftar organisasi (semua instansi) untuk pengisian variabel organization
     if (hasOrgFields) {
       fetch(`/${locale}/api/organization`)
         .then((res) => res.json())
@@ -67,30 +77,67 @@ export default function DynamicMailFields({
     }
   }, [orgId, locale, hasOrgFields]);
 
+  // 2. Ambil data Organisasi Saya (localStorage)
+  useEffect(() => {
+    const stored = localStorage.getItem("maganghub_active_org");
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        setMyOrgData(parsed);
+      } catch (e) {
+        console.error("Error parsing my_org:", e);
+      }
+    }
+  }, []);
+
+  // 3. LOGIKA AUTO-FILL untuk {{ my_org }}
+  useEffect(() => {
+    if (!myOrgData || !hasMyOrgFields) return;
+
+    let isChanged = false;
+    const newValues = { ...values };
+
+    fields.forEach((field) => {
+      // Jika {{ my_org }} tampilkan nama organisasi aktif
+      if (field === "my_org" && !newValues[field]) {
+        newValues[field] = myOrgData.name || "";
+        isChanged = true;
+      }
+      // Jika {{ my_org.xxx }} tampilkan properti spesifik (name, address, logo, dll)
+      if (field.startsWith("my_org.") && !newValues[field]) {
+        const prop = field.split(".")[1];
+        newValues[field] = myOrgData[prop] || "";
+        isChanged = true;
+      }
+    });
+
+    if (isChanged) {
+      onChange(newValues);
+    }
+  }, [myOrgData, fields]);
+
   if (fields.length === 0) return null;
 
   const updateValue = (key, val) => {
     onChange((prev) => ({ ...prev, [key]: val }));
   };
 
-  // Fungsi khusus untuk menangani pemilihan organisasi
   const handleOrgChange = (selectedOrgId) => {
     const org = organizations.find(
       (o) => String(o.id) === String(selectedOrgId),
     );
     if (!org) return;
 
-    // Update semua field yang berkaitan dengan organization sekaligus
     const newValues = { ...values };
     fields.forEach((field) => {
       if (field.startsWith("organization.")) {
-        const prop = field.split(".")[1]; // ambil 'name', 'created_by', dll
+        const prop = field.split(".")[1];
         newValues[field] = org[prop] || "";
       }
     });
-    // Simpan ID organisasi terpilih agar selector tetap sinkron
     newValues["_selected_org_id"] = selectedOrgId;
     onChange(newValues);
+    setOpenOrg(false);
   };
 
   return (
@@ -103,38 +150,76 @@ export default function DynamicMailFields({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* RENDER SELECTOR ORGANISASI UTAMA (Jika ada field organization.*) */}
-        {hasOrgFields && (
-          <div className="space-y-1.5 md:col-span-2 bg-orange-50/50 p-3 rounded-lg border border-orange-100">
-            <Label className="text-[10px] font-black text-orange-600 uppercase tracking-widest flex items-center gap-2">
-              <Building2 size={12} /> Data Sumber Organisasi
-            </Label>
-            <Select
-              value={values["_selected_org_id"] || ""}
-              onValueChange={handleOrgChange}
-            >
-              <SelectTrigger className="border-orange-200 bg-white h-9 text-xs text-black">
-                <SelectValue placeholder="Pilih organisasi untuk mengisi data otomatis..." />
-              </SelectTrigger>
-              <SelectContent>
-                {organizations.map((o) => (
-                  <SelectItem key={o.id} value={String(o.id)}>
-                    {o.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-[9px] text-slate-400 mt-1 italic">
-              Memilih ini akan otomatis mengisi variabel:{" "}
-              {fields.filter((f) => f.startsWith("organization.")).join(", ")}
+        {/* INFO: INDICATOR AUTO FILL MY_ORG */}
+        {hasMyOrgFields && (
+          <div className="md:col-span-2 flex items-center gap-2 bg-emerald-50 border border-emerald-100 p-3 rounded-lg text-emerald-700">
+            <ShieldCheck size={16} />
+            <p className="text-[10px] font-bold uppercase tracking-tight">
+              Variabel Organisasi Anda telah terisi otomatis.
             </p>
           </div>
         )}
 
+        {/* RENDER SELECTOR ORGANISASI LUAR */}
+        {hasOrgFields && (
+          <div className="space-y-1.5 md:col-span-2 bg-orange-50/50 p-3 rounded-lg border border-orange-100">
+            <Label className="text-[10px] font-black text-orange-600 uppercase tracking-widest flex items-center gap-2">
+              <Building2 size={12} /> Data Sumber Organisasi Penerima
+            </Label>
+            <Popover open={openOrg} onOpenChange={setOpenOrg}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="w-full justify-between bg-white border-orange-200 h-9 text-xs"
+                >
+                  {values["_selected_org_id"]
+                    ? organizations.find(
+                        (o) =>
+                          String(o.id) === String(values["_selected_org_id"]),
+                      )?.name
+                    : "Pilih Organisasi Penerima..."}
+                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="p-0 w-[400px]" align="start">
+                <Command>
+                  <CommandInput placeholder="Cari organisasi..." />
+                  <CommandList>
+                    <CommandEmpty>Tidak ditemukan.</CommandEmpty>
+                    <CommandGroup>
+                      {organizations.map((o) => (
+                        <CommandItem
+                          key={o.id}
+                          onSelect={() => handleOrgChange(o.id)}
+                        >
+                          <Check
+                            className={cn(
+                              "mr-2 h-4 w-4",
+                              String(values["_selected_org_id"]) ===
+                                String(o.id)
+                                ? "opacity-100"
+                                : "opacity-0",
+                            )}
+                          />
+                          {o.name}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+          </div>
+        )}
+
         {fields.map((field) => {
-          // Lewati rendering input individual jika field adalah bagian dari organization
-          // karena sudah ditangani oleh handleOrgChange di atas
-          if (field.startsWith("organization.")) return null;
+          // JANGAN RENDER INPUT UNTUK VARIABEL OTOMATIS (organization.* & my_org.*)
+          if (
+            field.startsWith("organization.") ||
+            field === "my_org" ||
+            field.startsWith("my_org.")
+          )
+            return null;
 
           return (
             <div key={field} className="space-y-1.5">
@@ -142,7 +227,6 @@ export default function DynamicMailFields({
                 {field.replace(/_/g, " ")}
               </Label>
 
-              {/* MEMBER NAME */}
               {field === "member_name" ? (
                 <Popover open={openMember} onOpenChange={setOpenMember}>
                   <PopoverTrigger asChild>
@@ -155,13 +239,13 @@ export default function DynamicMailFields({
                           values[field].map((name) => (
                             <Badge
                               key={name}
-                              className="bg-orange-100 text-orange-700 text-[10px] border-none"
+                              className="bg-orange-100 text-orange-700 text-[10px] border-none uppercase font-bold"
                             >
                               {name}
                             </Badge>
                           ))
                         ) : (
-                          <span className="text-slate-400 text-xs text-black">
+                          <span className="text-slate-400 text-xs">
                             Pilih Member...
                           </span>
                         )}
@@ -205,8 +289,7 @@ export default function DynamicMailFields({
                     </Command>
                   </PopoverContent>
                 </Popover>
-              ) : /* GROUP NAME */
-              field === "group_name" ? (
+              ) : field === "group_name" ? (
                 <Select
                   value={values[field] || ""}
                   onValueChange={(v) => updateValue(field, v)}
@@ -222,15 +305,14 @@ export default function DynamicMailFields({
                     ))}
                   </SelectContent>
                 </Select>
-              ) : /* TABLE MEMBERS */
-              field === "table_members" ? (
-                <div className="text-[10px] text-slate-400 italic p-2 border border-dashed rounded bg-slate-50">
-                  Tabel otomatis merender daftar member yang dipilih di atas.
+              ) : field === "table_members" ? (
+                <div className="text-[10px] text-slate-400 italic p-3 border border-dashed rounded-lg bg-slate-50 leading-relaxed">
+                  Tabel otomatis dihasilkan dari daftar member yang dipilih di
+                  atas.
                 </div>
               ) : (
-                /* DEFAULT INPUT */
                 <Input
-                  className="h-9 border text-xs text-black"
+                  className="h-9 border text-xs text-black focus:ring-orange-500"
                   placeholder={`Isi ${field}...`}
                   value={values[field] || ""}
                   onChange={(e) => updateValue(field, e.target.value)}
