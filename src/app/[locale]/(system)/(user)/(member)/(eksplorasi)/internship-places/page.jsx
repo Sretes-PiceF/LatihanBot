@@ -693,7 +693,7 @@ export default function OrganizationPage() {
               {filteredOrganizations.map((org) => (
                 <Link
                   key={org.id}
-                  href={`/internship-places/${org.slug}/${org.id}`}
+                  href={`/internship-places/${org.slug}-${org.id}`}
                   className="block h-full"
                   prefetch={false}
                 >

@@ -398,7 +398,7 @@ export default function InternshipDetailPage() {
 
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4">
                         <Link
-                          href={`/internship-places/${job.organization_id}`}
+                          href={`/internship-places/${job.organization_slug}-${job.organization_id}`}
                           prefetch={false}
                         >
                           <span className="font-semibold text-orange-600 hover:underline cursor-pointer text-sm md:text-base dark:text-orange-400">
