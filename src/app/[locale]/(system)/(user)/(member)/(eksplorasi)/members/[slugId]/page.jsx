@@ -1492,7 +1492,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                       </h2>
                     </div>
                     <Link
-                      href={`/${locale}/members/${slug}/${id}/blogs`}
+                      href={`/${locale}/members/${slug}-${id}/blogs`}
                       className="text-xs font-bold text-orange-600 hover:underline"
                       prefetch={false}
                     >

@@ -183,7 +183,7 @@ export default function MemberBlogListPage({ params: paramsPromise }) {
         {/* Header Section dengan Info Member */}
         <div className="mb-8">
           <Link
-            href={`/${locale}/members/${slug}/${id}`}
+            href={`/${locale}/members/${slug}-${id}`}
             className="flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-orange-600 mb-6 transition-colors w-fit group" prefetch={false}
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />{" "}

@@ -281,11 +281,11 @@ function FavoriteCard({ type, item, viewMode, isUnified }) {
         return `/jobs/${slug}-${id}`;
       case "internship-places":
       case "education-institutions":
-        return `/internship-places/${slug}/${id}`;
+        return `/internship-places/${slug}-${id}`;
       case "members":
-        return `/members/${slug}/${id}`;
+        return `/members/${slug}-${id}`;
       case "blogs":
-        return `/blogs/${slug}/${id}`;
+        return `/blogs/${slug}-${id}`;
       default:
         return "#";
     }

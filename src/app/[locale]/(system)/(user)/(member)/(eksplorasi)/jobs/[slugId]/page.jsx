@@ -35,20 +35,7 @@ import { toPng } from "html-to-image";
 import jsPDF from "jspdf";
 import JobFlyerPDF from "@/components/pdf/jobflayer";
 import { useParams } from "next/navigation";
-
-// Helper slugify
-const slugify = (text) => {
-  if (!text) return "";
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/[^\w-]+/g, "")
-    .replace(/--+/g, "-")
-    .replace(/^-+/, "")
-    .replace(/-+$/, "");
-};
+import { slugify } from "@/utils/slugify";
 
 export default function InternshipDetailPage() {
   const params = useParams();

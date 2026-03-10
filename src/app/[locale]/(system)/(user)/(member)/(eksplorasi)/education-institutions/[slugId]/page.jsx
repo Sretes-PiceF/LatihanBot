@@ -56,6 +56,7 @@ import {
 // Pastikan komponen ini ada di project Anda, atau hapus jika belum ada
 import { LoginDialog } from "@/components/LoginDialog";
 import { useLang } from "@/components/LanguageProvider";
+import { useParams } from "next/navigation";
 
 const slugify = (text) => {
   return text
@@ -69,8 +70,17 @@ const slugify = (text) => {
     .replace(/-+$/, ""); // Hapus - di akhir
 };
 
-export default function CompanyDetailPage({ params }) {
-  const { locale, slug, id } = use(params);
+export default function CompanyDetailPage() {
+  const params = useParams();
+  const slugId = params?.slugId;
+  const { t, locale } = useLang();
+  const parts = slugId
+    ? typeof slugId === "string"
+      ? slugId.split("-")
+      : []
+    : [];
+  const id = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const slug = parts.slice(0, -1).join("-"); // Gabungkan sisanya sebagai slug
 
   const router = useRouter();
   const [company, setCompany] = useState(null);
