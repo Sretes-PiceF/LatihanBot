@@ -108,7 +108,7 @@ export default function TemplateDetailPage() {
         setEditMode(null);
         if (templateId === "new") {
           router.push(
-            `/${locale}/organizations/${slug}/${id}/mail-templates/${result.id}`,
+            `/${locale}/organizations/${slug}-${id}/mail-templates/${result.id}`,
           );
         } else {
           setData({ ...data, ...formData });
@@ -154,7 +154,7 @@ export default function TemplateDetailPage() {
                   method: "DELETE",
                 }).then(() =>
                   router.push(
-                    `/${locale}/organizations/${slug}/${id}/mail-templates`,
+                    `/${locale}/organizations/${slug}-${id}/mail-templates`,
                   ),
                 );
               }
@@ -236,7 +236,7 @@ export default function TemplateDetailPage() {
                   // TAMBAHKAN () => di depan router.push
                   onClick={() =>
                     router.push(
-                      `/${locale}/organizations/${slug}/${id}/mail-templates/edit/${data.id}`,
+                      `/${locale}/organizations/${slug}-${id}/mail-templates/edit/${data.id}`,
                     )
                   }
                 >

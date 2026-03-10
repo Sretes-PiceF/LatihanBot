@@ -105,11 +105,16 @@ const getStatusColor = (status) => {
 };
 
 export default function TasksPage() {
-  const { locale } = useLang();
   const params = useParams();
-
-  const projectId = params.tasksId;
-  const tasksSlug = params.tasksSlug;
+  const taskSlugId = params?.tasksSlugId;
+  const { t, locale } = useLang();
+  const parts = taskSlugId
+    ? typeof taskSlugId === "string"
+      ? taskSlugId.split("-")
+      : []
+    : [];
+  const projectId = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const tasksSlug = parts.slice(0, -1).join("-"); // Gabungkan sisanya sebagai slug
 
   const [view, setView] = useState("board");
   const [tasks, setTasks] = useState([]);
