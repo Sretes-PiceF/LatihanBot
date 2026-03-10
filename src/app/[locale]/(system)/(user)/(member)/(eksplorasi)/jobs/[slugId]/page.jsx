@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useState, use, useRef } from "react";
 import Link from "next/link";
 import QRCode from "react-qr-code";
 import { Button } from "@/components/ui/button";
@@ -19,24 +19,150 @@ import {
   ScanLine,
   Laptop,
   Building,
+  Maximize2,
+  X,
+  Download,
+  Loader2,
 } from "lucide-react";
 
 import { LoginDialog } from "@/components/LoginDialog";
 import { ApplicationDialog } from "@/components/ApplicationDialog";
 import { cn } from "@/lib/utils";
-import { useLang } from "@/components/LanguageProvider"; // Import provider bahasa
+import { useLang } from "@/components/LanguageProvider";
 
-export default function InternshipDetailPage({ params }) {
-  const { id } = use(params);
-  const { t, locale } = useLang(); // Ambil fungsi t dan locale aktif
+// --- IMPORT UNTUK PDF ---
+import { toPng } from "html-to-image";
+import jsPDF from "jspdf";
+import JobFlyerPDF from "@/components/pdf/jobflayer";
+import { useParams } from "next/navigation";
+
+// Helper slugify
+const slugify = (text) => {
+  if (!text) return "";
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "")
+    .replace(/--+/g, "-")
+    .replace(/^-+/, "")
+    .replace(/-+$/, "");
+};
+
+export default function InternshipDetailPage() {
+  const params = useParams();
+  const slugId = params?.slugId;
+  const { t, locale } = useLang();
+  const parts = slugId
+    ? typeof slugId === "string"
+      ? slugId.split("-")
+      : []
+    : [];
+  const id = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const slug = parts.slice(0, -1).join("-"); // Gabungkan sisanya sebagai slug
+
+  // Ref untuk elemen yang akan dijadikan PDF
+  const pdfRef = useRef(null);
 
   const [job, setJob] = useState(null);
   const [relatedJobs, setRelatedJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentUrl, setCurrentUrl] = useState("");
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const [isApplyOpen, setIsApplyOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [isQrOpen, setIsQrOpen] = useState(false);
+
+  // --- LOGIKA DOWNLOAD PDF BARU ---
+  const getBase64Image = async (url) => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    } catch (e) {
+      console.error("CORS error pada gambar:", e);
+      return url;
+    }
+  };
+
+  const handleDownloadPDF = async () => {
+    if (!job || !pdfRef.current) return;
+    setIsDownloading(true);
+
+    const element = pdfRef.current;
+
+    try {
+      // 1. Handle gambar logo agar tidak blank (masalah CORS)
+      const logoImg = element.querySelector("#pdf-logo-img");
+      const originalSrc = logoImg?.src;
+
+      if (logoImg && getLogoUrl(job)) {
+        const base64 = await getBase64Image(getLogoUrl(job));
+        logoImg.src = base64;
+      }
+
+      // Tunggu sebentar agar render ulang dengan base64 selesai
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      // 2. Konversi HTML ke PNG (Capture High Quality)
+      const dataUrl = await toPng(element, {
+        quality: 1.0,
+        pixelRatio: 2, // Biar teks tajam
+        backgroundColor: "#ffffff",
+      });
+
+      // 3. Hitung dimensi gambar hasil capture
+      const imgProps = new Image();
+      imgProps.src = dataUrl;
+      await new Promise((resolve) => {
+        imgProps.onload = resolve;
+      });
+
+      const pdfWidth = imgProps.width;
+      const pdfHeight = imgProps.height;
+
+      // 4. Inisialisasi jsPDF dengan ukuran custom (1 Halaman Full)
+      // Format array [pdfWidth, pdfHeight] membuat kertas menyesuaikan konten
+      const pdf = new jsPDF({
+        orientation: pdfWidth > pdfHeight ? "l" : "p",
+        unit: "px",
+        format: [pdfWidth, pdfHeight],
+      });
+
+      pdf.addImage(dataUrl, "PNG", 0, 0, pdfWidth, pdfHeight);
+
+      // 5. Simpan file: NamaOrganisasi-NamaLowongan.pdf
+      const fileName = `${slugify(job.company_name)}-${slugify(job.title)}.pdf`;
+      pdf.save(fileName);
+
+      // Kembalikan src logo (opsional)
+      if (logoImg && originalSrc) logoImg.src = originalSrc;
+    } catch (error) {
+      console.error("Gagal cetak PDF:", error);
+      alert("Gagal mengunduh PDF. Silakan coba lagi.");
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  // LOGIKA BODY LOCK
+  useEffect(() => {
+    if (isQrOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [isQrOpen]);
 
   const handleApplyClick = () => {
     const userData = localStorage.getItem("session_user");
@@ -59,40 +185,19 @@ export default function InternshipDetailPage({ params }) {
     const getJobDetail = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`/${locale}/api/interships`);
+
+        // 1. Fetch Detail Lowongan (Single Object)
+        // Hapus locale jika folder api tidak di dalam [locale]
+        const res = await fetch(`/${locale}/api/interships/${id}`);
+
         if (!res.ok) throw new Error("Gagal mengambil data dari API");
 
-        const data = await res.json();
-        const foundJob = data.find((item) => item.id == id);
+        // DATA INI ADALAH OBJECT, BUKAN ARRAY
+        const foundJob = await res.json();
 
-        if (foundJob) {
-          const organizationMap = {
-            1: {
-              name: "Glints",
-              logo: "/images/glints.webp",
-              type: "Technology",
-            },
-            2: {
-              name: "Tokopedia",
-              logo: "/images/tokopedia.webp",
-              type: "E-Commerce",
-            },
-          };
-
-          let orgData = {
-            name:
-              foundJob.company_name || t("internship_detail.company.general"),
-            logo: foundJob.company_logo || "",
-            type: "General",
-          };
-
-          if (
-            !foundJob.company_name &&
-            organizationMap[foundJob.organization_id]
-          ) {
-            orgData = organizationMap[foundJob.organization_id];
-          }
-
+        if (foundJob && foundJob.id) {
+          // Tidak perlu mapping manual Organization lagi karena API sudah JOIN
+          // Langsung set default value jika ada yang null
           const jobWithDetails = {
             ...foundJob,
             description: foundJob.description || "Deskripsi tidak tersedia.",
@@ -101,42 +206,51 @@ export default function InternshipDetailPage({ params }) {
             requirements: foundJob.requirements || [],
             category: foundJob.category || "General",
             location_type: foundJob.location_type || "Onsite",
-            company_name: orgData.name,
-            company_logo: orgData.logo,
+            // Data company sudah ada dari API response kamu
+            organization_slug:
+              foundJob.organization_slug ||
+              slugify(foundJob.company_name || "company"),
             organization_id: foundJob.organization_id,
-            company_type: foundJob.company_type || orgData.type,
+            company_name:
+              foundJob.company_name || t("internship_detail.company.general"),
+            company_logo: foundJob.company_logo || "/images/company.webp",
+            company_type: foundJob.company_type || "General",
           };
 
           setJob(jobWithDetails);
 
-          const filteredCandidates = data.filter(
-            (item) => item.category === foundJob.category && item.id != id
-          );
+          // 2. Fetch Related Jobs (Perlu fetch ulang semua data karena endpoint [id] cuma return 1)
+          try {
+            const resAll = await fetch(`/${locale}/api/interships`); // Fetch semua data
+            if (resAll.ok) {
+              const allData = await resAll.json(); // Ini baru ARRAY
 
-          const shuffledCandidates = filteredCandidates.sort(
-            () => 0.5 - Math.random()
-          );
+              const filteredCandidates = allData.filter(
+                (item) => item.category === foundJob.category && item.id != id,
+              );
 
-          const others = shuffledCandidates.slice(0, 4);
+              const shuffledCandidates = filteredCandidates.sort(
+                () => 0.5 - Math.random(),
+              );
 
-          const mappedOthers = others.map((o) => {
-            const mapOrg = organizationMap[o.organization_id] || {
-              name: o.company_name,
-              logo: o.company_logo,
-            };
-            return {
-              ...o,
-              company_name: mapOrg.name,
-              company_logo: mapOrg.logo,
-            };
-          });
+              const others = shuffledCandidates.slice(0, 4).map((o) => ({
+                ...o,
+                slug: slugify(o.title),
+                // Pastikan ada fallback logo untuk card related
+                company_logo: o.company_logo || "/images/company.webp",
+              }));
 
-          setRelatedJobs(mappedOthers);
+              setRelatedJobs(others);
+            }
+          } catch (errRelated) {
+            console.warn("Gagal load related jobs:", errRelated);
+          }
         } else {
           setJob(null);
         }
       } catch (err) {
         console.error("Error fetching detail:", err);
+        setJob(null);
       } finally {
         setLoading(false);
       }
@@ -146,7 +260,7 @@ export default function InternshipDetailPage({ params }) {
       getJobDetail();
       window.scrollTo(0, 0);
     }
-  }, [id, t]);
+  }, [id, t, locale]);
 
   const getLogoUrl = (item) => {
     if (item?.company_logo && item.company_logo.trim() !== "")
@@ -156,14 +270,9 @@ export default function InternshipDetailPage({ params }) {
 
   const getTimeAgo = (dateString) => {
     if (!dateString) return "";
-    // Sesuaikan locale format tanggal secara otomatis
     return new Date(dateString).toLocaleDateString(
       locale === "id" ? "id-ID" : "en-US",
-      {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      }
+      { day: "numeric", month: "long", year: "numeric" },
     );
   };
 
@@ -180,7 +289,7 @@ export default function InternshipDetailPage({ params }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-950 gap-3 transition-colors">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-950 gap-3">
         <div className="w-8 h-8 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
         <p className="text-gray-500 dark:text-gray-400 text-sm animate-pulse">
           {t("internship_detail.loading")}
@@ -206,9 +315,67 @@ export default function InternshipDetailPage({ params }) {
         onSubmit={handleApplicationSuccess}
       />
 
+      {isQrOpen && (
+        <div className="fixed inset-0 z-[100] bg-[#0a0a0a] flex flex-col items-center justify-center select-none animate-in fade-in duration-200">
+          <div className="absolute top-0 left-0 right-0 p-6 flex justify-between items-start pointer-events-none">
+            <div className="text-white">
+              <h2 className="text-lg font-bold leading-tight">{job.title}</h2>
+            </div>
+            <button
+              onClick={() => setIsQrOpen(false)}
+              className="pointer-events-auto p-2 text-white/70 hover:text-white transition-colors"
+            >
+              <X className="w-8 h-8" />
+            </button>
+          </div>
+          <div className="relative group px-4">
+            <div className="bg-white p-10 rounded shadow-2xl transform transition-all duration-300 scale-100">
+              {currentUrl && (
+                <QRCode
+                  value={currentUrl}
+                  size={700}
+                  style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+                  viewBox={`0 0 256 256`}
+                />
+              )}
+            </div>
+            <div className="absolute -bottom-10 left-0 right-0 text-center">
+              <p className="text-gray-100 text-xs tracking-widest uppercase">
+                {currentUrl}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center mb-6">
+          <Link
+            href={`/${locale}/internships`}
+            className="flex items-center gap-2 text-gray-500 hover:text-orange-600 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="font-medium">Kembali</span>
+          </Link>
+
+          <Button
+            onClick={handleDownloadPDF}
+            disabled={isDownloading}
+            variant="outline"
+            className="border-orange-600 text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-950/20 rounded-full font-bold gap-2"
+          >
+            {isDownloading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Download className="w-4 h-4" />
+            )}
+            {isDownloading ? "Generating..." : "Download PDF"}
+          </Button>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          {/* --- KOLOM KIRI --- */}
+          {/* ... (Konten Utama Website Tidak Berubah) ... */}
+          {/* Untuk mempersingkat jawaban, saya tidak mengubah bagian UI Web karena sudah benar */}
           <div className="lg:col-span-2">
             <Card className="border-0 shadow-lg rounded-xl overflow-hidden bg-white dark:bg-slate-900 dark:shadow-slate-900/50 pt-0 pb-0 mb-8 transition-colors">
               <div className="h-2 w-full bg-gradient-to-r from-orange-500 to-amber-400 mt-0"></div>
@@ -243,7 +410,10 @@ export default function InternshipDetailPage({ params }) {
                       </h1>
 
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4">
-                        <Link href={`/internship-places/${job.organization_id}`} prefetch={false}>
+                        <Link
+                          href={`/internship-places/${job.organization_id}`}
+                          prefetch={false}
+                        >
                           <span className="font-semibold text-orange-600 hover:underline cursor-pointer text-sm md:text-base dark:text-orange-400">
                             {job.company_name}
                           </span>
@@ -271,13 +441,19 @@ export default function InternshipDetailPage({ params }) {
                       </div>
                     </div>
 
-                    <div className="hidden md:flex flex-col items-center justify-center p-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl shadow-sm flex-shrink-0 ml-2">
+                    <div
+                      onClick={() => setIsQrOpen(true)}
+                      className="hidden md:flex flex-col items-center justify-center p-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl shadow-sm flex-shrink-0 ml-2 cursor-pointer hover:border-orange-500 transition-all group relative"
+                    >
+                      <div className="absolute inset-0 bg-orange-500/0 group-hover:bg-orange-500/5 rounded-xl transition-all flex items-center justify-center">
+                        <Maximize2 className="w-6 h-6 text-orange-500 opacity-0 group-hover:opacity-100 transition-all scale-75 group-hover:scale-100" />
+                      </div>
                       <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-slate-400 font-semibold mb-2">
                         <ScanLine className="w-3 h-3" />{" "}
                         <span>{t("internship_detail.header.scan_me")}</span>
                       </div>
                       {currentUrl && (
-                        <div className="p-1 bg-white rounded-md">
+                        <div className="p-1 bg-white rounded-md border border-gray-100">
                           <QRCode
                             value={currentUrl}
                             size={90}
@@ -405,7 +581,10 @@ export default function InternshipDetailPage({ params }) {
                       {t("internship_detail.company.about")}
                     </h3>
                   </div>
-                  <Link href={`/internship-places/${job.organization_id}`} prefetch={false}>
+                  <Link
+                    href={`/internship-places/${job.organization_slug}/${job.organization_id}`}
+                    prefetch={false}
+                  >
                     <div className="bg-white dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm hover:shadow-md hover:border-orange-300 dark:hover:border-orange-700 transition-all cursor-pointer group">
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 bg-gray-50 dark:bg-slate-900 rounded-lg flex items-center justify-center border border-gray-100 dark:border-slate-800 p-1">
@@ -436,13 +615,11 @@ export default function InternshipDetailPage({ params }) {
             </Card>
           </div>
 
-          {/* --- KOLOM KANAN (RELATED JOBS) --- */}
           <div className="lg:col-span-1">
             <div className="sticky top-4 space-y-4">
               <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
                 {t("internship_detail.sidebar.related_title")}
               </h3>
-
               <div className="flex flex-col gap-4">
                 {relatedJobs.length > 0 ? (
                   relatedJobs.map((job) => (
@@ -451,13 +628,13 @@ export default function InternshipDetailPage({ params }) {
                       className="group relative border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 rounded-xl bg-white overflow-hidden cursor-pointer h-full flex flex-col dark:bg-slate-900 dark:border-slate-800 dark:hover:shadow-slate-900/50"
                     >
                       <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
-
                       <CardContent className="pl-6 md:pl-7 flex flex-col h-full relative">
                         <Link
-                          href={`/jobs/${job.id}`}
-                          className="absolute inset-0 z-10" prefetch={false}
+                          href={`/jobs/${job.slug}/${job.id}`}
+                          rel="noopener noreferrer"
+                          className="absolute inset-0 z-10"
+                          prefetch={false}
                         />
-
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-3 relative z-20 pointer-events-none gap-1 sm:gap-0">
                           <div className="pr-4">
                             {job.category && (
@@ -465,14 +642,10 @@ export default function InternshipDetailPage({ params }) {
                                 {job.category}
                               </span>
                             )}
-                            <h2
-                              className="text-[16px] md:text-[17px] font-bold text-gray-900 capitalize leading-tight line-clamp-2 hover:text-orange-600 transition-colors dark:text-gray-100 dark:hover:text-orange-400"
-                              title={job.title}
-                            >
+                            <h2 className="text-[16px] md:text-[17px] font-bold text-gray-900 capitalize leading-tight line-clamp-2 hover:text-orange-600 transition-colors dark:text-gray-100 dark:hover:text-orange-400">
                               {job.title}
                             </h2>
                           </div>
-
                           {job.stipend ? (
                             <span className="text-[13px] md:text-[14px] font-semibold text-[#0086b3] whitespace-nowrap bg-blue-50 px-2 py-0.5 rounded-md mt-1 sm:mt-0 dark:bg-blue-900/30 dark:text-blue-300">
                               {job.stipend}
@@ -483,7 +656,6 @@ export default function InternshipDetailPage({ params }) {
                             </span>
                           )}
                         </div>
-
                         <div className="flex flex-col gap-2 mb-4 relative z-20 pointer-events-none">
                           <div className="flex flex-wrap gap-2 text-[10px] md:text-[11px] font-medium">
                             {job.is_premium && (
@@ -495,7 +667,7 @@ export default function InternshipDetailPage({ params }) {
                               <span
                                 className={cn(
                                   "px-2 py-1 rounded-sm flex items-center gap-1",
-                                  getLocationTypeBadge(job.location_type)
+                                  getLocationTypeBadge(job.location_type),
                                 )}
                               >
                                 {job.location_type === "Remote" ||
@@ -508,7 +680,6 @@ export default function InternshipDetailPage({ params }) {
                               </span>
                             )}
                           </div>
-
                           <div className="flex flex-wrap gap-2 text-[10px] md:text-[11px] font-medium">
                             {job.skills_required?.[0] && (
                               <span className="bg-gray-100 text-gray-700 px-2 py-1 rounded-sm uppercase border border-gray-200 dark:bg-slate-800 dark:text-gray-300 dark:border-slate-700">
@@ -522,7 +693,6 @@ export default function InternshipDetailPage({ params }) {
                             )}
                           </div>
                         </div>
-
                         <div className="flex items-start gap-3 mt-auto mb-4 relative z-20 pointer-events-none">
                           <div className="w-10 h-10 flex-shrink-0 bg-white rounded-lg border border-gray-100 shadow-sm flex items-center justify-center dark:bg-slate-950 dark:border-slate-800">
                             <img
@@ -553,9 +723,7 @@ export default function InternshipDetailPage({ params }) {
                             </div>
                           </div>
                         </div>
-
                         <div className="border-t border-gray-100 my-1 dark:border-slate-800"></div>
-
                         <div className="flex justify-between items-center mt-3 relative z-30">
                           <div className="flex flex-wrap items-center gap-2 justify-between">
                             <div className="flex items-center gap-2">
@@ -569,7 +737,7 @@ export default function InternshipDetailPage({ params }) {
                                   <ClipboardList className="w-3 h-3" />
                                   <span className="hidden sm:inline">
                                     {t(
-                                      "internship_detail.sidebar.hiring_active"
+                                      "internship_detail.sidebar.hiring_active",
                                     )}
                                   </span>
                                 </div>
@@ -605,7 +773,16 @@ export default function InternshipDetailPage({ params }) {
         </div>
       </div>
 
-      {/* --- STICKY BOTTOM BAR (Mobile Only) --- */}
+      <JobFlyerPDF
+        job={job}
+        currentUrl={currentUrl}
+        pdfRef={pdfRef}
+        getLogoUrl={getLogoUrl}
+        t={t}
+        getTimeAgo={getTimeAgo}
+      />
+
+      {/* Floating Button Mobile */}
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-white dark:bg-slate-900 border-t border-gray-200 dark:border-slate-800 md:hidden z-50 flex items-center gap-3 shadow-[0_-4px_10px_-1px_rgba(0,0,0,0.1)] transition-colors">
         <Button
           variant="outline"
