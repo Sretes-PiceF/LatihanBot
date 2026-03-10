@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { useLang } from "@/components/LanguageProvider";
 
 // --- DATA DUMMY ---
 
@@ -85,6 +86,8 @@ const applications = [
 ];
 
 export default function SeekerDashboard() {
+  const { t } = useLang();
+
   return (
     <div className="min-h-screen bg-[#FDFDFD] dark:bg-[#09090B] text-slate-900 dark:text-slate-100 transition-colors duration-300">
       <div className="max-w-7xl mx-auto space-y-8 p-4 md:p-8">
@@ -92,7 +95,7 @@ export default function SeekerDashboard() {
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-6">
           <div>
             <h1 className="text-xl md:text-2xl font-semibold tracking-tight">
-              Dashboard Member
+              {t("dashboard.title")}
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
               Kelola pengajuan magang dan pantau progres karirmu

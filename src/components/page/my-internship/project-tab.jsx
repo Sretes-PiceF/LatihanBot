@@ -60,7 +60,7 @@ function ProjectCard({ data, locale }) {
   const projectSlug = slugify(data.nama_project || "project");
 
   return (
-    <Link href={`/${locale}/tasks/${projectSlug}/${data.id}`}>
+    <Link href={`/${locale}/tasks/${projectSlug}-${data.id}`}>
       <div className="group relative w-full overflow-hidden rounded-md bg-slate-100 dark:bg-[#1d2125] shadow-md hover:brightness-110 cursor-pointer transition-all active:scale-95 border border-transparent hover:border-orange-500/30">
         <div className="relative h-20 w-full overflow-hidden">
           {data.bg_image ? (

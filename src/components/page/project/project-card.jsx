@@ -22,7 +22,7 @@ export function ProjectCard({ data }) {
 
   return (
     <Link
-      href={`/${locale}/project/${projectSlug}/${data.id}`}
+      href={`/${locale}/project/${projectSlug}-${data.id}`}
       className="block h-full"
     >
       <div className="group relative w-full h-full overflow-hidden rounded-md bg-slate-100 dark:bg-zinc-900 shadow-sm hover:shadow-md hover:brightness-105 transition-all duration-200 active:scale-95 border border-transparent hover:border-orange-500/30 flex flex-col">

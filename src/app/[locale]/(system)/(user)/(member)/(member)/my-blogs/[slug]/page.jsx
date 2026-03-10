@@ -151,7 +151,7 @@ export default function AuthorBlogDetailPage() {
               asChild
             >
               {/* Gunakan komentar seperti ini jika di dalam JSX atau hapus saja // */}
-              <Link href={`/${locale}/my-blogs/${slug}/${post.id}/edit`} prefetch={false}>
+              <Link href={`/${locale}/my-blogs/${slug}-${post.id}/edit`} prefetch={false}>
                 <Edit3 className="w-4 h-4" /> Edit Artikel
               </Link>
             </Button>

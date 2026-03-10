@@ -115,7 +115,7 @@ export default function EditJobPage({ params }) {
     // Logika update API kamu di sini
     setTimeout(() => {
       setUpdating(false);
-      router.push(`/${locale}/organizations/${slug}/${orgId}/jobs`);
+      router.push(`/${locale}/organizations/${slug}-${orgId}/jobs`);
     }, 1000);
   };
 

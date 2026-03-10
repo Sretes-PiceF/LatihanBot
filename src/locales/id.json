@@ -254,5 +254,8 @@
     "messages": {
       "apply_success": "Pengajuan berhasil dikirim! Silakan cek status di dashboard Anda."
     }
+  },
+  "dashboard": {
+    "title": "Dasbor Anggota"
   }
 }

@@ -139,7 +139,7 @@ export default function InternshipDetailPage() {
                   <div className="flex items-center gap-4 text-gray-500 text-sm md:text-base">
                     {/* --- UPDATE LINK DISINI --- */}
                     <Link
-                      href={`/internship-places/${slugify(data.organization.name)}/${data.organization.id}`}
+                      href={`/internship-places/${slugify(data.organization.name)}-${data.organization.id}`}
                     >
                       <span className="flex items-center gap-1 font-semibold text-orange-600 hover:text-orange-700 hover:underline transition-all">
                         <Building2 className="w-4 h-4" />{" "}

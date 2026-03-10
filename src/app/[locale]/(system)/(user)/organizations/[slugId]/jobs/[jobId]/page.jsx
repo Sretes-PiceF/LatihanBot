@@ -147,7 +147,7 @@ export default function JobApplicantsPage() {
   const handleOpenMemberProfile = (user) => {
     if (!user) return;
     const userSlug = user.slug || user.name.toLowerCase().replace(/\s+/g, "-");
-    window.open(`/${locale}/members/${userSlug}/${user.id}`, "_blank");
+    window.open(`/${locale}/members/${userSlug}-${user.id}`, "_blank");
   };
 
   if (loading)

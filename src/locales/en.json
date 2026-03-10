@@ -29,8 +29,7 @@
     "blogs": "Blogs",
     "favorites": "Favorites"
   },
-  "my-submission":
-  {
+  "my-submission": {
     "unknowncompany": "Unknown Company",
     "untitled": "Untitled",
     "failedsaving": "Failed to save changes",
@@ -256,5 +255,8 @@
     "messages": {
       "apply_success": "Application sent successfully! Please check the status on your dashboard."
     }
+  },
+  "dashboard": {
+    "title": "Dashboard Member"
   }
 }

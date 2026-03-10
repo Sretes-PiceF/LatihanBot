@@ -122,7 +122,7 @@ export default function MyApplicationsPage() {
   // --- NAVIGATION HANDLER ---
   const handleCardClick = (item) => {
     const slug = slugify(item.title || "internship");
-    router.push(`/internships/${slug}/${item.internship_id}`);
+    router.push(`/internships/${slug}-${item.internship_id}`);
   };
 
   const getStatusBadge = (status) => {

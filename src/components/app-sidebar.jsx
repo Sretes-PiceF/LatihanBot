@@ -438,7 +438,7 @@ export function AppSidebar({
     }
 
     const userSlug = slugify(user?.name);
-    const profileDynamicUrl = `/members/${userSlug}/${user?.id || ""}`;
+    const profileDynamicUrl = `/members/${userSlug}-${user?.id || ""}`;
 
     return [
       {
@@ -511,7 +511,7 @@ export function AppSidebar({
     const currentPath = pathname.replace(/\/+$/, "");
 
     const userSlug = slugify(user?.name);
-    const personalProfileUrl = `/${locale}/members/${userSlug}/${user?.id}`;
+    const personalProfileUrl = `/${locale}/members/${userSlug}-${user?.id}`;
 
     if (itemUrl.includes("/members") && !itemUrl.includes(user?.id)) {
       return (
