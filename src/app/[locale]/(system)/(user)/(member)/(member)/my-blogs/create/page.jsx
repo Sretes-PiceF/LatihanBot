@@ -124,6 +124,8 @@ export default function CreateBlogPage() {
   // Fungsi validasi sebelum memunculkan dialog
   const handlePreSubmit = (e) => {
     e.preventDefault();
+
+    // Validasi Kelengkapan Dasar
     if (
       !formData.image ||
       !formData.title ||
@@ -133,9 +135,17 @@ export default function CreateBlogPage() {
       alert("Mohon lengkapi semua data (Gambar, Judul, Kategori, dan Konten)");
       return;
     }
-    setIsDialogOpen(true); // Buka dialog jika lengkap
-  };
 
+    // Validasi Minimal 500 Karakter
+    if (formData.content.length < 500) {
+      alert(
+        `Konten terlalu pendek. Minimal 500 karakter, saat ini baru ${formData.content.length} karakter.`,
+      );
+      return;
+    }
+
+    setIsDialogOpen(true); // Buka dialog jika lengkap & memenuhi syarat
+  };
   // Fungsi Final Submit (dipanggil dari dalam Dialog)
   const handleFinalSubmit = async () => {
     if (!currentUser) return alert("Anda harus login terlebih dahulu");
@@ -314,6 +324,17 @@ export default function CreateBlogPage() {
 
             {/* 5. ISI KONTEN */}
             <div className="space-y-4 pt-6 border-t">
+              <div className="flex justify-between items-center mb-2">
+                <Label className="text-sm font-bold text-orange-500">
+                  Isi Konten
+                </Label>
+                <span
+                  className={`text-xs font-medium ${formData.content.length < 500 ? "text-red-500" : "text-green-600"}`}
+                >
+                  {formData.content.length} / 500 Karakter Minimal
+                </span>
+              </div>
+
               <Textarea
                 placeholder="Mulai menulis konten di sini..."
                 className="min-h-[500px] leading-relaxed text-lg border-none px-0 focus-visible:ring-0 bg-transparent resize-none"
@@ -323,6 +344,14 @@ export default function CreateBlogPage() {
                 }
                 required
               />
+
+              {/* Pesan Error Visual Jika Kurang dari 500 */}
+              {formData.content.length > 0 && formData.content.length < 500 && (
+                <p className="text-xs text-red-400 italic">
+                  * Butuh {500 - formData.content.length} karakter lagi untuk
+                  dapat diterbitkan.
+                </p>
+              )}
             </div>
 
             {/* 6. BUTTON AKSI */}
