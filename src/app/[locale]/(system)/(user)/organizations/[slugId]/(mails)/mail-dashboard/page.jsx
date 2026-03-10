@@ -159,7 +159,7 @@ export default function MailDashboard() {
                     key={mail.id}
                     onClick={() =>
                       router.push(
-                        `/${locale}/organizations/${slug}/${id}/${mail.category === "masuk" ? "inbox" : "outgoing-mails"}/${mail.id}`,
+                        `/${locale}/organizations/${slug}-${id}/${mail.category === "masuk" ? "inbox" : "outgoing-mails"}/${mail.id}`,
                       )
                     }
                     className="p-3 hover:bg-slate-50 transition-colors flex items-center gap-3 cursor-pointer group"
@@ -312,7 +312,7 @@ export default function MailDashboard() {
                     key={t.id}
                     onClick={() =>
                       router.push(
-                        `/${locale}/organizations/${slug}/${id}/mail-templates/${t.id}`,
+                        `/${locale}/organizations/${slug}-${id}/mail-templates/${t.id}`,
                       )
                     }
                     className="p-2.5 hover:bg-slate-50 rounded flex items-center justify-between cursor-pointer group transition-all"

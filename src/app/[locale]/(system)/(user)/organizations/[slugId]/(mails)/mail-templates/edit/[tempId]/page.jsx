@@ -222,7 +222,7 @@ export default function EditTemplatePage() {
       });
       if (res.ok) {
         router.push(
-          `/${locale}/organizations/${slug}/${id}/mail-templates/${tempId}`,
+          `/${locale}/organizations/${slug}-${id}/mail-templates/${tempId}`,
         );
         router.refresh();
       }

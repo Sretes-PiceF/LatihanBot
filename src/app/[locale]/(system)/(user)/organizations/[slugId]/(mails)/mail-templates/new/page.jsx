@@ -194,7 +194,7 @@ export default function CreateTemplatePage() {
       if (res.ok) {
         const result = await res.json();
         router.push(
-          `/${locale}/organizations/${slug}/${id}/mail-templates/${result.id}`,
+          `/${locale}/organizations/${slug}-${id}/mail-templates/${result.id}`,
         );
       }
     } catch (err) {

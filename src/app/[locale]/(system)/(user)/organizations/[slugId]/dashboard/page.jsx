@@ -237,7 +237,15 @@ const HybridView = ({ orgName, orgPath }) => {
  */
 export default function OrganizationDashboard() {
   const params = useParams();
-  const { locale } = useLang();
+  const slugId = params?.slugId;
+  const { t, locale } = useLang();
+  const parts = slugId
+    ? typeof slugId === "string"
+      ? slugId.split("-")
+      : []
+    : [];
+  const id = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const slug = parts.slice(0, -1).join("-"); // Gabungkan sisanya sebagai slug
   const [orgData, setOrgData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -253,7 +261,7 @@ export default function OrganizationDashboard() {
 
         // Cari organisasi yang ID-nya cocok dengan params.id dari URL
         const currentOrg = allOrgs.find(
-          (o) => String(o.id) === String(params.id)
+          (o) => String(o.id) === String(params.id),
         );
 
         if (currentOrg) {

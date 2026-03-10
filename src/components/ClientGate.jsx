@@ -310,35 +310,13 @@ export default function ClientGate({ children }) {
                   </DropdownMenuItem>
 
                   <DropdownMenuItem
-                    onClick={handleManageOrg}
-                    className="focus:bg-orange-50"
+                    onClick={handleLogout}
+                    className="text-red-600"
                   >
-                    <Users className="mr-2 h-4 w-4" />
-                    Kelola Member
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={handleManageOrg}
-                    className="focus:bg-orange-50"
-                  >
-                    <Building2 className="mr-2 h-4 w-4" />
-                    Kelola Industri
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={handleManageOrg}
-                    className="focus:bg-orange-50"
-                  >
-                    <School className="mr-2 h-4 w-4" />
-                    Kelola Instansi Pendidikan
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Logout
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={handleLogout}
-                  className="text-red-600"
-                >
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Logout
-                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
