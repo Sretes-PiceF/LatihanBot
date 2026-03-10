@@ -42,10 +42,20 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
+import { useLang } from "@/components/LanguageProvider";
+import { slugify } from "@/utils/slugify";
 
 export default function AllMembersPage() {
   const params = useParams();
-  const { locale, id } = params;
+  const slugId = params?.slugId;
+  const { t, locale } = useLang();
+  const parts = slugId
+    ? typeof slugId === "string"
+      ? slugId.split("-")
+      : []
+    : [];
+  const id = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const slug = parts.slice(0, -1).join("-"); // Gabungkan sisanya sebagai slug
 
   const [membersList, setMembersList] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -96,7 +106,7 @@ export default function AllMembersPage() {
           userName: userDetail ? userDetail.name : `User ${role.userId}`,
           userUsername:
             userDetail?.username || userDetail?.email?.split("@")[0] || "user",
-          userSlug: userDetail?.slug || userDetail?.id,
+          userSlug: slugify(userDetail?.name),
           userImage:
             userDetail?.image ||
             userDetail?.profile_image ||
@@ -414,7 +424,10 @@ export default function AllMembersPage() {
                     {/* Kolom Aksi */}
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <Link href={`/${locale}/members/${member.userSlug}`} prefetch={false}>
+                        <Link
+                          href={`/${locale}/members/${member.userSlug}-${member.userId}`}
+                          prefetch={false}
+                        >
                           <Button
                             variant="ghost"
                             size="icon"

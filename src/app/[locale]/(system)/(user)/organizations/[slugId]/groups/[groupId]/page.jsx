@@ -20,13 +20,19 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useLang } from "@/components/LanguageProvider";
 
 export default function GroupDetailPage() {
   const params = useParams();
-  const router = useRouter();
-
-  const locale = params?.locale;
-  const orgId = params?.id;
+  const slugId = params?.slugId;
+  const { t, locale } = useLang();
+  const parts = slugId
+    ? typeof slugId === "string"
+      ? slugId.split("-")
+      : []
+    : [];
+  const orgId = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const slug = parts.slice(0, -1).join("-"); // Gabungkan sisanya sebagai slug
   const groupId = params?.groupId;
 
   const [group, setGroup] = useState(null);
@@ -316,7 +322,8 @@ export default function GroupDetailPage() {
                   <Link
                     key={member.id}
                     href={`/${locale}/members/${member.slug || member.id}`}
-                    className="group flex items-center justify-between p-4 rounded-xl border border-slate-100 bg-white hover:border-orange-500 hover:shadow-sm transition-all duration-200" prefetch={false}
+                    className="group flex items-center justify-between p-4 rounded-xl border border-slate-100 bg-white hover:border-orange-500 hover:shadow-sm transition-all duration-200"
+                    prefetch={false}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <Avatar className="h-10 w-10 border border-slate-100">

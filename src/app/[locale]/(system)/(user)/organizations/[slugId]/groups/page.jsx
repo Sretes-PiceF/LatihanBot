@@ -40,11 +40,19 @@ import {
   ArrowDownWideNarrow,
 } from "lucide-react";
 import Link from "next/link";
+import { useLang } from "@/components/LanguageProvider";
 
 export default function GroupPage() {
   const params = useParams();
-  const locale = params?.locale;
-  const orgId = params?.id;
+  const slugId = params?.slugId;
+  const { t, locale } = useLang();
+  const parts = slugId
+    ? typeof slugId === "string"
+      ? slugId.split("-")
+      : []
+    : [];
+  const orgId = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const slug = parts.slice(0, -1).join("-"); // Gabungkan sisanya sebagai slug
 
   const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -272,7 +280,8 @@ export default function GroupPage() {
           <Link
             key={group.id}
             href={`groups/${group.id}`}
-            className="group flex" prefetch={false}
+            className="group flex"
+            prefetch={false}
           >
             <Card className="flex flex-col w-full border border-slate-200 bg-white transition-all duration-300 hover:shadow-lg hover:border-[#ff5a00]/30 rounded-xl overflow-hidden py-0">
               <CardContent className="p-5 flex flex-col h-full">
