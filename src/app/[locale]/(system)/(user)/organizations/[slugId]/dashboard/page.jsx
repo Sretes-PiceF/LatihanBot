@@ -260,9 +260,7 @@ export default function OrganizationDashboard() {
         const allOrgs = json.data || json;
 
         // Cari organisasi yang ID-nya cocok dengan params.id dari URL
-        const currentOrg = allOrgs.find(
-          (o) => String(o.id) === String(params.id),
-        );
+        const currentOrg = allOrgs.find((o) => String(o.id) === String(id));
 
         if (currentOrg) {
           setOrgData(currentOrg);
@@ -274,8 +272,8 @@ export default function OrganizationDashboard() {
       }
     };
 
-    if (params.id) fetchOrgData();
-  }, [params.id, locale]);
+    if (id) fetchOrgData();
+  }, [id, locale]);
 
   const viewInfo = React.useMemo(() => {
     if (!orgData) return null;
@@ -293,9 +291,9 @@ export default function OrganizationDashboard() {
       isIndustry: industry,
       isEducation: education,
       isHybrid: industry && education,
-      orgPath: `/organizations/${params.slug}/${params.id}`,
+      orgPath: `/organizations/${slug}-${id}`,
     };
-  }, [orgData, params.slug, params.id]);
+  }, [orgData, slug, id]);
 
   if (loading) {
     return (

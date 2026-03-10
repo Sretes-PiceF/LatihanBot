@@ -73,6 +73,7 @@ import {
 
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
+import { slugify } from "@/utils/slugify";
 
 const ROLE_PRIORITY = ["owner", "admin", "staff", "member"]; // Update: Menambahkan Admin
 
@@ -82,17 +83,6 @@ const TYPE_MAPPING = {
   industry: "industry",
   industri: "industry",
   other: "other",
-};
-
-// Helper untuk slug
-const generateSlug = (text) => {
-  if (!text) return "user";
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_-]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 };
 
 const sentenceCase = (text) => {
@@ -370,9 +360,9 @@ export function AppSidebar({
       const role = activeOrg.role?.toLowerCase() || "owner";
       const types = activeOrg.types || ["other"];
 
-      const orgSlug = generateSlug(activeOrg.name);
+      const orgSlug = slugify(activeOrg.name);
       const orgId = activeOrg.organizationId;
-      const orgPrefix = `/organizations/${orgSlug}/${orgId}`;
+      const orgPrefix = `/organizations/${orgSlug}-${orgId}`;
 
       let combinedGroups = [];
 
@@ -447,7 +437,7 @@ export function AppSidebar({
       ];
     }
 
-    const userSlug = generateSlug(user?.name);
+    const userSlug = slugify(user?.name);
     const profileDynamicUrl = `/members/${userSlug}/${user?.id || ""}`;
 
     return [
@@ -500,10 +490,10 @@ export function AppSidebar({
       localStorage.setItem("maganghub_active_org", JSON.stringify(orgData));
 
       // Generate dynamic path: /organizations/[slug]/[id]
-      const orgSlug = generateSlug(orgData.name);
+      const orgSlug = slugify(orgData.name);
       const orgId = orgData.organizationId;
 
-      router.push(`/organizations/${orgSlug}/${orgId}/dashboard`);
+      router.push(`/organizations/${orgSlug}-${orgId}/dashboard`);
     } else {
       // KETIKA PINDAH KE MODE PERSONAL ATAU GLOBAL
       setIsOrgMode(false);
@@ -520,7 +510,7 @@ export function AppSidebar({
     const fullItemUrl = `/${locale}${itemUrl}`.replace(/\/+$/, "");
     const currentPath = pathname.replace(/\/+$/, "");
 
-    const userSlug = generateSlug(user?.name);
+    const userSlug = slugify(user?.name);
     const personalProfileUrl = `/${locale}/members/${userSlug}/${user?.id}`;
 
     if (itemUrl.includes("/members") && !itemUrl.includes(user?.id)) {
