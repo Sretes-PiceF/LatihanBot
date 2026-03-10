@@ -33,7 +33,17 @@ const CustomProgress = ({ value, colorClass = "bg-orange-600" }) => (
 
 export default function MailDashboard() {
   const router = useRouter();
-  const { locale, slug, id } = useParams();
+  const params = useParams();
+  const slugId = params?.slugId;
+  const { t, locale } = useLang();
+  const parts = slugId
+    ? typeof slugId === "string"
+      ? slugId.split("-")
+      : []
+    : [];
+  const id = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const slug = parts.slice(0, -1).join("-"); // Gabungkan sisanya sebagai slug
+
   const { formatDate } = useDateFormatter();
 
   const [loading, setLoading] = useState(true);

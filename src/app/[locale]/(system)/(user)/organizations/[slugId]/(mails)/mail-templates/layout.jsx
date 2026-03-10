@@ -14,12 +14,20 @@ export default function TemplateLayout({ children }) {
   const [activeTab, setActiveTab] = useState("all");
   const [loading, setLoading] = useState(true);
 
-  const { locale } = useLang();
   const params = useParams();
+  const slugId = params?.slugId;
+  const { t, locale } = useLang();
+  const parts = slugId
+    ? typeof slugId === "string"
+      ? slugId.split("-")
+      : []
+    : [];
+  const id = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const slug = parts.slice(0, -1).join("-"); // Gabungkan sisanya sebagai slug
   const router = useRouter();
   const pathname = usePathname();
 
-  const currentOrgId = params.id;
+  const currentOrgId = id;
   const currentId = params.templateId;
 
   // 1. Fetch Daftar Template
@@ -73,7 +81,7 @@ export default function TemplateLayout({ children }) {
             <Button
               onClick={() =>
                 router.push(
-                  `/${locale}/organizations/${params.slug}/${params.id}/mail-templates/new`,
+                  `/${locale}/organizations/${slug}-${id}/mail-templates/new`,
                 )
               }
               size="sm"
@@ -129,7 +137,7 @@ export default function TemplateLayout({ children }) {
                     key={template.id}
                     onClick={() =>
                       router.push(
-                        `/${locale}/organizations/${params.slug}/${params.id}/mail-templates/${template.id}`,
+                        `/${locale}/organizations/${slug}-${id}/mail-templates/${template.id}`,
                       )
                     }
                     className={`relative flex flex-col px-6 py-5 border-b border-orange-50 cursor-pointer transition-all ${

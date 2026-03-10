@@ -16,8 +16,16 @@ export default function MailLayout({ children }) {
   const [activeTab, setActiveTab] = useState("all"); // all, unread, starred, archived
   const [isComposeOpen, setIsComposeOpen] = useState(false);
 
-  const { locale } = useLang();
   const params = useParams();
+  const slugId = params?.slugId;
+  const { t, locale } = useLang();
+  const parts = slugId
+    ? typeof slugId === "string"
+      ? slugId.split("-")
+      : []
+    : [];
+  const id = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const slug = parts.slice(0, -1).join("-"); // Gabungkan sisanya sebagai slug
   const router = useRouter();
   const pathname = usePathname();
   const { formatDate } = useDateFormatter();
@@ -26,16 +34,14 @@ export default function MailLayout({ children }) {
 
   // 1. Fetch Daftar Email
   useEffect(() => {
-    if (params.id) {
+    if (id) {
       // Hanya tab 'archived' yang mengambil data terarsip, tab lain (all, unread, starred) mengambil inbox
       const isArchived = activeTab === "archived";
-      fetch(
-        `/${locale}/api/mails?senderId=${params.id}&isArchived=${isArchived}`,
-      )
+      fetch(`/${locale}/api/mails?senderId=${id}&isArchived=${isArchived}`)
         .then((res) => res.json())
         .then((data) => setMails(data));
     }
-  }, [locale, params.id, activeTab]);
+  }, [locale, id, activeTab]);
 
   const filteredMails = useMemo(() => {
     let list = mails;
@@ -131,7 +137,7 @@ export default function MailLayout({ children }) {
                 key={mail.id}
                 onClick={() =>
                   router.push(
-                    `/${locale}/organizations/${params.slug}/${params.id}/outbox/${mail.id}`,
+                    `/${locale}/organizations/${slug}-${id}/outbox/${mail.id}`,
                   )
                 }
                 className={`relative flex flex-col px-6 py-4 border-b cursor-pointer transition-all ${
