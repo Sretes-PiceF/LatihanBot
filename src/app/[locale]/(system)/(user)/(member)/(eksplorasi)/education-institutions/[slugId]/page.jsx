@@ -57,18 +57,7 @@ import {
 import { LoginDialog } from "@/components/LoginDialog";
 import { useLang } from "@/components/LanguageProvider";
 import { useParams } from "next/navigation";
-
-const slugify = (text) => {
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-") // Ganti spasi dengan -
-    .replace(/[^\w-]+/g, "") // Hapus karakter non-word
-    .replace(/--+/g, "-") // Ganti multiple - dengan single -
-    .replace(/^-+/, "") // Hapus - di awal
-    .replace(/-+$/, ""); // Hapus - di akhir
-};
+import { slugify } from "@/utils/slugify";
 
 export default function CompanyDetailPage() {
   const params = useParams();

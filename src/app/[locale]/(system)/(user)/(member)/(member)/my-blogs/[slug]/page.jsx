@@ -45,6 +45,7 @@ import { BLOG_POSTS } from "@/data/blog";
 import { useDateFormatter } from "@/utils/formatDate";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
+import { slugify } from "@/utils/slugify";
 
 export default function AuthorBlogDetailPage() {
   const params = useParams();
@@ -52,17 +53,6 @@ export default function AuthorBlogDetailPage() {
   const rawSlug = params.slug;
   const { formatDate } = useDateFormatter();
   const { locale } = useLang();
-
-  const slugify = (text) => {
-    if (!text) return "";
-    return text
-      .toString()
-      .toLowerCase()
-      .trim()
-      .replace(/\s+/g, "-")
-      .replace(/[^\w-]+/g, "")
-      .replace(/--+/g, "-");
-  };
 
   const slug = typeof rawSlug === "string" ? decodeURIComponent(rawSlug) : "";
   const post = BLOG_POSTS.find((p) => slugify(p.title) === slug);

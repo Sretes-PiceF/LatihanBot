@@ -53,21 +53,9 @@ import {
 // --- DATA SOURCE ---
 import { indonesiaLocations } from "@/data/indonesia-locations";
 import { useLang } from "@/components/LanguageProvider";
+import { slugify } from "@/utils/slugify";
 
 const STANDARD_STATUSES = ["Siap Magang", "Siap Magang (PKL)", "Sedang Magang"];
-
-const slugify = (text) => {
-  if (!text) return "user";
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-") // Ganti spasi dengan -
-    .replace(/[^\w-]+/g, "") // Hapus karakter non-word
-    .replace(/--+/g, "-") // Ganti multiple - dengan single -
-    .replace(/^-+/, "") // Hapus - di awal
-    .replace(/-+$/, ""); // Hapus - di akhir
-};
 
 // --- KOMPONEN FILTER ---
 const FilterContent = ({

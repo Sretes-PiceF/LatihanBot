@@ -54,21 +54,9 @@ import {
 // --- DATA SOURCE ---
 import { indonesiaLocations } from "@/data/indonesia-locations";
 import { useLang } from "@/components/LanguageProvider";
+import { slugify } from "@/utils/slugify";
 
 const STANDARD_STATUSES = ["Siap Magang", "Siap Magang (PKL)", "Sedang Magang"];
-
-const slugify = (text) => {
-  if (!text) return "user";
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/[^\w-]+/g, "")
-    .replace(/--+/g, "-")
-    .replace(/^-+/, "")
-    .replace(/-+$/, "");
-};
 
 // --- KOMPONEN FILTER ---
 const FilterContent = ({

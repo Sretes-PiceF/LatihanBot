@@ -53,18 +53,7 @@ import { Label } from "@/components/ui/label";
 
 // 1. Import Image Converter
 import { convertToWebP } from "@/lib/imageConverter";
-
-const slugify = (text) => {
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/[^\w-]+/g, "")
-    .replace(/--+/g, "-")
-    .replace(/^-+/, "")
-    .replace(/-+$/, "");
-};
+import { slugify } from "@/utils/slugify";
 
 export default function OrganizationOwnerProfilePage({ params }) {
   const { locale, slug, id } = use(params);

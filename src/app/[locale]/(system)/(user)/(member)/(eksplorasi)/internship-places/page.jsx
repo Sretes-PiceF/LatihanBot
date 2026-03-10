@@ -49,19 +49,7 @@ import {
 } from "lucide-react";
 
 import { indonesiaLocations } from "@/data/indonesia-locations";
-
-const slugify = (text) => {
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-") // Ganti spasi dengan -
-    .replace(/[^\w-]+/g, "") // Hapus karakter non-word
-    .replace(/--+/g, "-") // Ganti multiple - dengan single -
-    .replace(/^-+/, "") // Hapus - di awal
-    .replace(/-+$/, ""); // Hapus - di akhir
-};
-
+import { slugify } from "@/utils/slugify";
 // --- KOMPONEN FILTER SIDEBAR ---
 const FilterContent = ({
   openSections,

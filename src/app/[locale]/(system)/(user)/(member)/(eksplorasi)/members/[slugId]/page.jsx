@@ -57,17 +57,7 @@ import jsPDF from "jspdf";
 import { convertToWebP } from "@/lib/imageConverter";
 import ResumePDFTemplate from "@/components/pdf/memberscv";
 import { useParams } from "next/navigation";
-
-const slugify = (text) => {
-  if (!text) return "user";
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/[^\w-]+/g, "")
-    .replace(/--+/g, "-");
-};
+import { slugify } from "@/utils/slugify";
 
 export default function ProfileDetailPage() {
   const params = useParams();

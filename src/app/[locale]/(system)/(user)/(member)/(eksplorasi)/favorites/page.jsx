@@ -40,18 +40,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/components/LanguageProvider";
 import { useDateFormatter } from "@/utils/formatDate";
-
-const slugify = (text) => {
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/[^\w-]+/g, "")
-    .replace(/--+/g, "-")
-    .replace(/^-+/, "")
-    .replace(/-+$/, "");
-};
+import { slugify } from "@/utils/slugify";
 
 export default function FavoritesPage() {
   const { locale } = useLang();

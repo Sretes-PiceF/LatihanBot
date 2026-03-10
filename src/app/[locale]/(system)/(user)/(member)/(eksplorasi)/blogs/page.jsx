@@ -45,6 +45,7 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import InfiniteLoader from "@/components/infinity-loader";
+import { slugify } from "@/utils/slugify";
 
 // --- HELPER UNTUK PAGINATION ---
 const getPaginationStatus = (currentPage, totalPages) => {
@@ -92,16 +93,6 @@ export default function BlogListPage() {
     totalPages: 1,
     totalItems: 0,
   });
-
-  const slugify = (text) => {
-    return text
-      .toString()
-      .toLowerCase()
-      .trim()
-      .replace(/\s+/g, "-")
-      .replace(/[^\w-]+/g, "")
-      .replace(/--+/g, "-");
-  };
 
   // --- FETCHING LOGIC ---
   // Di dalam fungsi fetchBlogs (BlogListPage.js)

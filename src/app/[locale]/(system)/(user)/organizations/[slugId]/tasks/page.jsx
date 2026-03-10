@@ -4,19 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Plus, Search, Loader2 } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import Link from "next/link";
-
-// Fungsi helper untuk membuat slug manual dari nama project
-const slugify = (text) => {
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-") // Ganti spasi dengan -
-    .replace(/[^\w-]+/g, "") // Hapus karakter non-word
-    .replace(/--+/g, "-") // Ganti multiple - dengan single -
-    .replace(/^-+/, "") // Hapus - di awal
-    .replace(/-+$/, ""); // Hapus - di akhir
-};
+import { slugify } from "@/utils/slugify";
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState([]);

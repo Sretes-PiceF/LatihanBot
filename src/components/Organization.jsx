@@ -56,18 +56,7 @@ import {
 // Pastikan komponen ini ada di project Anda, atau hapus jika belum ada
 import { LoginDialog } from "@/components/LoginDialog";
 import { useLang } from "@/components/LanguageProvider";
-
-const slugify = (text) => {
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-") // Ganti spasi dengan -
-    .replace(/[^\w-]+/g, "") // Hapus karakter non-word
-    .replace(/--+/g, "-") // Ganti multiple - dengan single -
-    .replace(/^-+/, "") // Hapus - di awal
-    .replace(/-+$/, ""); // Hapus - di akhir
-};
+import { slugify } from "@/utils/slugify";
 
 export default function CompanyDetailPage({ params }) {
   const { locale, slug, id } = use(params);
