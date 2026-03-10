@@ -569,7 +569,7 @@ export default function InternshipDetailPage() {
                     </h3>
                   </div>
                   <Link
-                    href={`/internship-places/${job.organization_slug}/${job.organization_id}`}
+                    href={`/internship-places/${job.organization_slug}-${job.organization_id}`}
                     prefetch={false}
                   >
                     <div className="bg-white dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm hover:shadow-md hover:border-orange-300 dark:hover:border-orange-700 transition-all cursor-pointer group">
@@ -617,7 +617,7 @@ export default function InternshipDetailPage() {
                       <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-orange-500 to-amber-400"></div>
                       <CardContent className="pl-6 md:pl-7 flex flex-col h-full relative">
                         <Link
-                          href={`/jobs/${job.slug}/${job.id}`}
+                          href={`/jobs/${job.slug}-${job.id}`}
                           rel="noopener noreferrer"
                           className="absolute inset-0 z-10"
                           prefetch={false}

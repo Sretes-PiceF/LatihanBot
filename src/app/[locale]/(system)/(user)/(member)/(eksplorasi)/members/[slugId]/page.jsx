@@ -56,6 +56,7 @@ import { toPng } from "html-to-image";
 import jsPDF from "jspdf";
 import { convertToWebP } from "@/lib/imageConverter";
 import ResumePDFTemplate from "@/components/pdf/memberscv";
+import { useParams } from "next/navigation";
 
 const slugify = (text) => {
   if (!text) return "user";
@@ -68,9 +69,17 @@ const slugify = (text) => {
     .replace(/--+/g, "-");
 };
 
-export default function ProfileDetailPage({ params: paramsPromise }) {
-  const params = use(paramsPromise);
-  const { locale, slug, id } = params;
+export default function ProfileDetailPage() {
+  const params = useParams();
+  const slugId = params?.slugId;
+  const { t, locale } = useLang();
+  const parts = slugId
+    ? typeof slugId === "string"
+      ? slugId.split("-")
+      : []
+    : [];
+  const id = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const slug = parts.slice(0, -1).join("-"); // Gabungkan sisanya sebagai slug
   const { formatDate } = useDateFormatter();
   const resumeRef = useRef(null);
 
@@ -490,7 +499,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
           users.map((user) => (
             <Link
               key={user.id}
-              href={`/members/${slugify(user.name)}/${user.id}`}
+              href={`/members/${slugify(user.name)}-${user.id}`}
               className="flex items-center justify-between group"
               prefetch={false}
             >
@@ -1549,7 +1558,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                     {connections.map((person) => (
                       <Link
                         key={person.id}
-                        href={`/members/${slugify(person.name)}/${person.id}`}
+                        href={`/members/${slugify(person.name)}-${person.id}`}
                         className="group flex gap-3 items-start p-3 -mx-2 rounded-lg transition-all hover:bg-orange-50 dark:hover:bg-orange-950/30"
                         prefetch={false}
                       >
@@ -1600,7 +1609,7 @@ export default function ProfileDetailPage({ params: paramsPromise }) {
                 {suggestions.map((person) => (
                   <Link
                     key={person.id}
-                    href={`/members/${slugify(person.name)}/${person.id}`}
+                    href={`/members/${slugify(person.name)}-${person.id}`}
                     className="group flex gap-3 items-start p-3 -mx-2 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-950/30"
                     prefetch={false}
                   >

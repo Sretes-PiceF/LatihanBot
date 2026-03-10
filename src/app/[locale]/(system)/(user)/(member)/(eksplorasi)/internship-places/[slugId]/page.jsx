@@ -689,7 +689,7 @@ export default function CompanyDetailPage() {
                     company.jobs.map((job) => (
                       <Link
                         key={job.id}
-                        href={`/jobs/${job.slug}/${job.id}`}
+                        href={`/jobs/${job.slug}-${job.id}`}
                         rel="noopener noreferrer"
                         prefetch={false}
                       >
