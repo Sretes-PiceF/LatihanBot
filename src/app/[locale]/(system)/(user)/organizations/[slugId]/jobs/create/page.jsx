@@ -102,18 +102,8 @@ export default function CreateJobPage({ params }) {
     <div className="min-h-screen bg-[#F8F9FA] font-sans pb-20 text-slate-900">
       {/* HEADER ACTIONS */}
       <header className="sticky top-0 z-50 bg-white border-b border-slate-200">
-        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              asChild
-              className="rounded-full"
-            >
-              <Link href={`/${locale}/organizations/${slug}/${orgId}/jobs`} prefetch={false}>
-                <ArrowLeft size={20} />
-              </Link>
-            </Button>
             <h1 className="text-lg font-bold">Posting Lowongan Baru</h1>
           </div>
           <div className="flex gap-3">
@@ -127,7 +117,7 @@ export default function CreateJobPage({ params }) {
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 py-8 space-y-4">
+      <main className="max-w-7xl mx-auto px-4 py-8 space-y-4">
         {/* STEP 1: INFORMASI UTAMA PEKERJAAN */}
         <Card className="shadow-sm border-slate-200 py-0">
           <CardHeader className="bg-slate-50/50 border-b py-4 [.border-b]:pb-2">

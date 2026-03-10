@@ -30,10 +30,20 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useLang } from "@/components/LanguageProvider";
+import { useParams } from "next/navigation";
 
-export default function OwnerJobPage({ params }) {
-  const resolvedParams = use(params);
-  const { locale, slug, id: orgId } = resolvedParams;
+export default function OwnerJobPage() {
+  const params = useParams();
+  const slugId = params?.slugId;
+  const { t, locale } = useLang();
+  const parts = slugId
+    ? typeof slugId === "string"
+      ? slugId.split("-")
+      : []
+    : [];
+  const id = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const slug = parts.slice(0, -1).join("-"); // Gabungkan sisanya sebagai slug
 
   const [jobs, setJobs] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -45,12 +55,14 @@ export default function OwnerJobPage({ params }) {
     const fetchJobs = async () => {
       try {
         setIsLoading(true);
-        const response = await fetch(`/${locale}/api/interships`);
+        const response = await fetch(
+          `/${locale}/api/interships?organization_id=${id}`,
+        );
         if (!response.ok) throw new Error("Failed to fetch data");
         const allData = await response.json();
 
         const companyJobs = allData.filter(
-          (job) => String(job.organization_id) === String(orgId),
+          (job) => String(job.organization_id) === String(id),
         );
         setJobs(companyJobs);
       } catch (err) {
@@ -60,7 +72,7 @@ export default function OwnerJobPage({ params }) {
       }
     };
     fetchJobs();
-  }, [locale, orgId]);
+  }, [locale, id]);
 
   const filteredJobs = useMemo(() => {
     return jobs.filter((job) => {
@@ -112,7 +124,8 @@ export default function OwnerJobPage({ params }) {
             className="bg-orange-500 hover:bg-orange-600 text-white font-bold w-full md:w-auto"
           >
             <Link
-              href={`/${locale}/organizations/${slug}/${orgId}/jobs/create`} prefetch={false}
+              href={`/${locale}/organizations/${slug}-${id}/jobs/create`}
+              prefetch={false}
             >
               <Plus className="mr-2 h-4 w-4" strokeWidth={3} />
               Buat Lowongan
@@ -222,7 +235,8 @@ export default function OwnerJobPage({ params }) {
                           className="bg-orange-500 hover:bg-orange-600 text-white font-bold"
                         >
                           <Link
-                            href={`/${locale}/organizations/${slug}/${orgId}/jobs/edit/${job.id}`} prefetch={false}
+                            href={`/${locale}/organizations/${slug}-${id}/jobs/edit/${job.id}`}
+                            prefetch={false}
                           >
                             <Edit3 className="mr-2 h-4 w-4" />
                             Edit
@@ -239,7 +253,8 @@ export default function OwnerJobPage({ params }) {
                         >
                           {/* Ganti href sesuai rute kelola kandidat Anda */}
                           <Link
-                            href={`/${locale}/organizations/${slug}/${orgId}/jobs/${job.id}/`} prefetch={false}
+                            href={`/${locale}/organizations/${slug}-${id}/jobs/${job.id}/`}
+                            prefetch={false}
                           >
                             <Users className="mr-2 h-4 w-4" />
                             Kelola Kandidat
@@ -259,8 +274,9 @@ export default function OwnerJobPage({ params }) {
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem asChild>
                               <Link
-                                href={`/${locale}/organizations/${slug}/${orgId}/jobs/edit/${job.id}`}
-                                className="cursor-pointer w-full flex items-center" prefetch={false}
+                                href={`/${locale}/organizations/${slug}-${id}/jobs/edit/${job.id}`}
+                                className="cursor-pointer w-full flex items-center"
+                                prefetch={false}
                               >
                                 <Edit3 className="mr-2 h-4 w-4" />
                                 Edit Lowongan
@@ -269,7 +285,8 @@ export default function OwnerJobPage({ params }) {
                             <DropdownMenuItem asChild>
                               <Link
                                 href={`/${locale}/jobs/${job.id}`} // Link ke detail public (opsional)
-                                className="cursor-pointer w-full flex items-center" prefetch={false}
+                                className="cursor-pointer w-full flex items-center"
+                                prefetch={false}
                               >
                                 <Share className="mr-2 h-4 w-4" />
                                 Bagikan
