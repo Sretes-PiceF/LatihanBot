@@ -5,16 +5,26 @@ import { Plus, Search, Loader2 } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import Link from "next/link";
 import { slugify } from "@/utils/slugify";
+import { useParams } from "next/navigation";
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
-  const { locale } = useLang();
+  const params = useParams();
+  const slugId = params?.slugId;
+  const { t, locale } = useLang();
+  const parts = slugId
+    ? typeof slugId === "string"
+      ? slugId.split("-")
+      : []
+    : [];
+  const id = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const slug = parts.slice(0, -1).join("-"); // Gabungkan sisanya sebagai slug
 
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const res = await fetch(`/${locale}/api/project`);
+        const res = await fetch(`/${locale}/api/project?orgId=${id}`);
         const json = await res.json();
         setProjects(json.data);
       } catch (error) {
@@ -66,7 +76,7 @@ function ProjectCard({ data }) {
   const projectSlug = slugify(data.nama_project || "project");
 
   return (
-    <Link href={`tasks/${projectSlug}/${data.id}`}>
+    <Link href={`tasks/${projectSlug}-${data.id}`}>
       <div className="group relative w-full overflow-hidden rounded-md bg-slate-100 dark:bg-[#1d2125] shadow-md hover:brightness-110 cursor-pointer transition-all active:scale-95 border border-transparent hover:border-chamber-500/30">
         <div className="relative h-20 w-full overflow-hidden">
           {data.bg_image ? (
