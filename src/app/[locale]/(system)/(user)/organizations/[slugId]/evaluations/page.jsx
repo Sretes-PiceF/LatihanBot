@@ -9,8 +9,15 @@ import EvaluationIndustrialView from "@/components/page/evaluation/evaluationInd
 
 export default function EvaluationPage() {
   const params = useParams();
-  const { locale } = useLang();
-  const orgId = params.id;
+  const slugId = params?.slugId;
+  const { t, locale } = useLang();
+  const parts = slugId
+    ? typeof slugId === "string"
+      ? slugId.split("-")
+      : []
+    : [];
+  const orgId = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const slug = parts.slice(0, -1).join("-"); // Gabungkan sisanya sebagai slug
 
   const [orgData, setOrgData] = useState(null);
   const [dudiList, setDudiList] = useState([]);

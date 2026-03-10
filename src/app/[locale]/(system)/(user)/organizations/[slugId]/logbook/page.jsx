@@ -13,9 +13,16 @@ import AdminEducation from "@/components/page/logbook/adminEducation";
 import AdminIndustry from "@/components/page/logbook/adminIndustry";
 
 export default function DailyReportPage() {
-  const { locale } = useLang();
   const params = useParams();
-  const orgIdFromUrl = params.id;
+  const slugId = params?.slugId;
+  const { t, locale } = useLang();
+  const parts = slugId
+    ? typeof slugId === "string"
+      ? slugId.split("-")
+      : []
+    : [];
+  const id = parts[parts.length - 1]; // Ambil bagian terakhir sebagai ID
+  const orgIdFromUrl = id;
 
   const [config, setConfig] = useState({
     role: null,
