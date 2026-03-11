@@ -2,104 +2,140 @@ export const templates = [
   {
     id: 1,
     name: "Surat Pengajuan Magang",
-    subject: "Permohonan Magang",
+    subject: "Permohonan Magang - {{my_org.name}}",
     description: `
       <div style="font-family: 'Times New Roman', serif; line-height: 1.6; color: #000;">
         <p>Yth. Pimpinan <strong>{{org.name}}</strong>,</p>
-        <p>Dengan hormat, kami dari <strong>{{org.name}}</strong> bermaksud mengajukan permohonan magang untuk mahasiswa kami:</p>
-        <ul style="list-style-type: none;">
-          <li><strong>Nama:</strong> {{member_name}}</li>
-          <li><strong>Jurusan:</strong> {{group_name}}</li>
-          <li><strong>Durasi:</strong> {{duration}} bulan</li>
-        </ul>
-        <p>Mahasiswa tersebut bermaksud untuk mempelajari praktik kerja nyata di perusahaan yang Bapak/Ibu pimpin. Besar harapan kami agar permohonan ini dapat diterima.</p>
-        <p>Atas perhatian dan kerja samanya, kami ucapkan terima kasih.</p>
+        <p>Dengan hormat, kami dari <strong>{{my_org.name}}</strong> mengajukan permohonan magang untuk mahasiswa kami dengan rincian sebagai berikut:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 15px 0; border: 1px solid #000;">
+          <thead>
+            <tr style="background-color: #f2f2f2;">
+              <th style="border: 1px solid #000; padding: 8px; text-align: left;">Nama Mahasiswa</th>
+              <th style="border: 1px solid #000; padding: 8px; text-align: left;">Jurusan/Prodi</th>
+              <th style="border: 1px solid #000; padding: 8px; text-align: left;">Durasi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border: 1px solid #000; padding: 8px;">{{member}}</td>
+              <td style="border: 1px solid #000; padding: 8px;">{{group.name}}</td>
+              <td style="border: 1px solid #000; padding: 8px;">{{duration}} Bulan</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>Besar harapan kami agar permohonan ini dapat diterima. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.</p>
         <br>
         <p>Hormat kami,<br><strong>{{my_org.name}}</strong></p>
       </div>
     `,
-    fields: [
-      "org_name",
-      "org_name",
-      "member_name",
-      "major",
-      "duration",
-      "org_name",
-    ],
+    fields: ["org.name", "my_org.name", "member", "group.name", "duration"],
     created_by: 44,
     created_at: "2026-02-26T08:00:00",
   },
   {
     id: 2,
     name: "Konfirmasi Penerimaan Magang",
-    subject: "Konfirmasi Penerimaan Magang - {{org_name}}",
+    subject: "Konfirmasi Penerimaan Magang - {{org.name}}",
     description: `
       <div style="font-family: sans-serif; line-height: 1.6; color: #334155;">
-        <p>Halo <strong>{{org _name}}</strong>,</p>
-        <p>Berkenaan dengan surat permohonan magang yang kami terima, dengan ini kami sampaikan bahwa mahasiswa berikut:</p>
-        <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
-          <tr style="background: #f8fafc;">
-            <td style="padding: 8px; border: 1px solid #e2e8f0;">Nama Mahasiswa</td>
-            <td style="padding: 8px; border: 1px solid #e2e8f0;"><strong>{{member_name}}</strong></td>
-          </tr>
-          <tr>
-            <td style="padding: 8px; border: 1px solid #e2e8f0;">Posisi Magang</td>
-            <td style="padding: 8px; border: 1px solid #e2e8f0;">{{position}}</td>
-          </tr>
-          <tr style="background: #f8fafc;">
-            <td style="padding: 8px; border: 1px solid #e2e8f0;">Tanggal Mulai</td>
-            <td style="padding: 8px; border: 1px solid #e2e8f0;">{{start_date}}</td>
-          </tr>
+        <p>Halo <strong>{{my_org.name}}</strong>,</p>
+        <p>Dengan ini <strong>{{org.name}}</strong> menyampaikan bahwa mahasiswa berikut dinyatakan <strong>DITERIMA</strong>:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 15px 0; border: 1px solid #e2e8f0;">
+          <thead>
+            <tr style="background-color: #f8fafc;">
+              <th style="border: 1px solid #e2e8f0; padding: 10px; text-align: left;">Nama Mahasiswa</th>
+              <th style="border: 1px solid #e2e8f0; padding: 10px; text-align: left;">Posisi</th>
+              <th style="border: 1px solid #e2e8f0; padding: 10px; text-align: left;">Tanggal Mulai</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border: 1px solid #e2e8f0; padding: 10px;">{{member}}</td>
+              <td style="border: 1px solid #e2e8f0; padding: 10px;">{{position}}</td>
+              <td style="border: 1px solid #e2e8f0; padding: 10px;">{{start_date}}</td>
+            </tr>
+          </tbody>
         </table>
-        <p>Dinyatakan <strong>DITERIMA</strong> untuk melaksanakan program magang di <strong>{{org_name}}</strong>. Mohon mahasiswa yang bersangkutan dapat hadir pada hari pertama untuk sesi <em>onboarding</em>.</p>
-        <p>Salam hangat,<br><strong>HR Department {{org_name}}</strong></p>
+
+        <p>Mohon mahasiswa terkait dapat hadir tepat waktu. Terima kasih.</p>
+        <p>Salam hangat,<br><strong>HR Department {{org.name}}</strong></p>
       </div>
     `,
-    fields: ["org_name", "member_name", "position", "start_date", "org_name"],
+    fields: ["my_org.name", "org.name", "member", "position", "start_date"],
     created_by: 1,
     created_at: "2026-02-27T10:00:00",
   },
   {
     id: 3,
     name: "Surat Penarikan Mahasiswa PKL",
-    subject: "Penarikan Kembali Mahasiswa PKL - {{org_name}}",
+    subject: "Penarikan Kembali Mahasiswa PKL - {{org.name}}",
     description: `
       <div style="font-family: serif; line-height: 1.5;">
-        <p>Yth. HRD <strong>{{org_name}}</strong>,</p>
-        <p>Dengan hormat,</p>
-        <p>Sehubungan dengan berakhirnya masa praktik kerja lapangan (PKL) periode {{period}}, maka kami dari <strong>{{org_name}}</strong> bermaksud menarik kembali mahasiswa kami atas nama:</p>
-        <p style="padding-left: 20px;"><strong>{{member_names}}</strong></p>
-        <p>Kami mengucapkan terima kasih sebesar-besarnya atas bimbingan dan kesempatan yang diberikan kepada mahasiswa kami selama belajar di <strong>{{org_name}}</strong>. Mohon agar nilai evaluasi dan sertifikat dapat diserahkan melalui sistem atau mahasiswa terkait.</p>
-        <p>Demikian surat ini kami sampaikan. Terima kasih.</p>
+        <p>Yth. HRD <strong>{{org.name}}</strong>,</p>
+        <p>Sehubungan dengan berakhirnya masa PKL periode {{period}}, maka <strong>{{my_org.name}}</strong> menarik kembali mahasiswa kami:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 15px 0; border: 1px solid #000;">
+          <thead>
+            <tr style="background-color: #f3f4f6;">
+              <th style="border: 1px solid #000; padding: 8px; text-align: left;">Nama Mahasiswa</th>
+              <th style="border: 1px solid #000; padding: 8px; text-align: left;">Program Studi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border: 1px solid #000; padding: 8px;">{{member}}</td>
+              <td style="border: 1px solid #000; padding: 8px;">{{group.name}}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>Terima kasih atas bimbingan yang diberikan selama di <strong>{{org.name}}</strong>.</p>
         <br>
-        <p>Salam hormat,<br>Kepala Bagian Kerjasama<br><strong>{{org_name}}</strong></p>
+        <p>Salam hormat,<br><strong>{{my_org.name}}</strong></p>
       </div>
     `,
-    fields: ["org_name", "period", "org_name", "member_names", "org_name"],
+    fields: ["org.name", "period", "my_org.name", "member", "group.name"],
     created_by: null,
     created_at: "2026-02-28T09:00:00",
   },
   {
     id: 4,
     name: "Undangan Wawancara Magang",
-    subject: "Undangan Interview Magang: {{position}} - {{org_name}}",
+    subject: "Undangan Interview: {{position}} - {{org.name}}",
     description: `
       <div style="font-family: sans-serif; line-height: 1.6;">
-        <p>Yth. {{member_name}},</p>
-        <p>Terima kasih telah melamar posisi magang <strong>{{position}}</strong> di <strong>{{org_name}}</strong>. Kami telah meninjau profil Anda dan ingin mengundang Anda untuk sesi wawancara daring.</p>
-        <div style="background: #f1f5f9; padding: 15px; border-radius: 8px; margin: 20px 0;">
-          <p style="margin: 5px 0;"><strong>Hari/Tanggal:</strong> {{interview_date}}</p>
-          <p style="margin: 5px 0;"><strong>Waktu:</strong> {{interview_time}} WIB</p>
-          <p style="margin: 5px 0;"><strong>Tautan Meeting:</strong> <a href="{{meeting_link}}">{{meeting_link}}</a></p>
-        </div>
-        <p>Mohon konfirmasi kehadiran Anda dengan membalas pesan ini sesegera mungkin. Terima kasih.</p>
-        <p>Best regards,<br><strong>{{interviewer_name}}</strong><br>{{org_name}}</p>
+        <p>Yth. <strong>{{member}}</strong>,</p>
+        <p>Kami mengundang Anda untuk mengikuti sesi wawancara daring di <strong>{{org.name}}</strong> dengan jadwal berikut:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 15px 0; border: 1px solid #cbd5e1;">
+          <thead>
+            <tr style="background-color: #f1f5f9;">
+              <th style="border: 1px solid #cbd5e1; padding: 10px; text-align: left;">Posisi</th>
+              <th style="border: 1px solid #cbd5e1; padding: 10px; text-align: left;">Hari/Tanggal</th>
+              <th style="border: 1px solid #cbd5e1; padding: 10px; text-align: left;">Waktu</th>
+              <th style="border: 1px solid #cbd5e1; padding: 10px; text-align: left;">Tautan Meeting</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border: 1px solid #cbd5e1; padding: 10px;">{{position}}</td>
+              <td style="border: 1px solid #cbd5e1; padding: 10px;">{{interview_date}}</td>
+              <td style="border: 1px solid #cbd5e1; padding: 10px;">{{interview_time}} WIB</td>
+              <td style="border: 1px solid #cbd5e1; padding: 10px;"><a href="{{meeting_link}}">Klik Di Sini</a></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>Best regards,<br><strong>{{interviewer_name}}</strong><br>{{org.name}}</p>
       </div>
     `,
     fields: [
-      "member_name",
+      "member",
+      "org.name",
       "position",
-      "org_name",
       "interview_date",
       "interview_time",
       "meeting_link",
@@ -111,29 +147,48 @@ export const templates = [
   {
     id: 5,
     name: "Sertifikat Selesai Magang",
-    subject: "Surat Keterangan Selesai Magang - {{member_name}}",
+    subject: "Sertifikat Magang - {{member}}",
     description: `
       <div style="text-align: center; border: 5px double #e2e8f0; padding: 40px; font-family: 'Georgia', serif;">
-        <h1 style="margin-bottom: 5px;">SURAT KETERANGAN</h1>
-        <p style="margin-top: 0;">Nomor: {{document_number}}</p>
+        <h1>SURAT KETERANGAN SELESAI MAGANG</h1>
+        <p>Nomor: {{document_number}}</p>
         <br>
-        <p>Manajemen <strong>{{org_name}}</strong> menerangkan bahwa:</p>
-        <h2 style="text-transform: uppercase;">{{member_name}}</h2>
-        <p>Telah berhasil menyelesaikan program magang industri pada departemen <strong>{{department}}</strong> sejak {{start_date}} hingga {{end_date}} dengan hasil yang <strong>{{grade}}</strong>.</p>
-        <p>Kami memberikan apresiasi atas dedikasi dan kontribusi yang telah diberikan selama masa magang.</p>
-        <br><br>
+        <p>Manajemen <strong>{{org.name}}</strong> menerangkan bahwa:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0; border: 1px solid #000; text-align: left;">
+          <thead>
+            <tr style="background-color: #f9fafb;">
+              <th style="border: 1px solid #000; padding: 8px;">Nama Lengkap</th>
+              <th style="border: 1px solid #000; padding: 8px;">Asal Instansi</th>
+              <th style="border: 1px solid #000; padding: 8px;">Departemen</th>
+              <th style="border: 1px solid #000; padding: 8px;">Predikat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border: 1px solid #000; padding: 8px;"><strong>{{member}}</strong></td>
+              <td style="border: 1px solid #000; padding: 8px;">{{my_org.name}}</td>
+              <td style="border: 1px solid #000; padding: 8px;">{{group.name}}</td>
+              <td style="border: 1px solid #000; padding: 8px;">{{grade}}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>Telah menyelesaikan program magang dari {{start_date}} hingga {{end_date}}.</p>
+        <br>
         <p>{{location}}, {{current_date}}</p>
-        <p><strong>{{manager_name}}</strong><br>HR Manager {{org_name}}</p>
+        <p><strong>{{manager_name}}</strong><br>HR Manager {{org.name}}</p>
       </div>
     `,
     fields: [
       "document_number",
-      "org_name",
-      "member_name",
-      "department",
+      "org.name",
+      "member",
+      "my_org.name",
+      "group.name",
+      "grade",
       "start_date",
       "end_date",
-      "grade",
       "location",
       "current_date",
       "manager_name",
@@ -144,45 +199,73 @@ export const templates = [
   {
     id: 6,
     name: "Penolakan Permohonan Magang",
-    subject: "Update Status Permohonan Magang - {{org_name}}",
+    subject: "Update Status Permohonan Magang - {{org.name}}",
     description: `
       <div style="font-family: sans-serif; line-height: 1.6; color: #334155;">
-        <p>Yth. Bagian Kerjasama <strong>{{org_name}}</strong>,</p>
-        <p>Terima kasih atas minat mahasiswa Anda untuk bergabung dalam program magang di <strong>{{org_name}}</strong>. Kami telah meninjau permohonan untuk mahasiswa atas nama <strong>{{member_name}}</strong>.</p>
-        <p>Mohon maaf, saat ini kami belum dapat menerima permohonan tersebut dikarenakan <strong>{{reason}}</strong>. Kami akan menyimpan data ini untuk pertimbangan di periode mendatang jika terdapat posisi yang sesuai.</p>
-        <p>Demikian informasi ini kami sampaikan. Terima kasih atas pengertiannya.</p>
-        <p>Salam,<br><strong>Talent Acquisition {{org_name}}</strong></p>
+        <p>Yth. Bagian Kerjasama <strong>{{my_org.name}}</strong>,</p>
+        <p>Kami telah meninjau permohonan magang untuk mahasiswa berikut:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 15px 0; border: 1px solid #fee2e2;">
+          <thead>
+            <tr style="background-color: #fef2f2;">
+              <th style="border: 1px solid #fecaca; padding: 10px; text-align: left;">Nama Mahasiswa</th>
+              <th style="border: 1px solid #fecaca; padding: 10px; text-align: left;">Alasan Penolakan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border: 1px solid #fecaca; padding: 10px;">{{member}}</td>
+              <td style="border: 1px solid #fecaca; padding: 10px;">{{reason}}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>Mohon maaf, saat ini <strong>{{org.name}}</strong> belum dapat menerima permohonan tersebut. Terima kasih.</p>
+        <p>Salam,<br><strong>Talent Acquisition {{org.name}}</strong></p>
       </div>
     `,
-    fields: ["org_name", "org_name", "member_name", "reason"],
+    fields: ["my_org.name", "member", "reason", "org.name"],
     created_by: null,
     created_at: "2026-03-03T16:45:00",
   },
   {
     id: 7,
     name: "Permohonan Izin Kunjungan Industri",
-    subject: "Permohonan Kunjungan Industri - {{org_name}}",
+    subject: "Permohonan Kunjungan Industri - {{my_org.name}}",
     description: `
       <div style="font-family: serif; line-height: 1.6;">
-        <p>Yth. Manajer Operasional <strong>{{org_name}}</strong>,</p>
-        <p>Kami dari <strong>{{org_name}}</strong> bermaksud mengajukan permohonan kunjungan industri bagi mahasiswa kami dari jurusan <strong>{{major}}</strong>.</p>
-        <p>Tujuan kunjungan ini adalah untuk memberikan wawasan lapangan mengenai {{study_focus}}. Kunjungan direncanakan pada:</p>
-        <ul>
-          <li><strong>Tanggal:</strong> {{visit_date}}</li>
-          <li><strong>Peserta:</strong> {{total_students}} Mahasiswa</li>
-        </ul>
-        <p>Besar harapan kami Bapak/Ibu dapat memberikan izin atas permohonan ini.</p>
-        <p>Terima kasih,<br><strong>{{org_name}}</strong></p>
+        <p>Yth. Manajer Operasional <strong>{{org.name}}</strong>,</p>
+        <p>Kami dari <strong>{{my_org.name}}</strong> mengajukan kunjungan industri dengan rincian:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 15px 0; border: 1px solid #cbd5e1;">
+          <thead>
+            <tr style="background-color: #f8fafc;">
+              <th style="border: 1px solid #cbd5e1; padding: 8px; text-align: left;">Program Studi</th>
+              <th style="border: 1px solid #cbd5e1; padding: 8px; text-align: left;">Fokus Studi</th>
+              <th style="border: 1px solid #cbd5e1; padding: 8px; text-align: left;">Rencana Tanggal</th>
+              <th style="border: 1px solid #cbd5e1; padding: 8px; text-align: left;">Jumlah Peserta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border: 1px solid #cbd5e1; padding: 8px;">{{group.name}}</td>
+              <td style="border: 1px solid #cbd5e1; padding: 8px;">{{study_focus}}</td>
+              <td style="border: 1px solid #cbd5e1; padding: 8px;">{{visit_date}}</td>
+              <td style="border: 1px solid #cbd5e1; padding: 8px;">{{total_students}} Mahasiswa</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>Terima kasih,<br><strong>{{my_org.name}}</strong></p>
       </div>
     `,
     fields: [
-      "org_name",
-      "org_name",
-      "major",
+      "org.name",
+      "my_org.name",
+      "group.name",
       "study_focus",
       "visit_date",
       "total_students",
-      "org_name",
     ],
     created_by: null,
     created_at: "2026-03-04T08:20:00",
